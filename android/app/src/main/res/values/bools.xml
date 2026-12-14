@@ -1,5 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <!-- dark status/navigation bar icons against the paper window -->
-    <bool name="launch_light_bars">true</bool>
-</resources>

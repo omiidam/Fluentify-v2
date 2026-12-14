@@ -1,0 +1,257 @@
+'use strict';
+
+/* SQLite3 storage: schema, migrations and seed data.
+   One synchronous connection (better-sqlite3) keeps the handlers simple and
+   SQLite's WAL mode lets the admin panel read while a learner syncs. */
+
+const fs = require('fs');
+const path = require('path');
+const Database = require('better-sqlite3');
+const config = require('./config');
+const auth = require('./auth');
+
+fs.mkdirSync(path.dirname(config.DB_PATH), { recursive: true });
+const db = new Database(config.DB_PATH);
+db.pragma('journal_mode = WAL');
+db.pragma('foreign_keys = ON');
+db.pragma('busy_timeout = 5000');
+
+const SCHEMA = `
+CREATE TABLE IF NOT EXISTS schema_migrations (
+  version INTEGER PRIMARY KEY,
+  applied_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+);
+CREATE TABLE IF NOT EXISTS users (
+  id TEXT PRIMARY KEY,
+  username TEXT NOT NULL UNIQUE COLLATE NOCASE,
+  email TEXT NOT NULL UNIQUE COLLATE NOCASE,
+  name TEXT NOT NULL,
+  age INTEGER,
+  audience TEXT NOT NULL DEFAULT 'adult' CHECK (audience IN ('adult','kids')),
+  status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active','unverified','suspended','disabled','deleted')),
+  email_verified INTEGER NOT NULL DEFAULT 0,
+  password_hash TEXT NOT NULL,
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+  updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+  last_login_at TEXT
+);
+CREATE TABLE IF NOT EXISTS admins (
+  id TEXT PRIMARY KEY,
+  email TEXT NOT NULL UNIQUE COLLATE NOCASE,
+  name TEXT NOT NULL,
+  password_hash TEXT NOT NULL,
+  role TEXT NOT NULL DEFAULT 'owner',
+  status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active','disabled')),
+  totp_secret TEXT,
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+  updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+);
+CREATE TABLE IF NOT EXISTS sessions (
+  id TEXT PRIMARY KEY,
+  user_id TEXT REFERENCES users(id) ON DELETE CASCADE,
+  admin_id TEXT REFERENCES admins(id) ON DELETE CASCADE,
+  access_hash TEXT NOT NULL UNIQUE,
+  refresh_hash TEXT NOT NULL UNIQUE,
+  device_id TEXT,
+  device_label TEXT,
+  platform TEXT,
+  ip TEXT,
+  user_agent TEXT,
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+  last_seen_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+  expires_at TEXT NOT NULL,
+  refresh_expires_at TEXT NOT NULL,
+  revoked_at TEXT,
+  CHECK (user_id IS NOT NULL OR admin_id IS NOT NULL)
+);
+CREATE INDEX IF NOT EXISTS idx_sessions_user ON sessions(user_id, revoked_at);
+CREATE INDEX IF NOT EXISTS idx_sessions_admin ON sessions(admin_id, revoked_at);
+CREATE TABLE IF NOT EXISTS subscriptions (
+  user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+  plan TEXT NOT NULL DEFAULT 'free',
+  status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active','trialing','past_due','canceled','none')),
+  current_period_end TEXT,
+  updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+);
+CREATE TABLE IF NOT EXISTS settings (
+  key TEXT PRIMARY KEY,
+  value TEXT NOT NULL,
+  updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+);
+CREATE TABLE IF NOT EXISTS config_versions (
+  id TEXT PRIMARY KEY,
+  version INTEGER NOT NULL UNIQUE,
+  document TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'draft' CHECK (status IN ('draft','published','retired')),
+  notes TEXT,
+  created_by TEXT REFERENCES admins(id),
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+  published_at TEXT
+);
+CREATE TABLE IF NOT EXISTS feature_flags (
+  key TEXT PRIMARY KEY,
+  description TEXT NOT NULL DEFAULT '',
+  enabled INTEGER NOT NULL DEFAULT 0,
+  platforms TEXT NOT NULL DEFAULT '["web","android"]',
+  audiences TEXT NOT NULL DEFAULT '["adult","kids"]',
+  min_version TEXT,
+  rollout_percent INTEGER NOT NULL DEFAULT 100,
+  subscription_required INTEGER NOT NULL DEFAULT 0,
+  updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+);
+CREATE TABLE IF NOT EXISTS announcements (
+  id TEXT PRIMARY KEY,
+  message_en TEXT NOT NULL,
+  message_fa TEXT NOT NULL DEFAULT '',
+  severity TEXT NOT NULL DEFAULT 'info' CHECK (severity IN ('info','notice','warning','maintenance','update')),
+  audience TEXT NOT NULL DEFAULT 'all' CHECK (audience IN ('all','adult','kids')),
+  active INTEGER NOT NULL DEFAULT 1,
+  starts_at TEXT,
+  ends_at TEXT,
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+  updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+);
+CREATE TABLE IF NOT EXISTS releases (
+  id TEXT PRIMARY KEY,
+  platform TEXT NOT NULL DEFAULT 'android' CHECK (platform IN ('android','web')),
+  channel TEXT NOT NULL DEFAULT 'stable' CHECK (channel IN ('development','beta','stable')),
+  version_name TEXT NOT NULL,
+  version_code INTEGER NOT NULL DEFAULT 1,
+  minimum_version TEXT NOT NULL DEFAULT '1.0.0',
+  update_policy TEXT NOT NULL DEFAULT 'optional' CHECK (update_policy IN ('optional','recommended','required')),
+  notes_en TEXT NOT NULL DEFAULT '',
+  notes_fa TEXT NOT NULL DEFAULT '',
+  status TEXT NOT NULL DEFAULT 'draft' CHECK (status IN ('draft','published','retired')),
+  download_url TEXT,
+  file_size INTEGER,
+  sha256 TEXT,
+  released_at TEXT,
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+);
+CREATE TABLE IF NOT EXISTS content_packages (
+  id TEXT PRIMARY KEY,
+  version INTEGER NOT NULL,
+  category TEXT NOT NULL,
+  audience TEXT NOT NULL DEFAULT 'all',
+  size INTEGER NOT NULL DEFAULT 0,
+  manifest TEXT NOT NULL DEFAULT '{"files":[]}',
+  sha256 TEXT NOT NULL DEFAULT '',
+  status TEXT NOT NULL DEFAULT 'published',
+  storage_path TEXT NOT NULL DEFAULT '',
+  published_at TEXT,
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+  UNIQUE (category, version)
+);
+CREATE TABLE IF NOT EXISTS sync_records (
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  collection TEXT NOT NULL,
+  record_id TEXT NOT NULL,
+  data TEXT,
+  client_updated_at TEXT NOT NULL DEFAULT '1970-01-01T00:00:00Z',
+  updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+  revision INTEGER NOT NULL DEFAULT 1,
+  deleted INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (user_id, collection, record_id)
+);
+CREATE INDEX IF NOT EXISTS idx_sync_rev ON sync_records(user_id, revision);
+CREATE TABLE IF NOT EXISTS auth_attempts (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  identifier TEXT NOT NULL,
+  ip TEXT NOT NULL DEFAULT '',
+  action TEXT NOT NULL,
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+);
+CREATE TABLE IF NOT EXISTS audit_logs (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  actor_id TEXT,
+  actor_email TEXT,
+  action TEXT NOT NULL,
+  target TEXT NOT NULL DEFAULT '',
+  meta TEXT NOT NULL DEFAULT '{}',
+  ip TEXT NOT NULL DEFAULT '',
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+);
+CREATE INDEX IF NOT EXISTS idx_audit_created ON audit_logs(created_at);
+`;
+
+const DEFAULT_CONFIG = {
+  schema_version: 1,
+  maintenance: { enabled: false, message_en: '', message_fa: '', starts_at: null, ends_at: null, platforms: ['web', 'android'] },
+  application: { minimum_version: '1.0.0', latest_version: '1.0.0', update_policy: 'optional', store_url: '', notes_en: '', notes_fa: '' },
+  content: { manifest_version: 0 },
+  ux: { announcements: true, show_sync_status: true },
+};
+
+const DEFAULT_FLAGS = [
+  ['chatbot', 'Conversational tutor', 1, '["web","android"]', '["adult","kids"]', 0],
+  ['vocabulary', 'Vocabulary panels', 1, '["web","android"]', '["adult","kids"]', 0],
+  ['listening', 'Listening and BBC catalog', 1, '["web","android"]', '["adult","kids"]', 0],
+  ['reading', 'Reading and stories', 1, '["web","android"]', '["adult","kids"]', 0],
+  ['assessments', 'Level check and exams', 1, '["web","android"]', '["adult","kids"]', 0],
+  ['kids_games', 'Kids games and Hero Quest', 1, '["web","android"]', '["kids"]', 0],
+  ['sync', 'Progress synchronisation', 1, '["web","android"]', '["adult","kids"]', 0],
+  ['subscriptions', 'Paid entitlement surfaces', 1, '["web","android"]', '["adult"]', 1],
+];
+
+function migrate() {
+  db.exec(SCHEMA);
+  db.prepare('INSERT OR IGNORE INTO schema_migrations(version) VALUES (1)').run();
+  seed();
+}
+
+function seed() {
+  if (!db.prepare("SELECT value FROM settings WHERE key='active_config_version'").get()) {
+    db.prepare(`INSERT INTO config_versions(id, version, document, status, published_at)
+      VALUES (?, 1, ?, 'published', ?)`).run('cfg-1', JSON.stringify(DEFAULT_CONFIG), auth.iso());
+    db.prepare("INSERT INTO settings(key, value) VALUES ('active_config_version','1')").run();
+  }
+  const flag = db.prepare(`INSERT OR IGNORE INTO feature_flags
+    (key, description, enabled, platforms, audiences, subscription_required)
+    VALUES (?,?,?,?,?,?)`);
+  for (const [key, description, enabled, platforms, audiences, paid] of DEFAULT_FLAGS) {
+    flag.run(key, description, enabled, platforms, audiences, paid);
+  }
+  const user = config.DEFAULT_USER;
+  if (!db.prepare('SELECT id FROM users WHERE id = ?').get(user.id)) {
+    db.prepare(`INSERT INTO users(id, username, email, name, age, audience, status,
+      email_verified, password_hash) VALUES (?,?,?,?,?,?, 'active', 1, ?)`).run(
+      user.id, user.username, user.email, user.name, user.age, 'adult',
+      auth.hashPassword(user.password));
+  }
+  db.prepare(`INSERT OR IGNORE INTO subscriptions(user_id, plan, status) VALUES (?,?,'active')`)
+    .run(user.id, user.plan);
+  const admin = config.DEFAULT_ADMIN;
+  if (!db.prepare('SELECT id FROM admins WHERE id = ?').get(admin.id)) {
+    db.prepare(`INSERT INTO admins(id, email, name, password_hash, role)
+      VALUES (?,?,?,?,?)`).run(admin.id, admin.email, admin.name,
+      auth.hashPassword(admin.password), admin.role);
+  }
+}
+
+function audit(actorId, actorEmail, action, target = '', meta = {}, ip = '') {
+  db.prepare(`INSERT INTO audit_logs(actor_id, actor_email, action, target, meta, ip)
+    VALUES (?,?,?,?,?,?)`).run(actorId || null, actorEmail || null, action,
+    String(target || '').slice(0, 200), JSON.stringify(meta || {}).slice(0, 4000),
+    String(ip || '').slice(0, 64));
+}
+
+function activeConfig() {
+  const row = db.prepare('SELECT * FROM config_versions WHERE version = ?')
+    .get(Number(db.prepare("SELECT value FROM settings WHERE key='active_config_version'").get().value));
+  return { version: row.version, document: JSON.parse(row.document) };
+}
+
+function setting(key, fallback = null) {
+  const row = db.prepare('SELECT value FROM settings WHERE key = ?').get(key);
+  return row ? row.value : fallback;
+}
+
+function setSetting(key, value) {
+  db.prepare(`INSERT INTO settings(key, value, updated_at) VALUES (?,?,?)
+    ON CONFLICT(key) DO UPDATE SET value=excluded.value, updated_at=excluded.updated_at`)
+    .run(key, String(value), auth.iso());
+}
+
+migrate();
+
+module.exports = { db, migrate, audit, activeConfig, setting, setSetting, DEFAULT_CONFIG };

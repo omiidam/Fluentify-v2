@@ -1,0 +1,14 @@
+{
+  "appId": "app.fluentify.mobile",
+  "appName": "Fluentify",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "android": {
+    "allowMixedContent": true
+  },
+  "server": {
+    "url": "http://10.0.2.2:8765",
+    "cleartext": true,
+    "androidScheme": "http"
+  }
+}

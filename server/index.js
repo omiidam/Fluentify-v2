@@ -1,0 +1,82 @@
+'use strict';
+
+/* Fluentify, Node.js edition.
+   One process serves the frontend and the backend: the learner page, its
+   content API, the online API at /api/v1 and the admin panel at /admin. */
+
+const path = require('path');
+const express = require('express');
+const cookieParser = require('cookie-parser');
+const config = require('./config');
+const page = require('./page');
+const content = require('./content');
+const { router } = require('./api');
+
+const app = express();
+app.disable('x-powered-by');
+app.use(express.json({ limit: '8mb' }));
+app.use(cookieParser());
+
+/* FLUENTIFY_LOG=1 prints one line per request. Off by default, so the page's
+   many content calls do not fill the console. */
+if (process.env.FLUENTIFY_LOG === '1') {
+  app.use((req, res, next) => {
+    res.on('finish', () => console.log(`${res.statusCode} ${req.method} ${req.originalUrl}`));
+    next();
+  });
+}
+
+/* The same asset folders the Python server exposed. */
+for (const dir of ['fonts', 'nlp', 'spell', 'kids', 'brand']) {
+  app.use(`/${dir}`, express.static(path.join(config.ROOT, dir), {
+    maxAge: dir === 'brand' ? '7d' : 0,
+  }));
+}
+
+app.get('/robots.txt', (req, res) => res.type('text/plain').send('User-agent: *\nDisallow: /admin\n'));
+
+app.get('/health/live', (req, res) => res.json({ ok: true, status: 'live' }));
+app.get('/health/ready', (req, res) => res.json({ ok: true, status: 'ready' }));
+
+app.use('/api/v1', router);
+
+/* The page's own content routes. */
+app.get(/^\/api\/[a-z_]+$/, content.handle);
+
+app.get('/login', (req, res) => {
+  res.type('html').sendFile(path.join(__dirname, 'views', 'login.html'));
+});
+
+app.get('/admin', (req, res) => {
+  res.set('Cache-Control', 'no-store').type('html').send(page.adminTemplate);
+});
+
+app.get('/favicon.ico', (req, res) => {
+  res.sendFile(path.join(config.ROOT, 'brand', 'fox-face.png'));
+});
+
+app.get('/', (req, res) => {
+  const ua = String(req.headers['user-agent'] || '');
+  const platform = /Android/i.test(ua) && /wv|Version\/4\.0/i.test(ua) ? 'android' : 'web';
+  const apiBase = String(process.env.FLUENTIFY_API_BASE || '').replace(/\/+$/, '');
+  res.set('Cache-Control', 'no-store').type('html').send(page.renderPage(platform, apiBase));
+});
+
+app.use((req, res) => res.status(404).json({ ok: false, error: { code: 'not_found', message: 'No such route.' } }));
+
+app.use((err, req, res, next) => {
+  console.error('[server]', err);
+  if (res.headersSent) return next(err);
+  res.status(500).json({ ok: false, error: { code: 'server_error', message: 'The server could not complete that request.' } });
+});
+
+const server = app.listen(config.PORT, config.HOST, () => {
+  console.log(`Fluentify (Node.js) running at http://localhost:${config.PORT}`);
+  console.log(`Admin panel: http://localhost:${config.PORT}/admin`);
+  console.log(`Android and LAN clients: http://<your-ip>:${config.PORT}`);
+});
+
+process.on('SIGTERM', () => server.close(() => process.exit(0)));
+process.on('SIGINT', () => server.close(() => process.exit(0)));
+
+module.exports = app;

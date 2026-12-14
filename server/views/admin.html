@@ -1,0 +1,712 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fluentify Control</title>
+<style>
+  :root{--ink:#20263d;--muted:#5c6780;--paper:#f4efe1;--card:#fffdf6;--line:#ded5bf;
+        --accent:#3f5f8a;--good:#2f7d5b;--bad:#a5413b;--warn:#9a6b16;}
+  *{box-sizing:border-box}
+  body{margin:0;font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);
+       background:var(--paper)}
+  header{display:flex;gap:16px;align-items:center;justify-content:space-between;
+         padding:12px 20px;background:var(--card);border-bottom:1px solid var(--line)}
+  header b{font-size:17px}
+  main{max-width:1180px;margin:0 auto;padding:20px}
+  nav{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:18px}
+  nav button{border:1px solid var(--line);background:var(--card);padding:7px 12px;
+             border-radius:999px;cursor:pointer;color:var(--ink)}
+  nav button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+  section{display:none;background:var(--card);border:1px solid var(--line);
+          border-radius:14px;padding:18px;margin-bottom:16px}
+  section.on{display:block}
+  #login:not([hidden]){display:block}
+  h2{margin:0 0 12px;font-size:18px}
+  h3{margin:18px 0 8px;font-size:15px}
+  label{display:block;margin:8px 0 4px;font-size:13px;color:var(--muted)}
+  input,select,textarea{width:100%;padding:8px 10px;border:1px solid var(--line);
+        border-radius:8px;background:#fff;color:var(--ink);font:inherit}
+  textarea{min-height:240px;font-family:ui-monospace,Menlo,monospace;font-size:12px}
+  button.act{border:0;background:var(--accent);color:#fff;padding:8px 14px;
+             border-radius:8px;cursor:pointer;margin-top:10px}
+  button.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
+  button.danger{background:var(--bad)}
+  table{width:100%;border-collapse:collapse;margin-top:10px;font-size:13px}
+  th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{color:var(--muted);font-weight:600}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+  .stat{background:var(--paper);border-radius:10px;padding:12px}
+  .stat b{display:block;font-size:24px}
+  .stat span{font-size:12px;color:var(--muted)}
+  .msg{margin:12px 0;padding:10px 12px;border-radius:8px;display:none}
+  .msg.on{display:block}
+  .msg.err{background:#fbeceb;color:var(--bad)}
+  .msg.ok{background:#eaf5ef;color:var(--good)}
+  .pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;
+        background:var(--paper);border:1px solid var(--line)}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .muted{color:var(--muted);font-size:12px}
+  #login{max-width:420px;margin:8vh auto}
+  #app[hidden],#login[hidden]{display:none}
+  @media(max-width:680px){.row{grid-template-columns:1fr}main{padding:12px}}
+</style>
+</head>
+<body>
+<header>
+  <b>Fluentify Control</b>
+  <span>
+    <span id="who" class="muted"></span>
+    <button id="signout" class="act ghost" hidden>Sign out</button>
+  </span>
+</header>
+
+<main>
+  <div id="msg" class="msg" role="status"></div>
+
+  <section id="login">
+    <h2>Administrator sign-in</h2>
+    <p class="muted">Authorised staff only. Every action is recorded.</p>
+    <form id="loginform">
+      <label for="email">Email</label>
+      <input id="email" type="email" autocomplete="username" required>
+      <label for="password">Password</label>
+      <input id="password" type="password" autocomplete="current-password" required>
+      <label for="code">Authenticator code (if enrolled)</label>
+      <input id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6">
+      <button class="act" type="submit">Sign in</button>
+    </form>
+  </section>
+
+  <div id="app" hidden>
+    <nav>
+      <button data-tab="dashboard" class="on">Overview</button>
+      <button data-tab="users">Accounts</button>
+      <button data-tab="config">Configuration</button>
+      <button data-tab="flags">Features</button>
+      <button data-tab="announce">Announcements</button>
+      <button data-tab="releases">Releases</button>
+      <button data-tab="content">Content</button>
+      <button data-tab="audit">Audit</button>
+      <button data-tab="mfa">Security</button>
+      <button data-tab="copilot">Copilot</button>
+    </nav>
+
+    <section id="tab-dashboard" class="on">
+      <h2>Overview</h2>
+      <div id="stats" class="cards"></div>
+      <h3>Recent administrative activity</h3>
+      <div id="recent"></div>
+    </section>
+
+    <section id="tab-users">
+      <h2>Accounts</h2>
+      <div class="row">
+        <input id="userq" placeholder="Search username, email or name">
+        <select id="userstatus">
+          <option value="">Any status</option>
+          <option>active</option><option>suspended</option>
+          <option>disabled</option><option>unverified</option><option>deleted</option>
+        </select>
+      </div>
+      <button class="act" id="usersearch">Search</button>
+      <div id="users"></div>
+      <div id="userdetail"></div>
+    </section>
+
+    <section id="tab-config">
+      <h2>Remote configuration</h2>
+      <p class="muted">Published documents are schema-checked. Only the fields below are allowed;
+        HTML, scripts and unknown keys are rejected.</p>
+      <p>Active version: <b id="cfgver">—</b></p>
+      <textarea id="cfgdoc" spellcheck="false"></textarea>
+      <button class="act" id="cfgsave">Publish new version</button>
+      <h3>History</h3>
+      <div id="cfghistory"></div>
+    </section>
+
+    <section id="tab-flags">
+      <h2>Feature flags</h2>
+      <div id="flags"></div>
+    </section>
+
+    <section id="tab-announce">
+      <h2>Announcements</h2>
+      <div class="row">
+        <div><label for="ann_en">Message (English)</label>
+          <input id="ann_en" maxlength="500"></div>
+        <div><label for="ann_fa">Message (Persian)</label>
+          <input id="ann_fa" maxlength="500" dir="rtl"></div>
+      </div>
+      <div class="row">
+        <div><label for="ann_sev">Severity</label>
+          <select id="ann_sev"><option>info</option><option>notice</option>
+          <option>warning</option><option>maintenance</option><option>update</option></select></div>
+        <div><label for="ann_aud">Audience</label>
+          <select id="ann_aud"><option>all</option><option>adult</option><option>kids</option></select></div>
+      </div>
+      <button class="act" id="annadd">Publish announcement</button>
+      <div id="annlist"></div>
+    </section>
+
+    <section id="tab-releases">
+      <h2>Application releases</h2>
+      <div class="row">
+        <div><label for="rel_platform">Platform</label>
+          <select id="rel_platform"><option>android</option><option>web</option></select></div>
+        <div><label for="rel_channel">Channel</label>
+          <select id="rel_channel"><option>stable</option><option>beta</option>
+          <option>development</option></select></div>
+      </div>
+      <div class="row">
+        <div><label for="rel_version">Version name (1.2.3)</label><input id="rel_version"></div>
+        <div><label for="rel_code">Version code</label><input id="rel_code" type="number"></div>
+      </div>
+      <div class="row">
+        <div><label for="rel_min">Minimum supported version</label><input id="rel_min" value="1.0.0"></div>
+        <div><label for="rel_policy">Update policy</label>
+          <select id="rel_policy"><option>optional</option><option>recommended</option>
+          <option>required</option></select></div>
+      </div>
+      <label for="rel_url">Download URL (https)</label><input id="rel_url">
+      <div class="row">
+        <div><label for="rel_sha">APK SHA-256</label><input id="rel_sha" maxlength="64"></div>
+        <div><label for="rel_size">File size (bytes)</label><input id="rel_size" type="number"></div>
+      </div>
+      <label for="rel_notes">Release notes (English)</label><textarea id="rel_notes" style="min-height:80px"></textarea>
+      <button class="act" id="reladd">Save &amp; publish</button>
+      <div id="releases"></div>
+    </section>
+
+    <section id="tab-content">
+      <h2>Content packages</h2>
+      <p class="muted">Publishing snapshots verified content files from this build, hashes each one,
+        and makes the package downloadable by compatible clients. Existing packages stay available.</p>
+      <label for="pkg_category">Category</label><input id="pkg_category" value="learning">
+      <label for="pkg_audience">Audience</label>
+      <select id="pkg_audience"><option>all</option><option>adult</option><option>kids</option></select>
+      <button class="act" id="pkgpublish">Publish all learning content</button>
+      <div id="packages"></div>
+    </section>
+
+    <section id="tab-audit">
+      <h2>Audit log</h2>
+      <button class="act ghost" id="auditrefresh">Refresh</button>
+      <div id="audit"></div>
+    </section>
+
+    <section id="tab-mfa">
+      <h2>Two-factor authentication</h2>
+      <p class="muted">Required for privileged accounts in production. Enrol with any TOTP app.</p>
+      <button class="act" id="mfaenrol">Generate a new secret</button>
+      <div id="mfaout"></div>
+    </section>
+
+    <section id="tab-copilot">
+      <h2>Admin Copilot <span class="pill">read-only</span></h2>
+      <p class="muted">Answers use live backend reports. Verified facts are separated from
+        interpretation; the copilot cannot execute a change.</p>
+      <div id="copilotstatus" class="muted"></div>
+      <div class="row">
+        <input id="copilotq" maxlength="2000" placeholder="Ask about accounts, subscriptions, security, payments, releases…">
+        <button class="act" id="copilotask">Ask</button>
+      </div>
+      <p class="muted">Try:</p>
+      <div id="copilotsuggest"></div>
+      <div id="copilotout"></div>
+
+      <h3>Live report</h3>
+      <button class="act ghost" id="copilotreports">Generate live report</button>
+      <div id="copilotreportsout"></div>
+
+      <h3>Security alerts</h3>
+      <button class="act ghost" id="copilotdetect">Run detection</button>
+      <div id="copilotalerts"></div>
+
+      <h3>AI usage</h3>
+      <div id="copilotusage"></div>
+
+      <h3>Prepared actions</h3>
+      <p class="muted">Prepare → preview → confirm. The confirmation token is shown once and
+        expires in ten minutes; the same administrator must confirm.</p>
+      <div class="row">
+        <div><label for="actkind">Action</label>
+          <select id="actkind">
+            <option value="account_suspension">Suspend / reactivate account</option>
+            <option value="session_revocation">Revoke sessions</option>
+            <option value="subscription_change">Change subscription</option>
+            <option value="feature_flag_change">Change feature flag</option>
+            <option value="configuration_update">Publish configuration</option>
+            <option value="maintenance_operation">Maintenance mode</option>
+          </select></div>
+        <div><label for="actpayload">Payload (JSON)</label>
+          <textarea id="actpayload" spellcheck="false" style="min-height:120px">{}</textarea></div>
+      </div>
+      <button class="act" id="actprepare">Prepare action</button>
+      <div id="actpreview"></div>
+      <div id="copilotactions"></div>
+    </section>
+  </div>
+</main>
+
+<script>
+(() => {
+  "use strict";
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g,
+    (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  let admin = null;
+  let active = "dashboard";
+
+  function msg(text, ok) {
+    const box = $("msg");
+    box.textContent = text;
+    box.className = "msg on " + (ok ? "ok" : "err");
+    if (ok) setTimeout(() => { if (box.textContent === text) box.className = "msg"; }, 4000);
+  }
+
+  async function api(path, options = {}) {
+    const res = await fetch("/api/v1/admin" + path, {
+      method: options.method || "GET",
+      credentials: "same-origin",
+      headers: Object.assign({"Content-Type": "application/json"},
+        options.headers || {}),
+      body: options.body ? JSON.stringify(options.body) : undefined,
+    });
+    let payload = null;
+    try { payload = await res.json(); } catch (e) { payload = null; }
+    if (!res.ok) {
+      if (res.status === 401) showLogin();
+      const text = payload && payload.error ? payload.error.message : "Request failed (" + res.status + ")";
+      throw new Error(text);
+    }
+    return payload ? payload.data : null;
+  }
+
+  function guards(actions) {
+    const can = (p) => admin && admin.permissions && admin.permissions.includes(p);
+    document.querySelectorAll("[data-perm]").forEach((el) => {
+      el.disabled = !can(el.dataset.perm);
+    });
+    if (actions) actions();
+  }
+
+  async function signIn(event) {
+    event.preventDefault();
+    try {
+      const data = await api("/login", {method: "POST", body: {
+        email: $("email").value, password: $("password").value,
+        code: $("code").value, user_agent: navigator.userAgent,
+      }});
+      admin = data.admin;
+      afterLogin();
+    } catch (err) { msg(err.message); }
+  }
+
+  function afterLogin() {
+    $("login").hidden = true;
+    $("app").hidden = false;
+    $("who").textContent = admin.email + " · " + admin.role;
+    $("signout").hidden = false;
+    document.querySelectorAll("[data-perm]").forEach((el) => {
+      el.disabled = !admin.permissions.includes(el.dataset.perm);
+    });
+    show(active);
+  }
+
+  function showLogin() {
+    $("app").hidden = true;
+    $("login").hidden = false;
+    $("who").textContent = "";
+    $("signout").hidden = true;
+  }
+
+  async function resume() {
+    try { const data = await api("/me"); admin = data.admin; afterLogin(); }
+    catch (e) { showLogin(); }
+  }
+
+  document.querySelectorAll("nav button[data-tab]").forEach((button) => {
+    button.addEventListener("click", () => show(button.dataset.tab));
+  });
+
+  function show(tab) {
+    active = tab;
+    document.querySelectorAll("nav button").forEach((b) =>
+      b.classList.toggle("on", b.dataset.tab === tab));
+    document.querySelectorAll("section").forEach((s) =>
+      s.classList.toggle("on", s.id === "tab-" + tab));
+    const loaders = {dashboard: loadDashboard, users: loadUsers, config: loadConfig,
+      flags: loadFlags, announce: loadAnnouncements, releases: loadReleases,
+      content: loadPackages, audit: loadAudit, copilot: loadCopilot};
+    if (loaders[tab]) loaders[tab]().catch((e) => msg(e.message));
+  }
+
+  function table(columns, rows) {
+    if (!rows.length) return '<p class="muted">Nothing here yet.</p>';
+    return "<table><thead><tr>" + columns.map((c) => "<th>" + esc(c) + "</th>").join("") +
+      "</tr></thead><tbody>" + rows.map((r) => "<tr>" + r.map((c) => "<td>" + c + "</td>").join("") +
+      "</tr>").join("") + "</tbody></table>";
+  }
+
+  async function loadDashboard() {
+    const d = await api("/dashboard");
+    $("stats").innerHTML = [
+      ["Accounts", d.users.total], ["Active", d.users.active],
+      ["Suspended", d.users.suspended], ["New in 7 days", d.users.recent_7d],
+      ["Open sessions", d.sessions_open], ["Config version", d.config_version],
+      ["Database", d.health.database],
+    ].map(([label, value]) => '<div class="stat"><b>' + esc(value) +
+      '</b><span>' + esc(label) + "</span></div>").join("");
+    $("recent").innerHTML = table(["When", "Actor", "Action", "Target"],
+      d.recent_audit.map((a) => [esc(a.created_at), esc(a.actor_email || "—"),
+        esc(a.action), esc(a.target || "—")]));
+  }
+
+  async function loadUsers() {
+    const q = encodeURIComponent($("userq").value.trim());
+    const status = encodeURIComponent($("userstatus").value);
+    const d = await api("/users?limit=50&q=" + q + "&status=" + status);
+    $("users").innerHTML = "<p class='muted'>" + d.total + " account(s)</p>" +
+      table(["Username", "Name", "Audience", "Status", "Created", ""],
+        d.users.map((u) => [esc(u.username), esc(u.name), esc(u.audience),
+          '<span class="pill">' + esc(u.status) + "</span>", esc(u.created_at.slice(0, 10)),
+          '<button class="act ghost" data-user="' + esc(u.id) + '">Open</button>']));
+    document.querySelectorAll("[data-user]").forEach((b) =>
+      b.addEventListener("click", () => openUser(b.dataset.user)));
+  }
+
+  async function openUser(id) {
+    const d = await api("/users/" + encodeURIComponent(id));
+    const u = d.user;
+    const sub = u.subscription || {};
+    const canManage = admin.permissions.includes("users.manage");
+    const canSessions = admin.permissions.includes("users.sessions");
+    $("userdetail").innerHTML =
+      "<h3>" + esc(u.name) + " <span class='muted'>@" + esc(u.username) + "</span></h3>" +
+      "<p class='muted'>" + esc(u.email) + " · " + esc(u.audience) + " · " +
+      esc(u.status) + " · plan " + esc(sub.plan || "free") + " / " + esc(sub.status || "none") + "</p>" +
+      table(["Device", "Platform", "Last seen"], u.sessions.map((s) =>
+        [esc(s.device_label || "unnamed"), esc(s.platform || "—"), esc(s.last_seen_at)])) +
+      (canManage ? '<button class="act" data-status="active">Reactivate</button> ' +
+        '<button class="act danger" data-status="suspended">Suspend</button> ' +
+        '<button class="act danger" data-status="disabled">Disable</button> ' : "") +
+      (canSessions ? '<button class="act ghost" id="revoke">Revoke sessions</button>' : "");
+    document.querySelectorAll("[data-status]").forEach((b) =>
+      b.addEventListener("click", async () => {
+        try {
+          await api("/users/" + encodeURIComponent(id), {method: "PATCH",
+            body: {status: b.dataset.status}});
+          msg("Account status updated.", true);
+          openUser(id);
+        } catch (e) { msg(e.message); }
+      }));
+    const revoke = $("revoke");
+    if (revoke) revoke.addEventListener("click", async () => {
+      try { await api("/users/" + encodeURIComponent(id) + "/sessions", {method: "DELETE"});
+        msg("Sessions revoked.", true); openUser(id); } catch (e) { msg(e.message); }
+    });
+  }
+
+  $("usersearch").addEventListener("click", () => loadUsers().catch((e) => msg(e.message)));
+
+  async function loadConfig() {
+    const d = await api("/app/config");
+    $("cfgver").textContent = d.version;
+    $("cfgdoc").value = JSON.stringify(d.document, null, 2);
+    $("cfghistory").innerHTML = table(["Version", "Status", "Published", "Notes", ""],
+      d.history.map((c) => [esc(c.version), esc(c.status), esc((c.published_at || "").slice(0, 16)),
+        esc(c.notes || "—"), c.active ? "<b>active</b>" :
+        '<button class="act ghost" data-rollback="' + esc(c.version) + '">Restore</button>']));
+    document.querySelectorAll("[data-rollback]").forEach((b) =>
+      b.addEventListener("click", async () => {
+        try { await api("/app/config/rollback", {method: "POST",
+          body: {version: Number(b.dataset.rollback)}});
+          msg("Configuration restored.", true); loadConfig(); } catch (e) { msg(e.message); }
+      }));
+  }
+
+  $("cfgsave").addEventListener("click", async () => {
+    let document;
+    try { document = JSON.parse($("cfgdoc").value); }
+    catch (e) { msg("That is not valid JSON: " + e.message); return; }
+    try {
+      await api("/app/config", {method: "PUT", body: {document,
+        notes: "Published from the control panel"}});
+      msg("Configuration published.", true); loadConfig();
+    } catch (e) { msg(e.message); }
+  });
+
+  async function loadFlags() {
+    const d = await api("/features");
+    $("flags").innerHTML = table(["Feature", "Description", "Enabled", "Audiences", "Platforms", "Rollout", "Paid only", ""],
+      d.features.map((f) => [esc(f.key), esc(f.description),
+        f.enabled ? "yes" : "no", esc(f.audiences.join(", ")), esc(f.platforms.join(", ")),
+        esc(f.rollout_percent) + "%", f.subscription_required ? "yes" : "no",
+        ' <button class="act ghost" data-flag="' + esc(f.key) + '" data-on="' +
+        (f.enabled ? "0" : "1") + '">' + (f.enabled ? "Disable" : "Enable") + "</button>" +
+        ' <button class="act ghost" data-paid="' + esc(f.key) + '" data-paidval="' +
+        (f.subscription_required ? "0" : "1") + '">' + (f.subscription_required ? "Unrestrict" : "Restrict to paid") + "</button>"]));
+    document.querySelectorAll("[data-flag]").forEach((b) =>
+      b.addEventListener("click", async () => {
+        try { await api("/features/" + encodeURIComponent(b.dataset.flag),
+          {method: "PUT", body: {enabled: b.dataset.on === "1"}});
+          msg("Feature updated.", true); loadFlags(); } catch (e) { msg(e.message); }
+      }));
+    document.querySelectorAll("[data-paid]").forEach((b) =>
+      b.addEventListener("click", async () => {
+        try { await api("/features/" + encodeURIComponent(b.dataset.paid),
+          {method: "PUT", body: {subscription_required: b.dataset.paidval === "1"}});
+          msg("Feature updated.", true); loadFlags(); } catch (e) { msg(e.message); }
+      }));
+  }
+
+  async function loadAnnouncements() {
+    const d = await api("/announcements");
+    $("annlist").innerHTML = table(["Message", "Severity", "Audience", "Active", ""],
+      d.announcements.map((a) => [esc(a.message_en), esc(a.severity), esc(a.audience),
+        a.active ? "yes" : "no", '<button class="act ghost" data-ann="' + esc(a.id) +
+        '" data-active="' + (a.active ? "0" : "1") + '">' + (a.active ? "Hide" : "Show") + "</button>"]));
+    document.querySelectorAll("[data-ann]").forEach((b) =>
+      b.addEventListener("click", async () => {
+        try { await api("/announcements/" + encodeURIComponent(b.dataset.ann),
+          {method: "PATCH", body: {active: b.dataset.active === "1"}});
+          msg("Announcement updated.", true); loadAnnouncements(); } catch (e) { msg(e.message); }
+      }));
+  }
+
+  $("annadd").addEventListener("click", async () => {
+    try {
+      await api("/announcements", {method: "POST", body: {
+        message_en: $("ann_en").value, message_fa: $("ann_fa").value,
+        severity: $("ann_sev").value, audience: $("ann_aud").value,
+      }});
+      msg("Announcement published.", true); $("ann_en").value = ""; $("ann_fa").value = "";
+      loadAnnouncements();
+    } catch (e) { msg(e.message); }
+  });
+
+  async function loadReleases() {
+    const d = await api("/releases");
+    $("releases").innerHTML = table(["Platform", "Channel", "Version", "Policy", "Status", "Published", "Download"],
+      d.releases.map((r) => [esc(r.platform), esc(r.channel), esc(r.version_name),
+        esc(r.update_policy), esc(r.status), esc((r.released_at || "").slice(0, 16)),
+        r.download_url ? "yes" : "—"]));
+  }
+
+  $("reladd").addEventListener("click", async () => {
+    try {
+      await api("/releases", {method: "POST", body: {
+        platform: $("rel_platform").value, channel: $("rel_channel").value,
+        version_name: $("rel_version").value, version_code: Number($("rel_code").value),
+        minimum_version: $("rel_min").value, update_policy: $("rel_policy").value,
+        download_url: $("rel_url").value, sha256: $("rel_sha").value,
+        file_size: Number($("rel_size").value) || null,
+        notes_en: $("rel_notes").value, publish: true,
+      }});
+      msg("Release published.", true); loadReleases();
+    } catch (e) { msg(e.message); }
+  });
+
+  async function loadPackages() {
+    const d = await api("/content/packages");
+    $("packages").innerHTML = table(["Category", "Version", "Audience", "Size", "Status", "Published", "SHA-256"],
+      d.packages.map((p) => [esc(p.category), esc(p.version), esc(p.audience),
+        esc(Math.round(p.size / 1024)) + " KB", esc(p.status),
+        esc((p.published_at || "").slice(0, 16)), esc(p.sha256.slice(0, 16)) + "…"]));
+  }
+
+  $("pkgpublish").addEventListener("click", async () => {
+    try {
+      await api("/content/packages", {method: "POST", body: {
+        category: $("pkg_category").value, audience: $("pkg_audience").value,
+      }});
+      msg("Content package published.", true); loadPackages();
+    } catch (e) { msg(e.message); }
+  });
+
+  async function loadAudit() {
+    const d = await api("/audit-logs?limit=100");
+    $("audit").innerHTML = table(["When", "Actor", "Action", "Target", "Details"],
+      d.logs.map((l) => [esc(l.created_at), esc(l.actor_email || "—"), esc(l.action),
+        esc(l.target || "—"), esc(JSON.stringify(l.meta).slice(0, 120))]));
+  }
+  $("auditrefresh").addEventListener("click", () => loadAudit().catch((e) => msg(e.message)));
+
+  /* ------------------------------------------------------------ copilot */
+  async function aiApi(path, options = {}) {
+    const res = await fetch("/api/v1/intelligence" + path, {
+      method: options.method || "GET", credentials: "same-origin",
+      headers: {"Content-Type": "application/json"},
+      body: options.body ? JSON.stringify(options.body) : undefined,
+    });
+    let payload = null;
+    try { payload = await res.json(); } catch (e) { payload = null; }
+    if (!res.ok) {
+      if (res.status === 401) showLogin();
+      const text = payload && payload.error ? payload.error.message
+        : "Request failed (" + res.status + ")";
+      throw new Error(text);
+    }
+    return payload ? payload.data : null;
+  }
+
+  const copilotQuestions = [
+    "Which subscriptions expire in the next seven days?",
+    "How many accounts are active and suspended?",
+    "Show suspicious activity and failed sign-ins.",
+    "Summarise payment verification status.",
+    "What application releases and content versions are published?",
+  ];
+
+  function copilotAnswer(data) {
+    const facts = data.facts ? '<details><summary>Verified backend facts</summary><pre style="white-space:pre-wrap;font-size:12px">' +
+      esc(JSON.stringify(data.facts, null, 2)) + "</pre></details>" : "";
+    const cites = (data.citations || []).map((c) =>
+      '<span class="pill">' + esc(c.source || c.tool || "") +
+      (c.at ? " · " + esc(c.at) : "") + "</span>").join(" ");
+    return '<div class="msg on ' + (data.ai ? "ok" : "") + '" style="display:block">' +
+      '<div style="white-space:pre-wrap">' + esc(data.answer || "") + "</div>" +
+      '<p class="muted">' + (data.ai ? "AI interpretation of verified data" : "Backend facts only") +
+      (data.mode ? " · mode: " + esc(data.mode) : "") +
+      (data.injection_flags && data.injection_flags.length ? " · injection attempt ignored" : "") +
+      " · read-only</p>" + (cites ? "<p>" + cites + "</p>" : "") + facts + "</div>";
+  }
+
+  async function askCopilot(question) {
+    const box = $("copilotout");
+    box.innerHTML = '<p class="muted">Reading live backend data…</p>';
+    try {
+      const data = await aiApi("/admin/chat", {method: "POST", body: {question}});
+      box.innerHTML = copilotAnswer(data);
+    } catch (e) { box.innerHTML = '<div class="msg on err" style="display:block">' + esc(e.message) + "</div>"; }
+  }
+
+  async function loadCopilot() {
+    $("copilotsuggest").innerHTML = copilotQuestions.map((q, i) =>
+      '<button class="act ghost" data-ask="' + i + '">' + esc(q) + "</button>").join(" ");
+    document.querySelectorAll("[data-ask]").forEach((b) => b.addEventListener("click", () => {
+      $("copilotq").value = copilotQuestions[Number(b.dataset.ask)];
+      askCopilot($("copilotq").value);
+    }));
+    try {
+      const health = await aiApi("/admin/health");
+      $("copilotstatus").textContent = "Provider: " + health.provider + " / " + health.model +
+        (health.configured ? " · configured" : " · not configured (deterministic fallback)") +
+        " · knowledge records: " + Object.values(health.knowledge || {}).reduce((a, b) => a + b, 0);
+    } catch (e) { $("copilotstatus").textContent = e.message; }
+    await Promise.all([loadCopilotReports(), loadCopilotAlerts(), loadCopilotUsage(),
+      loadCopilotActions()]);
+  }
+
+  async function loadCopilotReports() {
+    try {
+      const d = await aiApi("/admin/reports");
+      const facts = d.facts || {};
+      const dash = facts.dashboard && facts.dashboard.data ? facts.dashboard.data : {};
+      const exp = facts.expiring && facts.expiring.data ? facts.expiring.data : {};
+      $("copilotreportsout").innerHTML =
+        '<div class="cards"><div class="stat"><b>' + esc(dash.users ? dash.users.total : "—") +
+        '</b><span>Accounts</span></div><div class="stat"><b>' + esc(exp.count == null ? "—" : exp.count) +
+        '</b><span>Expiring in 7 days</span></div><div class="stat"><b>' + esc((d.alerts || []).length) +
+        '</b><span>Open alerts</span></div><div class="stat"><b>' + esc(d.usage ? d.usage.tokens_today : "—") +
+        '</b><span>Tokens today</span></div></div><p class="muted">Generated ' +
+        esc(d.generated_at || "") + " from live backend records.</p>";
+    } catch (e) { $("copilotreportsout").innerHTML = '<p class="muted">' + esc(e.message) + "</p>"; }
+  }
+
+  async function loadCopilotAlerts() {
+    try {
+      const d = await aiApi("/admin/alerts?status=open");
+      $("copilotalerts").innerHTML = table(["When", "Category", "Severity", "Risk", "Evidence", ""],
+        (d.alerts || []).map((a) => [esc((a.created_at || "").slice(0, 16)), esc(a.category),
+          esc(a.severity), esc(a.risk), esc(JSON.stringify(a.evidence)).slice(0, 120),
+          '<button class="act ghost" data-alert="' + esc(a.id) + '" data-status="resolved">Resolve</button>']));
+      document.querySelectorAll("[data-alert]").forEach((b) =>
+        b.addEventListener("click", async () => {
+          try { await aiApi("/admin/alerts/" + encodeURIComponent(b.dataset.alert),
+            {method: "PATCH", body: {status: b.dataset.status}});
+            loadCopilotAlerts(); } catch (e) { msg(e.message); }
+        }));
+    } catch (e) { $("copilotalerts").innerHTML = '<p class="muted">' + esc(e.message) + "</p>"; }
+  }
+
+  async function loadCopilotUsage() {
+    try {
+      const d = await aiApi("/usage?days=7");
+      const t = d.totals || {};
+      $("copilotusage").innerHTML =
+        '<div class="cards"><div class="stat"><b>' + esc(t.requests || 0) +
+        '</b><span>Requests (7d)</span></div><div class="stat"><b>' + esc(t.input_tokens || 0) +
+        '</b><span>Input tokens</span></div><div class="stat"><b>' + esc(t.output_tokens || 0) +
+        '</b><span>Output tokens</span></div><div class="stat"><b>' + esc(t.tool_calls || 0) +
+        '</b><span>Tool calls</span></div></div><p class="muted">Budget ' +
+        esc(d.budget_tokens_per_day) + " tokens/day · " + esc(d.cost_note) + "</p>";
+    } catch (e) { $("copilotusage").innerHTML = '<p class="muted">' + esc(e.message) + "</p>"; }
+  }
+
+  async function loadCopilotActions() {
+    try {
+      const d = await aiApi("/admin/actions");
+      $("copilotactions").innerHTML = table(["When", "Action", "Preview", "Status", ""],
+        (d.actions || []).map((a) => [esc((a.created_at || "").slice(0, 16)), esc(a.action),
+          esc(a.preview), esc(a.status), a.status === "prepared" ?
+          '<button class="act ghost" data-cancel="' + esc(a.id) + '">Pending confirm</button>' : ""]));
+    } catch (e) { $("copilotactions").innerHTML = '<p class="muted">' + esc(e.message) + "</p>"; }
+  }
+
+  $("copilotask").addEventListener("click", () => {
+    const q = $("copilotq").value.trim();
+    if (q) askCopilot(q);
+  });
+  $("copilotq").addEventListener("keydown", (e) => {
+    if (e.key === "Enter") { e.preventDefault(); $("copilotask").click(); }
+  });
+  $("copilotreports").addEventListener("click", loadCopilotReports);
+  $("copilotdetect").addEventListener("click", async () => {
+    try { const d = await aiApi("/admin/detect", {method: "POST"});
+      msg((d.new_alerts || 0) + " new alert(s).", true); loadCopilotAlerts();
+    } catch (e) { msg(e.message); }
+  });
+  $("actprepare").addEventListener("click", async () => {
+    let payload;
+    try { payload = JSON.parse($("actpayload").value || "{}"); }
+    catch (e) { msg("Payload is not valid JSON: " + e.message); return; }
+    try {
+      const d = await aiApi("/admin/actions", {method: "POST",
+        body: {action: $("actkind").value, payload}});
+      $("actpreview").innerHTML = '<div class="msg on ok" style="display:block"><b>Preview:</b> ' +
+        esc(d.preview) + '<p class="muted">Nothing has happened yet. Confirm within ten minutes.</p>' +
+        '<button class="act danger" id="actconfirm">Confirm and execute</button></div>';
+      $("actconfirm").addEventListener("click", async () => {
+        try {
+          const r = await aiApi("/admin/actions/" + encodeURIComponent(d.id) + "/confirm",
+            {method: "POST", body: {token: d.confirmation_token}});
+          msg("Action executed: " + r.action, true);
+          $("actpreview").innerHTML = '<p class="muted">Executed. The audit log has the record.</p>';
+          loadCopilotActions();
+        } catch (e) { msg(e.message); }
+      });
+    } catch (e) { msg(e.message); }
+  });
+
+  $("mfaenrol").addEventListener("click", async () => {
+    try {
+      const d = await api("/mfa/enrol", {method: "POST"});
+      $("mfaout").innerHTML = '<p>Add this secret to your authenticator app, then sign in with its code:</p>' +
+        '<p><code>' + esc(d.secret) + "</code></p><p class='muted'>" + esc(d.uri) + "</p>";
+      admin.mfa_enabled = true;
+    } catch (e) { msg(e.message); }
+  });
+
+  $("signout").addEventListener("click", async () => {
+    try { await api("/logout", {method: "POST"}); } catch (e) { /* already gone */ }
+    showLogin();
+  });
+
+  $("loginform").addEventListener("submit", signIn);
+  resume();
+})();
+</script>
+</body>
+</html>

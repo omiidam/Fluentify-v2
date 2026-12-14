@@ -1,0 +1,98 @@
+Fluentify - Node.js edition
+===========================
+
+This project uses Node.js only. The database is SQLite3 (better-sqlite3).
+The frontend design and files are the same as the original project.
+The Android app is built with Capacitor and GitHub Actions.
+
+Run it
+------
+1. npm install
+2. npm run dev        (or: npm start, npm run serve)
+
+Web app:    http://localhost:8765
+Admin:      http://localhost:8765/admin
+Sign in:    http://localhost:8765/login
+
+The page also opens the sign-in card itself. When the server is online, the
+app signs in to the server, so progress syncs.
+
+Default user (learner)
+----------------------
+Username: learner
+Email:    learner@fluentify.app
+Password: Goldfinch@4821
+Plan:     premium (all panels open for testing)
+
+Default admin
+-------------
+Email:    admin@fluentify.app
+Password: Control@4821
+Role:     owner
+URL:      http://localhost:8765/admin
+
+Hardcoded sign-in key
+---------------------
+Key: Sunrise@4821
+
+Use it two ways:
+- On the sign-in card: username "keyuser", password "Sunrise@4821".
+- On http://localhost:8765/login: put the key in the key box.
+
+The key opens the default learner account. Change it with the
+FLUENTIFY_SIGNIN_KEY environment variable, or in server/config.js.
+
+Android app (Capacitor)
+-----------------------
+The app loads the app page from your server, so the Android build and the web
+build always match.
+
+Local test with the Android emulator:
+1. npm run dev                      (keep the server running)
+2. npm run android:server           (URL http://10.0.2.2:8765, the emulator's
+                                     address for your computer)
+3. npm run android:sync
+4. npm run android:open             (build and run in Android Studio)
+
+Local test with a real phone on the same Wi-Fi:
+1. npm run dev
+2. Find your computer's IP address, for example 192.168.1.20.
+3. npm run android:server -- http://192.168.1.20:8765
+4. npm run android:sync
+5. Build and install the app. The phone must reach that IP and port.
+
+Later, with your own domain:
+1. npm run android:server -- https://your-domain.example
+2. npm run android:sync
+3. Build a new release APK.
+
+Android release build
+---------------------
+GitHub Actions does it: .github/workflows/android-release.yml
+- Run on every push to main, or start it by hand (workflow_dispatch).
+- It builds the release APK and uploads it as an artifact named
+  fluentify-release-apk.
+- Set the repository variable ANDROID_SERVER_URL to your domain, so the APK
+  points at the right server. Without it the APK uses http://10.0.2.2:8765.
+- The workflow makes a release keystore for the build. For your own key, add
+  the secrets ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD,
+  ANDROID_KEY_ALIAS and ANDROID_KEY_PASSWORD.
+
+Build the release APK locally:
+  cd android && ./gradlew assembleRelease
+  APK: android/app/build/outputs/apk/release/app-release.apk
+
+Data
+----
+The database file is data/fluentify.db. Delete it to start again; the server
+makes the schema and the seed accounts on the next start.
+
+Notes
+-----
+- The frontend is unchanged: web/, brand/, fonts/, kids/, nlp/, spell/ and the
+  JSON content files are the same files the original project served.
+- The chat panel uses a small JavaScript tutor (server/tutor.js). It reads the
+  same glossary, phrases and grammar files. It is not the original Python
+  chatbot engine.
+- Some original backend extras (payments, the AI copilot, email reset) are not
+  part of this migration. The admin panel shows the parts that are.

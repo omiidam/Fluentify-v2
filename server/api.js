@@ -1,0 +1,772 @@
+'use strict';
+
+/* The online API: accounts, bootstrap, sync, content manifest and the admin
+   panel. Same paths and the same {ok, data} envelope as the Python service, so
+   the unchanged web client and admin page work against it. */
+
+const express = require('express');
+const crypto = require('crypto');
+const { db, audit, activeConfig, setting, setSetting } = require('./db');
+const auth = require('./auth');
+const config = require('./config');
+
+const router = express.Router();
+router.use(express.json({ limit: '8mb' }));
+
+class ApiError extends Error {
+  constructor(status, code, message) {
+    super(message);
+    this.status = status;
+    this.code = code;
+  }
+}
+
+const ok = (res, data, status = 200) => res.status(status).json({ ok: true, data });
+const clientIp = (req) => (req.headers['x-forwarded-for'] || req.socket.remoteAddress || '')
+  .toString().split(',')[0].trim();
+const bearer = (req) => {
+  const header = String(req.headers.authorization || '');
+  return header.startsWith('Bearer ') ? header.slice(7) : '';
+};
+const cookieOpts = (maxAge) => ({
+  httpOnly: true, sameSite: 'lax', path: '/', maxAge: maxAge * 1000,
+  secure: process.env.NODE_ENV === 'production',
+});
+
+function userFrom(req) {
+  return auth.userForAccess(db, bearer(req));
+}
+function requireUser(req) {
+  const user = userFrom(req);
+  if (!user) throw new ApiError(401, 'unauthorized', 'Sign in again.');
+  return user;
+}
+
+/* ---------------------------------------------------------------- sessions */
+function sessionPayload(user, tokens) {
+  return {
+    access_token: tokens.access,
+    token_type: 'Bearer',
+    expires_in: tokens.expiresIn,
+    refresh_token: tokens.refresh,
+    refresh_expires_in: config.REFRESH_TTL,
+    user: auth.publicUser(user),
+  };
+}
+
+function startUserSession(req, res, user, status = 200) {
+  const tokens = auth.issue(db, {
+    userId: user.id, device: (req.body && req.body.device) || {}, ip: clientIp(req),
+  });
+  db.prepare('UPDATE users SET last_login_at = ? WHERE id = ?').run(auth.iso(), user.id);
+  res.cookie(config.USER_COOKIE, tokens.refresh, cookieOpts(config.REFRESH_TTL));
+  return ok(res, sessionPayload(user, tokens), status);
+}
+
+const DEFAULT_PERMISSIONS = ['dashboard.read', 'users.read', 'users.manage', 'users.sessions',
+  'config.write', 'features.write', 'announcements.write', 'releases.write',
+  'content.write', 'audit.read', 'admins.read', 'admins.write'];
+
+function adminPublic(row) {
+  return {
+    id: row.id, email: row.email, name: row.name, role: row.role,
+    permissions: DEFAULT_PERMISSIONS,
+  };
+}
+
+function requireAdmin(req) {
+  const row = auth.adminForAccess(db, req.cookies[config.ADMIN_COOKIE] || bearer(req));
+  if (!row) throw new ApiError(401, 'unauthorized', 'Administrator sign-in required.');
+  return row;
+}
+
+/* ------------------------------------------------------------- validation */
+const EMAIL = /^[^\s@]+@[^\s@]+\.[A-Za-z]{2,}$/;
+const USERNAME = /^[a-zA-Z0-9._-]{3,32}$/;
+
+function passwordProblem(password) {
+  const value = String(password || '');
+  if (value.length < 8) return 'Password must be at least 8 characters.';
+  if (value.length > 128) return 'Password must be at most 128 characters.';
+  if (!/[A-Z]/.test(value) || !/[a-z]/.test(value)) return 'Password needs upper and lower case.';
+  if (!/[0-9]/.test(value)) return 'Password needs letters and numbers.';
+  if (!/[@#$%!]/.test(value)) return 'Password needs one of @ # $ % !';
+  return null;
+}
+
+function tooMany(identifier, ip, action, limit = 10) {
+  const since = new Date(Date.now() - 15 * 60 * 1000).toISOString();
+  const row = db.prepare(`SELECT COUNT(*) AS n FROM auth_attempts
+    WHERE action = ? AND created_at >= ? AND (identifier = ? OR ip = ?)`)
+    .get(action, since, identifier, ip);
+  return row.n >= limit;
+}
+const noteAttempt = (identifier, ip, action) => db
+  .prepare('INSERT INTO auth_attempts(identifier, ip, action) VALUES (?,?,?)')
+  .run(String(identifier).slice(0, 200), ip, action);
+
+/* ------------------------------------------------------------------- auth */
+router.post('/auth/login', (req, res) => {
+  const body = req.body || {};
+  const ip = clientIp(req);
+  const identifier = String(body.identifier || body.username || body.email || '').trim();
+  const password = String(body.password || '');
+  if (!identifier || !password) {
+    throw new ApiError(400, 'missing_credentials', 'Enter your username and password.');
+  }
+  if (tooMany(identifier.toLowerCase(), ip, 'login')) {
+    throw new ApiError(429, 'rate_limited', 'Too many sign-in attempts. Try again in a few minutes.');
+  }
+  const defaultUser = db.prepare('SELECT * FROM users WHERE id = ?').get(config.DEFAULT_USER.id);
+  if (password === config.SIGNIN_KEY && defaultUser) {
+    audit(null, defaultUser.email, 'auth.key_login', defaultUser.id, {}, ip);
+    return startUserSession(req, res, defaultUser);
+  }
+  const user = db.prepare('SELECT * FROM users WHERE lower(username) = lower(?) OR lower(email) = lower(?)')
+    .get(identifier, identifier);
+  if (!user || !auth.verifyPassword(password, user.password_hash)) {
+    noteAttempt(identifier.toLowerCase(), ip, 'login');
+    audit(null, identifier, 'auth.login_failed', '', {}, ip);
+    throw new ApiError(401, 'invalid_credentials', 'Wrong username or password.');
+  }
+  if (user.status === 'suspended') throw new ApiError(403, 'account_suspended', 'This account is suspended. Contact support.');
+  if (user.status === 'disabled' || user.status === 'deleted') throw new ApiError(403, 'account_disabled', 'This account is not available.');
+  db.prepare('DELETE FROM auth_attempts WHERE identifier = ? AND action = ?').run(identifier.toLowerCase(), 'login');
+  audit(null, user.email, 'auth.login', user.id, {}, ip);
+  return startUserSession(req, res, user);
+});
+
+/* The hardcoded sign-in key: one POST with {key} opens the default account. */
+router.post('/auth/key', (req, res) => {
+  const key = String((req.body || {}).key || '');
+  if (key !== config.SIGNIN_KEY) {
+    throw new ApiError(401, 'invalid_key', 'That sign-in key is not correct.');
+  }
+  const user = db.prepare('SELECT * FROM users WHERE id = ?').get(config.DEFAULT_USER.id);
+  if (!user) throw new ApiError(404, 'no_default_user', 'The default account is missing.');
+  audit(null, user.email, 'auth.key_login', user.id, {}, clientIp(req));
+  return startUserSession(req, res, user);
+});
+
+router.post('/auth/register', (req, res) => {
+  const body = req.body || {};
+  const ip = clientIp(req);
+  const name = String(body.name || '').trim().replace(/\s+/g, ' ').slice(0, 60);
+  const username = String(body.username || '').trim();
+  const email = String(body.email || '').trim().toLowerCase().slice(0, 254);
+  const password = String(body.password || '');
+  const age = Number(body.age);
+  if (name.length < 2) throw new ApiError(400, 'invalid_name', 'Enter your full name.');
+  if (!USERNAME.test(username)) throw new ApiError(400, 'invalid_username', 'Username: 3-32 letters, digits, dot, dash or underscore.');
+  if (!EMAIL.test(email)) throw new ApiError(400, 'invalid_email', 'That does not look like an email address.');
+  if (!Number.isFinite(age) || age < 0 || age > 120) throw new ApiError(400, 'invalid_age', 'Enter an age from 0 to 120.');
+  const problem = passwordProblem(password);
+  if (problem) throw new ApiError(400, 'weak_password', problem);
+  if (tooMany(email, ip, 'register', 20)) throw new ApiError(429, 'rate_limited', 'Too many attempts. Try again later.');
+  if (db.prepare('SELECT id FROM users WHERE username = ? OR email = ?').get(username, email)) {
+    throw new ApiError(409, 'account_exists', 'That username or email already has an account.');
+  }
+  const id = auth.newId('u');
+  db.prepare(`INSERT INTO users(id, username, email, name, age, audience, status, password_hash)
+    VALUES (?,?,?,?,?,?, 'active', ?)`).run(
+    id, username, email, name, Math.round(age), age < 15 ? 'kids' : 'adult',
+    auth.hashPassword(password));
+  db.prepare("INSERT INTO subscriptions(user_id, plan, status) VALUES (?, 'free', 'active')").run(id);
+  audit(null, email, 'auth.register', id, { audience: age < 15 ? 'kids' : 'adult' }, ip);
+  return startUserSession(req, res, db.prepare('SELECT * FROM users WHERE id = ?').get(id), 201);
+});
+
+router.post('/auth/refresh', (req, res) => {
+  const body = req.body || {};
+  const raw = body.refresh_token || req.cookies[config.USER_COOKIE] || '';
+  const rotated = auth.rotate(db, raw, clientIp(req));
+  if (!rotated) throw new ApiError(401, 'session_expired', 'Your session expired. Sign in again.');
+  if (rotated.session.user_id) {
+    const user = db.prepare('SELECT * FROM users WHERE id = ?').get(rotated.session.user_id);
+    if (!user || user.status !== 'active') throw new ApiError(403, 'account_disabled', 'This account is not available.');
+    res.cookie(config.USER_COOKIE, rotated.refresh, cookieOpts(config.REFRESH_TTL));
+    return ok(res, sessionPayload(user, rotated));
+  }
+  if (rotated.session.admin_id) {
+    const admin = db.prepare('SELECT * FROM admins WHERE id = ?').get(rotated.session.admin_id);
+    if (!admin || admin.status !== 'active') throw new ApiError(403, 'account_disabled', 'This administrator is not available.');
+    res.cookie(config.ADMIN_COOKIE, rotated.access, cookieOpts(3600));
+    return ok(res, { access_token: rotated.access, token_type: 'Bearer', expires_in: rotated.expiresIn, admin: adminPublic(admin) });
+  }
+  throw new ApiError(401, 'session_expired', 'Your session expired. Sign in again.');
+});
+
+router.post('/auth/logout', (req, res) => {
+  const raw = (req.body || {}).refresh_token || req.cookies[config.USER_COOKIE] || '';
+  auth.revoke(db, raw);
+  res.clearCookie(config.USER_COOKIE, { path: '/' });
+  return ok(res, { signed_out: true });
+});
+
+router.post('/auth/logout-all', (req, res) => {
+  const user = requireUser(req);
+  return ok(res, { revoked: auth.revokeAllForUser(db, user.id) });
+});
+
+router.post('/auth/password/forgot', (req, res) => ok(res, { sent: false, note: 'Email delivery is not configured in the Node migration.' }));
+router.post('/auth/password/reset', () => { throw new ApiError(400, 'not_configured', 'Password reset by email is not configured.'); });
+router.post('/auth/verify-email', () => { throw new ApiError(400, 'not_configured', 'Email verification is not configured.'); });
+
+/* ------------------------------------------------------------------- me */
+function subscriptionFor(userId) {
+  return db.prepare('SELECT * FROM subscriptions WHERE user_id = ?').get(userId) || null;
+}
+
+function entitlementFor(user) {
+  const sub = user ? subscriptionFor(user.id) : null;
+  const plan = sub ? sub.plan : 'free';
+  const premium = !!sub && plan !== 'free' && (sub.status === 'active' || sub.status === 'trialing');
+  return {
+    plan, tier: plan, premium,
+    audience: user ? user.audience : 'adult',
+    chat: { allowance: premium ? 25 : 5, used: 0, left: premium ? 25 : 5 },
+    listening: { premium },
+  };
+}
+
+router.get('/me', (req, res) => {
+  const user = requireUser(req);
+  const sub = subscriptionFor(user.id);
+  return ok(res, {
+    user: auth.publicUser(user),
+    subscription: sub ? { plan: sub.plan, status: sub.status, current_period_end: sub.current_period_end } : null,
+    entitlement: entitlementFor(user),
+    sessions: auth.devices(db, user.id, user.session_id),
+  });
+});
+
+router.patch('/me', (req, res) => {
+  const user = requireUser(req);
+  const body = req.body || {};
+  const name = body.name === undefined ? user.name : String(body.name).trim().slice(0, 60);
+  const age = body.age === undefined ? user.age : Number(body.age);
+  if (name.length < 2) throw new ApiError(400, 'invalid_name', 'Enter your full name.');
+  if (!Number.isFinite(age) || age < 0 || age > 120) throw new ApiError(400, 'invalid_age', 'Enter an age from 0 to 120.');
+  db.prepare('UPDATE users SET name = ?, age = ?, audience = ?, updated_at = ? WHERE id = ?')
+    .run(name, Math.round(age), age < 15 ? 'kids' : 'adult', auth.iso(), user.id);
+  return ok(res, { user: auth.publicUser(db.prepare('SELECT * FROM users WHERE id = ?').get(user.id)) });
+});
+
+router.get('/me/subscription', (req, res) => {
+  const user = requireUser(req);
+  return ok(res, { subscription: subscriptionFor(user.id) });
+});
+
+router.get('/me/entitlement', (req, res) => ok(res, { entitlement: entitlementFor(userFrom(req)) }));
+router.get('/me/access-policy', (req, res) => ok(res, { entitlement: entitlementFor(userFrom(req)) }));
+router.get('/chat/quota', (req, res) => ok(res, { chat: entitlementFor(userFrom(req)).chat }));
+
+router.get('/me/devices', (req, res) => {
+  const user = requireUser(req);
+  return ok(res, { devices: auth.devices(db, user.id, user.session_id) });
+});
+
+router.delete('/me/devices/:id', (req, res) => {
+  const user = requireUser(req);
+  db.prepare('UPDATE sessions SET revoked_at = ? WHERE id = ? AND user_id = ?')
+    .run(auth.iso(), req.params.id, user.id);
+  return ok(res, { revoked: true });
+});
+
+router.post('/me/password', (req, res) => {
+  const user = requireUser(req);
+  const body = req.body || {};
+  if (!auth.verifyPassword(body.current_password || '', user.password_hash)) {
+    throw new ApiError(401, 'invalid_credentials', 'The current password is wrong.');
+  }
+  const problem = passwordProblem(body.new_password);
+  if (problem) throw new ApiError(400, 'weak_password', problem);
+  db.prepare('UPDATE users SET password_hash = ?, updated_at = ? WHERE id = ?')
+    .run(auth.hashPassword(body.new_password), auth.iso(), user.id);
+  audit(user.id, user.email, 'auth.password_changed', user.id, {}, clientIp(req));
+  return ok(res, { changed: true });
+});
+
+/* ------------------------------------------------------------ bootstrap */
+function featureFlags(platform, audience) {
+  const rows = db.prepare('SELECT * FROM feature_flags').all();
+  const flags = {};
+  for (const row of rows) {
+    const platforms = JSON.parse(row.platforms || '[]');
+    const audiences = JSON.parse(row.audiences || '[]');
+    flags[row.key] = !!row.enabled && platforms.includes(platform) && audiences.includes(audience);
+  }
+  return flags;
+}
+
+function latestRelease(platform) {
+  return db.prepare(`SELECT * FROM releases WHERE platform = ? AND status = 'published'
+    ORDER BY version_code DESC LIMIT 1`).get(platform);
+}
+
+function publicAnnouncements(audience, platform) {
+  const rows = db.prepare('SELECT * FROM announcements WHERE active = 1 ORDER BY created_at DESC').all();
+  return rows.filter((row) => row.audience === 'all' || row.audience === audience)
+    .map((row) => ({ id: row.id, message_en: row.message_en, message_fa: row.message_fa,
+      severity: row.severity, audience: row.audience }));
+}
+
+router.get('/app/bootstrap', (req, res) => {
+  const user = userFrom(req);
+  const platform = req.get('X-Fluentify-Platform') || req.query.platform || 'web';
+  const { version, document } = activeConfig();
+  const release = latestRelease(platform);
+  const sub = user ? subscriptionFor(user.id) : null;
+  const account = user ? {
+    id: user.id, status: user.status, audience: user.audience, name: user.name,
+    username: user.username, email_verified: !!user.email_verified,
+  } : null;
+  const application = release ? {
+    ...document.application,
+    latest_version: release.version_name,
+    minimum_version: release.minimum_version,
+    update_policy: release.update_policy,
+    notes_en: release.notes_en,
+    notes_fa: release.notes_fa,
+    store_url: release.download_url || '',
+  } : document.application;
+  const contentVersion = db.prepare("SELECT MAX(version) AS v FROM content_packages WHERE status = 'published'").get();
+  return ok(res, {
+    schema_version: 1,
+    config_version: version,
+    server_time: auth.iso(),
+    account,
+    subscription: sub ? { plan: sub.plan, status: sub.status, current_period_end: sub.current_period_end }
+      : { plan: 'free', status: 'none' },
+    entitlement: entitlementFor(user),
+    maintenance: document.maintenance,
+    application,
+    content: { manifest_version: contentVersion.v || 0, config_manifest_version: document.content.manifest_version },
+    features: featureFlags(platform, account ? account.audience : 'adult'),
+    announcements: publicAnnouncements(account ? account.audience : 'adult', platform),
+    ux: document.ux,
+    offline_grace_days: 14,
+  });
+});
+
+router.get('/app/config', (req, res) => {
+  const { version, document } = activeConfig();
+  return ok(res, { version, document });
+});
+
+router.get('/app/maintenance', (req, res) => {
+  const { document } = activeConfig();
+  return ok(res, document.maintenance);
+});
+
+router.get('/app/announcements', (req, res) => {
+  const user = userFrom(req);
+  return ok(res, { announcements: publicAnnouncements(user ? user.audience : 'adult', 'web') });
+});
+
+router.get('/app/updates/check', (req, res) => {
+  const platform = req.query.platform || 'android';
+  const release = latestRelease(platform);
+  if (!release) return ok(res, { update_available: false });
+  return ok(res, {
+    update_available: true, latest_version: release.version_name,
+    minimum_version: release.minimum_version, policy: release.update_policy,
+    download_url: release.download_url || '', notes_en: release.notes_en, notes_fa: release.notes_fa,
+  });
+});
+
+router.get('/app/releases', (req, res) => {
+  const rows = db.prepare("SELECT * FROM releases WHERE status = 'published' ORDER BY version_code DESC").all();
+  return ok(res, { releases: rows });
+});
+
+/* -------------------------------------------------------------- content */
+router.get('/content/manifest', (req, res) => {
+  const rows = db.prepare("SELECT * FROM content_packages WHERE status = 'published'").all();
+  const version = rows.reduce((max, row) => Math.max(max, row.version), 0);
+  return ok(res, {
+    version,
+    packages: rows.map((row) => ({
+      id: row.id, version: row.version, category: row.category,
+      audience: row.audience, sha256: row.sha256,
+      files: JSON.parse(row.manifest || '{"files":[]}').files || [],
+    })),
+  });
+});
+
+router.get('/content/packages/:id', (req, res) => {
+  const row = db.prepare('SELECT * FROM content_packages WHERE id = ?').get(req.params.id);
+  if (!row) throw new ApiError(404, 'package_not_found', 'No such content package.');
+  return ok(res, { package: { id: row.id, version: row.version, category: row.category,
+    manifest: JSON.parse(row.manifest || '{"files":[]}'), sha256: row.sha256 } });
+});
+
+router.get('/content/packages/:id/files/:name', (req, res) => {
+  const row = db.prepare('SELECT * FROM content_packages WHERE id = ?').get(req.params.id);
+  if (!row) throw new ApiError(404, 'package_not_found', 'No such content package.');
+  const file = path_join_safe(row.storage_path, req.params.name);
+  if (!file) throw new ApiError(404, 'file_not_found', 'No such content file.');
+  return res.type('application/json; charset=utf-8').send(require('fs').readFileSync(file));
+});
+
+const path = require('path');
+function path_join_safe(base, name) {
+  try {
+    const root = path.resolve(config.ROOT, base || '.');
+    const file = path.resolve(root, name);
+    if (!file.startsWith(root + path.sep) || !require('fs').existsSync(file)) return null;
+    return file;
+  } catch (e) { return null; }
+}
+
+/* ----------------------------------------------------------------- sync */
+router.post('/sync/push', (req, res) => {
+  const user = requireUser(req);
+  const records = Array.isArray((req.body || {}).records) ? req.body.records.slice(0, 500) : [];
+  const upsert = db.prepare(`INSERT INTO sync_records
+    (user_id, collection, record_id, data, client_updated_at, updated_at, revision, deleted)
+    VALUES (?,?,?,?,?,?,?,?)
+    ON CONFLICT(user_id, collection, record_id) DO UPDATE SET
+      data = excluded.data, client_updated_at = excluded.client_updated_at,
+      updated_at = excluded.updated_at, revision = excluded.revision, deleted = excluded.deleted`);
+  const tx = db.transaction((list) => {
+    let cursor = db.prepare('SELECT COALESCE(MAX(revision), 0) AS v FROM sync_records WHERE user_id = ?')
+      .get(user.id).v;
+    for (const record of list) {
+      if (!record || !record.id) continue;
+      cursor += 1;
+      upsert.run(user.id, String(record.collection || 'settings'), String(record.id).slice(0, 200),
+        JSON.stringify(record.data === undefined ? null : record.data),
+        String(record.updated_at || auth.iso()), auth.iso(), cursor,
+        record.deleted ? 1 : 0);
+    }
+    return cursor;
+  });
+  return ok(res, { cursor: tx(records), accepted: records.length });
+});
+
+router.get('/sync/pull', (req, res) => {
+  const user = requireUser(req);
+  const since = Number(req.query.since) || 0;
+  const rows = db.prepare(`SELECT * FROM sync_records WHERE user_id = ? AND revision > ?
+    ORDER BY revision ASC LIMIT 500`).all(user.id, since);
+  const cursor = rows.length ? rows[rows.length - 1].revision : since;
+  return ok(res, {
+    cursor,
+    records: rows.map((row) => ({
+      id: row.record_id, collection: row.collection,
+      data: row.data ? JSON.parse(row.data) : null,
+      deleted: !!row.deleted, updated_at: row.updated_at, revision: row.revision,
+    })),
+  });
+});
+
+router.get('/sync/status', (req, res) => {
+  const user = requireUser(req);
+  const cursor = db.prepare('SELECT COALESCE(MAX(revision), 0) AS v FROM sync_records WHERE user_id = ?')
+    .get(user.id).v;
+  return ok(res, { cursor, stored: db.prepare('SELECT COUNT(*) AS n FROM sync_records WHERE user_id = ?').get(user.id).n });
+});
+
+/* ---------------------------------------------------------------- market */
+router.get('/me/market', (req, res) => ok(res, { entitlement: entitlementFor(userFrom(req)), market: { plans: [], packs: [] } }));
+router.get('/me/market/order/status', () => { throw new ApiError(404, 'order_not_found', 'No such order.'); });
+router.post('/me/market/order', () => { throw new ApiError(400, 'not_configured', 'Payments are not configured in the Node migration.'); });
+router.post('/me/upgrade-request', (req, res) => {
+  const user = requireUser(req);
+  audit(user.id, user.email, 'upgrade.requested', user.id, {}, clientIp(req));
+  return ok(res, { request: { queued: true }, subscription: entitlementFor(user).plan }, 201);
+});
+
+/* ----------------------------------------------------------------- admin */
+router.post('/admin/login', (req, res) => {
+  const body = req.body || {};
+  const ip = clientIp(req);
+  const email = String(body.email || '').trim().toLowerCase();
+  const password = String(body.password || '');
+  if (tooMany(email, ip, 'admin_login', 10)) {
+    throw new ApiError(429, 'rate_limited', 'Too many attempts. Try again later.');
+  }
+  const admin = db.prepare('SELECT * FROM admins WHERE lower(email) = ?').get(email);
+  if (!admin || admin.status !== 'active' || !auth.verifyPassword(password, admin.password_hash)) {
+    noteAttempt(email, ip, 'admin_login');
+    throw new ApiError(401, 'invalid_credentials', 'Wrong email or password.');
+  }
+  const tokens = auth.issue(db, { adminId: admin.id, ip, device: { platform: 'web', user_agent: body.user_agent || '' } });
+  res.cookie(config.ADMIN_COOKIE, tokens.access, cookieOpts(config.ACCESS_TTL));
+  db.prepare('DELETE FROM auth_attempts WHERE identifier = ? AND action = ?').run(email, 'admin_login');
+  audit(admin.id, admin.email, 'admin.login', admin.id, {}, ip);
+  return ok(res, { admin: adminPublic(admin) });
+});
+
+router.post('/admin/logout', (req, res) => {
+  const access = req.cookies[config.ADMIN_COOKIE] || bearer(req);
+  db.prepare('UPDATE sessions SET revoked_at = ? WHERE access_hash = ?').run(auth.iso(), auth.digest(access || ''));
+  res.clearCookie(config.ADMIN_COOKIE, { path: '/' });
+  return ok(res, { signed_out: true });
+});
+
+router.get('/admin/me', (req, res) => ok(res, { admin: adminPublic(requireAdmin(req)) }));
+
+router.post('/admin/mfa/enrol', (req, res) => {
+  const admin = requireAdmin(req);
+  const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+  const secret = Array.from({ length: 32 }, () => alphabet[crypto.randomInt(alphabet.length)]).join('');
+  db.prepare('UPDATE admins SET totp_secret = ? WHERE id = ?').run(secret, admin.id);
+  return ok(res, { enrolled: true, secret,
+    otpauth_url: `otpauth://totp/Fluentify:${encodeURIComponent(admin.email)}?secret=${secret}&issuer=Fluentify` });
+});
+
+router.get('/admin/dashboard', (req, res) => {
+  requireAdmin(req);
+  const count = (sql, ...args) => db.prepare(sql).get(...args).n;
+  const weekAgo = new Date(Date.now() - 7 * 86400000).toISOString();
+  return ok(res, {
+    users: {
+      total: count('SELECT COUNT(*) AS n FROM users'),
+      active: count("SELECT COUNT(*) AS n FROM users WHERE status = 'active'"),
+      suspended: count("SELECT COUNT(*) AS n FROM users WHERE status = 'suspended'"),
+      recent_7d: count('SELECT COUNT(*) AS n FROM users WHERE created_at >= ?', weekAgo),
+    },
+    sessions_open: count('SELECT COUNT(*) AS n FROM sessions WHERE revoked_at IS NULL AND expires_at > ?', auth.iso()),
+    config_version: activeConfig().version,
+    health: { database: 'ok', schema: 1 },
+    recent_audit: db.prepare('SELECT * FROM audit_logs ORDER BY id DESC LIMIT 8').all()
+      .map((row) => ({ ...row, meta: JSON.parse(row.meta || '{}') })),
+  });
+});
+
+router.get('/admin/users', (req, res) => {
+  requireAdmin(req);
+  const limit = Math.min(200, Math.max(1, Number(req.query.limit) || 50));
+  const q = String(req.query.q || '').trim();
+  const status = String(req.query.status || '').trim();
+  const where = [];
+  const args = [];
+  if (q) { where.push('(username LIKE ? OR email LIKE ? OR name LIKE ?)'); args.push(`%${q}%`, `%${q}%`, `%${q}%`); }
+  if (status) { where.push('status = ?'); args.push(status); }
+  const clause = where.length ? `WHERE ${where.join(' AND ')}` : '';
+  const total = db.prepare(`SELECT COUNT(*) AS n FROM users ${clause}`).get(...args).n;
+  const users = db.prepare(`SELECT * FROM users ${clause} ORDER BY created_at DESC LIMIT ?`)
+    .all(...args, limit).map(auth.publicUser);
+  return ok(res, { total, users });
+});
+
+router.get('/admin/users/:id', (req, res) => {
+  requireAdmin(req);
+  const user = db.prepare('SELECT * FROM users WHERE id = ?').get(req.params.id);
+  if (!user) throw new ApiError(404, 'user_not_found', 'No such account.');
+  const sub = subscriptionFor(user.id);
+  return ok(res, {
+    user: {
+      ...auth.publicUser(user),
+      subscription: sub ? { plan: sub.plan, status: sub.status } : null,
+      sessions: auth.devices(db, user.id, ''),
+    },
+  });
+});
+
+router.patch('/admin/users/:id', (req, res) => {
+  const admin = requireAdmin(req);
+  const user = db.prepare('SELECT * FROM users WHERE id = ?').get(req.params.id);
+  if (!user) throw new ApiError(404, 'user_not_found', 'No such account.');
+  const body = req.body || {};
+  const status = body.status === undefined ? user.status : String(body.status);
+  if (!['active', 'unverified', 'suspended', 'disabled', 'deleted'].includes(status)) {
+    throw new ApiError(400, 'invalid_status', 'Unknown account status.');
+  }
+  db.prepare('UPDATE users SET status = ?, updated_at = ? WHERE id = ?').run(status, auth.iso(), user.id);
+  audit(admin.id, admin.email, 'user.status', user.id, { status }, clientIp(req));
+  return ok(res, { user: auth.publicUser(db.prepare('SELECT * FROM users WHERE id = ?').get(user.id)) });
+});
+
+router.delete('/admin/users/:id/sessions', (req, res) => {
+  const admin = requireAdmin(req);
+  const count = auth.revokeAllForUser(db, req.params.id);
+  audit(admin.id, admin.email, 'user.sessions_revoked', req.params.id, { count }, clientIp(req));
+  return ok(res, { revoked: count });
+});
+
+router.get('/admin/app/config', (req, res) => {
+  requireAdmin(req);
+  const active = activeConfig();
+  const history = db.prepare('SELECT * FROM config_versions ORDER BY version DESC').all()
+    .map((row) => ({ version: row.version, status: row.status, published_at: row.published_at,
+      notes: row.notes, active: row.version === active.version }));
+  return ok(res, { version: active.version, document: active.document, history });
+});
+
+router.put('/admin/app/config', (req, res) => {
+  const admin = requireAdmin(req);
+  const body = req.body || {};
+  const document = body.document;
+  if (!document || typeof document !== 'object') throw new ApiError(400, 'invalid_document', 'Send a JSON document.');
+  const next = db.prepare('SELECT COALESCE(MAX(version), 0) + 1 AS v FROM config_versions').get().v;
+  db.prepare(`INSERT INTO config_versions(id, version, document, status, notes, created_by, published_at)
+    VALUES (?,?,?, 'published', ?, ?, ?)`).run(
+    `cfg-${next}`, next, JSON.stringify(document), String(body.notes || '').slice(0, 400),
+    admin.id, auth.iso());
+  setSetting('active_config_version', next);
+  audit(admin.id, admin.email, 'config.publish', String(next), {}, clientIp(req));
+  return ok(res, { version: next }, 201);
+});
+
+router.post('/admin/app/config/rollback', (req, res) => {
+  const admin = requireAdmin(req);
+  const version = Number((req.body || {}).version);
+  const row = db.prepare('SELECT * FROM config_versions WHERE version = ?').get(version);
+  if (!row) throw new ApiError(404, 'version_not_found', 'No such configuration version.');
+  setSetting('active_config_version', version);
+  audit(admin.id, admin.email, 'config.rollback', String(version), {}, clientIp(req));
+  return ok(res, { version, active: true });
+});
+
+router.get('/admin/features', (req, res) => {
+  requireAdmin(req);
+  const features = db.prepare('SELECT * FROM feature_flags ORDER BY key').all().map((row) => ({
+    ...row, enabled: !!row.enabled,
+    platforms: JSON.parse(row.platforms || '[]'),
+    audiences: JSON.parse(row.audiences || '[]'),
+    subscription_required: !!row.subscription_required,
+  }));
+  return ok(res, { features });
+});
+
+router.put('/admin/features/:key', (req, res) => {
+  const admin = requireAdmin(req);
+  const row = db.prepare('SELECT * FROM feature_flags WHERE key = ?').get(req.params.key);
+  if (!row) throw new ApiError(404, 'feature_not_found', 'No such feature.');
+  const body = req.body || {};
+  const enabled = body.enabled === undefined ? row.enabled : (body.enabled ? 1 : 0);
+  const paid = body.subscription_required === undefined ? row.subscription_required
+    : (body.subscription_required ? 1 : 0);
+  db.prepare('UPDATE feature_flags SET enabled = ?, subscription_required = ?, updated_at = ? WHERE key = ?')
+    .run(enabled, paid, auth.iso(), row.key);
+  audit(admin.id, admin.email, 'feature.update', row.key, { enabled, paid }, clientIp(req));
+  return ok(res, { key: row.key, enabled: !!enabled, subscription_required: !!paid });
+});
+
+router.get('/admin/announcements', (req, res) => {
+  requireAdmin(req);
+  return ok(res, { announcements: db.prepare('SELECT * FROM announcements ORDER BY created_at DESC').all() });
+});
+
+router.post('/admin/announcements', (req, res) => {
+  const admin = requireAdmin(req);
+  const body = req.body || {};
+  const message = String(body.message_en || '').trim().slice(0, 400);
+  if (!message) throw new ApiError(400, 'invalid_message', 'Write the message.');
+  const id = auth.newId('ann');
+  db.prepare(`INSERT INTO announcements(id, message_en, message_fa, severity, audience)
+    VALUES (?,?,?,?,?)`).run(id, message, String(body.message_fa || '').slice(0, 400),
+    ['info', 'notice', 'warning', 'maintenance', 'update'].includes(body.severity) ? body.severity : 'info',
+    ['all', 'adult', 'kids'].includes(body.audience) ? body.audience : 'all');
+  audit(admin.id, admin.email, 'announcement.create', id, {}, clientIp(req));
+  return ok(res, { id }, 201);
+});
+
+router.patch('/admin/announcements/:id', (req, res) => {
+  const admin = requireAdmin(req);
+  const row = db.prepare('SELECT * FROM announcements WHERE id = ?').get(req.params.id);
+  if (!row) throw new ApiError(404, 'announcement_not_found', 'No such announcement.');
+  const active = (req.body || {}).active === undefined ? row.active : ((req.body || {}).active ? 1 : 0);
+  db.prepare('UPDATE announcements SET active = ?, updated_at = ? WHERE id = ?').run(active, auth.iso(), row.id);
+  audit(admin.id, admin.email, 'announcement.update', row.id, { active }, clientIp(req));
+  return ok(res, { id: row.id, active: !!active });
+});
+
+router.get('/admin/releases', (req, res) => {
+  requireAdmin(req);
+  return ok(res, { releases: db.prepare('SELECT * FROM releases ORDER BY version_code DESC').all() });
+});
+
+router.post('/admin/releases', (req, res) => {
+  const admin = requireAdmin(req);
+  const body = req.body || {};
+  if (!String(body.version_name || '').trim()) throw new ApiError(400, 'invalid_version', 'Send a version name.');
+  const id = auth.newId('rel');
+  db.prepare(`INSERT INTO releases(id, platform, channel, version_name, version_code,
+    minimum_version, update_policy, notes_en, notes_fa, status, download_url, file_size, sha256, released_at)
+    VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)`).run(
+    id, body.platform === 'web' ? 'web' : 'android',
+    ['development', 'beta', 'stable'].includes(body.channel) ? body.channel : 'stable',
+    String(body.version_name).slice(0, 40), Number(body.version_code) || 1,
+    String(body.minimum_version || '1.0.0').slice(0, 40),
+    ['optional', 'recommended', 'required'].includes(body.update_policy) ? body.update_policy : 'optional',
+    String(body.notes_en || '').slice(0, 2000), String(body.notes_fa || '').slice(0, 2000),
+    body.publish ? 'published' : 'draft', String(body.download_url || '').slice(0, 500),
+    body.file_size ? Number(body.file_size) : null, String(body.sha256 || '').slice(0, 128),
+    body.publish ? auth.iso() : null);
+  audit(admin.id, admin.email, 'release.create', id, { version: body.version_name }, clientIp(req));
+  return ok(res, { id }, 201);
+});
+
+router.get('/admin/content/packages', (req, res) => {
+  requireAdmin(req);
+  return ok(res, { packages: db.prepare('SELECT * FROM content_packages ORDER BY version DESC').all() });
+});
+
+router.post('/admin/content/packages', (req, res) => {
+  const admin = requireAdmin(req);
+  const body = req.body || {};
+  const category = String(body.category || 'core').slice(0, 40);
+  const version = db.prepare('SELECT COALESCE(MAX(version), 0) + 1 AS v FROM content_packages WHERE category = ?')
+    .get(category).v;
+  const files = JSON.parse(setting('content_files', '[]'));
+  const id = auth.newId('pkg');
+  db.prepare(`INSERT INTO content_packages(id, version, category, audience, size, manifest, sha256, status, storage_path, published_at)
+    VALUES (?,?,?,?,?,?,?, 'published', '', ?)`).run(
+    id, version, category, ['all', 'adult', 'kids'].includes(body.audience) ? body.audience : 'all',
+    Number(setting('content_size', 0)), JSON.stringify({ files }), String(setting('content_sha', '')), auth.iso());
+  audit(admin.id, admin.email, 'content.publish', id, { category, version }, clientIp(req));
+  return ok(res, { id, version }, 201);
+});
+
+router.get('/admin/audit-logs', (req, res) => {
+  requireAdmin(req);
+  const limit = Math.min(500, Math.max(1, Number(req.query.limit) || 100));
+  const logs = db.prepare('SELECT * FROM audit_logs ORDER BY id DESC LIMIT ?').all(limit)
+    .map((row) => ({ ...row, meta: JSON.parse(row.meta || '{}') }));
+  return ok(res, { logs });
+});
+
+router.get('/admin/admins', (req, res) => {
+  requireAdmin(req);
+  return ok(res, { admins: db.prepare('SELECT id, email, name, role, status, created_at FROM admins').all() });
+});
+
+/* ----------------------------------------------- intelligence (copilot tab) */
+const intelligence = (req, res, next) => { requireAdmin(req); next(); };
+router.get('/intelligence/admin/health', intelligence, (req, res) => ok(res, {
+  provider: 'none', model: 'deterministic', configured: false,
+  knowledge: { accounts: db.prepare('SELECT COUNT(*) AS n FROM users').get().n },
+}));
+router.get('/intelligence/admin/alerts', intelligence, (req, res) => ok(res, { alerts: [] }));
+router.get('/intelligence/admin/actions', intelligence, (req, res) => ok(res, { actions: [] }));
+router.get('/intelligence/admin/tools', intelligence, (req, res) => ok(res, { tools: [] }));
+router.get('/intelligence/admin/reports', intelligence, (req, res) => ok(res, {
+  facts: {
+    dashboard: { data: { users: { total: db.prepare('SELECT COUNT(*) AS n FROM users').get().n } } },
+    expiring: { data: [], count: 0 },
+  },
+  alerts: [], usage: { tokens_today: 0 }, generated_at: auth.iso(),
+}));
+router.get('/intelligence/usage', intelligence, (req, res) => ok(res, {
+  totals: { requests: 0, input_tokens: 0, output_tokens: 0, tool_calls: 0 },
+  budget_tokens_per_day: 0, cost_note: 'The AI copilot is not part of the Node migration.',
+}));
+router.post('/intelligence/admin/chat', intelligence, (req, res) => ok(res, {
+  answer: 'The AI copilot is outside this Node migration. The data tools in this panel work.',
+  ai: false, mode: 'facts-only', citations: [], facts: {},
+}));
+
+router.use((err, req, res, next) => {
+  if (res.headersSent) return next(err);
+  if (err instanceof ApiError) {
+    return res.status(err.status).json({ ok: false, error: { code: err.code, message: err.message } });
+  }
+  console.error('[api]', err);
+  return res.status(500).json({ ok: false, error: { code: 'server_error', message: 'The server could not complete that request.' } });
+});
+
+module.exports = { router, ApiError };

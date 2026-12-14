@@ -1,7 +1,7 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="app_name">Fluentify</string>
-    <!-- The illustration's own paper, so the icon's background layer has no
-         seam against the portrait standing on it. -->
-    <color name="ic_launcher_background">#FDFAF1</color>
+    <string name="title_activity_main">Fluentify</string>
+    <string name="package_name">app.fluentify.mobile</string>
+    <string name="custom_url_scheme">app.fluentify.mobile</string>
 </resources>
