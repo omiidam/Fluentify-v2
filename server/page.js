@@ -259,7 +259,7 @@ function renderPageUncached(platform = 'web', apiBase = '') {
     .replace('/*__STT_CONFIG__*/', `window.STT_CONFIG = ${JSON.stringify(stt())};`)
     .replace('/*__CLOUD_CONFIG__*/', () => `window.CLOUD_CONFIG = ${JSON.stringify(cloud)};\n${extras}`)
     .replace('/*__CLOUD_JS__*/', () => cloudJs())
-    .replace('/*__ADULTS_UI__*/', () => adultsJs())
+    .replace('/*__ADULTS_UI__*/', () => adultsJs().split('</' + 'script').join('<\\/script'))
     .replace('/*__BOOT__*/', () => bootJs())
     .replace('/*__HOME_CSS__*/', () => homeCss())
     .replace('/*__BOOT_CSS__*/', () => bootCss())

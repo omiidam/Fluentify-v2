@@ -28,6 +28,17 @@ export function createAuth(ports: AuthPorts): AuthApi {
   const ITER = 150000;
 
   let account: any = null, session: any = null, tab: any = 'signin';
+  /* The loading screen lifts before the gate opens: a show() that comes
+     while boot still runs is held, never shown over it. */
+  let pendingShow: any = null;
+  let bootDone = false;
+  const bootReady = () => bootDone || document.body.dataset.boot === 'done';
+  const whenBootDone = (run: any) => {
+    if (bootReady()) { run(); return; }
+    const fire = () => { bootDone = true; document.removeEventListener('fluentify:boot-done', fire); run(); };
+    document.addEventListener('fluentify:boot-done', fire);
+    setTimeout(fire, 9000);
+  };
   let lastTouch = 0;
 
   const $ = (id: any): any => document.getElementById(id);
@@ -392,6 +403,16 @@ export function createAuth(ports: AuthPorts): AuthApi {
   }
 
   function show(nextTab: any, expired: any) {
+    if (!bootReady()) {
+      pendingShow = [nextTab, expired];
+      whenBootDone(() => {
+        if (!pendingShow) return;
+        const held = pendingShow;
+        pendingShow = null;
+        show(held[0], held[1]);
+      });
+      return;
+    }
     account = read(ACCOUNT, null) || account;
     $('auth').hidden = false;
     /* The plan card sits above everything and would cover the form: it steps
@@ -412,6 +433,7 @@ export function createAuth(ports: AuthPorts): AuthApi {
   }
 
   function hide() {
+    pendingShow = null;
     $('auth').hidden = true;
     /* Signed in and inside: the plan withheld at the door can be offered now. */
     ports.home()?.behindGate?.(false);

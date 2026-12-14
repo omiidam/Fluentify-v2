@@ -109,6 +109,14 @@ export function createExperience(ports: ExperiencePorts): ExperienceApi {
   function askAge() {
     const box = $('agegate');
     if (!box) return false;
+    /* Same hold as the sign-in gate: never over the loading screen. */
+    if (document.body.dataset.boot !== 'done') {
+      const run = () => { if (!box.hidden) return; askAge(); };
+      const fire = () => { document.removeEventListener('fluentify:boot-done', fire); run(); };
+      document.addEventListener('fluentify:boot-done', fire);
+      setTimeout(fire, 9000);
+      return true;
+    }
     box.hidden = false;
     ageError(null);
     const input = $('ageinput');
