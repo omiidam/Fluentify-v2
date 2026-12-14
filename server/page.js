@@ -43,16 +43,61 @@ const bootCss = () => readAsset('web/boot/boot.css', '/* web/boot/boot.css is mi
 const bootMarkup = () => readAsset('web/boot/boot.html',
   '<div class="boot" id="boot" role="status" aria-live="polite" aria-label="Loading Fluentify"></div>');
 
+/* The server address the packaged app uses.
+
+   The address built into the APK is only a first guess. The same APK is used
+   on the phone that runs the server (Termux) and on a phone that reaches it
+   over Wi-Fi, so the address is kept in localStorage and can be changed in the
+   app without a new build. When the built-in address does not answer, the page
+   also tries the phone's own localhost: the server on the same device. */
+function serverScript(apiBase, platform) {
+  return `(function () {
+  var KEY = 'fluentify.server';
+  var baked = ${JSON.stringify(apiBase)};
+  var android = ${JSON.stringify(platform === 'android')};
+  var list = [];
+  function add(url) {
+    url = String(url || '').trim().replace(/\\/+$/, '');
+    if (!url || list.indexOf(url) >= 0) return;
+    list.push(url);
+  }
+  var saved = '';
+  try { saved = localStorage.getItem(KEY) || ''; } catch (e) { saved = ''; }
+  add(saved);
+  add(baked);
+  if (android) { add('http://localhost:8765'); add('http://127.0.0.1:8765'); }
+  var server = window.FLUENTIFY_SERVER = {
+    key: KEY, baked: baked, saved: saved, base: list[0] || '',
+    candidates: list, changed: false,
+    set: function (url) {
+      url = String(url || '').trim().replace(/\\/+$/, '');
+      if (!/^https?:\\/\\//.test(url)) return false;
+      try { localStorage.setItem(KEY, url); } catch (e) { return false; }
+      return true;
+    },
+    use: function (url) {
+      url = String(url || '').trim().replace(/\\/+$/, '');
+      if (!url || url === server.base) return;
+      server.base = url; server.changed = true;
+      if (window.CLOUD_CONFIG) window.CLOUD_CONFIG.apiBase = url;
+      if (window.Cloud && Cloud.useServer) Cloud.useServer(url);
+      document.dispatchEvent(new CustomEvent('fluentify:server', {detail: {base: url}}));
+    }
+  };
+  if (window.CLOUD_CONFIG) window.CLOUD_CONFIG.apiBase = server.base;
+})();`;
+}
+
 /* Sent to the server for every content call when the page is not served by it.
-   Assets (fonts, pictures, the spell files) stay local: only /api/ leaves. */
-function apiRedirect(apiBase) {
-  if (!apiBase) return '';
+   Assets (fonts, pictures, the spell files) stay local: only /api/ leaves.
+   The address is read on every call, because the app may find a better one. */
+function apiRedirect() {
   return [
     '(function () {',
-    `  var base = ${JSON.stringify(apiBase)};`,
     '  var original = window.fetch.bind(window);',
     '  window.fetch = function (input, init) {',
-    "    if (typeof input === 'string' && input.charAt(0) === '/' &&",
+    "    var base = (window.CLOUD_CONFIG && window.CLOUD_CONFIG.apiBase) || '';",
+    "    if (base && typeof input === 'string' && input.charAt(0) === '/' &&",
     "        input.indexOf('/api/v1') !== 0) { input = base + input; }",
     '    return original(input, init);',
     '  };',
@@ -60,11 +105,42 @@ function apiRedirect(apiBase) {
   ].join('\n');
 }
 
+/* Try each candidate address once, quietly. The first one that answers the
+   health check becomes the server for this run, and the app loads from it. */
+const SERVER_PROBE = `
+(function () {
+  var server = window.FLUENTIFY_SERVER;
+  if (!server || !window.CLOUD_CONFIG || window.CLOUD_CONFIG.platform !== 'android') return;
+  if (server.candidates.length < 2) return;
+  var next = 0;
+  function attempt() {
+    if (next >= server.candidates.length) return;
+    var url = server.candidates[next];
+    next += 1;
+    var done = false;
+    var timer = setTimeout(function () { if (!done) { done = true; attempt(); } }, 4000);
+    fetch(url + '/health/live', {cache: 'no-store', credentials: 'omit'})
+      .then(function (res) {
+        clearTimeout(timer);
+        if (done) return;
+        done = true;
+        if (!res.ok) return attempt();
+        server.use(url);
+      })
+      .catch(function () {
+        clearTimeout(timer);
+        if (!done) { done = true; attempt(); }
+      });
+  }
+  attempt();
+})();`;
+
+
 /* The offline banner. It is quiet while the server answers, and it says in
    English and Persian that this page is the local copy when it does not. */
 const NET_ALERT = `
 (function () {
-  var base = (window.CLOUD_CONFIG && window.CLOUD_CONFIG.apiBase) || '';
+  function base() { return (window.CLOUD_CONFIG && window.CLOUD_CONFIG.apiBase) || ''; }
   var el = null, down = false;
   function paint() {
     if (!down) { if (el) { el.remove(); el = null; } return; }
@@ -77,8 +153,27 @@ const NET_ALERT = `
       'z-index:100000;max-width:calc(100% - 24px);padding:9px 14px;border-radius:12px;' +
       'background:#7c2f2b;color:#fffdf5;font:13px/1.45 system-ui,sans-serif;' +
       'box-shadow:0 10px 30px -12px rgba(0,0,0,.6);text-align:center';
-    el.textContent = 'No connection to the server. You are using the offline copy. ' +
+    var label = document.createElement('span');
+    label.textContent = 'No connection to the server (' + (base() || 'built-in address') +
+      '). You are using the offline copy. ' +
       '\\u0627\\u062a\\u0635\\u0627\\u0644 \\u0628\\u0647 \\u0633\\u0631\\u0648\\u0631 \\u0628\\u0631\\u0642\\u0631\\u0627\\u0631 \\u0646\\u06cc\\u0633\\u062a.';
+    var button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = 'Server';
+    button.style.cssText = 'margin-left:10px;padding:3px 11px;border-radius:8px;' +
+      'border:1px solid rgba(255,255,255,.65);background:transparent;color:inherit;' +
+      'font:inherit;cursor:pointer';
+    button.addEventListener('click', function () {
+      var answer = window.prompt('Server address, for example http://localhost:8765', base());
+      if (!answer) return;
+      if (!window.FLUENTIFY_SERVER || !window.FLUENTIFY_SERVER.set(answer)) {
+        window.alert('Give a full address that starts with http:// or https://.');
+        return;
+      }
+      location.reload();
+    });
+    el.appendChild(label);
+    el.appendChild(button);
     document.body.appendChild(el);
   }
   var failures = 0;
@@ -90,7 +185,7 @@ const NET_ALERT = `
     if (failures >= 2) set(true);
   }
   function check() {
-    var url = base + '/health/live';
+    var url = base() + '/health/live';
     var timer = setTimeout(function () { result(false); }, 8000);
     fetch(url, {cache: 'no-store', credentials: 'omit'})
       .then(function (res) { clearTimeout(timer); result(res.ok); })
@@ -118,10 +213,11 @@ function renderPage(platform = 'web', apiBase = '') {
     environment: process.env.NODE_ENV === 'production' ? 'production' : 'development',
     graceDays: 14,
   };
-  const extras = `\n${apiRedirect(cloud.apiBase)}\n${NET_ALERT}\n`;
+  const extras = [serverScript(cloud.apiBase, cloud.platform), apiRedirect(),
+    NET_ALERT, SERVER_PROBE].join('\n');
   return template
     .replace('/*__STT_CONFIG__*/', `window.STT_CONFIG = ${JSON.stringify(stt())};`)
-    .replace('/*__CLOUD_CONFIG__*/', `window.CLOUD_CONFIG = ${JSON.stringify(cloud)};${extras}`)
+    .replace('/*__CLOUD_CONFIG__*/', () => `window.CLOUD_CONFIG = ${JSON.stringify(cloud)};\n${extras}`)
     .replace('/*__CLOUD_JS__*/', () => cloudJs())
     .replace('/*__ADULTS_UI__*/', () => adultsJs())
     .replace('/*__BOOT__*/', () => bootJs())

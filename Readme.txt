@@ -110,6 +110,34 @@ Click "Save gateway", then "Send test request" to try it.
 If the gateway is disabled, slow or failing, the chat uses the local tutor.
 Learners still get an answer and never see an error.
 
+The app cannot find the server
+------------------------------
+The app does not need the server to open. It needs it for sign-in, sync and
+chat.
+
+1. Start the server on the phone:
+     cd Fluentify-v2
+     npm start
+   It listens on port 8765 for the whole phone.
+
+2. Test it in the phone browser: http://localhost:8765
+   If this works, the server is fine.
+
+3. Open the app. A red bar shows when the server is not found.
+   Tap Server in the bar and type the address:
+     http://localhost:8765      the server on this same phone
+     http://<phone-ip>:8765     another phone or a computer on your Wi-Fi
+   Then the app loads the page again.
+
+The app tries each address by itself: the saved one, the one built into the
+APK, then http://localhost:8765 and http://127.0.0.1:8765 on Android.
+
+An old APK has only the built address. Install the newest APK from the
+Actions tab first: the Server button is new.
+
+To find the phone address, run this in Termux:
+     ip addr show wlan0 | grep 'inet '
+
 Data
 ----
 The database file is data/fluentify.db. Delete it to start again; the server

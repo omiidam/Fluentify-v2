@@ -26,11 +26,12 @@ jobs:
 
       - name: Point the app at the server
         # Set the repository variable ANDROID_SERVER_URL to your domain, for
-        # example https://fluentify.example.com. Without it the app uses the
-        # Android emulator address of the local server.
+        # example https://fluentify.example.com. Without it the app uses
+        # http://localhost:8765, which is the server on the phone itself.
+        # The app can change this address at run time (tap Server).
         env:
           SERVER_URL: ${{ vars.ANDROID_SERVER_URL }}
-        run: node scripts/set-server.js "${SERVER_URL:-http://10.0.2.2:8765}"
+        run: node scripts/set-server.js "${SERVER_URL:-http://localhost:8765}"
 
       - name: Build the local app and sync Capacitor
         # build-www.js renders the page into www/ with every font and picture,

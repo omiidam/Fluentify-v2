@@ -100,7 +100,40 @@ Set:
 shows the answer and the time. If the gateway is off, slow or failing, the chat
 falls back to the local tutor, so learners never see an error.
 
+## The app cannot find the server
+
+The app opens without a server. Sign-in, sync and chat need one.
+
+1. Start it on the phone: `npm start`. It listens on `0.0.0.0:8765`.
+2. Check `http://localhost:8765` in the phone browser.
+3. Open the app. When the server is not found, a red bar shows the address
+   it tried. Tap **Server** and type the right one:
+   - `http://localhost:8765` for the server on the same phone (Termux)
+   - `http://<phone-ip>:8765` for another device on the same Wi-Fi
+   The app saves the address and reloads.
+
+On Android the app tries, in order: the saved address, the address built into
+the APK, `http://localhost:8765`, `http://127.0.0.1:8765`. The first one that
+answers `/health/live` is used. `npm run android:server -- <url>`
+only sets the address built into the APK (default `http://localhost:8765`).
+The Server button needs a current APK.
+
 ## Data
 
 SQLite3 file: `data/fluentify.db`. Delete it to reseed the accounts and the
 first configuration.
+
+## Outbound webhooks (Svix)
+
+Key events from the audit trail are sent to [Svix](https://docs.svix.com) as
+messages through the Svix SDK. Svix signs each request to customer endpoints
+with the Standard Webhooks headers, retries failed deliveries and keeps the
+delivery logs. Set `SVIX_API_KEY` to your Svix API key. Leave it empty to turn
+webhooks off.
+
+`server/webhooks.js` creates one Svix client and uses the `fluentify` Svix
+application by default (set `SVIX_APP_ID` to use another stable UID). Add your
+customer endpoints to that application in the Svix dashboard, or generate an
+App Portal link for them there. Each audit action is the `eventType`, for
+example `auth.register`, `auth.login`, `upgrade.requested` and
+`user.status`. The payload holds the actor, target and event details.

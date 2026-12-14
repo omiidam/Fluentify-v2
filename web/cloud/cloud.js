@@ -16,7 +16,9 @@ const Cloud = (() => {
     enabled: false, apiBase: '', version: '1.0.0', platform: 'web',
     environment: 'development', graceDays: 14,
   }, window.CLOUD_CONFIG || {});
-  const BASE = (CFG.apiBase || '') + '/api/v1';
+  /* Read for every call, not frozen at load: the packaged app may find a
+     different server address a moment after the page opens. */
+  const base = () => (CFG.apiBase || '') + '/api/v1';
   const CACHE = 'fluentify.cloud.bootstrap.v1';
   const META = 'fluentify.cloud.meta.v1';
   const DISMISSED = 'fluentify.cloud.dismissed.v1';
@@ -87,7 +89,7 @@ const Cloud = (() => {
     const timer = controller ? setTimeout(() => controller.abort(), opts.timeout || 12000) : null;
     let res;
     try {
-      res = await fetch(BASE + path, {
+      res = await fetch(base() + path, {
         method: opts.method || 'GET',
         credentials: 'include',
         headers,
@@ -558,7 +560,7 @@ const Cloud = (() => {
       const remote = latest[name];
       const local = await idbGet(name).catch(() => null);
       if (local && local.sha256 === remote.sha256) continue;
-      const res = await fetch(BASE + '/content/packages/' + encodeURIComponent(remote.packageId) +
+      const res = await fetch(base() + '/content/packages/' + encodeURIComponent(remote.packageId) +
         '/files/' + encodeURIComponent(name), {credentials: 'include'});
       if (!res.ok) throw new CloudError('download_failed', 'Content download failed: ' + name, res.status);
       const text = await res.text();
@@ -588,6 +590,17 @@ const Cloud = (() => {
       if (!row || !row.text) return null;
       return JSON.parse(row.text);
     } catch (e) { return null; }
+  }
+
+  /* Point this run at another server, then load again from it. The address
+     itself is saved by the page before this is called. */
+  async function useServer(url) {
+    CFG.apiBase = String(url || '').replace(/\/+$/, '');
+    access = null; profile = null; boot = null;
+    try { localStorage.removeItem(CACHE); } catch (e) { /* private */ }
+    await bootstrap();
+    if (profile) scheduleSync();
+    return state;
   }
 
   /* ---------------------------------------------------------------- boot */
@@ -640,6 +653,7 @@ const Cloud = (() => {
     bootstrap, cached: cachedBootstrap, validOffline, feature, applyFeatures,
     update, renderChrome, dueAnnouncements, dismiss, isOnline,
     API: {login, register, refresh, logout, me, request},
+    useServer,
     start,
   };
 })();

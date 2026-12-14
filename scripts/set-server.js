@@ -2,9 +2,13 @@
 'use strict';
 
 /* Point the packaged Android app at a server.
-   Local emulator:  npm run android:server
-   A phone on the LAN: npm run android:server -- http://192.168.1.20:8765
+   Server on the same phone (Termux): npm run android:server
+   Emulator:        npm run android:server -- http://10.0.2.2:8765
+   Phone on your Wi-Fi: npm run android:server -- http://192.168.1.20:8765
    Your domain:     npm run android:server -- https://fluentify.example.com
+
+   The app can also change this address itself: tap Server in the red bar
+   that shows when the server is not found. */
 
    The app itself is packaged in the APK, so this only changes where the
    /api/* calls go. The page still opens when that server is off. */
@@ -17,7 +21,7 @@ const root = path.join(__dirname, '..');
 const configFile = path.join(root, 'capacitor.config.json');
 const config = JSON.parse(fs.readFileSync(configFile, 'utf8'));
 
-let target = process.argv[2] || 'http://10.0.2.2:8765';
+let target = process.argv[2] || 'http://localhost:8765';
 if (!/^https?:\/\//.test(target)) {
   console.error('Give a full URL, for example http://192.168.1.20:8765');
   process.exit(1);

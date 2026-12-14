@@ -21,7 +21,7 @@ const readTarget = () => {
   try {
     return fs.readFileSync(targetFile, 'utf8').trim();
   } catch (e) {
-    return 'http://10.0.2.2:8765';
+    return 'http://localhost:8765';
   }
 };
 
