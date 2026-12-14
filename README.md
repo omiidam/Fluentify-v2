@@ -32,6 +32,7 @@ The default learner, the default admin and the hardcoded sign-in key are in
 | `server/api.js` | Accounts, sessions, bootstrap, sync, admin API |
 | `server/content.js` | The content routes the page reads (`/api/vocabulary` and the rest) |
 | `server/tutor.js` | The chat panel's small JavaScript tutor |
+| `server/ai.js` | The one AI gateway: URL, model, key and fallback |
 | `server/views/page.html` | The learner page template (same design and markup) |
 | `server/views/admin.html` | The admin control panel |
 | `web/`, `brand/`, `fonts/`, `kids/`, `nlp/`, `spell/`, `*.json` | Frontend and content, unchanged |
@@ -82,6 +83,22 @@ Everything the page shows comes from this server or from the APK:
 - spell data: `nlp/`, `spell/` (served at `/nlp/`, `/spell/`)
 
 The page has no external stylesheet or font link.
+
+## AI gateway
+
+Open `/admin` → **AI**. One gateway serves every learner and the admin copilot.
+Set:
+
+- enable or disable the gateway
+- the API URL: `https://api.openai.com/v1`, or any OpenAI-compatible
+  `…/chat/completions` URL
+- the model name, for example `gpt-4o-mini`
+- the API key. It stays on the server; the browser and the APK never get it.
+- temperature, max tokens, timeout, the system prompt and extra headers (JSON)
+
+**Save gateway** stores it in SQLite. **Send test request** calls it once and
+shows the answer and the time. If the gateway is off, slow or failing, the chat
+falls back to the local tutor, so learners never see an error.
 
 ## Data
 

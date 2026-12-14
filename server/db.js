@@ -154,6 +154,19 @@ CREATE TABLE IF NOT EXISTS sync_records (
   PRIMARY KEY (user_id, collection, record_id)
 );
 CREATE INDEX IF NOT EXISTS idx_sync_rev ON sync_records(user_id, revision);
+CREATE TABLE IF NOT EXISTS ai_settings (
+  id INTEGER PRIMARY KEY CHECK (id = 1),
+  enabled INTEGER NOT NULL DEFAULT 0,
+  base_url TEXT NOT NULL DEFAULT '',
+  model TEXT NOT NULL DEFAULT '',
+  api_key TEXT NOT NULL DEFAULT '',
+  temperature REAL NOT NULL DEFAULT 0.7,
+  max_tokens INTEGER NOT NULL DEFAULT 512,
+  timeout_ms INTEGER NOT NULL DEFAULT 30000,
+  system_prompt TEXT NOT NULL DEFAULT '',
+  extra_headers TEXT NOT NULL DEFAULT '{}',
+  updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+);
 CREATE TABLE IF NOT EXISTS auth_attempts (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   identifier TEXT NOT NULL,
@@ -200,6 +213,7 @@ function migrate() {
 }
 
 function seed() {
+  db.prepare('INSERT OR IGNORE INTO ai_settings(id) VALUES (1)').run();
   if (!db.prepare("SELECT value FROM settings WHERE key='active_config_version'").get()) {
     db.prepare(`INSERT INTO config_versions(id, version, document, status, published_at)
       VALUES (?, 1, ?, 'published', ?)`).run('cfg-1', JSON.stringify(DEFAULT_CONFIG), auth.iso());

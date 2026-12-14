@@ -8,6 +8,7 @@ const fs = require('fs');
 const path = require('path');
 const config = require('./config');
 const tutor = require('./tutor');
+const ai = require('./ai');
 
 const cache = new Map();
 function doc(name) {
@@ -128,11 +129,32 @@ const ROUTES = [
   ['/api/emojis', () => ({ emojis: [] })],
 ];
 
-function handle(req, res) {
+async function handle(req, res) {
   const pathname = req.path;
   if (pathname.startsWith('/api/chat')) {
     const message = String(req.query.message || '');
-    return res.json({ reply: tutor.reply(message), chat: { allowance: 25, used: 0, left: 25 } });
+    if (!message.trim()) {
+      return res.json({ reply: '', chat: { allowance: 25, used: 0, left: 25 } });
+    }
+    /* One gateway for every learner. The key is on this server only. A slow
+       or broken gateway falls back to the local tutor, never to an error. */
+    let reply = '';
+    let source = 'local';
+    if (ai.configured()) {
+      try {
+        const answer = await ai.chat(message);
+        reply = answer.reply;
+        source = 'gateway';
+      } catch (err) {
+        console.error('[ai]', err.message);
+      }
+    }
+    if (!reply) reply = tutor.reply(message);
+    return res.json({
+      reply,
+      chat: { allowance: 25, used: 0, left: 25 },
+      ai: { source },
+    });
   }
   for (const [prefix, build] of ROUTES) {
     if (pathname === prefix || pathname.startsWith(prefix + '?')) {

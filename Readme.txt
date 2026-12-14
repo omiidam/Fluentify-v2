@@ -92,6 +92,24 @@ Build the release APK locally:
   cd android && ./gradlew assembleRelease
   APK: android/app/build/outputs/apk/release/app-release.apk
 
+AI gateway (admin)
+------------------
+Open http://localhost:8765/admin and click AI.
+
+You set one gateway for every learner and for the admin copilot:
+- Gateway: Enabled or Disabled
+- API URL: https://api.openai.com/v1, or any full .../chat/completions URL
+- Model name: for example gpt-4o-mini
+- API key: it stays on the server. The browser and the APK never get it.
+- Temperature, max tokens, timeout
+- System prompt and extra headers (JSON, for gateways that need api-key or
+  other headers)
+
+Click "Save gateway", then "Send test request" to try it.
+
+If the gateway is disabled, slow or failing, the chat uses the local tutor.
+Learners still get an answer and never see an error.
+
 Data
 ----
 The database file is data/fluentify.db. Delete it to start again; the server

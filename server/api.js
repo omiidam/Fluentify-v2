@@ -9,6 +9,7 @@ const crypto = require('crypto');
 const { db, audit, activeConfig, setting, setSetting } = require('./db');
 const auth = require('./auth');
 const config = require('./config');
+const ai = require('./ai');
 
 const router = express.Router();
 router.use(express.json({ limit: '8mb' }));
@@ -735,12 +736,107 @@ router.get('/admin/admins', (req, res) => {
   return ok(res, { admins: db.prepare('SELECT id, email, name, role, status, created_at FROM admins').all() });
 });
 
+/* ------------------------------------------------------------ AI gateway */
+
+/* Async handlers must pass their errors to Express, or a failed gateway call
+   becomes an unhandled rejection instead of a 4xx/5xx answer. */
+const wrap = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
+
+function aiPublic(cfg) {
+  const key = String(cfg.api_key || '');
+  return {
+    enabled: !!cfg.enabled,
+    base_url: cfg.base_url,
+    model: cfg.model,
+    endpoint: ai.endpoint(cfg.base_url),
+    configured: ai.configured(cfg),
+    api_key_set: !!key,
+    api_key_hint: key ? `••••${key.slice(-4)}` : '',
+    temperature: Number(cfg.temperature),
+    max_tokens: Number(cfg.max_tokens),
+    timeout_ms: Number(cfg.timeout_ms),
+    system_prompt: cfg.system_prompt || ai.DEFAULT_SYSTEM,
+    extra_headers: cfg.extra_headers || '{}',
+    updated_at: cfg.updated_at || null,
+  };
+}
+
+router.get('/admin/ai', (req, res) => {
+  requireAdmin(req);
+  return ok(res, { ai: aiPublic(ai.settings()) });
+});
+
+router.put('/admin/ai', (req, res) => {
+  const admin = requireAdmin(req);
+  const body = req.body || {};
+  const current = ai.settings();
+
+  const baseUrl = String(body.base_url === undefined ? current.base_url : body.base_url).trim();
+  if (baseUrl && !/^https?:\/\//i.test(baseUrl)) {
+    throw new ApiError(400, 'invalid_url', 'The AI URL must start with http:// or https://.');
+  }
+  const model = String(body.model === undefined ? current.model : body.model).trim().slice(0, 120);
+  const temperature = Number(body.temperature === undefined ? current.temperature : body.temperature);
+  if (!Number.isFinite(temperature) || temperature < 0 || temperature > 2) {
+    throw new ApiError(400, 'invalid_temperature', 'Temperature must be between 0 and 2.');
+  }
+  const maxTokens = Math.round(Number(body.max_tokens === undefined ? current.max_tokens : body.max_tokens));
+  if (!Number.isFinite(maxTokens) || maxTokens < 1 || maxTokens > 32000) {
+    throw new ApiError(400, 'invalid_max_tokens', 'Max tokens must be between 1 and 32000.');
+  }
+  const timeout = Math.round(Number(body.timeout_ms === undefined ? current.timeout_ms : body.timeout_ms));
+  if (!Number.isFinite(timeout) || timeout < 1000 || timeout > 120000) {
+    throw new ApiError(400, 'invalid_timeout', 'Timeout must be between 1000 and 120000 ms.');
+  }
+  const extraHeaders = String(body.extra_headers === undefined ? current.extra_headers : body.extra_headers || '{}').trim();
+  try {
+    const parsed = JSON.parse(extraHeaders || '{}');
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error('object');
+  } catch (e) {
+    throw new ApiError(400, 'invalid_headers', 'Extra headers must be a JSON object, for example {\"api-key\":\"...\"}.');
+  }
+  let apiKey = current.api_key;
+  if (body.clear_api_key) apiKey = '';
+  else if (typeof body.api_key === 'string' && body.api_key.trim()) apiKey = body.api_key.trim();
+  const enabled = body.enabled === undefined ? Number(current.enabled) : (body.enabled ? 1 : 0);
+
+  db.prepare(`UPDATE ai_settings SET enabled=?, base_url=?, model=?, api_key=?,
+    temperature=?, max_tokens=?, timeout_ms=?, system_prompt=?, extra_headers=?, updated_at=?
+    WHERE id=1`).run(enabled, baseUrl, model, apiKey, temperature, maxTokens, timeout,
+    String(body.system_prompt === undefined ? current.system_prompt : body.system_prompt).slice(0, 8000),
+    extraHeaders, auth.iso());
+  audit(admin.id, admin.email, 'ai.update', '1',
+    { enabled: !!enabled, model, endpoint: ai.endpoint(baseUrl) }, clientIp(req));
+  return ok(res, { ai: aiPublic(ai.settings()) });
+});
+
+router.post('/admin/ai/test', wrap(async (req, res) => {
+  const admin = requireAdmin(req);
+  const cfg = ai.settings();
+  if (!ai.configured(cfg)) {
+    throw new ApiError(400, 'not_configured', 'Enable the gateway and set the URL and the model first.');
+  }
+  const message = String((req.body || {}).message || 'Say hello to a learner in one short sentence.').slice(0, 500);
+  try {
+    const result = await ai.chat(message);
+    audit(admin.id, admin.email, 'ai.test', '1', { model: result.model, ms: result.ms }, clientIp(req));
+    return ok(res, { reply: result.reply, model: result.model, usage: result.usage, ms: result.ms });
+  } catch (err) {
+    throw new ApiError(502, 'gateway_error', err.message);
+  }
+}));
+
 /* ----------------------------------------------- intelligence (copilot tab) */
 const intelligence = (req, res, next) => { requireAdmin(req); next(); };
-router.get('/intelligence/admin/health', intelligence, (req, res) => ok(res, {
-  provider: 'none', model: 'deterministic', configured: false,
-  knowledge: { accounts: db.prepare('SELECT COUNT(*) AS n FROM users').get().n },
-}));
+router.get('/intelligence/admin/health', intelligence, (req, res) => {
+  const cfg = ai.settings();
+  return ok(res, {
+    provider: ai.configured(cfg) ? 'gateway' : 'none',
+    model: cfg.model || 'deterministic',
+    configured: ai.configured(cfg),
+    knowledge: { accounts: db.prepare('SELECT COUNT(*) AS n FROM users').get().n },
+  });
+});
 router.get('/intelligence/admin/alerts', intelligence, (req, res) => ok(res, { alerts: [] }));
 router.get('/intelligence/admin/actions', intelligence, (req, res) => ok(res, { actions: [] }));
 router.get('/intelligence/admin/tools', intelligence, (req, res) => ok(res, { tools: [] }));
@@ -755,9 +851,27 @@ router.get('/intelligence/usage', intelligence, (req, res) => ok(res, {
   totals: { requests: 0, input_tokens: 0, output_tokens: 0, tool_calls: 0 },
   budget_tokens_per_day: 0, cost_note: 'The AI copilot is not part of the Node migration.',
 }));
-router.post('/intelligence/admin/chat', intelligence, (req, res) => ok(res, {
-  answer: 'The AI copilot is outside this Node migration. The data tools in this panel work.',
-  ai: false, mode: 'facts-only', citations: [], facts: {},
+router.post('/intelligence/admin/chat', intelligence, wrap(async (req, res) => {
+  const question = String((req.body || {}).question || '').slice(0, 2000);
+  const cfg = ai.settings();
+  if (ai.configured(cfg) && question) {
+    try {
+      const result = await ai.complete([
+        { role: 'system', content: 'You are the Fluentify admin copilot. Answer briefly from the data you are given. Do not invent numbers.' },
+        { role: 'user', content: question },
+      ], { cfg, maxTokens: 400 });
+      return ok(res, { answer: result.reply, ai: true, mode: 'gateway', citations: [], facts: {} });
+    } catch (err) {
+      return ok(res, {
+        answer: `The AI gateway could not answer: ${err.message}`,
+        ai: false, mode: 'gateway-error', citations: [], facts: {},
+      });
+    }
+  }
+  return ok(res, {
+    answer: 'Set the AI gateway in the AI tab to use the copilot. The data tools in this panel work without it.',
+    ai: false, mode: 'facts-only', citations: [], facts: {},
+  });
 }));
 
 router.use((err, req, res, next) => {

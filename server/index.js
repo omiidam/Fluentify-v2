@@ -57,8 +57,11 @@ app.get('/health/ready', (req, res) => res.json({ ok: true, status: 'ready' }));
 
 app.use('/api/v1', router);
 
-/* The page's own content routes. */
-app.get(/^\/api\/[a-z_]+$/, content.handle);
+/* The page's own content routes. A chat call may wait for the AI gateway, so
+   the handler is async and its errors must reach Express. */
+app.get(/^\/api\/[a-z_]+$/, (req, res, next) => {
+  Promise.resolve(content.handle(req, res)).catch(next);
+});
 
 app.get('/login', (req, res) => {
   res.type('html').sendFile(path.join(__dirname, 'views', 'login.html'));
