@@ -21,6 +21,12 @@ const Cloud = (() => {
   const META = 'fluentify.cloud.meta.v1';
   const DISMISSED = 'fluentify.cloud.dismissed.v1';
   const ANDROID = /Android/i.test(navigator.userAgent) && !!window.AndroidSecure;
+  /* The packaged APK serves its page from localhost and calls the API on the
+     server's origin, so its HttpOnly cookie is not sent. There, and only
+     there, the refresh token is kept in localStorage instead. */
+  const PACKAGED = CFG.platform === 'android' &&
+    (!!window.Capacitor || /^(localhost|127\.0\.0\.1)$/.test(location.hostname));
+  const REFRESH_STORE = 'fluentify.cloud.refresh.v1';
 
   let access = null;
   let profile = null;
@@ -128,11 +134,16 @@ const Cloud = (() => {
     if (!raw) return;
     if (ANDROID && window.AndroidSecure && window.AndroidSecure.set) {
       try { window.AndroidSecure.set('refresh', raw); } catch (e) { /* not fatal */ }
+    } else if (PACKAGED) {
+      try { localStorage.setItem(REFRESH_STORE, raw); } catch (e) { /* private */ }
     }
   }
   async function refreshToken() {
     if (ANDROID && window.AndroidSecure && window.AndroidSecure.get) {
       try { return window.AndroidSecure.get('refresh') || ''; } catch (e) { return ''; }
+    }
+    if (PACKAGED) {
+      try { return localStorage.getItem(REFRESH_STORE) || ''; } catch (e) { return ''; }
     }
     return '';
   }
@@ -206,6 +217,9 @@ const Cloud = (() => {
     access = null; profile = null;
     if (ANDROID && window.AndroidSecure && window.AndroidSecure.clear) {
       try { window.AndroidSecure.clear('refresh'); } catch (e) { /* ignore */ }
+    }
+    if (PACKAGED) {
+      try { localStorage.removeItem(REFRESH_STORE); } catch (e) { /* ignore */ }
     }
     document.dispatchEvent(new CustomEvent('fluentify:cloud-signed-out'));
   }

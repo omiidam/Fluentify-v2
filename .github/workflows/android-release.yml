@@ -32,8 +32,10 @@ jobs:
           SERVER_URL: ${{ vars.ANDROID_SERVER_URL }}
         run: node scripts/set-server.js "${SERVER_URL:-http://10.0.2.2:8765}"
 
-      - name: Sync the Capacitor Android project
-        run: npx cap sync android
+      - name: Build the local app and sync Capacitor
+        # build-www.js renders the page into www/ with every font and picture,
+        # so the APK opens even when the server is off.
+        run: npm run android:sync
 
       - name: Set up JDK 21
         uses: actions/setup-java@v4

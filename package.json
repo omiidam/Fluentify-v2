@@ -9,7 +9,8 @@
     "dev": "node server/index.js",
     "serve": "node server/index.js",
     "android:add": "cap add android",
-    "android:sync": "cap sync android",
+    "android:build": "node scripts/build-www.js",
+    "android:sync": "node scripts/build-www.js && cap sync android",
     "android:open": "cap open android",
     "android:server": "node scripts/set-server.js"
   },
@@ -20,7 +21,6 @@
     "@capacitor/android": "^7.4.3",
     "@capacitor/core": "^7.4.3",
     "better-sqlite3": "^12.4.1",
-    "cookie-parser": "^1.4.7",
     "express": "^4.21.2"
   },
   "devDependencies": {

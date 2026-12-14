@@ -1,18 +1,21 @@
 #!/usr/bin/env node
 'use strict';
 
-/* Point the Android app at a server.
+/* Point the packaged Android app at a server.
    Local emulator:  npm run android:server
    A phone on the LAN: npm run android:server -- http://192.168.1.20:8765
    Your domain:     npm run android:server -- https://fluentify.example.com
-   Then run: npm run android:sync */
+
+   The app itself is packaged in the APK, so this only changes where the
+   /api/* calls go. The page still opens when that server is off. */
 
 const fs = require('fs');
 const path = require('path');
+const { execFileSync } = require('child_process');
 
 const root = path.join(__dirname, '..');
-const file = path.join(root, 'capacitor.config.json');
-const config = JSON.parse(fs.readFileSync(file, 'utf8'));
+const configFile = path.join(root, 'capacitor.config.json');
+const config = JSON.parse(fs.readFileSync(configFile, 'utf8'));
 
 let target = process.argv[2] || 'http://10.0.2.2:8765';
 if (!/^https?:\/\//.test(target)) {
@@ -21,11 +24,16 @@ if (!/^https?:\/\//.test(target)) {
 }
 target = target.replace(/\/+$/, '');
 
-config.server = config.server || {};
-config.server.url = target;
-config.server.cleartext = target.startsWith('http://');
-config.server.androidScheme = config.server.cleartext ? 'http' : 'https';
+fs.writeFileSync(path.join(root, 'android-server.txt'), `${target}\n`);
 
-fs.writeFileSync(file, `${JSON.stringify(config, null, 2)}\n`);
-console.log(`Android app will load: ${target}`);
+/* No server.url: Capacitor loads the packaged www/ page. androidScheme stays
+   "http" so the page may call a plain HTTP server on the local network. */
+config.server = config.server || {};
+delete config.server.url;
+config.server.cleartext = target.startsWith('http://');
+config.server.androidScheme = target.startsWith('http://') ? 'http' : 'https';
+fs.writeFileSync(configFile, `${JSON.stringify(config, null, 2)}\n`);
+
+execFileSync(process.execPath, [path.join(__dirname, 'build-www.js')], { stdio: 'inherit' });
+console.log(`Android app API server: ${target}`);
 console.log('Now run: npm run android:sync');

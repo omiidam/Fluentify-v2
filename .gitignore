@@ -1,5 +1,8 @@
 node_modules/
 data/
+# Built by scripts/build-www.js for the APK
+www/
+android-server.txt
 *.log
 .env
 .DS_Store

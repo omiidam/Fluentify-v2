@@ -41,12 +41,17 @@ The default learner, the default admin and the hardcoded sign-in key are in
 
 ## Android
 
-The Android app is a Capacitor shell that loads the app page from your server,
-so the web and Android builds are the same page.
+The APK carries the page, the CSS, the fonts and the pictures, so it opens with
+no network. Only `/api/` calls go to the server. If the server is off, the page
+still opens and a red bar says there is no connection.
+
+`scripts/build-www.js` renders the page into `www/` and copies `fonts/`,
+`brand/`, `kids/`, `nlp/` and `spell/`. There is no CDN: fonts are local files,
+and the webapp serves the same files at `/fonts/`.
 
 ```bash
 npm run dev                 # keep this running
-npm run android:server      # http://10.0.2.2:8765 (emulator)
+npm run android:server      # API at http://10.0.2.2:8765 (emulator)
 npm run android:sync
 npm run android:open
 ```
@@ -64,9 +69,19 @@ npm run android:server -- https://your-domain.example
 npm run android:sync
 ```
 
-The GitHub workflow builds the release APK on every push to `main`. Set the
-repository variable `ANDROID_SERVER_URL` to your domain so the APK points at
-the right server.
+`android-server.txt` holds the API address for the APK. The GitHub workflow
+builds the release APK on every push to `main`. Set the repository variable
+`ANDROID_SERVER_URL` to your domain so the APK points at the right server.
+
+## Assets
+
+Everything the page shows comes from this server or from the APK:
+
+- fonts: `fonts/inter-latin.woff2`, `fonts/vazirmatn.woff2` (served at `/fonts/`)
+- pictures: `brand/`, `kids/` (served at `/brand/`, `/kids/`)
+- spell data: `nlp/`, `spell/` (served at `/nlp/`, `/spell/`)
+
+The page has no external stylesheet or font link.
 
 ## Data
 

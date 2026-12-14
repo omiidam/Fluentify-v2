@@ -44,13 +44,20 @@ FLUENTIFY_SIGNIN_KEY environment variable, or in server/config.js.
 
 Android app (Capacitor)
 -----------------------
-The app loads the app page from your server, so the Android build and the web
-build always match.
+The app is packaged inside the APK: the page, the CSS, the fonts and the
+pictures. It opens with no network. Only the /api/ calls go to your server.
+When the server is off, the first page still opens and a red bar says
+"No connection to the server".
+
+No CDN is used. There is no Tailwind, no Google Fonts and no other remote
+stylesheet. The fonts are fonts/inter-latin.woff2 and fonts/vazirmatn.woff2,
+and the webapp also serves them at /fonts/ so the web page never leaves your
+server for a file.
 
 Local test with the Android emulator:
 1. npm run dev                      (keep the server running)
-2. npm run android:server           (URL http://10.0.2.2:8765, the emulator's
-                                     address for your computer)
+2. npm run android:server           (API at http://10.0.2.2:8765, the
+                                     emulator's address for your computer)
 3. npm run android:sync
 4. npm run android:open             (build and run in Android Studio)
 
@@ -65,6 +72,9 @@ Later, with your own domain:
 1. npm run android:server -- https://your-domain.example
 2. npm run android:sync
 3. Build a new release APK.
+
+The app files are built by scripts/build-www.js into www/. The same files are
+served by the webapp, so the web and the APK show one design and one content.
 
 Android release build
 ---------------------

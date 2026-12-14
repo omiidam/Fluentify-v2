@@ -33,6 +33,23 @@ for (const dir of ['fonts', 'nlp', 'spell', 'kids', 'brand']) {
   }));
 }
 
+/* The packaged APK runs its page on http://localhost and calls this server on
+   another origin. These are the only origins allowed to do that. */
+const APP_ORIGINS = new Set(['http://localhost', 'https://localhost',
+  'capacitor://localhost', 'http://127.0.0.1', 'https://127.0.0.1']);
+app.use((req, res, next) => {
+  const origin = String(req.headers.origin || '');
+  if (origin && APP_ORIGINS.has(origin)) {
+    res.set('Access-Control-Allow-Origin', origin);
+    res.set('Vary', 'Origin');
+    res.set('Access-Control-Allow-Credentials', 'true');
+    res.set('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-Fluentify-Platform, X-Fluentify-Version, X-Fluentify-Client');
+    res.set('Access-Control-Allow-Methods', 'GET, POST, PATCH, PUT, DELETE, OPTIONS');
+    if (req.method === 'OPTIONS') return res.sendStatus(204);
+  }
+  return next();
+});
+
 app.get('/robots.txt', (req, res) => res.type('text/plain').send('User-agent: *\nDisallow: /admin\n'));
 
 app.get('/health/live', (req, res) => res.json({ ok: true, status: 'live' }));
