@@ -17497,7 +17497,26 @@ body.kids .seedplus{display:none}
   </form>
 </div>
 
-<script src="spell.js"></script>
+<script>
+/* Load the spell engine lazily: nspell is only needed after the first
+   keystroke in the composer. The small inline dictionary above it was a
+   404 (no root spell.js exists); the real engine is spell/nspell.js.
+   Spell.load() waits for window.NSpell, so nothing breaks if this is slow. */
+(function () {
+  var tries = 0;
+  function inject() {
+    var tag = document.createElement('script');
+    tag.src = 'spell/nspell.js';
+    tag.async = true;
+    document.head.appendChild(tag);
+  }
+  if ('requestIdleCallback' in window) {
+    requestIdleCallback(inject, { timeout: 3000 });
+  } else {
+    setTimeout(inject, 1200);
+  }
+})();
+</script>
 <script>
 /* Fluentify's mascot — the fox, cut from the one brand picture
    (brand/fox-source.png, via tools/build_brand.py). The header, the boot

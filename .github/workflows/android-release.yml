@@ -77,12 +77,13 @@ jobs:
           keyPassword=$KEY_PASS
           EOF
 
-      - name: Build the release APK
+      - name: Build the release APK and App Bundle
         working-directory: android
         run: |
           set -o pipefail
           chmod +x gradlew
-          ./gradlew --no-daemon --stacktrace assembleRelease 2>&1 | tee /tmp/gradle-release.log
+          # APK for direct install/testing; AAB for Play Store delivery.
+          ./gradlew --no-daemon --stacktrace assembleRelease bundleRelease 2>&1 | tee /tmp/gradle-release.log
 
       - name: Upload the build log
         if: always()
@@ -98,3 +99,10 @@ jobs:
           name: fluentify-release-apk
           path: android/app/build/outputs/apk/release/*.apk
           if-no-files-found: error
+
+      - name: Upload the release App Bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: fluentify-release-aab
+          path: android/app/build/outputs/bundle/release/*.aab
+          if-no-files-found: warn

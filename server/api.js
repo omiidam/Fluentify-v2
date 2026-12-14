@@ -37,6 +37,9 @@ const cookieOpts = (maxAge) => ({
 function userFrom(req) {
   return auth.userForAccess(db, bearer(req));
 }
+/* Async handlers: pass rejections to Express error middleware. */
+const wrap = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
+
 function requireUser(req) {
   const user = userFrom(req);
   if (!user) throw new ApiError(401, 'unauthorized', 'Sign in again.');
@@ -107,7 +110,7 @@ const noteAttempt = (identifier, ip, action) => db
   .run(String(identifier).slice(0, 200), ip, action);
 
 /* ------------------------------------------------------------------- auth */
-router.post('/auth/login', (req, res) => {
+router.post('/auth/login', wrap(async (req, res) => {
   const body = req.body || {};
   const ip = clientIp(req);
   const identifier = String(body.identifier || body.username || body.email || '').trim();
@@ -125,7 +128,8 @@ router.post('/auth/login', (req, res) => {
   }
   const user = db.prepare('SELECT * FROM users WHERE lower(username) = lower(?) OR lower(email) = lower(?)')
     .get(identifier, identifier);
-  if (!user || !auth.verifyPassword(password, user.password_hash)) {
+  const okPass = user ? await auth.verifyPasswordAsync(password, user.password_hash) : false;
+  if (!user || !okPass) {
     noteAttempt(identifier.toLowerCase(), ip, 'login');
     audit(null, identifier, 'auth.login_failed', '', {}, ip);
     throw new ApiError(401, 'invalid_credentials', 'Wrong username or password.');
@@ -135,7 +139,7 @@ router.post('/auth/login', (req, res) => {
   db.prepare('DELETE FROM auth_attempts WHERE identifier = ? AND action = ?').run(identifier.toLowerCase(), 'login');
   audit(null, user.email, 'auth.login', user.id, {}, ip);
   return startUserSession(req, res, user);
-});
+}));
 
 /* The hardcoded sign-in key: one POST with {key} opens the default account. */
 router.post('/auth/key', (req, res) => {
@@ -149,7 +153,7 @@ router.post('/auth/key', (req, res) => {
   return startUserSession(req, res, user);
 });
 
-router.post('/auth/register', (req, res) => {
+router.post('/auth/register', wrap(async (req, res) => {
   const body = req.body || {};
   const ip = clientIp(req);
   const name = String(body.name || '').trim().replace(/\s+/g, ' ').slice(0, 60);
@@ -171,11 +175,11 @@ router.post('/auth/register', (req, res) => {
   db.prepare(`INSERT INTO users(id, username, email, name, age, audience, status, password_hash)
     VALUES (?,?,?,?,?,?, 'active', ?)`).run(
     id, username, email, name, Math.round(age), age < 15 ? 'kids' : 'adult',
-    auth.hashPassword(password));
+    await auth.hashPasswordAsync(password));
   db.prepare("INSERT INTO subscriptions(user_id, plan, status) VALUES (?, 'free', 'active')").run(id);
   audit(null, email, 'auth.register', id, { audience: age < 15 ? 'kids' : 'adult' }, ip);
   return startUserSession(req, res, db.prepare('SELECT * FROM users WHERE id = ?').get(id), 201);
-});
+}));
 
 router.post('/auth/refresh', (req, res) => {
   const body = req.body || {};
@@ -274,19 +278,20 @@ router.delete('/me/devices/:id', (req, res) => {
   return ok(res, { revoked: true });
 });
 
-router.post('/me/password', (req, res) => {
+router.post('/me/password', wrap(async (req, res) => {
   const user = requireUser(req);
   const body = req.body || {};
-  if (!auth.verifyPassword(body.current_password || '', user.password_hash)) {
+  const curOk = await auth.verifyPasswordAsync(body.current_password || '', user.password_hash);
+  if (!curOk) {
     throw new ApiError(401, 'invalid_credentials', 'The current password is wrong.');
   }
   const problem = passwordProblem(body.new_password);
   if (problem) throw new ApiError(400, 'weak_password', problem);
   db.prepare('UPDATE users SET password_hash = ?, updated_at = ? WHERE id = ?')
-    .run(auth.hashPassword(body.new_password), auth.iso(), user.id);
+    .run(await auth.hashPasswordAsync(body.new_password), auth.iso(), user.id);
   audit(user.id, user.email, 'auth.password_changed', user.id, {}, clientIp(req));
   return ok(res, { changed: true });
-});
+}));
 
 /* ------------------------------------------------------------ bootstrap */
 function featureFlags(platform, audience) {
@@ -480,7 +485,7 @@ router.post('/me/upgrade-request', (req, res) => {
 });
 
 /* ----------------------------------------------------------------- admin */
-router.post('/admin/login', (req, res) => {
+router.post('/admin/login', wrap(async (req, res) => {
   const body = req.body || {};
   const ip = clientIp(req);
   const email = String(body.email || '').trim().toLowerCase();
@@ -489,7 +494,8 @@ router.post('/admin/login', (req, res) => {
     throw new ApiError(429, 'rate_limited', 'Too many attempts. Try again later.');
   }
   const admin = db.prepare('SELECT * FROM admins WHERE lower(email) = ?').get(email);
-  if (!admin || admin.status !== 'active' || !auth.verifyPassword(password, admin.password_hash)) {
+  const adminOk = admin ? await auth.verifyPasswordAsync(password, admin.password_hash) : false;
+  if (!admin || admin.status !== 'active' || !adminOk) {
     noteAttempt(email, ip, 'admin_login');
     throw new ApiError(401, 'invalid_credentials', 'Wrong email or password.');
   }
@@ -498,7 +504,7 @@ router.post('/admin/login', (req, res) => {
   db.prepare('DELETE FROM auth_attempts WHERE identifier = ? AND action = ?').run(email, 'admin_login');
   audit(admin.id, admin.email, 'admin.login', admin.id, {}, ip);
   return ok(res, { admin: adminPublic(admin) });
-});
+}));
 
 router.post('/admin/logout', (req, res) => {
   const access = req.cookies[config.ADMIN_COOKIE] || bearer(req);
@@ -738,9 +744,7 @@ router.get('/admin/admins', (req, res) => {
 
 /* ------------------------------------------------------------ AI gateway */
 
-/* Async handlers must pass their errors to Express, or a failed gateway call
-   becomes an unhandled rejection instead of a 4xx/5xx answer. */
-const wrap = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
+/* wrap is defined at the top of this file */
 
 function aiPublic(cfg) {
   const key = String(cfg.api_key || '');

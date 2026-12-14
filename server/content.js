@@ -10,12 +10,37 @@ const config = require('./config');
 const tutor = require('./tutor');
 const ai = require('./ai');
 
+const crypto = require('crypto');
+
+/* Parsed JSON is cached for the life of the process. The files only change
+   at deploy time, so a restart is the invalidation path (one process;
+   a second process would hold its own copy). */
 const cache = new Map();
 function doc(name) {
   if (!cache.has(name)) {
     cache.set(name, JSON.parse(fs.readFileSync(path.join(config.ROOT, name), 'utf8')));
   }
   return cache.get(name);
+}
+
+/* Route responses are built once and kept as text. vocabulary(), grammar()
+   and friends rebuild derived shapes on every call; here they run on the
+   first request for a route only. The text is the cache key for everyone:
+   it carries no user data, so it is safe to serve to every learner and to
+   mark public with an ETag. */
+const routeCache = new Map();
+function routeText(prefix, build) {
+  let hit = routeCache.get(prefix);
+  if (!hit) {
+    const body = build();
+    const text = typeof body === 'string' ? body : JSON.stringify(body);
+    hit = {
+      text,
+      etag: `"${crypto.createHash('sha256').update(text).digest('hex').slice(0, 32)}"`,
+    };
+    routeCache.set(prefix, hit);
+  }
+  return hit;
 }
 const raw = (name) => fs.readFileSync(path.join(config.ROOT, name), 'utf8');
 
@@ -159,9 +184,13 @@ async function handle(req, res) {
   for (const [prefix, build] of ROUTES) {
     if (pathname === prefix || pathname.startsWith(prefix + '?')) {
       try {
-        const body = build();
-        const text = typeof body === 'string' ? body : JSON.stringify(body);
-        res.type('application/json; charset=utf-8').send(text);
+        const { text, etag } = routeText(prefix, build);
+        /* Public, versioned-by-content caching: a repeat visit revalidates
+           with If-None-Match and gets a 304 instead of megabytes. */
+        res.set('Cache-Control', 'public, max-age=300, stale-while-revalidate=86400');
+        res.set('ETag', etag);
+        if (req.headers['if-none-match'] === etag) return res.status(304).end();
+        return res.type('application/json; charset=utf-8').send(text);
       } catch (err) {
         res.status(500).json({ error: { code: 'content_unavailable', message: `Could not read ${prefix}.` } });
       }

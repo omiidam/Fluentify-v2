@@ -5,12 +5,36 @@
    stored, so a copied database does not hand out sessions. */
 
 const crypto = require('crypto');
+const { promisify } = require('util');
+const scrypt = promisify(crypto.scrypt);
 const config = require('./config');
 
 function hashPassword(password) {
   const salt = crypto.randomBytes(16).toString('hex');
   const hash = crypto.scryptSync(String(password), salt, 64).toString('hex');
   return `scrypt$${salt}$${hash}`;
+}
+
+/* Async form of the same check, with the same parameters (scrypt,
+   64-byte key, hex salt). It runs on libuv's thread pool, so a login no
+   longer blocks every other request for ~50 ms. The synchronous form
+   stays for seed/first-run use only. */
+async function hashPasswordAsync(password) {
+  const salt = crypto.randomBytes(16).toString('hex');
+  const hash = (await scrypt(String(password), salt, 64)).toString('hex');
+  return `scrypt$${salt}$${hash}`;
+}
+
+async function verifyPasswordAsync(password, stored) {
+  try {
+    const [scheme, salt, hash] = String(stored || '').split('$');
+    if (scheme !== 'scrypt' || !salt || !hash) return false;
+    const test = await scrypt(String(password), salt, 64);
+    const known = Buffer.from(hash, 'hex');
+    return known.length === test.length && crypto.timingSafeEqual(known, test);
+  } catch (e) {
+    return false;
+  }
 }
 
 function verifyPassword(password, stored) {
@@ -110,6 +134,6 @@ function devices(db, userId, currentSessionId) {
 }
 
 module.exports = {
-  hashPassword, verifyPassword, token, digest, newId, iso, plus, publicUser,
+  hashPassword, hashPasswordAsync, verifyPassword, verifyPasswordAsync, token, digest, newId, iso, plus, publicUser,
   issue, userForAccess, adminForAccess, rotate, revoke, revokeAllForUser, devices,
 };

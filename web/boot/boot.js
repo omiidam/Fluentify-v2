@@ -5,10 +5,14 @@ var Boot = (() => {
     return noop;
   const frame = typeof requestAnimationFrame === "function" ? requestAnimationFrame : (fn) => setTimeout(fn, 16);
   frame(() => frame(() => document.documentElement.classList.add("boot-lit")));
-  const FLOOR_MS = 6000;
+  /* Readiness-driven boot: the screen lifts as soon as the critical data
+     is in (Boot.ready) and the bar has reached the end. MIN_MS only avoids
+     a one-frame flash of the loader on a very fast device; CEILING_MS is
+     the safety net for a resource that never answers. */
+  const MIN_MS = 350;
+  const CEILING_MS = 6000;
   const CLOCK0 = performance.now();
   const spanLeft = (span) => Math.max(0, span - (performance.now() - CLOCK0));
-  const CEILING_MS = 8000;
   const fill = document.getElementById("bootfill");
   const adultFill = document.getElementById("bootfilladult");
   const adultPct = document.getElementById("bootpctadult");
@@ -23,7 +27,7 @@ var Boot = (() => {
   let deadline = 0;
   let target = 0;
   let shown = 0;
-  const timeShare = (now) => Math.max(0, Math.min(1, (now - CLOCK0) / FLOOR_MS));
+  const timeShare = (now) => Math.max(0, Math.min(1, (now - CLOCK0) / MIN_MS));
   const effective = (now) => Math.min(target, timeShare(now));
   let timer = 0;
   let last = 0;
@@ -276,17 +280,17 @@ var Boot = (() => {
   }
   setTimeout(() => {
     floorUp = true;
-    if (target < 1)
+    if (target < 1 && dataIn)
       aim(1);
     maybe();
-  }, spanLeft(FLOOR_MS));
+  }, spanLeft(MIN_MS));
   deadline = setTimeout(hide, spanLeft(CEILING_MS));
   let failed = false;
   const onFail = () => {
     if (gone || failed)
       return;
     failed = true;
-    setTimeout(hide, spanLeft(FLOOR_MS));
+    setTimeout(hide, spanLeft(MIN_MS));
   };
   window.addEventListener("error", onFail);
   window.addEventListener("unhandledrejection", onFail);
@@ -299,8 +303,9 @@ var Boot = (() => {
       }
       aim(Math.min(1, Math.max(0, done) / total));
     },
-    ready() {
+        ready() {
       dataIn = true;
+      aim(1);
       maybe();
     },
     hide

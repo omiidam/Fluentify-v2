@@ -5,6 +5,7 @@
    content API, the online API at /api/v1 and the admin panel at /admin. */
 
 const path = require('path');
+const zlib = require('zlib');
 const express = require('express');
 const cookieParser = require('cookie-parser');
 const config = require('./config');
@@ -26,10 +27,63 @@ if (process.env.FLUENTIFY_LOG === '1') {
   });
 }
 
-/* The same asset folders the Python server exposed. */
+/* Small built-in compression (no new dependency). It wraps res.send/json:
+   a text response over 1 KB is gzipped when the client accepts it, and
+   Brotli is used when the client offers it. Private API responses under
+   /api/v1 are never compressed here (they are small and user-specific);
+   the public page and the /api/* content routes are. The Vary header says
+   the answer depends on Accept-Encoding. */
+const COMPRESSIBLE = /^(text\/|application\/(json|javascript|x-javascript)|image\/svg)/i;
+function compress(req, res, next) {
+  if (req.method === 'HEAD' || req.method === 'OPTIONS') return next();
+  /* User-specific responses under /api/v1 stay uncompressed and uncached. */
+  if (req.path.startsWith('/api/v1')) return next();
+  const accept = String(req.headers['accept-encoding'] || '').toLowerCase();
+  const wantsBrotli = /\bbr\b/.test(accept);
+  const wantsGzip = /\bgzip\b/.test(accept);
+  if (!wantsBrotli && !wantsGzip) return next();
+  const origSend = res.send.bind(res);
+  const origJson = res.json.bind(res);
+  function finish(body) {
+    const type = String(res.getHeader('Content-Type') || '');
+    if (!body || (Buffer.isBuffer(body) && body.length < 1024) ||
+        (typeof body === 'string' && body.length < 1024) ||
+        (body.length !== undefined && body.length < 1024) ||
+        !COMPRESSIBLE.test(type) || res.getHeader('Content-Encoding')) {
+      return origSend(body);
+    }
+    res.set('Vary', 'Accept-Encoding');
+    const raw = Buffer.isBuffer(body) ? body : Buffer.from(String(body));
+    try {
+      if (wantsBrotli) {
+        res.set('Content-Encoding', 'br');
+        return origSend(zlib.brotliCompressSync(raw, { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 5 } }));
+      }
+      res.set('Content-Encoding', 'gzip');
+      return origSend(zlib.gzipSync(raw, { level: 6 }));
+    } catch (e) {
+      res.removeHeader('Content-Encoding');
+      return origSend(body);
+    }
+  }
+  res.send = finish;
+  res.json = function (obj) {
+    const text = JSON.stringify(obj);
+    res.set('Content-Type', 'application/json; charset=utf-8');
+    return finish(text);
+  };
+  return next();
+}
+app.use(compress);
+
+/* The same asset folders the Python server exposed. Long cache for brand
+   pictures; everything else revalidates with ETag/304 (Express static
+   sends both) instead of downloading again. */
 for (const dir of ['fonts', 'nlp', 'spell', 'kids', 'brand']) {
   app.use(`/${dir}`, express.static(path.join(config.ROOT, dir), {
     maxAge: dir === 'brand' ? '7d' : 0,
+    etag: true,
+    lastModified: true,
   }));
 }
 

@@ -17,6 +17,11 @@ const VIEWS = path.join(__dirname, 'views');
 const template = fs.readFileSync(path.join(VIEWS, 'page.html'), 'utf8');
 const adminTemplate = fs.readFileSync(path.join(VIEWS, 'admin.html'), 'utf8');
 
+/* Assets are read once at startup. renderPage() runs two string replaces
+   and a small map lookup per request; it never touches the disk again.
+   A changed asset therefore needs a server restart (the template already
+   behaved this way). One process only: a second process would hold its
+   own copy and would not see an update made by the first. */
 const readAsset = (rel, fallback) => {
   try {
     return fs.readFileSync(path.join(config.ROOT, rel), 'utf8');
@@ -25,23 +30,37 @@ const readAsset = (rel, fallback) => {
   }
 };
 
-const stt = () => {
-  try {
-    return JSON.parse(fs.readFileSync(path.join(config.ROOT, 'stt.json'), 'utf8'));
-  } catch (e) {
-    return { enabled: false, language: { default: 'en-GB' }, web: {}, cli: {} };
-  }
+/* Assets are read once at startup. renderPage() runs two string replaces
+   and a small map lookup per request; it never touches the disk again.
+   A changed asset therefore needs a server restart (the template already
+   behaved this way). One process only: a second process would hold its
+   own copy and would not see an update made by the first. */
+const ASSETS = {
+  stt: (() => {
+    try {
+      return JSON.parse(fs.readFileSync(path.join(config.ROOT, 'stt.json'), 'utf8'));
+    } catch (e) {
+      return { enabled: false, language: { default: 'en-GB' }, web: {}, cli: {} };
+    }
+  })(),
+  cloudJs: readAsset('web/cloud/cloud.js',
+    'window.Cloud = {enabled:false, start(){}, cached(){return null;}, content:{cached(){return Promise.resolve(null);}, check(){return Promise.resolve({});}}};\n'),
+  adultsJs: readAsset('web/app/adults.js', '/* web/app/adults.js is missing */\n'),
+  homeCss: readAsset('web/home.css', '/* web/home.css is missing */\n'),
+  bootJs: readAsset('web/boot/boot.js',
+    "const Boot={say(){},step(){},ready(){},hide(){}};const _b=document.getElementById('boot');if(_b)_b.classList.add('gone');\n"),
+  bootCss: readAsset('web/boot/boot.css', '/* web/boot/boot.css is missing */\n'),
+  bootMarkup: readAsset('web/boot/boot.html',
+    '<div class="boot" id="boot" role="status" aria-live="polite" aria-label="Loading Fluentify"></div>'),
 };
 
-const cloudJs = () => readAsset('web/cloud/cloud.js',
-  'window.Cloud = {enabled:false, start(){}, cached(){return null;}, content:{cached(){return Promise.resolve(null);}, check(){return Promise.resolve({});}}};\n');
-const adultsJs = () => readAsset('web/app/adults.js', '/* web/app/adults.js is missing */\n');
-const homeCss = () => readAsset('web/home.css', '/* web/home.css is missing */\n');
-const bootJs = () => readAsset('web/boot/boot.js',
-  "const Boot={say(){},step(){},ready(){},hide(){}};const _b=document.getElementById('boot');if(_b)_b.classList.add('gone');\n");
-const bootCss = () => readAsset('web/boot/boot.css', '/* web/boot/boot.css is missing */\n');
-const bootMarkup = () => readAsset('web/boot/boot.html',
-  '<div class="boot" id="boot" role="status" aria-live="polite" aria-label="Loading Fluentify"></div>');
+const stt = () => ASSETS.stt;
+const cloudJs = () => ASSETS.cloudJs;
+const adultsJs = () => ASSETS.adultsJs;
+const homeCss = () => ASSETS.homeCss;
+const bootJs = () => ASSETS.bootJs;
+const bootCss = () => ASSETS.bootCss;
+const bootMarkup = () => ASSETS.bootMarkup;
 
 /* The server address the packaged app uses.
 
@@ -105,34 +124,28 @@ function apiRedirect() {
   ].join('\n');
 }
 
-/* Try each candidate address once, quietly. The first one that answers the
-   health check becomes the server for this run, and the app loads from it. */
+/* Probe all candidate addresses in parallel; the first ok answer wins and
+   freezes the choice for this run (server.use guards duplicates). Worst
+   case is one 2.5 s timeout instead of N x 4 s sequential waits.
+   One discovery run per page load; NET_ALERT keeps liveness after that. */
 const SERVER_PROBE = `
 (function () {
   var server = window.FLUENTIFY_SERVER;
   if (!server || !window.CLOUD_CONFIG || window.CLOUD_CONFIG.platform !== 'android') return;
   if (server.candidates.length < 2) return;
-  var next = 0;
-  function attempt() {
-    if (next >= server.candidates.length) return;
-    var url = server.candidates[next];
-    next += 1;
+  var won = false;
+  server.candidates.forEach(function (url) {
     var done = false;
-    var timer = setTimeout(function () { if (!done) { done = true; attempt(); } }, 4000);
+    var timer = setTimeout(function () { done = true; }, 2500);
     fetch(url + '/health/live', {cache: 'no-store', credentials: 'omit'})
       .then(function (res) {
         clearTimeout(timer);
-        if (done) return;
-        done = true;
-        if (!res.ok) return attempt();
+        if (done || won || !res.ok) return;
+        won = true;
         server.use(url);
       })
-      .catch(function () {
-        clearTimeout(timer);
-        if (!done) { done = true; attempt(); }
-      });
-  }
-  attempt();
+      .catch(function () { clearTimeout(timer); });
+  });
 })();`;
 
 
@@ -177,19 +190,31 @@ const NET_ALERT = `
     document.body.appendChild(el);
   }
   var failures = 0;
+  var checking = false;
+  var backoffMs = 30000;
   function set(next) { down = next; paint(); }
   function result(ok) {
-    if (ok) { failures = 0; set(false); return; }
+    if (ok) { failures = 0; backoffMs = 30000; set(false); return; }
     failures += 1;
     /* One slow answer at start-up is not an outage. Two in a row is. */
     if (failures >= 2) set(true);
   }
   function check() {
+    if (checking || document.hidden) return; /* one check at a time; none in background */
+    checking = true;
     var url = base() + '/health/live';
-    var timer = setTimeout(function () { result(false); }, 8000);
+    var timer = setTimeout(function () { checking = false; result(false); }, 8000);
     fetch(url, {cache: 'no-store', credentials: 'omit'})
-      .then(function (res) { clearTimeout(timer); result(res.ok); })
-      .catch(function () { clearTimeout(timer); result(false); });
+      .then(function (res) { clearTimeout(timer); checking = false; result(res.ok); })
+      .catch(function () { clearTimeout(timer); checking = false; result(false); });
+  }
+  /* Bounded retry with backoff while the server is down; steady 30 s
+     cadence while it is up. Jitter avoids lock-step across devices. */
+  function schedule() {
+    var delay = down ? Math.min(backoffMs, 120000) : 30000;
+    backoffMs = Math.min(backoffMs * 2, 120000);
+    var jitter = Math.floor(Math.random() * 3000);
+    setTimeout(function () { check(); schedule(); }, delay + jitter);
   }
   document.addEventListener('fluentify:net', function (event) {
     var status = event.detail && event.detail.status;
@@ -199,12 +224,27 @@ const NET_ALERT = `
   });
   window.addEventListener('online', check);
   window.addEventListener('offline', function () { set(true); });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) check(); });
   setTimeout(check, 1500);
-  setInterval(check, 15000);
+  schedule();
 })();
 `;
 
+/* The rendered page depends only on (platform, apiBase), and both come from
+   the request line or the environment, not from the user. Cache one copy
+   per pair so repeat visits skip the replaces entirely. Bounded: at most
+   a handful of pairs exist in practice (web/android x one apiBase). */
+const pageCache = new Map();
 function renderPage(platform = 'web', apiBase = '') {
+  const key = `${platform}|${apiBase}`;
+  const hit = pageCache.get(key);
+  if (hit !== undefined) return hit;
+  const rendered = renderPageUncached(platform, apiBase);
+  if (pageCache.size < 16) pageCache.set(key, rendered);
+  return rendered;
+}
+
+function renderPageUncached(platform = 'web', apiBase = '') {
   const cloud = {
     enabled: true,
     apiBase: String(apiBase || '').replace(/\/+$/, ''),

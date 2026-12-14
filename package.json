@@ -21,6 +21,7 @@
     "@capacitor/android": "^7.4.3",
     "@capacitor/core": "^7.4.3",
     "better-sqlite3": "^12.4.1",
+    "cookie-parser": "^1.4.7",
     "express": "^4.21.2"
   },
   "devDependencies": {

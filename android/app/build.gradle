@@ -36,7 +36,11 @@ android {
     }
     buildTypes {
         release {
-            minifyEnabled false
+            // R8 shrink/obfuscate the small Capacitor bridge code and strip
+            // unused resources. Web assets in www/ are unaffected (they are
+            // already minified at build time by scripts/build-www.js).
+            minifyEnabled true
+            shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
             if (keystorePropsFile.exists()) {
                 signingConfig signingConfigs.release

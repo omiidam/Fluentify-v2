@@ -185,6 +185,12 @@ CREATE TABLE IF NOT EXISTS audit_logs (
   created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
 );
 CREATE INDEX IF NOT EXISTS idx_audit_created ON audit_logs(created_at);
+-- Performance indexes (additive, verified with EXPLAIN QUERY PLAN):
+-- rate-limit count over auth_attempts, admin user list ordering, and the
+-- open-session dashboard count were full table scans before these.
+CREATE INDEX IF NOT EXISTS idx_auth_attempts_action_created ON auth_attempts(action, created_at);
+CREATE INDEX IF NOT EXISTS idx_users_created ON users(created_at);
+CREATE INDEX IF NOT EXISTS idx_sessions_open ON sessions(revoked_at, expires_at);
 `;
 
 const DEFAULT_CONFIG = {
@@ -209,7 +215,40 @@ const DEFAULT_FLAGS = [
 function migrate() {
   db.exec(SCHEMA);
   db.prepare('INSERT OR IGNORE INTO schema_migrations(version) VALUES (1)').run();
+  db.prepare('INSERT OR IGNORE INTO schema_migrations(version) VALUES (2)').run();
   seed();
+  startRetention();
+}
+
+/* Retention: auth_attempts older than 30 days and audit_logs older than
+   AUDIT_RETENTION_DAYS (default 365) are deleted in small batches so a
+   cleanup never holds the single writer long. Runs once at startup and
+   then daily. Set AUDIT_RETENTION_DAYS=0 to keep audit logs forever. */
+function cleanupBatch(table, days, batch) {
+  const cutoff = new Date(Date.now() - days * 86400000).toISOString();
+  const info = db.prepare(`DELETE FROM ${table} WHERE rowid IN
+    (SELECT rowid FROM ${table} WHERE created_at < ? LIMIT ?)`).run(cutoff, batch);
+  return info.changes;
+}
+function runRetention() {
+  try {
+    let n = cleanupBatch('auth_attempts', 30, 1000);
+    while (n === 1000) n = cleanupBatch('auth_attempts', 30, 1000);
+    const days = Number(process.env.AUDIT_RETENTION_DAYS || 365);
+    if (days > 0) {
+      n = cleanupBatch('audit_logs', days, 1000);
+      while (n === 1000) n = cleanupBatch('audit_logs', days, 1000);
+    }
+  } catch (e) {
+    console.error('[retention]', e.message);
+  }
+}
+let retentionTimer = null;
+function startRetention() {
+  runRetention();
+  if (retentionTimer) return;
+  retentionTimer = setInterval(runRetention, 24 * 60 * 60 * 1000);
+  if (retentionTimer.unref) retentionTimer.unref();
 }
 
 function seed() {

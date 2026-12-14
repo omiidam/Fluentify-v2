@@ -19,7 +19,10 @@ function settings() {
   const row = db.prepare('SELECT * FROM ai_settings WHERE id = 1').get();
   return row || {
     enabled: 0, base_url: '', model: '', api_key: '', temperature: 0.7,
-    max_tokens: 512, timeout_ms: 30000, system_prompt: '', extra_headers: '{}',
+    // 12 s default: a normal gateway answer lands in 1-4 s. The old 30 s
+    // default made learners stare at a spinner before the local tutor
+    // fallback. Admins can still raise it in the AI tab (max 120 s).
+    max_tokens: 512, timeout_ms: 12000, system_prompt: '', extra_headers: '{}',
   };
 }
 

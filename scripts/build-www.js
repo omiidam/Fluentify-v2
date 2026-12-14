@@ -33,8 +33,16 @@ if (!/^https?:\/\//.test(server)) {
 
 /* Every folder the page opens with a relative path, so it can be read from
    the APK instead of over the network. lexicon/ and the JSON content are read
-   by the server only, so they stay out of the package. */
-const LOCAL_DIRS = ['fonts', 'brand', 'kids', 'nlp', 'spell'];
+   by the server only, so they stay out of the package.
+
+   Copy rules are per-folder runtime files only. Development/source files
+   (nlp/src, build scripts, lockfiles, license/readme texts that the page
+   never requests) stay out of the APK; brand/fox-source.png is the design
+   source the other fox pictures were cut from and is never requested at
+   runtime (page.html mentions it only in a comment). */
+const LOCAL_DIRS = ['fonts', 'brand', 'kids'];
+const SPELL_FILES = ['nspell.js', 'en_US.aff', 'en_US.dic', 'COPYING-en_US'];
+const NLP_FILES = ['fluentify-nlp.js', 'THIRD-PARTY-NOTICES.md'];
 
 fs.rmSync(www, { recursive: true, force: true });
 fs.mkdirSync(www, { recursive: true });
@@ -54,7 +62,29 @@ for (const dir of LOCAL_DIRS) {
     console.error(`Missing asset folder: ${dir}`);
     process.exit(1);
   }
-  copy(source, path.join(www, dir));
+  const dest = path.join(www, dir);
+  if (dir === 'brand') {
+    fs.mkdirSync(dest, { recursive: true });
+    for (const entry of fs.readdirSync(source, { withFileTypes: true })) {
+      if (entry.name === 'fox-source.png') continue;
+      copy(path.join(source, entry.name), path.join(dest, entry.name));
+    }
+  } else {
+    copy(source, dest);
+  }
+  copied += 1;
+}
+for (const [dir, files] of [['spell', SPELL_FILES], ['nlp', NLP_FILES]]) {
+  const dest = path.join(www, dir);
+  fs.mkdirSync(dest, { recursive: true });
+  for (const file of files) {
+    const source = path.join(root, dir, file);
+    if (!fs.existsSync(source)) {
+      console.error(`Missing runtime file: ${dir}/${file}`);
+      process.exit(1);
+    }
+    copy(source, path.join(dest, file));
+  }
   copied += 1;
 }
 /* The icon Capacitor and the splash screen read. */
