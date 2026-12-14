@@ -50,7 +50,6 @@
  "totals": {
   "stories": 25,
   "words": 5750,
-  "questions": 325,
   "sentences": 485
  },
  "stories": [
@@ -132,7 +131,6 @@
      "word": "prince",
      "pos": "n.",
      "meaning": {
-      "en": "the son of a king",
       "fa": "پسر پادشاه"
      },
      "example": "A prince wanted to marry a real princess.",
@@ -142,7 +140,6 @@
      "word": "marry",
      "pos": "v.",
      "meaning": {
-      "en": "to become husband and wife",
       "fa": "ازدواج کردن"
      },
      "example": "So the prince married the real princess.",
@@ -152,7 +149,6 @@
      "word": "storm",
      "pos": "n.",
      "meaning": {
-      "en": "very bad weather with wind and rain",
       "fa": "طوفان"
      },
      "example": "One night, a storm came to the castle.",
@@ -162,7 +158,6 @@
      "word": "gate",
      "pos": "n.",
      "meaning": {
-      "en": "the door in a wall around a castle",
       "fa": "دروازه"
      },
      "example": "Someone knocked at the castle gate in the rain.",
@@ -172,7 +167,6 @@
      "word": "pea",
      "pos": "n.",
      "meaning": {
-      "en": "a small round green seed you eat",
       "fa": "نخود"
      },
      "example": "The queen put a pea under twenty beds.",
@@ -182,7 +176,6 @@
      "word": "real",
      "pos": "adj.",
      "meaning": {
-      "en": "true, not pretend",
       "fa": "واقعی"
      },
      "example": "I am a real princess.",
@@ -193,7 +186,6 @@
     {
      "phrase": "knock at the gate",
      "meaning": {
-      "en": "hit the door to ask someone to open it",
       "fa": "در زدن برای اینکه کسی در را باز کند"
      },
      "example": "Someone knocked at the castle gate.",
@@ -202,7 +194,6 @@
     {
      "phrase": "in the rain",
      "meaning": {
-      "en": "while it is raining",
       "fa": "زیر باران"
      },
      "example": "The girl stood outside in the rain.",
@@ -211,7 +202,6 @@
     {
      "phrase": "all night",
      "meaning": {
-      "en": "for the whole night",
       "fa": "تمام شب"
      },
      "example": "She felt the pea under her all night.",
@@ -220,7 +210,6 @@
     {
      "phrase": "not ... at all",
      "meaning": {
-      "en": "not even a little; used to say no strongly",
       "fa": "اصلاً؛ برای تأکید منفی"
      },
      "example": "I did not sleep at all.",
@@ -264,194 +253,7 @@
      },
      "topic": "linking_words"
     }
-   ],
-   "questions": {
-    "mcq": [
-     {
-      "q": {
-       "en": "What did the prince want?",
-       "fa": "شاهزاده چه می‌خواست؟"
-      },
-      "options": [
-       "A big castle",
-       "A real princess",
-       "Twenty beds",
-       "A pea"
-      ],
-      "answer": 1,
-      "why": {
-       "en": "The first sentence says he wanted to marry a real princess.",
-       "fa": "جملهٔ اول می‌گوید می‌خواست با شاهزاده‌ای واقعی ازدواج کند."
-      }
-     },
-     {
-      "q": {
-       "en": "Why did the girl come to the castle?",
-       "fa": "دختر چرا به قلعه آمد؟"
-      },
-      "options": [
-       "She was looking for work.",
-       "She was lost in the storm.",
-       "She said she was a real princess.",
-       "She wanted the pea."
-      ],
-      "answer": 2,
-      "why": {
-       "en": "She stood in the rain and told them she was a real princess.",
-       "fa": "زیر باران ایستاد و گفت شاهزادهٔ واقعی است."
-      }
-     },
-     {
-      "q": {
-       "en": "Where did the queen put the pea?",
-       "fa": "ملکه نخود را کجا گذاشت؟"
-      },
-      "options": [
-       "Under twenty beds",
-       "In the garden",
-       "On the gate",
-       "In the bread"
-      ],
-      "answer": 0,
-      "why": {
-       "en": "'The queen put a pea under twenty beds.'",
-       "fa": "«ملکه یک نخود زیر بیست تشک گذاشت.»"
-      }
-     },
-     {
-      "q": {
-       "en": "How was the test a success?",
-       "fa": "چرا این آزمایش جواب داد؟"
-      },
-      "options": [
-       "The girl found the pea and laughed.",
-       "The girl slept well all night.",
-       "The girl felt the pea and could not sleep.",
-       "The queen slept on the beds."
-      ],
-      "answer": 2,
-      "why": {
-       "en": "A real princess is so delicate that a pea under twenty beds keeps her awake.",
-       "fa": "شاهزادهٔ واقعی آن‌قدر نازک‌طبع است که نخودی زیر بیست تشک بیدارش نگه می‌دارد."
-      }
-     },
-     {
-      "q": {
-       "en": "What happened at the end?",
-       "fa": "در پایان چه شد؟"
-      },
-      "options": [
-       "The prince sent the girl away.",
-       "The prince married the girl.",
-       "The queen married the prince.",
-       "The girl went home in the storm."
-      ],
-      "answer": 1,
-      "why": {
-       "en": "'So the prince married the real princess the next day.'",
-       "fa": "«پس شاهزاده روز بعد با شاهزادهٔ واقعی ازدواج کرد.»"
-      }
-     }
-    ],
-    "truefalse": [
-     {
-      "q": {
-       "en": "The prince found a princess easily.",
-       "fa": "شاهزاده به‌راحتی شاهزاده‌ای پیدا کرد."
-      },
-      "answer": false,
-      "why": {
-       "en": "He looked in every castle but never found anyone.",
-       "fa": "در هر قلعه‌ای گشت اما هیچ‌کس را پیدا نکرد."
-      }
-     },
-     {
-      "q": {
-       "en": "The girl arrived during a storm.",
-       "fa": "دختر هنگام طوفان رسید."
-      },
-      "answer": true,
-      "why": {
-       "en": "'A storm came to the castle' and she knocked in the rain.",
-       "fa": "«طوفانی به قلعه رسید» و او زیر باران در زد."
-      }
-     },
-     {
-      "q": {
-       "en": "The girl slept well on the beds.",
-       "fa": "دختر روی تشک‌ها خوب خوابید."
-      },
-      "answer": false,
-      "why": {
-       "en": "She said she did not sleep at all because of the pea.",
-       "fa": "گفت به‌خاطر نخود اصلاً نخوابید."
-      }
-     }
-    ],
-    "blanks": [
-     {
-      "sentence": "The queen put a ___ under twenty beds.",
-      "answer": "pea",
-      "hint": {
-       "en": "The small round vegetable that gave the story its name.",
-       "fa": "همان سبزی کوچک و گردی که نام داستان از آن آمده."
-      }
-     },
-     {
-      "sentence": "Someone knocked at the castle ___ in the rain.",
-      "answer": "gate",
-      "hint": {
-       "en": "The door in the wall around a castle.",
-       "fa": "درِ داخل دیوار قلعه."
-      }
-     },
-     {
-      "sentence": "So the prince ___ the real princess the next day.",
-      "answer": "married",
-      "hint": {
-       "en": "Past simple of the verb that means becoming husband and wife.",
-       "fa": "گذشتهٔ سادهٔ فعل ازدواج کردن."
-      }
-     }
-    ],
-    "open": [
-     {
-      "q": {
-       "en": "Why did the queen hide a pea under the beds?",
-       "fa": "چرا ملکه نخودی زیر تشک‌ها پنهان کرد؟"
-      },
-      "model": {
-       "en": "She wanted to test the girl. Only a real princess would feel a pea under twenty beds and lose her sleep, so the pea was a question the girl had to answer with her body.",
-       "fa": "می‌خواست دختر را بیازماید. فقط شاهزادهٔ واقعی نخودی زیر بیست تشک را حس می‌کرد و خوابش نمی‌برد؛ پس نخود پرسشی بود که دختر باید با تن خود پاسخش را می‌داد."
-      },
-      "tip": {
-       "en": "Say what the queen was testing, and what the answer proved.",
-       "fa": "بگو ملکه چه چیزی را می‌آزمود و پاسخ چه چیزی را ثابت کرد."
-      }
-     },
-     {
-      "q": {
-       "en": "Is a pea a good test of being a princess? Why?",
-       "fa": "آیا نخود آزمایش خوبی برای شاهزاده بودن است؟ چرا؟"
-      },
-      "model": {
-       "en": "It is a clever story, not a fair test. Everybody feels a pea under twenty beds, princess or not; the story only works because we agree that being delicate means being royal.",
-       "fa": "این یک داستان هوشمندانه است، نه آزمایش منصفانه. هر کسی زیر بیست تشک نخود را حس می‌کند، شاهزاده باشد یا نه؛ داستان فقط وقتی کار می‌کند که بپذیریم نازک‌طبعی یعنی شاهزاده بودن."
-      },
-      "tip": {
-       "en": "Give your opinion, then one reason from the story.",
-       "fa": "نظرت را بگو و یک دلیل از خود داستان بیاور."
-      }
-     }
-    ]
-   },
-   "counts": {
-    "mcq": 5,
-    "truefalse": 3,
-    "blanks": 3,
-    "open": 2,
-    "all": 13
-   }
+   ]
   },
   {
    "id": "fisherman_and_his_wife",
@@ -547,7 +349,6 @@
      "word": "hut",
      "pos": "n.",
      "meaning": {
-      "en": "a small simple building",
       "fa": "کلبه"
      },
      "example": "They lived in a small hut by the sea.",
@@ -557,7 +358,6 @@
      "word": "grant",
      "pos": "v.",
      "meaning": {
-      "en": "give what somebody asks for",
       "fa": "برآوردن"
      },
      "example": "The fish granted every wish.",
@@ -567,7 +367,6 @@
      "word": "wish",
      "pos": "n.",
      "meaning": {
-      "en": "something you want very much",
       "fa": "آرزو"
      },
      "example": "I will grant you a wish.",
@@ -577,7 +376,6 @@
      "word": "castle",
      "pos": "n.",
      "meaning": {
-      "en": "a large strong building with thick walls",
       "fa": "قلعه"
      },
      "example": "Soon she wanted a castle.",
@@ -587,7 +385,6 @@
      "word": "storm",
      "pos": "n.",
      "meaning": {
-      "en": "very bad weather with strong wind",
       "fa": "طوفان"
      },
      "example": "He went to the sea in a storm.",
@@ -597,7 +394,6 @@
      "word": "angry",
      "pos": "adj.",
      "meaning": {
-      "en": "feeling strongly that something is wrong",
       "fa": "عصبانی"
      },
      "example": "His wife was angry with him.",
@@ -608,7 +404,6 @@
     {
      "phrase": "set free",
      "meaning": {
-      "en": "let somebody or something go",
       "fa": "آزاد کردن"
      },
      "example": "The fish asked to be set free.",
@@ -617,7 +412,6 @@
     {
      "phrase": "wish after wish",
      "meaning": {
-      "en": "one wish, then another, without end",
       "fa": "آرزو پس از آرزو"
      },
      "example": "Wish after wish, the little hut became a castle.",
@@ -626,7 +420,6 @@
     {
      "phrase": "at last",
      "meaning": {
-      "en": "finally",
       "fa": "سرانجام"
      },
      "example": "At last she wanted to be like God.",
@@ -635,7 +428,6 @@
     {
      "phrase": "be back in",
      "meaning": {
-      "en": "be in a place again",
       "fa": "دوباره در جایی بودن"
      },
      "example": "They were back in the little hut.",
@@ -679,194 +471,7 @@
      },
      "topic": "gerunds_infinitives"
     }
-   ],
-   "questions": {
-    "mcq": [
-     {
-      "q": {
-       "en": "What did the fisherman catch?",
-       "fa": "ماهیگیر چه گرفت؟"
-      },
-      "options": [
-       "A golden fish",
-       "An old boot",
-       "A silver ring",
-       "A small boat"
-      ],
-      "answer": 0,
-      "why": {
-       "en": "The first catch of the story is a golden fish.",
-       "fa": "اولین صید داستان ماهی طلایی است."
-      }
-     },
-     {
-      "q": {
-       "en": "What did his wife ask for first?",
-       "fa": "زنش اول چه خواست؟"
-      },
-      "options": [
-       "A castle",
-       "A cottage",
-       "To be king",
-       "Gold"
-      ],
-      "answer": 1,
-      "why": {
-       "en": "She wanted a cottage instead of the hut.",
-       "fa": "به‌جای کلبه خانهٔ کوچکی خواست."
-      }
-     },
-     {
-      "q": {
-       "en": "What happened to the sea as the wishes grew?",
-       "fa": "با بزرگ‌تر شدن آرزوها دریا چه شد؟"
-      },
-      "options": [
-       "It became calm",
-       "It dried up",
-       "It grew darker and rougher",
-       "It turned gold"
-      ],
-      "answer": 2,
-      "why": {
-       "en": "The sea answered each wish with worse weather.",
-       "fa": "دریا به هر آرزو با هوای بدتری پاسخ می‌داد."
-      }
-     },
-     {
-      "q": {
-       "en": "What was her last wish?",
-       "fa": "آخرین آرزویش چه بود؟"
-      },
-      "options": [
-       "To be pope",
-       "To be like God",
-       "To be emperor",
-       "To have a castle"
-      ],
-      "answer": 1,
-      "why": {
-       "en": "She went one step too far and asked to be like God.",
-       "fa": "یک قدم زیاده رفت و خواست مثل خدا باشد."
-      }
-     },
-     {
-      "q": {
-       "en": "How does the story end?",
-       "fa": "داستان چگونه تمام می‌شود؟"
-      },
-      "options": [
-       "They keep the castle",
-       "They move to a bigger hut",
-       "They are back in the hut",
-       "The fish lives with them"
-      ],
-      "answer": 2,
-      "why": {
-       "en": "Everything is gone and they are in the little hut again.",
-       "fa": "همه چیز رفت و دوباره در همان کلبهٔ کوچک بودند."
-      }
-     }
-    ],
-    "truefalse": [
-     {
-      "q": {
-       "en": "The fisherman asked for things himself.",
-       "fa": "ماهیگیر خودش چیزی می‌خواست."
-      },
-      "answer": false,
-      "why": {
-       "en": "He went back to the sea because his wife sent him.",
-       "fa": "چون زنش فرستاد به دریا برمی‌گشت."
-      }
-     },
-     {
-      "q": {
-       "en": "The fish refused the last wish.",
-       "fa": "ماهی آخرین آرزو را نپذیرفت."
-      },
-      "answer": true,
-      "why": {
-       "en": "It said nothing and swam away.",
-       "fa": "چیزی نگفت و دور شد."
-      }
-     },
-     {
-      "q": {
-       "en": "The wife was happy with the cottage.",
-       "fa": "زن از خانهٔ کوچک راضی بود."
-      },
-      "answer": false,
-      "why": {
-       "en": "Only for a while; then she wanted more.",
-       "fa": "فقط مدتی؛ بعد بیشتر خواست."
-      }
-     }
-    ],
-    "blanks": [
-     {
-      "sentence": "The fisherman lived in a small ___ by the sea.",
-      "answer": "hut",
-      "hint": {
-       "en": "A very simple little house.",
-       "fa": "خانهٔ کوچک و ساده."
-      }
-     },
-     {
-      "sentence": "The fish could ___ a wish.",
-      "answer": "grant",
-      "hint": {
-       "en": "Make it happen.",
-       "fa": "آن را محقق کردن."
-      }
-     },
-     {
-      "sentence": "He went to the sea in a ___.",
-      "answer": "storm",
-      "hint": {
-       "en": "Very bad weather.",
-       "fa": "هوای بسیار بد."
-      }
-     }
-    ],
-    "open": [
-     {
-      "q": {
-       "en": "Is the wife greedy, or is she right to want more?",
-       "fa": "زن حریص است یا حق دارد بیشتر بخواهد؟"
-      },
-      "model": {
-       "en": "Wanting a better house is fair; a hut by the sea is a hard place to live. The problem is that no size ever satisfies her: cottage, house, castle, king, emperor, pope, and then God. She stops asking for comfort and starts asking for rank, and that is where the story turns.",
-       "fa": "خواستن خانهٔ بهتر منصفانه است؛ کلبه‌ای کنار دریا جای سختی برای زندگی است. مشکل این است که هیچ اندازه‌ای راضی‌اش نمی‌کند: خانه، عمارت، قلعه، پادشاه، امپراتور، پاپ و بعد خدا. دیگر آسایش نمی‌خواهد و مقام می‌خواهد، و داستان همان‌جا می‌چرخد."
-      },
-      "tip": {
-       "en": "Find the exact point where the wish stops being reasonable.",
-       "fa": "دقیقاً همان جایی را پیدا کن که آرزو دیگر معقول نیست."
-      }
-     },
-     {
-      "q": {
-       "en": "Why does the sea change through the story?",
-       "fa": "چرا دریا در طول داستان تغییر می‌کند؟"
-      },
-      "model": {
-       "en": "The sea is the one thing that cannot be granted. It starts calm and ends in a storm, so the reader can see the size of each wish without being told. The fish says nothing, but the water answers.",
-       "fa": "دریا تنها چیزی است که نمی‌شود برآورد. آرام شروع می‌شود و به طوفان می‌رسد، تا خواننده بی‌آنکه به او گفته شود بزرگی هر آرزو را ببیند. ماهی چیزی نمی‌گوید، اما آب پاسخ می‌دهد."
-      },
-      "tip": {
-       "en": "Pick one detail that carries the feeling, then explain it.",
-       "fa": "یک جزئیات را که حس را حمل می‌کند انتخاب کن و توضیحش بده."
-      }
-     }
-    ]
-   },
-   "counts": {
-    "mcq": 5,
-    "truefalse": 3,
-    "blanks": 3,
-    "open": 2,
-    "all": 13
-   }
+   ]
   },
   {
    "id": "emperors_new_clothes",
@@ -962,7 +567,6 @@
      "word": "emperor",
      "pos": "n.",
      "meaning": {
-      "en": "the ruler of an empire",
       "fa": "امپراتور"
      },
      "example": "The emperor loved new clothes.",
@@ -972,7 +576,6 @@
      "word": "weave",
      "pos": "v.",
      "meaning": {
-      "en": "make cloth by crossing threads",
       "fa": "بافتن"
      },
      "example": "They said they could weave a wonderful cloth.",
@@ -982,7 +585,6 @@
      "word": "invisible",
      "pos": "adj.",
      "meaning": {
-      "en": "impossible to see",
       "fa": "نامرئی"
      },
      "example": "The cloth was invisible to stupid people.",
@@ -992,7 +594,6 @@
      "word": "loom",
      "pos": "n.",
      "meaning": {
-      "en": "a machine for weaving cloth",
       "fa": "دستگاه بافندگی"
      },
      "example": "They put up an empty loom.",
@@ -1002,7 +603,6 @@
      "word": "minister",
      "pos": "n.",
      "meaning": {
-      "en": "a senior person in a government",
       "fa": "وزیر"
      },
      "example": "The emperor sent an old minister.",
@@ -1012,7 +612,6 @@
      "word": "admit",
      "pos": "v.",
      "meaning": {
-      "en": "say that something is true, even if it is hard",
       "fa": "پذیرفتن"
      },
      "example": "He could not admit that he saw nothing.",
@@ -1023,7 +622,6 @@
     {
      "phrase": "more than anything else",
      "meaning": {
-      "en": "above everything",
       "fa": "بیشتر از هر چیز دیگری"
      },
      "example": "He loved new clothes more than anything else.",
@@ -1032,7 +630,6 @@
     {
      "phrase": "put up",
      "meaning": {
-      "en": "build or fix something in place",
       "fa": "برپا کردن"
      },
      "example": "They put up a loom in the room.",
@@ -1041,7 +638,6 @@
     {
      "phrase": "at last",
      "meaning": {
-      "en": "finally, after a long time",
       "fa": "سرانجام"
      },
      "example": "At last the emperor went to see the cloth.",
@@ -1050,7 +646,6 @@
     {
      "phrase": "have nothing on",
      "meaning": {
-      "en": "be wearing no clothes",
       "fa": "لباس تن نداشتن"
      },
      "example": "The child said he had nothing on.",
@@ -1094,194 +689,7 @@
      },
      "topic": "modals"
     }
-   ],
-   "questions": {
-    "mcq": [
-     {
-      "q": {
-       "en": "What did the emperor love most?",
-       "fa": "امپراتور بیشتر چه چیز را دوست داشت؟"
-      },
-      "options": [
-       "New clothes",
-       "Gold",
-       "His army",
-       "Music"
-      ],
-      "answer": 0,
-      "why": {
-       "en": "The first line says clothes came before everything else.",
-       "fa": "جملهٔ اول می‌گوید لباس از همه چیز مهم‌تر بود."
-      }
-     },
-     {
-      "q": {
-       "en": "Who could see the cloth, according to the strangers?",
-       "fa": "به گفتهٔ غریبه‌ها چه کسی می‌توانست پارچه را ببیند؟"
-      },
-      "options": [
-       "Only the emperor",
-       "Only children",
-       "Clever people good at their jobs",
-       "Nobody at all"
-      ],
-      "answer": 2,
-      "why": {
-       "en": "It was invisible to stupid people and bad workers.",
-       "fa": "برای احمق‌ها و کارگرهای بد نامرئی بود."
-      }
-     },
-     {
-      "q": {
-       "en": "Why did the minister say the cloth was beautiful?",
-       "fa": "چرا وزیر گفت پارچه زیباست؟"
-      },
-      "options": [
-       "He saw it clearly",
-       "He did not want to look stupid",
-       "The emperor ordered him to",
-       "He was paid"
-      ],
-      "answer": 1,
-      "why": {
-       "en": "He saw nothing but was afraid of looking foolish.",
-       "fa": "هیچ ندید اما می‌ترسید احمق به نظر برسد."
-      }
-     },
-     {
-      "q": {
-       "en": "What did the child say?",
-       "fa": "کودک چه گفت؟"
-      },
-      "options": [
-       "The cloth is gold",
-       "The emperor is kind",
-       "The clothes are ugly",
-       "He has nothing on"
-      ],
-      "answer": 3,
-      "why": {
-       "en": "The child said the emperor had no clothes on.",
-       "fa": "کودک گفت امپراتور لباسی تنش نیست."
-      }
-     },
-     {
-      "q": {
-       "en": "How does the emperor react to the child?",
-       "fa": "امپراتور به حرف کودک چه واکنشی نشان می‌دهد؟"
-      },
-      "options": [
-       "He laughs",
-       "He goes home",
-       "He knows it is true but walks on",
-       "He punishes the child"
-      ],
-      "answer": 2,
-      "why": {
-       "en": "He realizes the truth and keeps walking anyway.",
-       "fa": "حقیقت را می‌فهمد و با این حال به راه رفتن ادامه می‌دهد."
-      }
-     }
-    ],
-    "truefalse": [
-     {
-      "q": {
-       "en": "The strangers really wove a cloth.",
-       "fa": "غریبه‌ها واقعاً پارچه بافتند."
-      },
-      "answer": false,
-      "why": {
-       "en": "The loom was empty; they moved their hands over nothing.",
-       "fa": "دستگاه خالی بود؛ دست‌هایشان را روی هیچ حرکت می‌دادند."
-      }
-     },
-     {
-      "q": {
-       "en": "The emperor saw the cloth himself.",
-       "fa": "امپراتور خودش پارچه را دید."
-      },
-      "answer": false,
-      "why": {
-       "en": "He saw nothing at all.",
-       "fa": "هیچ چیز ندید."
-      }
-     },
-     {
-      "q": {
-       "en": "The crowd repeated the child's words.",
-       "fa": "مردم حرف کودک را تکرار کردند."
-      },
-      "answer": true,
-      "why": {
-       "en": "People began to repeat it in the street.",
-       "fa": "مردم در خیابان شروع کردند به تکرارش."
-      }
-     }
-    ],
-    "blanks": [
-     {
-      "sentence": "The cloth was ___ to stupid people.",
-      "answer": "invisible",
-      "hint": {
-       "en": "You cannot see it.",
-       "fa": "نمی‌توانی ببینیش."
-      }
-     },
-     {
-      "sentence": "The emperor sent an old ___.",
-      "answer": "minister",
-      "hint": {
-       "en": "A senior man in the government.",
-       "fa": "مردی ارشد در دولت."
-      }
-     },
-     {
-      "sentence": "He could not ___ that he saw nothing.",
-      "answer": "admit",
-      "hint": {
-       "en": "Say that it is true.",
-       "fa": "بگویی که راست است."
-      }
-     }
-    ],
-    "open": [
-     {
-      "q": {
-       "en": "Why does nobody tell the emperor the truth?",
-       "fa": "چرا هیچ‌کس حقیقت را به امپراتور نمی‌گوید؟"
-      },
-      "model": {
-       "en": "Because the cloth is a test with only one safe answer. To say 'I see nothing' is to call yourself stupid, so each man repeats what the last one said. The child is free because nobody expects a child to protect his reputation.",
-       "fa": "چون پارچه آزمونی است که فقط یک جواب بی‌خطر دارد. گفتن «هیچ نمی‌بینم» یعنی خودت را احمق خواندن، پس هر کس حرف نفر قبل را تکرار می‌کند. کودک آزاد است چون کسی از کودک انتظار حفظ آبرو ندارد."
-      },
-      "tip": {
-       "en": "Say what each person is afraid of losing.",
-       "fa": "بگو هر کس از دست دادن چه چیزی می‌ترسد."
-      }
-     },
-     {
-      "q": {
-       "en": "What does the story say about pride?",
-       "fa": "داستان دربارهٔ غرور چه می‌گوید؟"
-      },
-      "model": {
-       "en": "That it can be more expensive than any cloth. The emperor would rather walk outside with nothing on than say three words that might make him look foolish, and his pride is the only thing keeping the trick alive.",
-       "fa": "اینکه می‌تواند از هر پارچه‌ای گران‌تر باشد. امپراتور ترجیح می‌دهد برهنه بیرون برود تا سه کلمه بگوید که ممکن است احمقش نشان دهد، و غرور او تنها چیزی است که نیرنگ را زنده نگه می‌دارد."
-      },
-      "tip": {
-       "en": "Name the cost of his pride in one concrete detail.",
-       "fa": "هزینهٔ غرور او را با یک جزئیات روشن بگو."
-      }
-     }
-    ]
-   },
-   "counts": {
-    "mcq": 5,
-    "truefalse": 3,
-    "blanks": 3,
-    "open": 2,
-    "all": 13
-   }
+   ]
   },
   {
    "id": "three_little_pigs",
@@ -1637,7 +1045,6 @@
      "word": "pigs",
      "pos": "n.",
      "meaning": {
-      "en": "farm animals with a flat nose",
       "fa": "خوک‌ها"
      },
      "example": "Three little pigs lived with their mother.",
@@ -1647,7 +1054,6 @@
      "word": "straw",
      "pos": "n.",
      "meaning": {
-      "en": "dry yellow plant stems",
       "fa": "کاه"
      },
      "example": "The first pig found a pile of straw.",
@@ -1657,7 +1063,6 @@
      "word": "sticks",
      "pos": "n.",
      "meaning": {
-      "en": "thin pieces of wood",
       "fa": "چوب‌های نازک"
      },
      "example": "The second pig found sticks in the woods.",
@@ -1667,7 +1072,6 @@
      "word": "bricks",
      "pos": "n.",
      "meaning": {
-      "en": "hard blocks used to build strong walls",
       "fa": "آجرها"
      },
      "example": "The bricks were heavy and slow to carry.",
@@ -1677,7 +1081,6 @@
      "word": "wolf",
      "pos": "n.",
      "meaning": {
-      "en": "a wild animal that hunts other animals",
       "fa": "گرگ"
      },
      "example": "A wolf lived deep in the woods.",
@@ -1687,7 +1090,6 @@
      "word": "huff",
      "pos": "v.",
      "meaning": {
-      "en": "blow out air hard",
       "fa": "فوت کردن"
      },
      "example": "The wolf huffed and puffed.",
@@ -1697,7 +1099,6 @@
      "word": "chimney",
      "pos": "n.",
      "meaning": {
-      "en": "the pipe that carries smoke out of a roof",
       "fa": "دودکش"
      },
      "example": "The wolf saw the chimney on the roof.",
@@ -1707,7 +1108,6 @@
      "word": "roof",
      "pos": "n.",
      "meaning": {
-      "en": "the top cover of a house",
       "fa": "پشت‌بام"
      },
      "example": "The wolf climbed up onto the roof.",
@@ -1718,7 +1118,6 @@
     {
      "phrase": "watch out",
      "meaning": {
-      "en": "be careful; danger is near",
       "fa": "مراقب باش"
      },
      "example": "But watch out for the wolf!",
@@ -1727,7 +1126,6 @@
     {
      "phrase": "let me come in",
      "meaning": {
-      "en": "allow me to enter",
       "fa": "بگذار بیایم داخل"
      },
      "example": "Little pig, let me come in!",
@@ -1736,7 +1134,6 @@
     {
      "phrase": "blow down",
      "meaning": {
-      "en": "make something fall with air",
       "fa": "با فوت خراب کردن"
      },
      "example": "I'll huff and puff and blow your house down!",
@@ -1745,7 +1142,6 @@
     {
      "phrase": "all day",
      "meaning": {
-      "en": "for the whole day",
       "fa": "تمام روز"
      },
      "example": "Now I can play all day.",
@@ -1801,194 +1197,7 @@
      },
      "topic": "simple_past"
     }
-   ],
-   "questions": {
-    "mcq": [
-     {
-      "q": {
-       "en": "Why did the pigs leave home?",
-       "fa": "خوک‌ها چرا خانه را ترک کردند؟"
-      },
-      "options": [
-       "The wolf broke their house.",
-       "Their mother sent them to build their own.",
-       "They wanted to play in the woods.",
-       "They were lost."
-      ],
-      "answer": 1,
-      "why": {
-       "en": "She says 'You are big pigs now' and tells them to build houses of their own.",
-       "fa": "می‌گوید «شما حالا خوک‌های بزرگی هستید» و از آن‌ها می‌خواهد خانه‌های خودشان را بسازند."
-      }
-     },
-     {
-      "q": {
-       "en": "Which house took the longest to build?",
-       "fa": "ساخت کدام خانه بیشتر طول کشید؟"
-      },
-      "options": [
-       "The straw house",
-       "The stick house",
-       "The brick house",
-       "All three took one day."
-      ],
-      "answer": 2,
-      "why": {
-       "en": "The brick house took many days because bricks are heavy and slow to carry.",
-       "fa": "خانهٔ آجری روزهای زیادی طول کشید چون آجرها سنگین و حملشان کند بود."
-      }
-     },
-     {
-      "q": {
-       "en": "What did the wolf do to the first two houses?",
-       "fa": "گرگ با دو خانهٔ اول چه کرد؟"
-      },
-      "options": [
-       "He blew them down.",
-       "He knocked politely.",
-       "He could not touch them.",
-       "He climbed the chimney."
-      ],
-      "answer": 0,
-      "why": {
-       "en": "He huffed and puffed and both houses fell down.",
-       "fa": "فوت و پف کرد و هر دو خانه فرو ریختند."
-      }
-     },
-     {
-      "q": {
-       "en": "Why did the brick house stand?",
-       "fa": "چرا خانهٔ آجری ایستاد؟"
-      },
-      "options": [
-       "It was very small.",
-       "The pigs held the door.",
-       "The wolf was too tired.",
-       "Bricks are strong and heavy."
-      ],
-      "answer": 3,
-      "why": {
-       "en": "Bricks made a strong house, so huffing and puffing could not move it.",
-       "fa": "آجرها خانهٔ محکمی ساخته بودند، پس فوت و پف تکانش نداد."
-      }
-     },
-     {
-      "q": {
-       "en": "How did the third pig beat the wolf?",
-       "fa": "خوک سوم گرگ را چطور شکست داد؟"
-      },
-      "options": [
-       "He called the hunter.",
-       "He heated a pot of water.",
-       "He ran to his mother.",
-       "He opened the door."
-      ],
-      "answer": 1,
-      "why": {
-       "en": "He guessed the chimney and put hot water under it.",
-       "fa": "حدس زد از دودکش می‌آید و زیرش آب داغ گذاشت."
-      }
-     }
-    ],
-    "truefalse": [
-     {
-      "q": {
-       "en": "The second pig built his house in one day.",
-       "fa": "خوک دوم خانه‌اش را در یک روز ساخت."
-      },
-      "answer": false,
-      "why": {
-       "en": "The stick house took two days; the straw house took one.",
-       "fa": "خانهٔ چوبی دو روز طول کشید؛ خانهٔ کاهی یک روز."
-      }
-     },
-     {
-      "q": {
-       "en": "The wolf came down the chimney.",
-       "fa": "گرگ از دودکش پایین آمد."
-      },
-      "answer": true,
-      "why": {
-       "en": "He climbed onto the roof and climbed down the chimney.",
-       "fa": "از پشت‌بام بالا رفت و از دودکش پایین آمد."
-      }
-     },
-     {
-      "q": {
-       "en": "The wolf came back another day.",
-       "fa": "گرگ روز دیگری برگشت."
-      },
-      "answer": false,
-      "why": {
-       "en": "He ran into the woods and never came back.",
-       "fa": "به جنگل دوید و هرگز برنگشت."
-      }
-     }
-    ],
-    "blanks": [
-     {
-      "sentence": "The first pig found a pile of ___.",
-      "answer": "straw",
-      "hint": {
-       "en": "Dry yellow plant stems.",
-       "fa": "ساقه‌های خشک و زرد گیاه."
-      }
-     },
-     {
-      "sentence": "The wolf saw the ___ on the roof.",
-      "answer": "chimney",
-      "hint": {
-       "en": "Smoke comes out of it.",
-       "fa": "دود از آن بیرون می‌آید."
-      }
-     },
-     {
-      "sentence": "The wolf fell into the hot ___.",
-      "answer": "water",
-      "hint": {
-       "en": "What was in the pot.",
-       "fa": "آنچه در قابلمه بود."
-      }
-     }
-    ],
-    "open": [
-     {
-      "q": {
-       "en": "Was the first pig lazy or just in a hurry?",
-       "fa": "خوک اول تنبل بود یا فقط عجله داشت؟"
-      },
-      "model": {
-       "en": "The story says he wanted to play all day, so lazy is fairer than hurried. He chose the fastest house because he wanted the afternoon free, and that choice is exactly what the wolf punished.",
-       "fa": "داستان می‌گوید می‌خواست تمام روز بازی کند، پس «تنبل» منصفانه‌تر از «عجله» است. سریع‌ترین خانه را انتخاب کرد چون بعدازظهر آزاد می‌خواست، و همان انتخاب بود که گرگ تنبیهش کرد."
-      },
-      "tip": {
-       "en": "Pick one word, then show the sentence that supports it.",
-       "fa": "یک کلمه انتخاب کن و جمله‌ای را نشان بده که تأییدش می‌کند."
-      }
-     },
-     {
-      "q": {
-       "en": "What would you have built, and why?",
-       "fa": "تو چه خانه‌ای می‌ساختی و چرا؟"
-      },
-      "model": {
-       "en": "Probably brick as well, but the interesting answer is about time. Bricks cost days of heavy work and save you from one wolf. A student with an exam next week may choose the sticks and fix the roof later - the story only works because the wolf really does come.",
-       "fa": "احتمالاً آجری، اما پاسخ جالب دربارهٔ زمان است. آجر روزها کار سنگین می‌خواهد و از یک گرگ نجاتت می‌دهد. دانش‌آموزی که هفتهٔ بعد امتحان دارد شاید چوب را انتخاب کند و بعد پشت‌بام را درست کند؛ داستان فقط کار می‌کند چون گرگ واقعاً می‌آید."
-      },
-      "tip": {
-       "en": "Answer with your own choice and one reason from the story.",
-       "fa": "با انتخاب خودت و یک دلیل از داستان جواب بده."
-      }
-     }
-    ]
-   },
-   "counts": {
-    "mcq": 5,
-    "truefalse": 3,
-    "blanks": 3,
-    "open": 2,
-    "all": 13
-   }
+   ]
   },
   {
    "id": "little_red_riding_hood",
@@ -2384,7 +1593,6 @@
      "word": "village",
      "pos": "n.",
      "meaning": {
-      "en": "a small town in the country",
       "fa": "دهکده"
      },
      "example": "Little Red Riding Hood lived in a small village.",
@@ -2394,7 +1602,6 @@
      "word": "hood",
      "pos": "n.",
      "meaning": {
-      "en": "a soft hat that covers the head and neck",
       "fa": "کلاه سرخ، شنل"
      },
      "example": "Grandmother gave her a red hood to wear.",
@@ -2404,7 +1611,6 @@
      "word": "basket",
      "pos": "n.",
      "meaning": {
-      "en": "a container with a handle for carrying things",
       "fa": "سبد"
      },
      "example": "Her mother filled a basket with food.",
@@ -2414,7 +1620,6 @@
      "word": "path",
      "pos": "n.",
      "meaning": {
-      "en": "a narrow way for walking",
       "fa": "راه باریک"
      },
      "example": "Do not leave the path.",
@@ -2424,7 +1629,6 @@
      "word": "grandmother",
      "pos": "n.",
      "meaning": {
-      "en": "the mother of your mother or father",
       "fa": "مادربزرگ"
      },
      "example": "Her grandmother lived across the woods.",
@@ -2434,7 +1638,6 @@
      "word": "teeth",
      "pos": "n.",
      "meaning": {
-      "en": "the hard white things in your mouth",
       "fa": "دندان‌ها"
      },
      "example": "Grandmother, what big teeth you have!",
@@ -2444,7 +1647,6 @@
      "word": "huntsman",
      "pos": "n.",
      "meaning": {
-      "en": "a man who hunts animals",
       "fa": "شکارچی"
      },
      "example": "A huntsman walked past the small house.",
@@ -2454,7 +1656,6 @@
      "word": "swallowed",
      "pos": "v.",
      "meaning": {
-      "en": "made food go down the throat",
       "fa": "بلعید"
      },
      "example": "The wolf swallowed Grandmother in one bite.",
@@ -2465,7 +1666,6 @@
     {
      "phrase": "Good day",
      "meaning": {
-      "en": "an old, polite hello",
       "fa": "روز بخیر (سلام مؤدبانه و قدیمی)"
      },
      "example": "\"Good day,\" said the wolf with a smile.",
@@ -2474,7 +1674,6 @@
     {
      "phrase": "Why not ...?",
      "meaning": {
-      "en": "a suggestion: there is no good reason not to",
       "fa": "چرا که نه؟"
      },
      "example": "Why not pick flowers for her?",
@@ -2483,7 +1682,6 @@
     {
      "phrase": "all the better to ...",
      "meaning": {
-      "en": "the old fairy-tale answer: this is why it is big",
       "fa": "برای اینکه بهتر بتوانم ..."
      },
      "example": "All the better to see you with.",
@@ -2492,7 +1690,6 @@
     {
      "phrase": "from that day on",
      "meaning": {
-      "en": "starting then and continuing",
       "fa": "از آن روز به بعد"
      },
      "example": "From that day on, she never left the path.",
@@ -2546,194 +1743,7 @@
       "fa": "«What» + صفت + اسم جملهٔ تعجبی است، نه پرسشی."
      }
     }
-   ],
-   "questions": {
-    "mcq": [
-     {
-      "q": {
-       "en": "Why did the mother send her into the woods?",
-       "fa": "مادر چرا او را به جنگل فرستاد؟"
-      },
-      "options": [
-       "To take food to her sick grandmother",
-       "To pick flowers for the village",
-       "To find the wolf",
-       "To visit a friend"
-      ],
-      "answer": 0,
-      "why": {
-       "en": "Grandmother was sick and the basket was full of cake and bread for her.",
-       "fa": "مادربزرگ بیمار بود و سبد پر از کیک و نان برای او."
-      }
-     },
-     {
-      "q": {
-       "en": "What did the mother tell her not to do?",
-       "fa": "مادر به او گفت چه کاری نکند؟"
-      },
-      "options": [
-       "Talk to anyone",
-       "Open the basket",
-       "Leave the path",
-       "Knock on the door"
-      ],
-      "answer": 2,
-      "why": {
-       "en": "'Do not leave the path,' her mother called.",
-       "fa": "مادرش صدا زد: «از راه بیرون نرو.»"
-      }
-     },
-     {
-      "q": {
-       "en": "How did the wolf get into the house?",
-       "fa": "گرگ چطور وارد خانه شد؟"
-      },
-      "options": [
-       "He broke the door.",
-       "He climbed the chimney.",
-       "He pretended to be the girl.",
-       "He waited outside."
-      ],
-      "answer": 2,
-      "why": {
-       "en": "He said 'It is me, Little Red Riding Hood', and Grandmother told him to come in.",
-       "fa": "گفت «منم، شنل قرمزی» و مادربزرگ گفت بیا داخل."
-      }
-     },
-     {
-      "q": {
-       "en": "Who saved Little Red Riding Hood?",
-       "fa": "چه کسی شنل قرمزی را نجات داد؟"
-      },
-      "options": [
-       "Her mother",
-       "Grandmother",
-       "The village",
-       "A huntsman"
-      ],
-      "answer": 3,
-      "why": {
-       "en": "A huntsman heard the snoring, came in and cut the wolf open.",
-       "fa": "شکارچی صدای خروپف را شنید، داخل شد و شکم گرگ را باز کرد."
-      }
-     },
-     {
-      "q": {
-       "en": "What did Grandmother and the girl do with the stones?",
-       "fa": "مادربزرگ و دختر با سنگ‌ها چه کردند؟"
-      },
-      "options": [
-       "They built a wall.",
-       "They threw them at the wolf.",
-       "They put them inside the wolf.",
-       "They left them outside."
-      ],
-      "answer": 2,
-      "why": {
-       "en": "They filled the sleeping wolf with heavy stones, so he could not run.",
-       "fa": "گرگ خوابیده را با سنگ‌های سنگین پر کردند تا نتواند فرار کند."
-      }
-     }
-    ],
-    "truefalse": [
-     {
-      "q": {
-       "en": "The wolf reached the house before the girl.",
-       "fa": "گرگ قبل از دختر به خانه رسید."
-      },
-      "answer": true,
-      "why": {
-       "en": "He ran through the woods while she picked flowers.",
-       "fa": "او از میان جنگل دوید وقتی دختر گل می‌چید."
-      }
-     },
-     {
-      "q": {
-       "en": "Grandmother's face looked normal to the girl.",
-       "fa": "صورت مادربزرگ به نظر دختر عادی بود."
-      },
-      "answer": false,
-      "why": {
-       "en": "'Her grandmother's face looked strange today.'",
-       "fa": "«صورت مادربزرگ امروز عجیب بود.»"
-      }
-     },
-     {
-      "q": {
-       "en": "The wolf escaped into the woods at the end.",
-       "fa": "گرگ در پایان به جنگل فرار کرد."
-      },
-      "answer": false,
-      "why": {
-       "en": "The stones were too heavy; he fell down and died.",
-       "fa": "سنگ‌ها خیلی سنگین بودند؛ افتاد و مرد."
-      }
-     }
-    ],
-    "blanks": [
-     {
-      "sentence": "Grandmother gave her a red ___ to wear.",
-      "answer": "hood",
-      "hint": {
-       "en": "The hat that gave her the name.",
-       "fa": "کلاهی که نامش را ساخت."
-      }
-     },
-     {
-      "sentence": "Do not leave the ___.",
-      "answer": "path",
-      "hint": {
-       "en": "The narrow way through the woods.",
-       "fa": "راه باریک میان جنگل."
-      }
-     },
-     {
-      "sentence": "A ___ walked past the small house.",
-      "answer": "huntsman",
-      "hint": {
-       "en": "The man who hunts animals.",
-       "fa": "مردی که شکار می‌کند."
-      }
-     }
-    ],
-    "open": [
-     {
-      "q": {
-       "en": "Was it the girl's fault that the wolf found Grandmother?",
-       "fa": "تقصیر دختر بود که گرگ مادربزرگ را پیدا کرد؟"
-      },
-      "model": {
-       "en": "Partly. The wolf was already in the woods and would have found the house anyway, but she told a stranger where her grandmother lived and left the path she was told to keep. The story blames the wolf for the cruelty and the girl for the mistake - both are true.",
-       "fa": "تا حدی. گرگ از قبل در جنگل بود و هر حال خانه را پیدا می‌کرد، اما او به یک غریبه گفت مادربزرگش کجا زندگی می‌کند و از راهی که گفته بودند بیرون رفت. داستان گرگ را برای بی‌رحمی و دختر را برای اشتباهش سرزنش می‌کند - هر دو درست است."
-      },
-      "tip": {
-       "en": "Split the blame and give one action for each side.",
-       "fa": "تقصیر را تقسیم کن و برای هر طرف یک کار بیاور."
-      }
-     },
-     {
-      "q": {
-       "en": "Why do you think this story is still told to children?",
-       "fa": "چرا فکر می‌کنی این داستان هنوز برای بچه‌ها گفته می‌شود؟"
-      },
-      "model": {
-       "en": "Because the warning is useful and the form is memorable: a red hood, a path, a wolf with a voice. Children remember 'do not leave the path' long after they forget a rule about strangers, and the huntsman promises that help can arrive.",
-       "fa": "چون هشدارش سودمند است و شکلش به‌یادماندنی: کلاه سرخ، یک راه، گرگی با صدا. بچه‌ها «از راه بیرون نرو» را سال‌ها بعد هم یادشان می‌ماند، و شکارچی این promise را می‌دهد که کمک می‌تواند برسد."
-      },
-      "tip": {
-       "en": "Give one reason about the lesson and one about the telling.",
-       "fa": "یک دلیل دربارهٔ درس داستان و یکی دربارهٔ شکل گفتنش بیاور."
-      }
-     }
-    ]
-   },
-   "counts": {
-    "mcq": 5,
-    "truefalse": 3,
-    "blanks": 3,
-    "open": 2,
-    "all": 13
-   }
+   ]
   },
   {
    "id": "ugly_duckling",
@@ -2829,7 +1839,6 @@
      "word": "farmyard",
      "pos": "n.",
      "meaning": {
-      "en": "the open space around farm buildings",
       "fa": "محوطهٔ مزرعه"
      },
      "example": "The duck sat on her eggs in the farmyard.",
@@ -2839,7 +1848,6 @@
      "word": "egg",
      "pos": "n.",
      "meaning": {
-      "en": "the oval thing a bird lays",
       "fa": "تخم"
      },
      "example": "One egg was bigger than the others.",
@@ -2849,7 +1857,6 @@
      "word": "reeds",
      "pos": "n.",
      "meaning": {
-      "en": "tall grass that grows by water",
       "fa": "نی"
      },
      "example": "He hid in the reeds by the water.",
@@ -2859,7 +1866,6 @@
      "word": "swan",
      "pos": "n.",
      "meaning": {
-      "en": "a large white bird with a long neck",
       "fa": "قو"
      },
      "example": "He was a swan, not a duck.",
@@ -2869,7 +1875,6 @@
      "word": "reflection",
      "pos": "n.",
      "meaning": {
-      "en": "the image of something in water or glass",
       "fa": "تصویر در آب یا آینه"
      },
      "example": "He saw his reflection in the water.",
@@ -2879,7 +1884,6 @@
      "word": "ugly",
      "pos": "adj.",
      "meaning": {
-      "en": "not pleasant to look at",
       "fa": "زشت"
      },
      "example": "They called him ugly.",
@@ -2890,7 +1894,6 @@
     {
      "phrase": "laugh at",
      "meaning": {
-      "en": "make fun of somebody",
       "fa": "مسخره کردن"
      },
      "example": "The other birds laughed at him.",
@@ -2899,7 +1902,6 @@
     {
      "phrase": "run away",
      "meaning": {
-      "en": "leave a place quickly and not return",
       "fa": "فرار کردن"
      },
      "example": "He ran away and lived alone.",
@@ -2908,7 +1910,6 @@
     {
      "phrase": "at all",
      "meaning": {
-      "en": "in any way (used with a negative)",
       "fa": "به‌هیچ‌وجه"
      },
      "example": "He was not ugly at all.",
@@ -2917,7 +1918,6 @@
     {
      "phrase": "at last",
      "meaning": {
-      "en": "finally",
       "fa": "سرانجام"
      },
      "example": "He was happy at last.",
@@ -2961,194 +1961,7 @@
      },
      "topic": "passive_voice"
     }
-   ],
-   "questions": {
-    "mcq": [
-     {
-      "q": {
-       "en": "Why did the other birds laugh at him?",
-       "fa": "چرا پرنده‌های دیگر مسخره‌اش کردند؟"
-      },
-      "options": [
-       "He was too small",
-       "He looked big and gray",
-       "He could not swim",
-       "He had no mother"
-      ],
-      "answer": 1,
-      "why": {
-       "en": "He came out of the biggest egg and looked different.",
-       "fa": "از بزرگ‌ترین تخم بیرون آمد و متفاوت به نظر می‌رسید."
-      }
-     },
-     {
-      "q": {
-       "en": "What does he do in winter?",
-       "fa": "در زمستان چه می‌کند؟"
-      },
-      "options": [
-       "He flies south",
-       "He lives alone in the reeds",
-       "He goes back to the farmyard",
-       "He finds a new family"
-      ],
-      "answer": 1,
-      "why": {
-       "en": "He hides in the reeds and watches the white birds go.",
-       "fa": "در نی‌ها پنهان می‌شود و رفتن پرنده‌های سفید را می‌بیند."
-      }
-     },
-     {
-      "q": {
-       "en": "Who are the white birds?",
-       "fa": "پرنده‌های سفید چه کسانی هستند؟"
-      },
-      "options": [
-       "Ducks from the farm",
-       "Geese flying north",
-       "Sea birds",
-       "Swans"
-      ],
-      "answer": 3,
-      "why": {
-       "en": "They are swans, and he is one of them.",
-       "fa": "آن‌ها قو هستند و او هم یکی از آن‌هاست."
-      }
-     },
-     {
-      "q": {
-       "en": "What does the water show him?",
-       "fa": "آب چه چیزی نشانش می‌دهد؟"
-      },
-      "options": [
-       "That he is dirty",
-       "That he is a swan",
-       "That the winter is over",
-       "That the birds are gone"
-      ],
-      "answer": 1,
-      "why": {
-       "en": "His reflection shows a swan.",
-       "fa": "تصویرش یک قو را نشان می‌دهد."
-      }
-     },
-     {
-      "q": {
-       "en": "How do the swans treat him?",
-       "fa": "قوها با او چگونه رفتار می‌کنند؟"
-      },
-      "options": [
-       "They chase him away",
-       "They ignore him",
-       "They swim to meet him kindly",
-       "They laugh at him"
-      ],
-      "answer": 2,
-      "why": {
-       "en": "They come toward him and call to him.",
-       "fa": "به سویش می‌آیند و صدایش می‌زنند."
-      }
-     }
-    ],
-    "truefalse": [
-     {
-      "q": {
-       "en": "His own family walked with him.",
-       "fa": "خانوادهٔ خودش با او راه می‌رفتند."
-      },
-      "answer": false,
-      "why": {
-       "en": "Even his brothers and sisters refused.",
-       "fa": "حتی خواهر و برادرهایش هم قبول نمی‌کردند."
-      }
-     },
-     {
-      "q": {
-       "en": "He was always a swan.",
-       "fa": "او از اول قو بود."
-      },
-      "answer": true,
-      "why": {
-       "en": "He only looked wrong in a farmyard.",
-       "fa": "او فقط در محوطهٔ مزرعه نادرست به نظر می‌رسید."
-      }
-     },
-     {
-      "q": {
-       "en": "He spends the winter with the other swans.",
-       "fa": "زمستان را با قوهای دیگر می‌گذراند."
-      },
-      "answer": false,
-      "why": {
-       "en": "He spends it alone, hiding in the reeds.",
-       "fa": "آن را تنها و پنهان در نی‌ها می‌گذراند."
-      }
-     }
-    ],
-    "blanks": [
-     {
-      "sentence": "One ___ was bigger than the others.",
-      "answer": "egg",
-      "hint": {
-       "en": "What a bird lays.",
-       "fa": "آنچه پرنده می‌گذارد."
-      }
-     },
-     {
-      "sentence": "He saw his ___ in the water.",
-      "answer": "reflection",
-      "hint": {
-       "en": "Your image in water.",
-       "fa": "تصویر تو در آب."
-      }
-     },
-     {
-      "sentence": "He was not an ___ duckling at all.",
-      "answer": "ugly",
-      "hint": {
-       "en": "The name they gave him.",
-       "fa": "نامی که به او دادند."
-      }
-     }
-    ],
-    "open": [
-     {
-      "q": {
-       "en": "Who is wrong: the bird or the farmyard?",
-       "fa": "کدام اشتباه است: پرنده یا مزرعه؟"
-      },
-      "model": {
-       "en": "The farmyard. Nothing about the bird changes between the first page and the last; only the place he is standing in changes, and the water shows him a true picture. The story blames a yard that measures every bird against ducks.",
-       "fa": "مزرعه. هیچ چیز در پرنده بین صفحهٔ اول و آخر عوض نمی‌شود؛ فقط جایی که در آن ایستاده عوض می‌شود و آب تصویر درست را نشانش می‌دهد. داستان مزرعه‌ای را سرزنش می‌کند که هر پرنده را با اردک می‌سنجد."
-      },
-      "tip": {
-       "en": "Ask what actually changed, and where the change happened.",
-       "fa": "بپرس واقعاً چه عوض شد و تغییر کجا رخ داد."
-      }
-     },
-     {
-      "q": {
-       "en": "Why does the story make him wait a whole winter?",
-       "fa": "چرا داستان او را تمام یک زمستان منتظر می‌گذارد؟"
-      },
-      "model": {
-       "en": "Because time is the only thing that can answer him. Nobody can tell him he is a swan; he would not believe it in the farmyard. He has to grow, and the ice has to break, before the water can show him anything.",
-       "fa": "چون زمان تنها چیزی است که می‌تواند پاسخش را بدهد. هیچ‌کس نمی‌تواند بگوید قو است؛ در مزرعه باور نمی‌کرد. باید رشد کند و یخ بشکند تا آب چیزی نشانش بدهد."
-      },
-      "tip": {
-       "en": "Say why the answer cannot come earlier.",
-       "fa": "بگو چرا پاسخ نمی‌تواند زودتر بیاید."
-      }
-     }
-    ]
-   },
-   "counts": {
-    "mcq": 5,
-    "truefalse": 3,
-    "blanks": 3,
-    "open": 2,
-    "all": 13
-   }
+   ]
   },
   {
    "id": "rapunzel",
@@ -3240,7 +2053,6 @@
      "word": "tower",
      "pos": "n.",
      "meaning": {
-      "en": "a tall narrow building",
       "fa": "برج"
      },
      "example": "She was locked in a tower.",
@@ -3250,7 +2062,6 @@
      "word": "witch",
      "pos": "n.",
      "meaning": {
-      "en": "a woman with magic in stories",
       "fa": "جادوگر"
      },
      "example": "The garden belonged to a witch.",
@@ -3260,7 +2071,6 @@
      "word": "hair",
      "pos": "n.",
      "meaning": {
-      "en": "the long threads that grow on your head",
       "fa": "مو"
      },
      "example": "Her hair was longer than the tower was tall.",
@@ -3270,7 +2080,6 @@
      "word": "prince",
      "pos": "n.",
      "meaning": {
-      "en": "the son of a king",
       "fa": "شاهزاده"
      },
      "example": "A prince heard her singing.",
@@ -3280,7 +2089,6 @@
      "word": "thorn",
      "pos": "n.",
      "meaning": {
-      "en": "a sharp point on a plant",
       "fa": "خار"
      },
      "example": "He fell into thorn bushes.",
@@ -3290,7 +2098,6 @@
      "word": "blind",
      "pos": "adj.",
      "meaning": {
-      "en": "not able to see",
       "fa": "نابینا"
      },
      "example": "The prince was blind for years.",
@@ -3301,7 +2108,6 @@
     {
      "phrase": "let down",
      "meaning": {
-      "en": "move something from a higher place to a lower one",
       "fa": "پایین انداختن"
      },
      "example": "She let down her hair from the window.",
@@ -3310,7 +2116,6 @@
     {
      "phrase": "find out",
      "meaning": {
-      "en": "learn something that was hidden",
       "fa": "فهمیدن"
      },
      "example": "The witch found out about the prince.",
@@ -3319,7 +2124,6 @@
     {
      "phrase": "far away",
      "meaning": {
-      "en": "a long distance from here",
       "fa": "دور، دوردست"
      },
      "example": "She was sent far away.",
@@ -3328,7 +2132,6 @@
     {
      "phrase": "go home together",
      "meaning": {
-      "en": "return as a pair",
       "fa": "با هم به خانه رفتن"
      },
      "example": "They went home together at the end.",
@@ -3372,194 +2175,7 @@
      },
      "topic": "modals"
     }
-   ],
-   "questions": {
-    "mcq": [
-     {
-      "q": {
-       "en": "Why does the witch take the baby?",
-       "fa": "چرا جادوگر نوزاد را می‌برد؟"
-      },
-      "options": [
-       "The parents asked her to",
-       "The baby was ill",
-       "The father took plants from her garden",
-       "She wanted a servant"
-      ],
-      "answer": 2,
-      "why": {
-       "en": "The theft from the garden is the price.",
-       "fa": "دزدی از باغ بهاست."
-      }
-     },
-     {
-      "q": {
-       "en": "How does anyone get into the tower?",
-       "fa": "چگونه کسی به برج وارد می‌شود؟"
-      },
-      "options": [
-       "By a door at the bottom",
-       "By climbing her hair",
-       "Through a window with a ladder",
-       "By a secret tunnel"
-      ],
-      "answer": 1,
-      "why": {
-       "en": "The tower has no door, so her hair is the way up.",
-       "fa": "برج در ندارد، پس موهایش راه بالاست."
-      }
-     },
-     {
-      "q": {
-       "en": "How does the prince learn the way in?",
-       "fa": "شاهزاده چگونه راه ورود را می‌فهمد؟"
-      },
-      "options": [
-       "Rapunzel tells him",
-       "He hears the witch's words",
-       "A bird shows him",
-       "He builds a ladder"
-      ],
-      "answer": 1,
-      "why": {
-       "en": "He hides and hears the witch call up to her.",
-       "fa": "پنهان می‌شود و صدای جادوگر را می‌شنود."
-      }
-     },
-     {
-      "q": {
-       "en": "What does the witch do to Rapunzel?",
-       "fa": "جادوگر با راپونزل چه می‌کند؟"
-      },
-      "options": [
-       "Cuts her hair and sends her away",
-       "Turns her into a bird",
-       "Locks her in a cellar",
-       "Takes her to the prince"
-      ],
-      "answer": 0,
-      "why": {
-       "en": "The hair is cut and she is sent far away.",
-       "fa": "موها بریده و او دور فرستاده می‌شود."
-      }
-     },
-     {
-      "q": {
-       "en": "How is the prince cured?",
-       "fa": "شاهزاده چگونه درمان می‌شود؟"
-      },
-      "options": [
-       "A doctor helps him",
-       "Her tears fall on his eyes",
-       "The witch undoes the spell",
-       "He finds a magic plant"
-      ],
-      "answer": 1,
-      "why": {
-       "en": "Her tears give him his sight back.",
-       "fa": "اشک‌های او بینایی را برمی‌گرداند."
-      }
-     }
-    ],
-    "truefalse": [
-     {
-      "q": {
-       "en": "The tower has a door at the bottom.",
-       "fa": "برج دری در پایین دارد."
-      },
-      "answer": false,
-      "why": {
-       "en": "It has no door at all.",
-       "fa": "هیچ دری ندارد."
-      }
-     },
-     {
-      "q": {
-       "en": "The prince is blind for a long time.",
-       "fa": "شاهزاده مدت زیادی نابیناست."
-      },
-      "answer": true,
-      "why": {
-       "en": "He walks for years before he hears her again.",
-       "fa": "سال‌ها راه می‌رود تا دوباره صدایش را بشنود."
-      }
-     },
-     {
-      "q": {
-       "en": "Rapunzel and the prince escape together the first night.",
-       "fa": "راپونزل و شاهزاده همان شب اول با هم فرار می‌کنند."
-      },
-      "answer": false,
-      "why": {
-       "en": "They plan it, but the witch finds out first.",
-       "fa": "نقشه می‌کشند، اما جادوگر اول می‌فهمد."
-      }
-     }
-    ],
-    "blanks": [
-     {
-      "sentence": "She was locked in a ___ with no door.",
-      "answer": "tower",
-      "hint": {
-       "en": "A tall narrow building.",
-       "fa": "ساختمانی بلند و باریک."
-      }
-     },
-     {
-      "sentence": "Her ___ was longer than the tower was tall.",
-      "answer": "hair",
-      "hint": {
-       "en": "It grows on your head.",
-       "fa": "روی سر می‌روید."
-      }
-     },
-     {
-      "sentence": "He fell into ___ bushes and was blinded.",
-      "answer": "thorn",
-      "hint": {
-       "en": "Plants with sharp points.",
-       "fa": "گیاهان با نوک تیز."
-      }
-     }
-    ],
-    "open": [
-     {
-      "q": {
-       "en": "Is the witch a villain or a jealous mother?",
-       "fa": "جادوگر بدکار است یا مادری حسود؟"
-      },
-      "model": {
-       "en": "She is both, and the story lets the second reading stand. She takes the child as payment, raises her and visits her, and the fury is that of someone who has been replaced. Her cruelty is real, but it begins as ownership.",
-       "fa": "هر دو، و داستان خوانش دوم را هم باقی می‌گذارد. کودک را به عنوان بها می‌گیرد، بزرگش می‌کند و به دیدارش می‌آید، و خشمی که دارد خشم کسی است که جای او گرفته شده. بی‌رحمی‌اش واقعی است، اما از مالکیت شروع می‌شود."
-      },
-      "tip": {
-       "en": "Give the kindest reading you can, then the harm it hides.",
-       "fa": "مهربان‌ترین خوانش را بگو، بعد آسیبی را که پنهان می‌کند."
-      }
-     },
-     {
-      "q": {
-       "en": "Why is the hair the right image for this story?",
-       "fa": "چرا مو تصویر درست این داستان است؟"
-      },
-      "model": {
-       "en": "Because it is the only thing that belongs to her, it grows without her asking, and it is the one way up to a room with no door. It is also what the witch cuts to take her freedom away in a single movement.",
-       "fa": "چون تنها چیزی است که از خودش است، بی‌آنکه بخواهد رشد می‌کند و تنها راه بالا رفتن به اتاقی بی‌در است. همچنین همان چیزی است که جادوگر می‌برد تا آزادی‌اش را با یک حرکت بگیرد."
-      },
-      "tip": {
-       "en": "Say what the object is, then what it can do that nothing else can.",
-       "fa": "بگو آن شیء چیست، بعد چه کاری می‌کند که هیچ چیز دیگری نمی‌تواند."
-      }
-     }
-    ]
-   },
-   "counts": {
-    "mcq": 5,
-    "truefalse": 3,
-    "blanks": 3,
-    "open": 2,
-    "all": 13
-   }
+   ]
   },
   {
    "id": "cinderella",
@@ -3663,7 +2279,6 @@
      "word": "attic",
      "pos": "n.",
      "meaning": {
-      "en": "the room just under the roof",
       "fa": "اتاق زیرشیروانی"
      },
      "example": "She slept in the cold attic.",
@@ -3673,7 +2288,6 @@
      "word": "fireplace",
      "pos": "n.",
      "meaning": {
-      "en": "the place in a room where you make a fire",
       "fa": "شومینه"
      },
      "example": "She sat by the fireplace and cried.",
@@ -3683,7 +2297,6 @@
      "word": "gown",
      "pos": "n.",
      "meaning": {
-      "en": "a long formal dress",
       "fa": "پیراهن مجلسی"
      },
      "example": "The stepsisters wanted new gowns.",
@@ -3693,7 +2306,6 @@
      "word": "coach",
      "pos": "n.",
      "meaning": {
-      "en": "a carriage pulled by horses",
       "fa": "کالسکه"
      },
      "example": "The pumpkin became a coach.",
@@ -3703,7 +2315,6 @@
      "word": "slipper",
      "pos": "n.",
      "meaning": {
-      "en": "a light shoe for indoors",
       "fa": "کفش (کفشک)"
      },
      "example": "One glass slipper fell on the stairs.",
@@ -3713,7 +2324,6 @@
      "word": "midnight",
      "pos": "n.",
      "meaning": {
-      "en": "twelve o'clock at night",
       "fa": "نیمه‌شب"
      },
      "example": "She had to be home before midnight.",
@@ -3724,7 +2334,6 @@
     {
      "phrase": "keep house",
      "meaning": {
-      "en": "do the cleaning and cooking for a home",
       "fa": "خانه‌داری کردن"
      },
      "example": "Cinderella kept house for her stepmother.",
@@ -3733,7 +2342,6 @@
     {
      "phrase": "too much to do",
      "meaning": {
-      "en": "more work than there is time for",
       "fa": "کار زیاد داشتن"
      },
      "example": "The stepmother said she had too much to do.",
@@ -3742,7 +2350,6 @@
     {
      "phrase": "all night",
      "meaning": {
-      "en": "for the whole night",
       "fa": "تمام شب"
      },
      "example": "The prince danced with her all night.",
@@ -3751,7 +2358,6 @@
     {
      "phrase": "fit",
      "meaning": {
-      "en": "be the right size",
       "fa": "اندازه بودن"
      },
      "example": "The slipper fitted only Cinderella.",
@@ -3795,194 +2401,7 @@
      },
      "topic": "modals"
     }
-   ],
-   "questions": {
-    "mcq": [
-     {
-      "q": {
-       "en": "Why is she called Cinderella?",
-       "fa": "چرا او را سیندرلا می‌نامند؟"
-      },
-      "options": [
-       "It is her real name",
-       "She sleeps by the fireplace and is covered in ash",
-       "The prince gives her the name",
-       "Her father chose it"
-      ],
-      "answer": 1,
-      "why": {
-       "en": "The cinders from the fire give her the name.",
-       "fa": "خاکستر آتش نام او را می‌سازد."
-      }
-     },
-     {
-      "q": {
-       "en": "Who helps her get to the ball?",
-       "fa": "چه کسی کمکش می‌کند به مهمانی برود؟"
-      },
-      "options": [
-       "A fairy godmother",
-       "The prince",
-       "Her stepmother",
-       "A bird"
-      ],
-      "answer": 0,
-      "why": {
-       "en": "The godmother uses a pumpkin, mice and a wand.",
-       "fa": "پری‌مادر از کدو، موش و چوب جادو استفاده می‌کند."
-      }
-     },
-     {
-      "q": {
-       "en": "What must happen before midnight?",
-       "fa": "پیش از نیمه‌شب چه باید بشود؟"
-      },
-      "options": [
-       "She must dance with the king",
-       "She must find her coach",
-       "She must be home",
-       "She must give back the gown"
-      ],
-      "answer": 2,
-      "why": {
-       "en": "The magic ends at twelve, so she has to be home.",
-       "fa": "جادو ساعت دوازده تمام می‌شود، پس باید خانه باشد."
-      }
-     },
-     {
-      "q": {
-       "en": "What does she leave behind?",
-       "fa": "چه چیزی جا می‌گذارد؟"
-      },
-      "options": [
-       "Her gown",
-       "One glass slipper",
-       "Her coach",
-       "A ring"
-      ],
-      "answer": 1,
-      "why": {
-       "en": "One slipper stays on the stairs.",
-       "fa": "یک کفش روی پله می‌ماند."
-      }
-     },
-     {
-      "q": {
-       "en": "How does the prince find her?",
-       "fa": "شاهزاده چگونه پیدایش می‌کند؟"
-      },
-      "options": [
-       "She writes to him",
-       "The birds tell him",
-       "He tries the slipper on every young woman",
-       "The stepmother tells him"
-      ],
-      "answer": 2,
-      "why": {
-       "en": "He goes from house to house with the slipper.",
-       "fa": "با کفش خانه‌به‌خانه می‌رود."
-      }
-     }
-    ],
-    "truefalse": [
-     {
-      "q": {
-       "en": "The stepmother treated both sets of daughters the same.",
-       "fa": "نامادری با هر دو دسته دخترها یکسان رفتار می‌کرد."
-      },
-      "answer": false,
-      "why": {
-       "en": "She gave her own daughters the best rooms and Cinderella the attic.",
-       "fa": "به دختران خودش بهترین اتاق‌ها و به سیندرلا زیرشیروانی را داد."
-      }
-     },
-     {
-      "q": {
-       "en": "Cinderella asked to go to the ball.",
-       "fa": "سیندرلا خواست به مهمانی برود."
-      },
-      "answer": true,
-      "why": {
-       "en": "She asked twice and was refused both times.",
-       "fa": "دو بار پرسید و هر دو بار رد شد."
-      }
-     },
-     {
-      "q": {
-       "en": "The stepsisters recognized her at the ball.",
-       "fa": "خواهران ناتنی او را در مهمانی شناختند."
-      },
-      "answer": false,
-      "why": {
-       "en": "Nobody knew who she was in the gown.",
-       "fa": "هیچ‌کس نمی‌دانست او در آن پیراهن کیست."
-      }
-     }
-    ],
-    "blanks": [
-     {
-      "sentence": "She slept in the cold ___.",
-      "answer": "attic",
-      "hint": {
-       "en": "The room under the roof.",
-       "fa": "اتاق زیر شیروانی."
-      }
-     },
-     {
-      "sentence": "The pumpkin became a ___.",
-      "answer": "coach",
-      "hint": {
-       "en": "It carries her to the palace.",
-       "fa": "او را به قصر می‌برد."
-      }
-     },
-     {
-      "sentence": "One glass ___ fell on the stairs.",
-      "answer": "slipper",
-      "hint": {
-       "en": "A light shoe.",
-       "fa": "کفشی سبک."
-      }
-     }
-    ],
-    "open": [
-     {
-      "q": {
-       "en": "Why does the story make her kind rather than clever?",
-       "fa": "چرا داستان او را مهربان می‌کند، نه زیرک؟"
-      },
-      "model": {
-       "en": "Because kindness is what she can keep. She loses her father, her room and her name, and the one thing nobody can take is how she treats the mice, the birds and later her stepsisters. The magic is a gift, but the kindness is hers.",
-       "fa": "چون مهربانی تنها چیزی است که می‌تواند نگه دارد. پدر، اتاق و نامش را از دست می‌دهد و تنها چیزی که کسی نمی‌تواند بگیرد رفتارش با موش‌ها، پرنده‌ها و بعد خواهران ناتنی است. جادو هدیه است، اما مهربانی از خودش است."
-      },
-      "tip": {
-       "en": "Say what she loses, then what she keeps.",
-       "fa": "بگو چه از دست می‌دهد، بعد چه نگه می‌دارد."
-      }
-     },
-     {
-      "q": {
-       "en": "Does the glass slipper prove anything real?",
-       "fa": "آیا کفش شیشه‌ای چیز واقعی را ثابت می‌کند؟"
-      },
-      "model": {
-       "en": "No, and that is the joke. A shoe proves only the size of a foot, not who a person is. The story uses it because the prince has nothing else to go on: he never asked her name, so an object has to do the work of a memory.",
-       "fa": "نه، و همین نکتهٔ خنده‌دار است. کفش فقط اندازهٔ پا را ثابت می‌کند، نه هویت کسی را. داستان از آن استفاده می‌کند چون شاهزاده چیز دیگری ندارد: هرگز نامش را نپرسید، پس یک شیء باید کار حافظه را بکند."
-      },
-      "tip": {
-       "en": "Say what the object can and cannot show.",
-       "fa": "بگو آن شیء چه را می‌تواند و چه را نمی‌تواند نشان دهد."
-      }
-     }
-    ]
-   },
-   "counts": {
-    "mcq": 5,
-    "truefalse": 3,
-    "blanks": 3,
-    "open": 2,
-    "all": 13
-   }
+   ]
   },
   {
    "id": "hansel_and_gretel",
@@ -4078,7 +2497,6 @@
      "word": "woodcutter",
      "pos": "n.",
      "meaning": {
-      "en": "a person who cuts wood",
       "fa": "هیزم‌شکن"
      },
      "example": "The woodcutter had very little money.",
@@ -4088,7 +2506,6 @@
      "word": "stepmother",
      "pos": "n.",
      "meaning": {
-      "en": "a woman who marries your father",
       "fa": "نامادری"
      },
      "example": "The stepmother wanted the children gone.",
@@ -4098,7 +2515,6 @@
      "word": "pebbles",
      "pos": "n.",
      "meaning": {
-      "en": "small stones",
       "fa": "سنگ‌ریزه"
      },
      "example": "He filled his pockets with white pebbles.",
@@ -4108,7 +2524,6 @@
      "word": "crumbs",
      "pos": "n.",
      "meaning": {
-      "en": "very small pieces of bread",
       "fa": "خرده‌های نان"
      },
      "example": "The birds ate the bread crumbs.",
@@ -4118,7 +2533,6 @@
      "word": "cage",
      "pos": "n.",
      "meaning": {
-      "en": "a box of bars for keeping an animal",
       "fa": "قفس"
      },
      "example": "She locked Hansel in a cage.",
@@ -4128,7 +2542,6 @@
      "word": "oven",
      "pos": "n.",
      "meaning": {
-      "en": "the hot box for baking",
       "fa": "فر"
      },
      "example": "The witch lit the oven.",
@@ -4139,7 +2552,6 @@
     {
      "phrase": "find the way home",
      "meaning": {
-      "en": "discover how to get back",
       "fa": "راه خانه را پیدا کردن"
      },
      "example": "They could not find the way home.",
@@ -4148,7 +2560,6 @@
     {
      "phrase": "at the edge of",
      "meaning": {
-      "en": "at the border of a place",
       "fa": "در حاشیهٔ"
      },
      "example": "They lived at the edge of the forest.",
@@ -4157,7 +2568,6 @@
     {
      "phrase": "lean in",
      "meaning": {
-      "en": "move your body forwards",
       "fa": "خم شدن به جلو"
      },
      "example": "The witch leaned in to look.",
@@ -4166,7 +2576,6 @@
     {
      "phrase": "push into",
      "meaning": {
-      "en": "move somebody with force into something",
       "fa": "هل دادن به داخل"
      },
      "example": "Gretel pushed the witch into the oven.",
@@ -4210,194 +2619,7 @@
      },
      "topic": "purpose_reason"
     }
-   ],
-   "questions": {
-    "mcq": [
-     {
-      "q": {
-       "en": "Why did the children go into the forest?",
-       "fa": "چرا بچه‌ها به جنگل رفتند؟"
-      },
-      "options": [
-       "To play",
-       "There was not enough food at home",
-       "To find gold",
-       "Their father wanted a walk"
-      ],
-      "answer": 1,
-      "why": {
-       "en": "The stepmother said there was too little to eat.",
-       "fa": "نامادری گفت غذا خیلی کم است."
-      }
-     },
-     {
-      "q": {
-       "en": "How did they find their way back the first time?",
-       "fa": "بار اول چگونه راه بازگشت را یافتند؟"
-      },
-      "options": [
-       "They followed the pebbles",
-       "A bird showed them",
-       "They followed the bread crumbs",
-       "Their father came for them"
-      ],
-      "answer": 0,
-      "why": {
-       "en": "The white pebbles shone on the path.",
-       "fa": "سنگ‌ریزه‌های سفید روی راه می‌درخشیدند."
-      }
-     },
-     {
-      "q": {
-       "en": "Why did the bread crumbs fail?",
-       "fa": "چرا خرده‌های نان بی‌فایده بودند؟"
-      },
-      "options": [
-       "They were too heavy",
-       "The birds ate them",
-       "It rained",
-       "Hansel lost them"
-      ],
-      "answer": 1,
-      "why": {
-       "en": "Birds ate the crumbs, so there was no trail.",
-       "fa": "پرنده‌ها خرده‌ها را خوردند و نشانی نماند."
-      }
-     },
-     {
-      "q": {
-       "en": "What was the house made of?",
-       "fa": "خانه از چه ساخته شده بود؟"
-      },
-      "options": [
-       "Wood",
-       "Stone",
-       "Bread and cake",
-       "Glass"
-      ],
-      "answer": 2,
-      "why": {
-       "en": "Bread, cake and sugar windows.",
-       "fa": "نان، کیک و پنجره‌های شکری."
-      }
-     },
-     {
-      "q": {
-       "en": "How does the witch die?",
-       "fa": "جادوگر چگونه می‌میرد؟"
-      },
-      "options": [
-       "She falls from the roof",
-       "Gretel pushes her into the oven",
-       "The birds attack her",
-       "She runs away"
-      ],
-      "answer": 1,
-      "why": {
-       "en": "Gretel tricks her at the oven and pushes her in.",
-       "fa": "گرتل سر فر فریبش می‌دهد و هلش می‌دهد."
-      }
-     }
-    ],
-    "truefalse": [
-     {
-      "q": {
-       "en": "The old woman was kind to the children.",
-       "fa": "پیرزن با بچه‌ها مهربان بود."
-      },
-      "answer": false,
-      "why": {
-       "en": "She fed them only to eat Hansel later.",
-       "fa": "فقط غذا می‌داد تا بعد هانزل را بخورد."
-      }
-     },
-     {
-      "q": {
-       "en": "Hansel used pebbles the second time.",
-       "fa": "هانزل بار دوم از سنگ‌ریزه استفاده کرد."
-      },
-      "answer": false,
-      "why": {
-       "en": "He had none, so he used bread crumbs.",
-       "fa": "سنگ‌ریزه نداشت، پس خرده‌های نان به کار برد."
-      }
-     },
-     {
-      "q": {
-       "en": "The children come home with gold.",
-       "fa": "بچه‌ها با طلا به خانه برمی‌گردند."
-      },
-      "answer": true,
-      "why": {
-       "en": "They take pearls and gold from the witch's house.",
-       "fa": "مروارید و طلا از خانهٔ جادوگر می‌برند."
-      }
-     }
-    ],
-    "blanks": [
-     {
-      "sentence": "Hansel filled his pockets with white ___.",
-      "answer": "pebbles",
-      "hint": {
-       "en": "Small stones on the path.",
-       "fa": "سنگ‌های کوچک روی راه."
-      }
-     },
-     {
-      "sentence": "The witch locked Hansel in a ___.",
-      "answer": "cage",
-      "hint": {
-       "en": "A box with bars.",
-       "fa": "جعبه‌ای با میله."
-      }
-     },
-     {
-      "sentence": "Gretel pushed the witch into the ___.",
-      "answer": "oven",
-      "hint": {
-       "en": "Where she wanted to cook Hansel.",
-       "fa": "جایی که می‌خواست هانزل را بپزد."
-      }
-     }
-    ],
-    "open": [
-     {
-      "q": {
-       "en": "Who is really responsible for the children being lost?",
-       "fa": "واقعاً چه کسی مسئول گم شدن بچه‌هاست؟"
-      },
-      "model": {
-       "en": "The stepmother proposes it and the father agrees, so the father carries the blame, because he is the one who walks them into the trees. The story is careful: it is hunger that starts everything, and fear that lets a parent obey.",
-       "fa": "نامادری پیشنهاد می‌دهد و پدر می‌پذیرد، پس تقصیر پدر است، چون اوست که آن‌ها را به میان درختان می‌برد. داستان دقیق است: گرسنگی همه چیز را شروع می‌کند و ترس باعث می‌شود پدری اطاعت کند."
-      },
-      "tip": {
-       "en": "Separate who suggests from who acts.",
-       "fa": "کسی که پیشنهاد می‌دهد را از کسی که عمل می‌کند جدا کن."
-      }
-     },
-     {
-      "q": {
-       "en": "Why is Gretel, not Hansel, the one who ends it?",
-       "fa": "چرا گرتل و نه هانزل کار را تمام می‌کند؟"
-      },
-      "model": {
-       "en": "Because Hansel is in a cage, and his cleverness was used up on the way there. Gretel has been doing the witch's work for weeks, so she knows the oven and the kitchen, and she wins by pretending to be helpless, which is exactly what the witch expects of her.",
-       "fa": "چون هانزل در قفس است و زیرکی‌اش در راه مصرف شده. گرتل هفته‌ها کار جادوگر را کرده، پس فر و آشپزخانه را می‌شناسد، و با تظاهر به ناتوانی برنده می‌شود، همان چیزی که جادوگر از او انتظار دارد."
-      },
-      "tip": {
-       "en": "Point at what she has learned while he was locked up.",
-       "fa": "به چیزی اشاره کن که او هنگام زندانی بودن برادرش یاد گرفته."
-      }
-     }
-    ]
-   },
-   "counts": {
-    "mcq": 5,
-    "truefalse": 3,
-    "blanks": 3,
-    "open": 2,
-    "all": 13
-   }
+   ]
   },
   {
    "id": "puss_in_boots",
@@ -4501,7 +2723,6 @@
      "word": "miller",
      "pos": "n.",
      "meaning": {
-      "en": "a person who grinds grain in a mill",
       "fa": "آسیابان"
      },
      "example": "The miller left his cat to his youngest son.",
@@ -4511,7 +2732,6 @@
      "word": "donkey",
      "pos": "n.",
      "meaning": {
-      "en": "an animal like a small horse with long ears",
       "fa": "الاغ"
      },
      "example": "The middle son got the donkey.",
@@ -4521,7 +2741,6 @@
      "word": "boots",
      "pos": "n.",
      "meaning": {
-      "en": "shoes that cover your ankles",
       "fa": "چکمه"
      },
      "example": "The cat asked for a pair of boots.",
@@ -4531,7 +2750,6 @@
      "word": "coach",
      "pos": "n.",
      "meaning": {
-      "en": "a large carriage pulled by horses",
       "fa": "کالسکه"
      },
      "example": "The king's coach came down the road.",
@@ -4541,7 +2759,6 @@
      "word": "ogre",
      "pos": "n.",
      "meaning": {
-      "en": "a giant in stories who eats people",
       "fa": "غول"
      },
      "example": "The castle belonged to an ogre.",
@@ -4551,7 +2768,6 @@
      "word": "princess",
      "pos": "n.",
      "meaning": {
-      "en": "the daughter of a king",
       "fa": "شاهزاده‌خانم"
      },
      "example": "The princess fell in love with the young man.",
@@ -4562,7 +2778,6 @@
     {
      "phrase": "make somebody rich",
      "meaning": {
-      "en": "cause a person to have a lot of money",
       "fa": "کسی را ثروتمند کردن"
      },
      "example": "The cat promised to make him rich.",
@@ -4571,7 +2786,6 @@
     {
      "phrase": "run ahead",
      "meaning": {
-      "en": "go in front of others",
       "fa": "جلوتر دویدن"
      },
      "example": "The cat ran ahead to the fields.",
@@ -4580,7 +2794,6 @@
     {
      "phrase": "belong to",
      "meaning": {
-      "en": "be owned by somebody",
       "fa": "مال کسی بودن"
      },
      "example": "The farmers said the fields belonged to the Marquis.",
@@ -4589,7 +2802,6 @@
     {
      "phrase": "fall in love with",
      "meaning": {
-      "en": "begin to love somebody",
       "fa": "عاشق شدن"
      },
      "example": "The princess fell in love with him.",
@@ -4632,194 +2844,7 @@
      },
      "topic": "relative_clauses"
     }
-   ],
-   "questions": {
-    "mcq": [
-     {
-      "q": {
-       "en": "What did the youngest son inherit?",
-       "fa": "پسر کوچک چه به ارث برد؟"
-      },
-      "options": [
-       "The mill",
-       "The donkey",
-       "The cat",
-       "The house"
-      ],
-      "answer": 2,
-      "why": {
-       "en": "The cat went to the youngest son.",
-       "fa": "گربه به پسر کوچک رسید."
-      }
-     },
-     {
-      "q": {
-       "en": "What did the cat ask for?",
-       "fa": "گربه چه خواست؟"
-      },
-      "options": [
-       "A bag of gold",
-       "A pair of boots",
-       "A horse",
-       "A new name"
-      ],
-      "answer": 1,
-      "why": {
-       "en": "Boots first, then a bag for his plan.",
-       "fa": "اول چکمه، بعد کیسه‌ای برای نقشه‌اش."
-      }
-     },
-     {
-      "q": {
-       "en": "What name did the cat give his master?",
-       "fa": "گربه چه نامی برای اربابش گذاشت؟"
-      },
-      "options": [
-       "The Duke of Carabas",
-       "The Marquis of Carabas",
-       "The King of Carabas",
-       "The Miller of Carabas"
-      ],
-      "answer": 1,
-      "why": {
-       "en": "Every present came from the Marquis of Carabas.",
-       "fa": "هر هدیه از مارکی دو کاراباس بود."
-      }
-     },
-     {
-      "q": {
-       "en": "How did the cat get the ogre's castle?",
-       "fa": "گربه چگونه قلعهٔ غول را گرفت؟"
-      },
-      "options": [
-       "He tricked the ogre into becoming a mouse and ate him",
-       "He bought it",
-       "He fought the ogre",
-       "The king gave it to him"
-      ],
-      "answer": 0,
-      "why": {
-       "en": "The ogre turned into a mouse and was eaten.",
-       "fa": "غول به موش تبدیل شد و خورده شد."
-      }
-     },
-     {
-      "q": {
-       "en": "What is the cat's real skill?",
-       "fa": "مهارت واقعی گربه چیست؟"
-      },
-      "options": [
-       "Fighting",
-       "Swimming",
-       "Talking people into things",
-       "Finding gold"
-      ],
-      "answer": 2,
-      "why": {
-       "en": "Every step works because somebody believes him.",
-       "fa": "هر قدم کار می‌کند چون کسی باورش می‌کند."
-      }
-     }
-    ],
-    "truefalse": [
-     {
-      "q": {
-       "en": "The cat caught rabbits to give to the king.",
-       "fa": "گربه خرگوش می‌گرفت تا به پادشاه بدهد."
-      },
-      "answer": true,
-      "why": {
-       "en": "The rabbits were presents from the Marquis.",
-       "fa": "خرگوش‌ها هدیهٔ مارکی بودند."
-      }
-     },
-     {
-      "q": {
-       "en": "The princess met the son while he was working.",
-       "fa": "شاهزاده او را هنگام کار دید."
-      },
-      "answer": false,
-      "why": {
-       "en": "She met him after the river trick, in fine clothes.",
-       "fa": "او را بعد از نیرنگ رودخانه و با لباس فاخر دید."
-      }
-     },
-     {
-      "q": {
-       "en": "The farmers owned the fields the king saw.",
-       "fa": "کشتزارهایی که پادشاه دید مال کشاورزان بود."
-      },
-      "answer": true,
-      "why": {
-       "en": "They said otherwise only because the cat told them to.",
-       "fa": "فقط چون گربه گفته بود چیز دیگری گفتند."
-      }
-     }
-    ],
-    "blanks": [
-     {
-      "sentence": "The cat asked for a pair of ___.",
-      "answer": "boots",
-      "hint": {
-       "en": "Shoes for the ankle.",
-       "fa": "کفشی که تا مچ پا می‌آید."
-      }
-     },
-     {
-      "sentence": "The castle belonged to an ___.",
-      "answer": "ogre",
-      "hint": {
-       "en": "A giant who eats people.",
-       "fa": "غولی که آدم می‌خورد."
-      }
-     },
-     {
-      "sentence": "The cat ate the ogre when he became a ___.",
-      "answer": "mouse",
-      "hint": {
-       "en": "Something very small.",
-       "fa": "چیزی بسیار کوچک."
-      }
-     }
-    ],
-    "open": [
-     {
-      "q": {
-       "en": "Is the cat a helper or a swindler?",
-       "fa": "گربه یاری‌کننده است یا کلاهبردار؟"
-      },
-      "model": {
-       "en": "Both, and the story does not mind. He lies to the king, scares farmers into lying and kills the ogre, but every lie is aimed at getting his master out of poverty, and the master never asks how. The tale sides with the clever servant, not with the truth.",
-       "fa": "هر دو، و داستان اهمیتی نمی‌دهد. به پادشاه دروغ می‌گوید، کشاورزان را می‌ترساند تا دروغ بگویند و غول را می‌کشد، اما هر دروغ برای بیرون آوردن اربابش از فقر است و ارباب هرگز نمی‌پرسد چگونه. داستان طرف خدمتکار زیرک است، نه طرف حقیقت."
-      },
-      "tip": {
-       "en": "Weigh the harm done against the purpose.",
-       "fa": "آسیب واردشده را با هدف مقایسه کن."
-      }
-     },
-     {
-      "q": {
-       "en": "Why does the youngest son deserve the cat more than his brothers?",
-       "fa": "چرا پسر کوچک بیش از برادرانش سزاوار گربه است؟"
-      },
-      "model": {
-       "en": "Because he listens. The mill and the donkey are already useful, so the older brothers have nothing to learn; the youngest has only a cat, and he does what the cat asks without arguing. The story rewards the person who takes advice, not the one who owns the most.",
-       "fa": "چون گوش می‌دهد. آسیاب و الاغ از قبل به کار می‌آیند، پس برادران بزرگ‌تر چیزی برای یاد گرفتن ندارند؛ کوچک‌ترین فقط گربه‌ای دارد و بی‌بحث کاری را که گربه می‌گوید انجام می‌دهد. داستان کسی را پاداش می‌دهد که نصیحت می‌پذیرد، نه کسی که بیشترین دارایی را دارد."
-      },
-      "tip": {
-       "en": "Compare what each son has to do with what he is given.",
-       "fa": "مقایسه کن هر پسر با آنچه گرفته چه باید بکند."
-      }
-     }
-    ]
-   },
-   "counts": {
-    "mcq": 5,
-    "truefalse": 3,
-    "blanks": 3,
-    "open": 2,
-    "all": 13
-   }
+   ]
   },
   {
    "id": "ali_baba",
@@ -4907,7 +2932,6 @@
      "word": "cave",
      "pos": "n.",
      "meaning": {
-      "en": "a large hole in a hill",
       "fa": "غار"
      },
      "example": "The rock opened onto a cave.",
@@ -4917,7 +2941,6 @@
      "word": "treasure",
      "pos": "n.",
      "meaning": {
-      "en": "gold and valuable things",
       "fa": "گنج"
      },
      "example": "The cave was full of treasure.",
@@ -4927,7 +2950,6 @@
      "word": "servant",
      "pos": "n.",
      "meaning": {
-      "en": "a person who works in a house",
       "fa": "خدمتکار"
      },
      "example": "Morgiana was a clever servant.",
@@ -4937,7 +2959,6 @@
      "word": "chalk",
      "pos": "n.",
      "meaning": {
-      "en": "a soft white stick for writing",
       "fa": "گچ"
      },
      "example": "He marked the door with chalk.",
@@ -4947,7 +2968,6 @@
      "word": "jars",
      "pos": "n.",
      "meaning": {
-      "en": "containers with wide mouths",
       "fa": "خمره‌ها"
      },
      "example": "The men were hidden in jars.",
@@ -4957,7 +2977,6 @@
      "word": "stab",
      "pos": "v.",
      "meaning": {
-      "en": "push a knife into somebody",
       "fa": "با خنجر زدن"
      },
      "example": "She stabbed the captain.",
@@ -4968,7 +2987,6 @@
     {
      "phrase": "open onto",
      "meaning": {
-      "en": "lead into a place",
       "fa": "باز شدن به"
      },
      "example": "The rock opened onto a dark cave.",
@@ -4977,7 +2995,6 @@
     {
      "phrase": "go off",
      "meaning": {
-      "en": "leave a place",
       "fa": "رفتن"
      },
      "example": "The robbers went off into the forest.",
@@ -4986,7 +3003,6 @@
     {
      "phrase": "one by one",
      "meaning": {
-      "en": "first one, then the next",
       "fa": "یکی‌یکی"
      },
      "example": "She killed them one by one.",
@@ -4995,7 +3011,6 @@
     {
      "phrase": "keep out of",
      "meaning": {
-      "en": "stay away from something",
       "fa": "دور ماندن از"
      },
      "example": "She kept the family out of trouble.",
@@ -5038,194 +3053,7 @@
      },
      "topic": "passive_voice"
     }
-   ],
-   "questions": {
-    "mcq": [
-     {
-      "q": {
-       "en": "What do the words open?",
-       "fa": "کلمه‌ها چه چیزی را باز می‌کنند؟"
-      },
-      "options": [
-       "A door in the town",
-       "A rock",
-       "A well",
-       "A chest"
-      ],
-      "answer": 1,
-      "why": {
-       "en": "The rock covers the cave mouth.",
-       "fa": "سنگ دهانهٔ غار را می‌پوشاند."
-      }
-     },
-     {
-      "q": {
-       "en": "Why does Cassim die?",
-       "fa": "چرا قاسم می‌میرد؟"
-      },
-      "options": [
-       "He forgets the words inside",
-       "He is caught by soldiers",
-       "He falls from the rock",
-       "His brother betrays him"
-      ],
-      "answer": 0,
-      "why": {
-       "en": "He cannot get out of the cave.",
-       "fa": "نمی‌تواند از غار بیرون بیاید."
-      }
-     },
-     {
-      "q": {
-       "en": "How does Morgiana spoil the first plan?",
-       "fa": "مرجانه نقشهٔ اول را چگونه خراب می‌کند؟"
-      },
-      "options": [
-       "She tells the king",
-       "She moves house",
-       "She marks every door",
-       "She locks the door"
-      ],
-      "answer": 2,
-      "why": {
-       "en": "Every door looks like the right one.",
-       "fa": "همهٔ درها مثل درِ درست به نظر می‌رسند."
-      }
-     },
-     {
-      "q": {
-       "en": "Where are the thieves hidden the second time?",
-       "fa": "بار دوم دزدها کجا پنهان می‌شوند؟"
-      },
-      "options": [
-       "Under the floor",
-       "In jars",
-       "In the garden",
-       "In a cart"
-      ],
-      "answer": 1,
-      "why": {
-       "en": "Thirty-nine men wait in oil jars.",
-       "fa": "سی‌و‌نه مرد در خمره‌های روغن منتظرند."
-      }
-     },
-     {
-      "q": {
-       "en": "What happens to Morgiana?",
-       "fa": "بر سر مرجانه چه می‌آید؟"
-      },
-      "options": [
-       "She is sent away",
-       "She marries Ali Baba's son",
-       "She takes the treasure",
-       "She becomes a robber"
-      ],
-      "answer": 1,
-      "why": {
-       "en": "She is rewarded with marriage into the family.",
-       "fa": "پاداشش ازدواج با پسر خانواده است."
-      }
-     }
-    ],
-    "truefalse": [
-     {
-      "q": {
-       "en": "Ali Baba is rich at the start.",
-       "fa": "علی‌بابا در آغاز ثروتمند است."
-      },
-      "answer": false,
-      "why": {
-       "en": "He is a poor woodcutter.",
-       "fa": "هیزم‌شکنی فقیر است."
-      }
-     },
-     {
-      "q": {
-       "en": "Morgiana notices the chalk mark.",
-       "fa": "مرجانه علامت گچ را می‌بیند."
-      },
-      "answer": true,
-      "why": {
-       "en": "That is why she marks the other doors.",
-       "fa": "به همین دلیل درهای دیگر را علامت می‌زند."
-      }
-     },
-     {
-      "q": {
-       "en": "The robbers get the treasure in the end.",
-       "fa": "دزدها در پایان گنج را می‌برند."
-      },
-      "answer": false,
-      "why": {
-       "en": "The treasure stays with Ali Baba's family.",
-       "fa": "گنج نزد خانوادهٔ علی‌بابا می‌ماند."
-      }
-     }
-    ],
-    "blanks": [
-     {
-      "sentence": "The captain said \"Open ___.\"",
-      "answer": "Sesame",
-      "hint": {
-       "en": "The password word.",
-       "fa": "واژهٔ رمز."
-      }
-     },
-     {
-      "sentence": "The robber marked the door with ___.",
-      "answer": "chalk",
-      "hint": {
-       "en": "A white writing stick.",
-       "fa": "چوب سفید نوشتن."
-      }
-     },
-     {
-      "sentence": "The men were hidden in ___.",
-      "answer": "jars",
-      "hint": {
-       "en": "Wide containers for oil.",
-       "fa": "ظرف‌های دهان‌گشاد روغن."
-      }
-     }
-    ],
-    "open": [
-     {
-      "q": {
-       "en": "Why is Morgiana the real hero?",
-       "fa": "چرا مرجانه قهرمان واقعی است؟"
-      },
-      "model": {
-       "en": "Because she is the only one who looks. Ali Baba finds the cave by accident and Cassim dies of greed, but every danger after that is noticed by a servant: a chalk mark, a jar that breathes, a guest who counts his men. The story gives the cleverness to the person with the least power.",
-       "fa": "چون تنها کسی است که نگاه می‌کند. علی‌بابا تصادفی غار را می‌یابد و قاسم از طمع می‌میرد، اما هر خطر بعدی را خدمتکاری می‌بیند: یک علامت گچ، خمره‌ای که نفس می‌کشد، مهمانی که مردانش را می‌شمارد. داستان زیرکی را به کسی می‌دهد که کمترین قدرت را دارد."
-      },
-      "tip": {
-       "en": "List the clues she notices that others miss.",
-       "fa": "نشانه‌هایی را که او می‌بیند و دیگران نمی‌بینند فهرست کن."
-      }
-     },
-     {
-      "q": {
-       "en": "What does the password really protect?",
-       "fa": "رمز واقعاً از چه چیزی محافظت می‌کند؟"
-      },
-      "model": {
-       "en": "Nothing much. Two words are enough to open the cave, so the treasure is guarded by secrecy rather than strength, and one man hearing a sentence destroys that. The thieves' real security was that nobody knew the rock was a door.",
-       "fa": "چیز زیادی نه. دو کلمه برای باز کردن غار کافی است، پس گنج با پنهان‌کاری محافظت می‌شود نه با زور، و یک نفر که جمله‌ای را بشنود آن را نابود می‌کند. امنیت واقعی دزدها این بود که کسی نمی‌دانست سنگ یک در است."
-      },
-      "tip": {
-       "en": "Say what actually keeps the gold safe, and how thin it is.",
-       "fa": "بگو واقعاً چه چیزی طلا را ایمن نگه می‌دارد و چقدر شکننده است."
-      }
-     }
-    ]
-   },
-   "counts": {
-    "mcq": 5,
-    "truefalse": 3,
-    "blanks": 3,
-    "open": 2,
-    "all": 13
-   }
+   ]
   },
   {
    "id": "snow_queen",
@@ -5309,7 +3137,6 @@
      "word": "mirror",
      "pos": "n.",
      "meaning": {
-      "en": "glass that shows your reflection",
       "fa": "آینه"
      },
      "example": "The mirror made good things look bad.",
@@ -5319,7 +3146,6 @@
      "word": "sledge",
      "pos": "n.",
      "meaning": {
-      "en": "a vehicle that slides on snow",
       "fa": "سورتمه"
      },
      "example": "She came in a white sledge.",
@@ -5329,7 +3155,6 @@
      "word": "reindeer",
      "pos": "n.",
      "meaning": {
-      "en": "a deer that lives in cold countries",
       "fa": "گوزن شمالی"
      },
      "example": "A reindeer carried her north.",
@@ -5339,7 +3164,6 @@
      "word": "palace",
      "pos": "n.",
      "meaning": {
-      "en": "a very large house for a ruler",
       "fa": "قصر"
      },
      "example": "The Snow Queen lived in an ice palace.",
@@ -5349,7 +3173,6 @@
      "word": "tears",
      "pos": "n.",
      "meaning": {
-      "en": "water from your eyes when you cry",
       "fa": "اشک"
      },
      "example": "Her tears washed the glass away.",
@@ -5359,7 +3182,6 @@
      "word": "eternity",
      "pos": "n.",
      "meaning": {
-      "en": "time that never ends",
       "fa": "ابدیت"
      },
      "example": "The ice formed the word eternity.",
@@ -5370,7 +3192,6 @@
     {
      "phrase": "go off with",
      "meaning": {
-      "en": "leave together with somebody",
       "fa": "با کسی رفتن"
      },
      "example": "He went off with the woman in white.",
@@ -5379,7 +3200,6 @@
     {
      "phrase": "look for",
      "meaning": {
-      "en": "try to find",
       "fa": "جست‌وجو کردن"
      },
      "example": "Gerda went to look for him.",
@@ -5388,7 +3208,6 @@
     {
      "phrase": "on the way",
      "meaning": {
-      "en": "during the journey",
       "fa": "در راه"
      },
      "example": "Three strangers helped her on the way.",
@@ -5397,7 +3216,6 @@
     {
      "phrase": "make out of",
      "meaning": {
-      "en": "build something from material",
       "fa": "ساختن از"
      },
      "example": "He tried to make a word out of ice.",
@@ -5440,194 +3258,7 @@
      },
      "topic": "adverbs"
     }
-   ],
-   "questions": {
-    "mcq": [
-     {
-      "q": {
-       "en": "What does the mirror do?",
-       "fa": "آینه چه می‌کند؟"
-      },
-      "options": [
-       "Makes good things look bad",
-       "Shows the future",
-       "Makes people rich",
-       "Tells the truth"
-      ],
-      "answer": 0,
-      "why": {
-       "en": "It turns good into bad and bad into worse.",
-       "fa": "خوب را بد و بد را بدتر می‌کند."
-      }
-     },
-     {
-      "q": {
-       "en": "How does the glass get into Kai?",
-       "fa": "شیشه چگونه به کای می‌رسد؟"
-      },
-      "options": [
-       "He swallows it",
-       "A piece flies into his eye",
-       "The queen gives it to him",
-       "He finds it in the snow"
-      ],
-      "answer": 1,
-      "why": {
-       "en": "A piece of the broken mirror hits him.",
-       "fa": "تکه‌ای از آینهٔ شکسته به او می‌خورد."
-      }
-     },
-     {
-      "q": {
-       "en": "Who takes Kai away?",
-       "fa": "چه کسی کای را می‌برد؟"
-      },
-      "options": [
-       "A troll",
-       "The Snow Queen",
-       "A robber",
-       "A prince"
-      ],
-      "answer": 1,
-      "why": {
-       "en": "She takes him in her sledge.",
-       "fa": "او را در سورتمه‌اش می‌برد."
-      }
-     },
-     {
-      "q": {
-       "en": "What melts the glass in his heart?",
-       "fa": "چه چیزی شیشهٔ قلبش را آب می‌کند؟"
-      },
-      "options": [
-       "Fire",
-       "Her tears",
-       "The sun",
-       "A magic word"
-      ],
-      "answer": 1,
-      "why": {
-       "en": "Her crying washes it away.",
-       "fa": "گریهٔ او آن را می‌شوید."
-      }
-     },
-     {
-      "q": {
-       "en": "What word do the ice pieces make?",
-       "fa": "تکه‌های یخ چه واژه‌ای می‌سازند؟"
-      },
-      "options": [
-       "Love",
-       "Home",
-       "Eternity",
-       "Gerda"
-      ],
-      "answer": 2,
-      "why": {
-       "en": "The pieces fall into the word eternity.",
-       "fa": "تکه‌ها به شکل واژهٔ ابدیت درمی‌آیند."
-      }
-     }
-    ],
-    "truefalse": [
-     {
-      "q": {
-       "en": "Kai recognizes Gerda at once.",
-       "fa": "کای فوراً گردا را می‌شناسد."
-      },
-      "answer": false,
-      "why": {
-       "en": "The glass in his heart hides her from him.",
-       "fa": "شیشهٔ قلبش او را از او پنهان می‌کند."
-      }
-     },
-     {
-      "q": {
-       "en": "Gerda travels a long way to find him.",
-       "fa": "گردا راه طولانی می‌رود."
-      },
-      "answer": true,
-      "why": {
-       "en": "She goes all the way north.",
-       "fa": "تا شمال می‌رود."
-      }
-     },
-     {
-      "q": {
-       "en": "The Snow Queen is defeated in a fight.",
-       "fa": "ملکهٔ برفی در نبردی شکست می‌خورد."
-      },
-      "answer": false,
-      "why": {
-       "en": "Nothing is fought; the glass simply leaves him.",
-       "fa": "هیچ نبردی نیست؛ شیشه ساده بیرون می‌رود."
-      }
-     }
-    ],
-    "blanks": [
-     {
-      "sentence": "A piece of ___ went into his eye.",
-      "answer": "mirror",
-      "hint": {
-       "en": "The broken glass.",
-       "fa": "شیشهٔ شکسته."
-      }
-     },
-     {
-      "sentence": "The Snow Queen came in a white ___.",
-      "answer": "sledge",
-      "hint": {
-       "en": "It slides on snow.",
-       "fa": "روی برف می‌لغزد."
-      }
-     },
-     {
-      "sentence": "Her ___ washed the glass out of his eye.",
-      "answer": "tears",
-      "hint": {
-       "en": "Water from crying.",
-       "fa": "آب گریه."
-      }
-     }
-    ],
-    "open": [
-     {
-      "q": {
-       "en": "Why can only Gerda free him?",
-       "fa": "چرا فقط گردا می‌تواند آزادش کند؟"
-      },
-      "model": {
-       "en": "Because the glass is beaten by warmth, and she is the one person who keeps walking toward him without a reason. A stronger character could not help: the spell has no enemy to fight, only a cold heart to thaw, and patience is the only weapon that works.",
-       "fa": "چون شیشه با گرما شکست می‌خورد و او تنها کسی است که بی‌دلیل به سویش راه می‌رود. قهرمان قوی‌تر نمی‌توانست کمک کند: طلسم دشمنی برای جنگیدن ندارد، فقط قلبی سرد برای آب شدن، و صبر تنها سلاح کارآمد است."
-      },
-      "tip": {
-       "en": "Say what kind of weapon the spell cannot resist.",
-       "fa": "بگو طلسم در برابر چه سلاحی مقاومت نمی‌کند."
-      }
-     },
-     {
-      "q": {
-       "en": "What does the mirror say about how cruelty starts?",
-       "fa": "آینه دربارهٔ آغاز بی‌رحمی چه می‌گوید؟"
-      },
-      "model": {
-       "en": "That it can be a small piece of glass. Kai is not a bad boy; he is a boy with something in his eye, and everyone who knew him keeps treating him as if he were still himself. The story is careful to say the cruelty came from outside him.",
-       "fa": "اینکه می‌تواند تکهٔ کوچکی شیشه باشد. کای پسر بدی نیست؛ پسری است که چیزی در چشمش رفته و همهٔ آشناهایش با او طوری رفتار می‌کنند که انگار هنوز خودش است. داستان دقیق است که بگوید بی‌رحمی از بیرون او آمده."
-      },
-      "tip": {
-       "en": "Separate the person from what was put into him.",
-       "fa": "شخص را از چیزی که در او گذاشته شده جدا کن."
-      }
-     }
-    ]
-   },
-   "counts": {
-    "mcq": 5,
-    "truefalse": 3,
-    "blanks": 3,
-    "open": 2,
-    "all": 13
-   }
+   ]
   },
   {
    "id": "aladdin",
@@ -5715,7 +3346,6 @@
      "word": "cave",
      "pos": "n.",
      "meaning": {
-      "en": "a large hole in a hill or under the ground",
       "fa": "غار"
      },
      "example": "The treasure was in a cave.",
@@ -5725,7 +3355,6 @@
      "word": "treasure",
      "pos": "n.",
      "meaning": {
-      "en": "gold and valuable things",
       "fa": "گنج"
      },
      "example": "The cave held treasure.",
@@ -5735,7 +3364,6 @@
      "word": "lamp",
      "pos": "n.",
      "meaning": {
-      "en": "a thing that makes light",
       "fa": "چراغ"
      },
      "example": "The magician wanted the lamp.",
@@ -5745,7 +3373,6 @@
      "word": "spirit",
      "pos": "n.",
      "meaning": {
-      "en": "a magic being in a story",
       "fa": "جن"
      },
      "example": "A spirit came out of the lamp.",
@@ -5755,7 +3382,6 @@
      "word": "palace",
      "pos": "n.",
      "meaning": {
-      "en": "the large house of a king",
       "fa": "قصر"
      },
      "example": "He went to the palace.",
@@ -5765,7 +3391,6 @@
      "word": "magician",
      "pos": "n.",
      "meaning": {
-      "en": "a person who does magic",
       "fa": "جادوگر"
      },
      "example": "The magician shut him in.",
@@ -5776,7 +3401,6 @@
     {
      "phrase": "shut in",
      "meaning": {
-      "en": "close somebody inside a place",
       "fa": "زندانی کردن"
      },
      "example": "The magician shut him in the cave.",
@@ -5785,7 +3409,6 @@
     {
      "phrase": "grant a wish",
      "meaning": {
-      "en": "make a wish happen",
       "fa": "آرزو را برآوردن"
      },
      "example": "The spirit granted every wish.",
@@ -5794,7 +3417,6 @@
     {
      "phrase": "come back",
      "meaning": {
-      "en": "return",
       "fa": "برگشتن"
      },
      "example": "The magician came back years later.",
@@ -5803,7 +3425,6 @@
     {
      "phrase": "far away",
      "meaning": {
-      "en": "at a great distance",
       "fa": "دوردست"
      },
      "example": "The palace was far away.",
@@ -5847,194 +3468,7 @@
      },
      "topic": "gerunds_infinitives"
     }
-   ],
-   "questions": {
-    "mcq": [
-     {
-      "q": {
-       "en": "Who can open the cave?",
-       "fa": "چه کسی می‌تواند غار را باز کند؟"
-      },
-      "options": [
-       "The magician",
-       "Aladdin's mother",
-       "Only Aladdin",
-       "The Sultan"
-      ],
-      "answer": 2,
-      "why": {
-       "en": "The magician needs Aladdin to lift the stone.",
-       "fa": "جادوگر به علاءالدین نیاز دارد تا سنگ را بردارد."
-      }
-     },
-     {
-      "q": {
-       "en": "Why does the magician trap him?",
-       "fa": "چرا جادوگر او را زندانی می‌کند؟"
-      },
-      "options": [
-       "For the lamp",
-       "For the gold",
-       "For revenge",
-       "By mistake"
-      ],
-      "answer": 0,
-      "why": {
-       "en": "He wants the lamp and does not get it.",
-       "fa": "چراغ را می‌خواهد و به دستش نمی‌آید."
-      }
-     },
-     {
-      "q": {
-       "en": "What does the ring do?",
-       "fa": "انگشتر چه می‌کند؟"
-      },
-      "options": [
-       "Nothing",
-       "Calls a spirit that takes him home",
-       "Opens the palace",
-       "Makes him invisible"
-      ],
-      "answer": 1,
-      "why": {
-       "en": "The ring's spirit carries him out.",
-       "fa": "جن انگشتر او را بیرون می‌برد."
-      }
-     },
-     {
-      "q": {
-       "en": "What price does the Sultan set?",
-       "fa": "سلطان چه بهایی می‌گذارد؟"
-      },
-      "options": [
-       "A horse",
-       "Forty bowls of gold and stones",
-       "The lamp",
-       "A palace"
-      ],
-      "answer": 1,
-      "why": {
-       "en": "Forty bowls, carried by forty men.",
-       "fa": "چهل کاسه که چهل مرد می‌برند."
-      }
-     },
-     {
-      "q": {
-       "en": "How does he lose everything?",
-       "fa": "چگونه همه چیز را از دست می‌دهد؟"
-      },
-      "options": [
-       "The palace burns",
-       "The magician tricks him out of the lamp",
-       "The princess leaves",
-       "The Sultan takes it back"
-      ],
-      "answer": 1,
-      "why": {
-       "en": "A new lamp for an old one is the whole trick.",
-       "fa": "چراغ نو به‌جای کهنه تمام نیرنگ است."
-      }
-     }
-    ],
-    "truefalse": [
-     {
-      "q": {
-       "en": "The lamp is worth more than the treasure.",
-       "fa": "چراغ از گنج ارزشمندتر است."
-      },
-      "answer": true,
-      "why": {
-       "en": "Everything he has comes from it.",
-       "fa": "هر چه دارد از آن است."
-      }
-     },
-     {
-      "q": {
-       "en": "The magician takes the lamp by force.",
-       "fa": "جادوگر چراغ را به زور می‌گیرد."
-      },
-      "answer": false,
-      "why": {
-       "en": "He trades a new lamp for the old one.",
-       "fa": "چراغ نو را با کهنه معاوضه می‌کند."
-      }
-     },
-     {
-      "q": {
-       "en": "Aladdin gets the princess in the end.",
-       "fa": "علاءالدین در پایان شاهزاده را دارد."
-      },
-      "answer": true,
-      "why": {
-       "en": "He brings everything back and stays with her.",
-       "fa": "همه چیز را برمی‌گرداند و با او می‌ماند."
-      }
-     }
-    ],
-    "blanks": [
-     {
-      "sentence": "The magician shut him in a ___.",
-      "answer": "cave",
-      "hint": {
-       "en": "A hole in the ground.",
-       "fa": "حفره‌ای در زمین."
-      }
-     },
-     {
-      "sentence": "A ___ came out of the lamp.",
-      "answer": "spirit",
-      "hint": {
-       "en": "A magic being.",
-       "fa": "موجودی جادویی."
-      }
-     },
-     {
-      "sentence": "He went to the ___ to ask for the princess.",
-      "answer": "palace",
-      "hint": {
-       "en": "Where the Sultan lives.",
-       "fa": "جایی که سلطان زندگی می‌کند."
-      }
-     }
-    ],
-    "open": [
-     {
-      "q": {
-       "en": "Is Aladdin's luck really his?",
-       "fa": "بخت علاءالدین واقعاً از خودش است؟"
-      },
-      "model": {
-       "en": "No, and the story knows it. He is chosen for a cave he did not find, given a ring he did not ask for, and reminded to keep a lamp only by accident. His one real skill is listening quickly and using what is in his hand.",
-       "fa": "نه، و داستان این را می‌داند. برای غاری انتخاب می‌شود که خودش پیدا نکرده، انگشتری می‌گیرد که نخواسته و فقط تصادفی به یاد می‌آورد چراغ را نگه دارد. تنها مهارت واقعی‌اش زود شنیدن و به کار بردن چیزی است که در دست دارد."
-      },
-      "tip": {
-       "en": "List what is given, then find the one thing he does himself.",
-       "fa": "بگو چه چیزهایی داده شده، بعد تنها کاری که خودش می‌کند را پیدا کن."
-      }
-     },
-     {
-      "q": {
-       "en": "Why does the lamp change hands so easily?",
-       "fa": "چرا چراغ این‌قدر راحت دست‌به‌دست می‌شود؟"
-      },
-      "model": {
-       "en": "Because its power belongs to whoever holds it, not to whoever deserves it. There is no test and no loyalty; the spirit obeys the object. That is why the story's ending is about getting the lamp back rather than defeating the magician.",
-       "fa": "چون قدرتش از آنِ کسی است که در دستش دارد، نه کسی که سزاوارش است. نه آزمونی هست و نه وفاداری؛ جن از شیء اطاعت می‌کند. به همین دلیل پایان داستان دربارهٔ پس گرفتن چراغ است، نه شکست دادن جادوگر."
-      },
-      "tip": {
-       "en": "Say who the power actually obeys.",
-       "fa": "بگو قدرت واقعاً از چه کسی اطاعت می‌کند."
-      }
-     }
-    ]
-   },
-   "counts": {
-    "mcq": 5,
-    "truefalse": 3,
-    "blanks": 3,
-    "open": 2,
-    "all": 13
-   }
+   ]
   },
   {
    "id": "jack_and_the_beanstalk",
@@ -6126,7 +3560,6 @@
      "word": "beans",
      "pos": "n.",
      "meaning": {
-      "en": "seeds you can cook and eat",
       "fa": "لوبیاها"
      },
      "example": "He sold the cow for a handful of beans.",
@@ -6136,7 +3569,6 @@
      "word": "beanstalk",
      "pos": "n.",
      "meaning": {
-      "en": "the tall stem a bean plant grows",
       "fa": "ساقهٔ لوبیا"
      },
      "example": "A beanstalk stood in the garden.",
@@ -6146,7 +3578,6 @@
      "word": "giant",
      "pos": "n.",
      "meaning": {
-      "en": "a very big person in stories",
       "fa": "غول"
      },
      "example": "A giant lived at the top.",
@@ -6156,7 +3587,6 @@
      "word": "oven",
      "pos": "n.",
      "meaning": {
-      "en": "the hot box you cook in",
       "fa": "تنور"
      },
      "example": "She hid him in the oven.",
@@ -6166,7 +3596,6 @@
      "word": "hen",
      "pos": "n.",
      "meaning": {
-      "en": "a female chicken",
       "fa": "مرغ"
      },
      "example": "He took a hen that laid golden eggs.",
@@ -6176,7 +3605,6 @@
      "word": "harp",
      "pos": "n.",
      "meaning": {
-      "en": "a stringed instrument you play with your fingers",
       "fa": "چنگ"
      },
      "example": "The harp played by itself.",
@@ -6187,7 +3615,6 @@
     {
      "phrase": "a handful of",
      "meaning": {
-      "en": "a small number or amount",
       "fa": "مشتی"
      },
      "example": "He got a handful of beans.",
@@ -6196,7 +3623,6 @@
     {
      "phrase": "send somebody to sleep",
      "meaning": {
-      "en": "make someone fall asleep",
       "fa": "خواباندن کسی"
      },
      "example": "The counting sent him to sleep.",
@@ -6205,7 +3631,6 @@
     {
      "phrase": "creep out",
      "meaning": {
-      "en": "leave quietly and slowly",
       "fa": "بی‌صدا بیرون خزیدن"
      },
      "example": "Jack crept out of the oven.",
@@ -6214,7 +3639,6 @@
     {
      "phrase": "by itself",
      "meaning": {
-      "en": "with no one doing it",
       "fa": "خودبه‌خود"
      },
      "example": "The harp played by itself.",
@@ -6258,194 +3682,7 @@
      },
      "topic": "simple_past"
     }
-   ],
-   "questions": {
-    "mcq": [
-     {
-      "q": {
-       "en": "What does Jack sell the cow for?",
-       "fa": "جک گاو را با چه می‌فروشد؟"
-      },
-      "options": [
-       "A hen",
-       "Gold",
-       "Beans",
-       "A harp"
-      ],
-      "answer": 2,
-      "why": {
-       "en": "He comes home with a handful of beans.",
-       "fa": "با مشتی لوبیا به خانه می‌آید."
-      }
-     },
-     {
-      "q": {
-       "en": "Where does the wife hide Jack first?",
-       "fa": "زن اول جک را کجا پنهان می‌کند؟"
-      },
-      "options": [
-       "In the oven",
-       "In the garden",
-       "In a pot",
-       "On the roof"
-      ],
-      "answer": 0,
-      "why": {
-       "en": "The oven is where he spends the first visit.",
-       "fa": "تنور جایی است که نخستین دیدار را می‌گذراند."
-      }
-     },
-     {
-      "q": {
-       "en": "What lays golden eggs?",
-       "fa": "چه چیزی تخم طلایی می‌گذارد؟"
-      },
-      "options": [
-       "The cow",
-       "The harp",
-       "The giant",
-       "A hen"
-      ],
-      "answer": 3,
-      "why": {
-       "en": "He takes a hen on the second climb.",
-       "fa": "در دومین بالا رفتن مرغی می‌برد."
-      }
-     },
-     {
-      "q": {
-       "en": "What does the harp do?",
-       "fa": "چنگ چه می‌کند؟"
-      },
-      "options": [
-       "It calls for its master",
-       "It plays for Jack",
-       "It breaks in his hands",
-       "It sings for the wife"
-      ],
-      "answer": 0,
-      "why": {
-       "en": "Its call wakes the giant.",
-       "fa": "صدایش غول را بیدار می‌کند."
-      }
-     },
-     {
-      "q": {
-       "en": "How does the story end?",
-       "fa": "داستان چگونه تمام می‌شود؟"
-      },
-      "options": [
-       "The giant keeps the gold",
-       "Jack and his mother are rich",
-       "Jack sells the harp",
-       "The beanstalk grows again"
-      ],
-      "answer": 1,
-      "why": {
-       "en": "The stalk is cut and the giant falls.",
-       "fa": "ساقه قطع می‌شود و غول می‌افتد."
-      }
-     }
-    ],
-    "truefalse": [
-     {
-      "q": {
-       "en": "His mother throws the beans out of the window.",
-       "fa": "مادرش لوبیاها را از پنجره بیرون می‌اندازد."
-      },
-      "answer": true,
-      "why": {
-       "en": "That is how the stalk gets into the garden.",
-       "fa": "ساقه این‌گونه به باغ می‌رسد."
-      }
-     },
-     {
-      "q": {
-       "en": "The giant's wife is cruel to Jack.",
-       "fa": "زن غول با جک بدرفتاری می‌کند."
-      },
-      "answer": false,
-      "why": {
-       "en": "She feeds him and hides him.",
-       "fa": "به او غذا می‌دهد و پنهانش می‌کند."
-      }
-     },
-     {
-      "q": {
-       "en": "Jack keeps the harp at the end.",
-       "fa": "جک در پایان چنگ را نگه می‌دارد."
-      },
-      "answer": false,
-      "why": {
-       "en": "He calls for the axe instead.",
-       "fa": "در عوض تبر می‌خواهد."
-      }
-     }
-    ],
-    "blanks": [
-     {
-      "sentence": "The wife hid Jack in the ___.",
-      "answer": "oven",
-      "hint": {
-       "en": "The hot box for cooking.",
-       "fa": "جعبهٔ داغ پختن."
-      }
-     },
-     {
-      "sentence": "He took a ___ that played by itself.",
-      "answer": "harp",
-      "hint": {
-       "en": "An instrument with strings.",
-       "fa": "سازی با سیم."
-      }
-     },
-     {
-      "sentence": "He sold the cow for a handful of ___.",
-      "answer": "beans",
-      "hint": {
-       "en": "Small seeds you can cook.",
-       "fa": "دانه‌های کوچک خوردنی."
-      }
-     }
-    ],
-    "open": [
-     {
-      "q": {
-       "en": "Is Jack a hero or a thief?",
-       "fa": "جک قهرمان است یا دزد؟"
-      },
-      "model": {
-       "en": "Both, and the story is honest about it. He steals three times from a giant who has done nothing to him, and the giant's wife is kind to him each time. What makes us cheer is hunger: the family has no money, and the story keeps the promise that the gold will end the hunger rather than make Jack a lord.",
-       "fa": "هر دو، و داستان دربارهٔ آن صادق است. سه بار از غولی می‌دزدد که کاری با او نکرده و زن غول هر بار به او مهربانی می‌کند. چیزی که تشویقمان می‌کند گرسنگی است: خانواده پول ندارد و داستان وعده می‌دهد که طلا به گرسنگی پایان دهد، نه اینکه جک را ارباب کند."
-      },
-      "tip": {
-       "en": "Weigh the theft against the hunger.",
-       "fa": "دزدی را با گرسنگی بسنج."
-      }
-     },
-     {
-      "q": {
-       "en": "Why is the third theft the one that fails?",
-       "fa": "چرا دزدی سوم است که شکست می‌خورد؟"
-      },
-      "model": {
-       "en": "Because a harp can speak. The first two things he takes are silent, and silence is what makes a theft work; the harp calls its owner by name the moment it is lifted. The story is saying that greed gets louder the more you take.",
-       "fa": "چون چنگ می‌تواند حرف بزند. دو چیز اول ساکت‌اند و همین سکوت است که دزدی را ممکن می‌کند؛ چنگ همان لحظه که برداشته می‌شود صاحبش را به نام صدا می‌زند. داستان می‌گوید طمع هر چه بیشتر بگیری بلندتر می‌شود."
-      },
-      "tip": {
-       "en": "Compare what the three stolen things can do.",
-       "fa": "مقایسه کن سه چیز دزدیده‌شده چه کاری می‌توانند بکنند."
-      }
-     }
-    ]
-   },
-   "counts": {
-    "mcq": 5,
-    "truefalse": 3,
-    "blanks": 3,
-    "open": 2,
-    "all": 13
-   }
+   ]
   },
   {
    "id": "treasure_island",
@@ -6541,7 +3778,6 @@
      "word": "inn",
      "pos": "n.",
      "meaning": {
-      "en": "a small hotel by a road or the sea",
       "fa": "مهمان‌خانه"
      },
      "example": "Jim's mother kept an inn by the sea.",
@@ -6551,7 +3787,6 @@
      "word": "map",
      "pos": "n.",
      "meaning": {
-      "en": "a drawing of a place from above",
       "fa": "نقشه"
      },
      "example": "He found a map of an island.",
@@ -6561,7 +3796,6 @@
      "word": "crew",
      "pos": "n.",
      "meaning": {
-      "en": "the people who work on a ship",
       "fa": "خدمهٔ کشتی"
      },
      "example": "The cook chose the crew.",
@@ -6571,7 +3805,6 @@
      "word": "pirates",
      "pos": "n.",
      "meaning": {
-      "en": "sea robbers",
       "fa": "دزدان دریایی"
      },
      "example": "Most of the crew were pirates.",
@@ -6581,7 +3814,6 @@
      "word": "treasure",
      "pos": "n.",
      "meaning": {
-      "en": "gold and valuable things",
       "fa": "گنج"
      },
      "example": "Ben had moved the treasure to his cave.",
@@ -6591,7 +3823,6 @@
      "word": "cave",
      "pos": "n.",
      "meaning": {
-      "en": "a large hole in rock",
       "fa": "غار"
      },
      "example": "The gold was in Ben's cave.",
@@ -6602,7 +3833,6 @@
     {
      "phrase": "fall down dead",
      "meaning": {
-      "en": "die suddenly",
       "fa": "ناگهان مردن"
      },
      "example": "The Captain fell down dead.",
@@ -6611,7 +3841,6 @@
     {
      "phrase": "set sail",
      "meaning": {
-      "en": "start a journey by ship",
       "fa": "بادبان برکشیدن"
      },
      "example": "They set sail with a new crew.",
@@ -6620,7 +3849,6 @@
     {
      "phrase": "change sides",
      "meaning": {
-      "en": "join the other group",
       "fa": "طرف عوض کردن"
      },
      "example": "Silver changed sides at the end.",
@@ -6629,7 +3857,6 @@
     {
      "phrase": "keep watch",
      "meaning": {
-      "en": "watch carefully for danger",
       "fa": "نگهبانی کردن"
      },
      "example": "He paid Jim to keep watch on the road.",
@@ -6673,194 +3900,7 @@
      },
      "topic": "purpose_reason"
     }
-   ],
-   "questions": {
-    "mcq": [
-     {
-      "q": {
-       "en": "What does the Captain ask Jim to watch for?",
-       "fa": "کاپیتان از جیم می‌خواهد مراقب چه کسی باشد؟"
-      },
-      "options": [
-       "A ship",
-       "A one-legged sailor",
-       "A blind man",
-       "Buried gold"
-      ],
-      "answer": 1,
-      "why": {
-       "en": "He pays Jim to look for a man with one leg.",
-       "fa": "به جیم پول می‌دهد تا مردی یک‌پا را ببیند."
-      }
-     },
-     {
-      "q": {
-       "en": "What is in the Captain's chest?",
-       "fa": "در صندوق کاپیتان چیست؟"
-      },
-      "options": [
-       "Gold coins",
-       "A sword",
-       "A letter",
-       "A map"
-      ],
-      "answer": 3,
-      "why": {
-       "en": "The map shows where the gold is buried.",
-       "fa": "نقشه نشان می‌دهد طلا کجا دفن شده."
-      }
-     },
-     {
-      "q": {
-       "en": "Who chose the crew?",
-       "fa": "چه کسی خدمه را انتخاب کرد؟"
-      },
-      "options": [
-       "The one-legged cook",
-       "The squire",
-       "Jim",
-       "The doctor"
-      ],
-      "answer": 0,
-      "why": {
-       "en": "Silver picked men who would follow him.",
-       "fa": "سیلور مردانی را انتخاب کرد که دنبالش می‌آمدند."
-      }
-     },
-     {
-      "q": {
-       "en": "What does Jim hear in the apple barrel?",
-       "fa": "جیم در بشکهٔ سیب چه می‌شنود؟"
-      },
-      "options": [
-       "A song",
-       "The sea",
-       "The pirates' plan",
-       "A fight"
-      ],
-      "answer": 2,
-      "why": {
-       "en": "He listens to the mutiny being planned.",
-       "fa": "به نقشهٔ شورش گوش می‌دهد."
-      }
-     },
-     {
-      "q": {
-       "en": "Where is the treasure at the end?",
-       "fa": "در پایان گنج کجاست؟"
-      },
-      "options": [
-       "On the ship",
-       "In Ben Gunn's cave",
-       "In the hole",
-       "Under the inn"
-      ],
-      "answer": 1,
-      "why": {
-       "en": "Ben moved it years before they came.",
-       "fa": "بن سال‌ها پیش از آمدنشان آن را جابه‌جا کرده بود."
-      }
-     }
-    ],
-    "truefalse": [
-     {
-      "q": {
-       "en": "Long John Silver is the ship's cook.",
-       "fa": "لانگ جان سیلور آشپز کشتی است."
-      },
-      "answer": true,
-      "why": {
-       "en": "The cook is the one who chose the crew.",
-       "fa": "آشپز همان کسی است که خدمه را انتخاب کرد."
-      }
-     },
-     {
-      "q": {
-       "en": "Jim finds the map in the Captain's chest.",
-       "fa": "جیم نقشه را در صندوق کاپیتان پیدا می‌کند."
-      },
-      "answer": true,
-      "why": {
-       "en": "It is there after the Captain dies.",
-       "fa": "پس از مرگ کاپیتان آنجاست."
-      }
-     },
-     {
-      "q": {
-       "en": "The pirates find the gold in the hole.",
-       "fa": "دزدها طلا را در چاه پیدا می‌کنند."
-      },
-      "answer": false,
-      "why": {
-       "en": "The hole is empty; Ben moved the gold.",
-       "fa": "چاه خالی است؛ بن طلا را برده بود."
-      }
-     }
-    ],
-    "blanks": [
-     {
-      "sentence": "Jim found a ___ of an island.",
-      "answer": "map",
-      "hint": {
-       "en": "A drawing of a place.",
-       "fa": "نقشهٔ یک جا."
-      }
-     },
-     {
-      "sentence": "The cook chose the ___.",
-      "answer": "crew",
-      "hint": {
-       "en": "The people on a ship.",
-       "fa": "مردم روی کشتی."
-      }
-     },
-     {
-      "sentence": "The gold was hidden in Ben's ___.",
-      "answer": "cave",
-      "hint": {
-       "en": "A hole in rock.",
-       "fa": "حفره‌ای در سنگ."
-      }
-     }
-    ],
-    "open": [
-     {
-      "q": {
-       "en": "Why does Silver survive when the other pirates do not?",
-       "fa": "چرا سیلور می‌ماند و بقیهٔ دزدها نه؟"
-      },
-      "model": {
-       "en": "Because he is the only one who can change his mind. The others want the gold more than they want to live, and they keep digging in an empty hole. Silver reads the room, drops the plan when it fails and talks his way onto the ship home, which is exactly the skill the story warns you about.",
-       "fa": "چون تنها کسی است که می‌تواند نظرش را عوض کند. بقیه طلا را بیشتر از جانشان می‌خواهند و در چاهی خالی می‌کنند. سیلور فضا را می‌خواند، وقتی نقشه شکست می‌خورد رهایش می‌کند و با حرف خودش را به کشتی بازگشت می‌رساند، و این همان مهارتی است که داستان دربارهٔ آن هشدار می‌دهد."
-      },
-      "tip": {
-       "en": "Compare what each man wants most.",
-       "fa": "مقایسه کن هر مرد بیشتر چه می‌خواهد."
-      }
-     },
-     {
-      "q": {
-       "en": "Why is Jim a good narrator for this story?",
-       "fa": "چرا جیم راوی خوبی برای این داستان است؟"
-      },
-      "model": {
-       "en": "Because he is the one who is always in the wrong place, half hidden: inside the apple barrel, behind a tree, up a mast. He is young enough that the adults ignore him and honest enough to tell us when he was afraid. A pirate would have told a better story about himself and a worse one about the voyage.",
-       "fa": "چون همیشه در جای اشتباه و نیمه‌پنهان است: در بشکهٔ سیب، پشت درختی، بالای دکل. آن‌قدر جوان است که بزرگ‌ترها نادیده‌اش می‌گیرند و آن‌قدر صادق که بگوید ترسیده بود. یک دزد دریایی داستان بهتری از خودش و بدتری از سفر می‌گفت."
-      },
-      "tip": {
-       "en": "Say where he stands, and why nobody stops him.",
-       "fa": "بگو کجا می‌ایستد و چرا کسی مانعش نمی‌شود."
-      }
-     }
-    ]
-   },
-   "counts": {
-    "mcq": 5,
-    "truefalse": 3,
-    "blanks": 3,
-    "open": 2,
-    "all": 13
-   }
+   ]
   },
   {
    "id": "gullivers_travels",
@@ -6964,7 +4004,6 @@
      "word": "masts",
      "pos": "n.",
      "meaning": {
-      "en": "the tall poles that hold a ship's sails",
       "fa": "دکل‌ها"
      },
      "example": "The storm broke the masts.",
@@ -6974,7 +4013,6 @@
      "word": "threads",
      "pos": "n.",
      "meaning": {
-      "en": "very thin pieces of string",
       "fa": "نخ‌ها"
      },
      "example": "He was tied with hundreds of threads.",
@@ -6984,7 +4022,6 @@
      "word": "arrows",
      "pos": "n.",
      "meaning": {
-      "en": "thin sticks with a sharp point, shot from a bow",
       "fa": "تیرها"
      },
      "example": "Tiny arrows came down on his hand.",
@@ -6994,7 +4031,6 @@
      "word": "cart",
      "pos": "n.",
      "meaning": {
-      "en": "a vehicle with wheels pulled by an animal",
       "fa": "گردونه"
      },
      "example": "They lifted him onto a cart.",
@@ -7004,7 +4040,6 @@
      "word": "chained",
      "pos": "v.",
      "meaning": {
-      "en": "fastened with a metal chain",
       "fa": "زنجیر کردند"
      },
      "example": "They chained his leg at the temple.",
@@ -7014,7 +4049,6 @@
      "word": "temple",
      "pos": "n.",
      "meaning": {
-      "en": "a building for worship, here the biggest in the land",
       "fa": "معبد"
      },
      "example": "They put him beside an old temple.",
@@ -7025,7 +4059,6 @@
     {
      "phrase": "run onto rocks",
      "meaning": {
-      "en": "be driven against stones in the sea",
       "fa": "به صخره خوردن"
      },
      "example": "The ship ran onto rocks.",
@@ -7034,7 +4067,6 @@
     {
      "phrase": "lie still",
      "meaning": {
-      "en": "stay without moving",
       "fa": "بی‌حرکت ماندن"
      },
      "example": "He lay still and waited.",
@@ -7043,7 +4075,6 @@
     {
      "phrase": "grow angry with",
      "meaning": {
-      "en": "become angry at somebody",
       "fa": "خشم گرفتن بر"
      },
      "example": "The king grew angry with him.",
@@ -7052,7 +4083,6 @@
     {
      "phrase": "the same way",
      "meaning": {
-      "en": "in the same manner as before",
       "fa": "به همان شکل"
      },
      "example": "He could not look at people the same way.",
@@ -7108,194 +4138,7 @@
      },
      "topic": "modals"
     }
-   ],
-   "questions": {
-    "mcq": [
-     {
-      "q": {
-       "en": "Why is Gulliver in the water?",
-       "fa": "چرا گالیور در آب است؟"
-      },
-      "options": [
-       "He is hunting fish",
-       "The ship is wrecked",
-       "He is racing",
-       "He is washing"
-      ],
-      "answer": 1,
-      "why": {
-       "en": "A storm drives the ship onto rocks.",
-       "fa": "طوفان کشتی را به صخره می‌کوبد."
-      }
-     },
-     {
-      "q": {
-       "en": "What holds him down on the beach?",
-       "fa": "چه چیزی او را در ساحل نگه می‌دارد؟"
-      },
-      "options": [
-       "Ropes",
-       "Nets",
-       "Chains",
-       "Hundreds of thin threads"
-      ],
-      "answer": 3,
-      "why": {
-       "en": "The threads are small but there are hundreds of them.",
-       "fa": "نخ‌ها کوچک‌اند اما صدها عددند."
-      }
-     },
-     {
-      "q": {
-       "en": "What does the sweet drink do?",
-       "fa": "نوشیدنی شیرین چه می‌کند؟"
-      },
-      "options": [
-       "Puts him to sleep",
-       "Makes him strong",
-       "Makes him small",
-       "Cures his wounds"
-      ],
-      "answer": 0,
-      "why": {
-       "en": "Powder in it sends him back to sleep.",
-       "fa": "پودر درونش دوباره خوابش می‌کند."
-      }
-     },
-     {
-      "q": {
-       "en": "How many horses pull the cart?",
-       "fa": "چند اسب گردونه را می‌کشد؟"
-      },
-      "options": [
-       "150",
-       "900",
-       "1500",
-       "5000"
-      ],
-      "answer": 2,
-      "why": {
-       "en": "Fifteen hundred tiny horses.",
-       "fa": "هزار و پانصد اسب ریز."
-      }
-     },
-     {
-      "q": {
-       "en": "Why does he leave Lilliput?",
-       "fa": "چرا لیلیپوت را ترک می‌کند؟"
-      },
-      "options": [
-       "He misses England",
-       "The king turns against him",
-       "His ship comes back",
-       "He becomes small"
-      ],
-      "answer": 1,
-      "why": {
-       "en": "The king's anger makes staying impossible.",
-       "fa": "خشم پادشاه ماندن را ناممکن می‌کند."
-      }
-     }
-    ],
-    "truefalse": [
-     {
-      "q": {
-       "en": "He falls asleep on the shore.",
-       "fa": "در ساحل خوابش می‌برد."
-      },
-      "answer": true,
-      "why": {
-       "en": "He is too tired to look around.",
-       "fa": "آن‌قدر خسته است که نگاه هم نکند."
-      }
-     },
-     {
-      "q": {
-       "en": "The little people stay afraid of him all the time.",
-       "fa": "مردم کوچک همیشه از او می‌ترسند."
-      },
-      "answer": false,
-      "why": {
-       "en": "They feed him and climb on his hand.",
-       "fa": "به او غذا می‌دهند و روی دستش می‌روند."
-      }
-     },
-     {
-      "q": {
-       "en": "He learns their language in a month.",
-       "fa": "در یک ماه زبانشان را یاد می‌گیرد."
-      },
-      "answer": true,
-      "why": {
-       "en": "The king's people teach him words every day.",
-       "fa": "مردم پادشاه هر روز به او واژه می‌آموزند."
-      }
-     }
-    ],
-    "blanks": [
-     {
-      "sentence": "He was tied with hundreds of ___.",
-      "answer": "threads",
-      "hint": {
-       "en": "Very thin string.",
-       "fa": "ریسمان بسیار نازک."
-      }
-     },
-     {
-      "sentence": "They lifted him onto a ___.",
-      "answer": "cart",
-      "hint": {
-       "en": "A vehicle with wheels.",
-       "fa": "وسیله‌ای چرخ‌دار."
-      }
-     },
-     {
-      "sentence": "They chained his leg at an old ___.",
-      "answer": "temple",
-      "hint": {
-       "en": "The biggest building in the land.",
-       "fa": "بزرگ‌ترین ساختمان سرزمین."
-      }
-     }
-    ],
-    "open": [
-     {
-      "q": {
-       "en": "Why is the size difference the whole point of the story?",
-       "fa": "چرا تفاوت اندازه تمام منظور داستان است؟"
-      },
-      "model": {
-       "en": "Because it changes nothing except power. Gulliver is kind, curious and polite, and the Lilliputians are clever and organized, so the only real difference between them is scale, and that decides who is chained. Put the same people at the same size and the story has no plot, which is the joke.",
-       "fa": "چون جز قدرت چیزی را عوض نمی‌کند. گالیور مهربان، کنجکاو و مؤدب است و لیلیپوتی‌ها زیرک و سازمان‌یافته، پس تنها تفاوت واقعی مقیاس است و همان تعیین می‌کند چه کسی زنجیر شود. همان آدم‌ها را هم‌اندازه کن و داستان دیگر طرحی ندارد؛ و همین شوخی ماجراست."
-      },
-      "tip": {
-       "en": "Say what would change if everyone were the same size.",
-       "fa": "بگو اگر همه هم‌اندازه بودند چه چیزی عوض می‌شد."
-      }
-     },
-     {
-      "q": {
-       "en": "Why can Gulliver not look at people the same way afterwards?",
-       "fa": "چرا گالیور بعد از آن نمی‌تواند مثل قبل به مردم نگاه کند؟"
-      },
-      "model": {
-       "en": "Because he has seen how quickly a crowd can tie someone down and how small the reasons are. He was not defeated by monsters, only by many small people working together, and it is hard to forget that about the ordinary people around you at home.",
-       "fa": "چون دیده است جمعیت چقدر زود می‌تواند کسی را ببندد و دلیل‌هایش چقدر کوچک‌اند. هیولاها شکستش ندادند، بلکه بسیاری آدم کوچک که با هم کار کردند، و فراموش کردن این دربارهٔ آدم‌های معمولیِ خانه سخت است."
-      },
-      "tip": {
-       "en": "Name what actually defeated him, and what that says about crowds.",
-       "fa": "بگو واقعاً چه چیزی شکستش داد و آن دربارهٔ جمعیت چه می‌گوید."
-      }
-     }
-    ]
-   },
-   "counts": {
-    "mcq": 5,
-    "truefalse": 3,
-    "blanks": 3,
-    "open": 2,
-    "all": 13
-   }
+   ]
   },
   {
    "id": "peter_pan",
@@ -7399,7 +4242,6 @@
      "word": "nursery",
      "pos": "n.",
      "meaning": {
-      "en": "the room where children sleep and play",
       "fa": "اتاق‌کودک"
      },
      "example": "The children slept in a nursery at the top of the house.",
@@ -7409,7 +4251,6 @@
      "word": "shadow",
      "pos": "n.",
      "meaning": {
-      "en": "the dark shape a person throws on a surface",
       "fa": "سایه"
      },
      "example": "She rolled his shadow up in a drawer.",
@@ -7419,7 +4260,6 @@
      "word": "fairy",
      "pos": "n.",
      "meaning": {
-      "en": "a small magic person with wings",
       "fa": "پری"
      },
      "example": "A fairy called Tinker Bell came with him.",
@@ -7429,7 +4269,6 @@
      "word": "pirate",
      "pos": "n.",
      "meaning": {
-      "en": "a robber on the sea",
       "fa": "دزد دریایی"
      },
      "example": "A pirate called Captain Hook waited on the island.",
@@ -7439,7 +4278,6 @@
      "word": "crocodile",
      "pos": "n.",
      "meaning": {
-      "en": "a big animal with a long mouth and sharp teeth",
       "fa": "کروکودیل"
      },
      "example": "The crocodile was waiting for him.",
@@ -7449,7 +4287,6 @@
      "word": "revenge",
      "pos": "n.",
      "meaning": {
-      "en": "hurting someone because they hurt you",
       "fa": "انتقام"
      },
      "example": "He wanted revenge on Peter.",
@@ -7460,7 +4297,6 @@
     {
      "phrase": "grow up",
      "meaning": {
-      "en": "become an adult",
       "fa": "بزرگ شدن"
      },
      "example": "Peter was a boy who never grew up.",
@@ -7469,7 +4305,6 @@
     {
      "phrase": "fly away",
      "meaning": {
-      "en": "leave through the air",
       "fa": "پرواز کردن و رفتن"
      },
      "example": "He saw her and flew away.",
@@ -7478,7 +4313,6 @@
     {
      "phrase": "come back for",
      "meaning": {
-      "en": "return to fetch something",
       "fa": "برگشتن برای گرفتن"
      },
      "example": "Peter came back for his shadow.",
@@ -7487,7 +4321,6 @@
     {
      "phrase": "stay behind",
      "meaning": {
-      "en": "not go with the others",
       "fa": "جا ماندن"
      },
      "example": "Peter stayed behind on the island.",
@@ -7543,194 +4376,7 @@
      },
      "topic": "purpose_reason"
     }
-   ],
-   "questions": {
-    "mcq": [
-     {
-      "q": {
-       "en": "What does the window catch?",
-       "fa": "پنجره چه چیزی را می‌گیرد؟"
-      },
-      "options": [
-       "His coat",
-       "His shadow",
-       "His sword",
-       "Tinker Bell"
-      ],
-      "answer": 1,
-      "why": {
-       "en": "The window shuts on his shadow.",
-       "fa": "پنجره روی سایه‌اش بسته می‌شود."
-      }
-     },
-     {
-      "q": {
-       "en": "Who sews the shadow on?",
-       "fa": "چه کسی سایه را می‌دوزد؟"
-      },
-      "options": [
-       "Their mother",
-       "Tinker Bell",
-       "John",
-       "Wendy"
-      ],
-      "answer": 3,
-      "why": {
-       "en": "Wendy uses a needle and thread.",
-       "fa": "وندی با سوزن و نخ می‌دوزد."
-      }
-     },
-     {
-      "q": {
-       "en": "How do the children fly?",
-       "fa": "بچه‌ها چگونه پرواز می‌کنند؟"
-      },
-      "options": [
-       "With fairy dust and a happy thought",
-       "On a ship",
-       "With wings",
-       "With a magic word"
-      ],
-      "answer": 0,
-      "why": {
-       "en": "Dust lifts them and a happy thought keeps them up.",
-       "fa": "گرد بلندشان می‌کند و فکر شاد نگهشان می‌دارد."
-      }
-     },
-     {
-      "q": {
-       "en": "Who is Captain Hook?",
-       "fa": "کاپیتان هوک کیست؟"
-      },
-      "options": [
-       "A lost boy",
-       "A mermaid",
-       "A pirate",
-       "A crocodile"
-      ],
-      "answer": 2,
-      "why": {
-       "en": "He is the pirate whose hand the crocodile took.",
-       "fa": "دزد دریایی‌ای است که کروکودیل دستش را گرفت."
-      }
-     },
-     {
-      "q": {
-       "en": "Why does Peter not go home?",
-       "fa": "چرا پیتر به خانه نمی‌رود؟"
-      },
-      "options": [
-       "He wants to stay a boy",
-       "He is lost",
-       "Wendy forgets him",
-       "The crocodile keeps him"
-      ],
-      "answer": 0,
-      "why": {
-       "en": "He chooses never to be a man.",
-       "fa": "انتخاب می‌کند هرگز مرد نشود."
-      }
-     }
-    ],
-    "truefalse": [
-     {
-      "q": {
-       "en": "The mother puts the shadow in a drawer.",
-       "fa": "مادر سایه را در کشو می‌گذارد."
-      },
-      "answer": true,
-      "why": {
-       "en": "She rolls it up and keeps it there.",
-       "fa": "آن را می‌پیچد و نگه می‌دارد."
-      }
-     },
-     {
-      "q": {
-       "en": "The lost boys already have a mother.",
-       "fa": "پسرهای گمشده از قبل مادر دارند."
-      },
-      "answer": false,
-      "why": {
-       "en": "That is why Peter asks Wendy to come.",
-       "fa": "به همین دلیل پیتر از وندی می‌خواهد بیاید."
-      }
-     },
-     {
-      "q": {
-       "en": "Hook wins the fight on the ship.",
-       "fa": "هوک در نبرد کشتی برنده می‌شود."
-      },
-      "answer": false,
-      "why": {
-       "en": "Peter pushes him into the water.",
-       "fa": "پیتر او را به آب می‌اندازد."
-      }
-     }
-    ],
-    "blanks": [
-     {
-      "sentence": "The window caught his ___.",
-      "answer": "shadow",
-      "hint": {
-       "en": "The dark shape he throws.",
-       "fa": "شکل تاریکِ او."
-      }
-     },
-     {
-      "sentence": "Tinker Bell is a ___.",
-      "answer": "fairy",
-      "hint": {
-       "en": "A small magic person.",
-       "fa": "موجود جادویی کوچک."
-      }
-     },
-     {
-      "sentence": "Hook lost a hand to the ___.",
-      "answer": "crocodile",
-      "hint": {
-       "en": "The animal in the water.",
-       "fa": "حیوان درون آب."
-      }
-     }
-    ],
-    "open": [
-     {
-      "q": {
-       "en": "Why does Peter stay behind?",
-       "fa": "چرا پیتر جا می‌ماند؟"
-      },
-      "model": {
-       "en": "Because going home would mean growing up, and that is the one thing he refuses. Everyone else in the story wants something from the future: Wendy wants a house of her own, the lost boys want a mother, Hook wants revenge. Peter wants the present to go on for ever, which is warm and a little sad.",
-       "fa": "چون به خانه رفتن یعنی بزرگ شدن، و او تنها چیزی را که رد می‌کند همین است. بقیه در داستان چیزی از آینده می‌خواهند: وندی خانه‌ای برای خودش، پسرهای گمشده مادر، هوک انتقام. پیتر می‌خواهد اکنون برای همیشه بماند، که گرم است و کمی غمگین."
-      },
-      "tip": {
-       "en": "Say what each character wants, then what Peter wants.",
-       "fa": "بگو هر کس چه می‌خواهد، بعد پیتر چه می‌خواهد."
-      }
-     },
-     {
-      "q": {
-       "en": "Why is a shadow a good thing for Peter to lose?",
-       "fa": "چرا گم کردن سایه برای پیتر مناسب است؟"
-      },
-      "model": {
-       "en": "Because a shadow is what a person leaves behind, and Peter is the boy who will not leave anything behind. Losing it also gives him a reason to come into the house, which is how the story gets a boy who lives outside a window into a nursery full of children.",
-       "fa": "چون سایه چیزی است که آدم از خودش جا می‌گذارد و پیتر پسری است که نمی‌خواهد چیزی جا بگذارد. گم کردنش دلیلی هم به او می‌دهد که به خانه بیاید، و داستان این‌گونه پسری را که بیرون پنجره زندگی می‌کند به اتاق‌کودکی پر از بچه می‌آورد."
-      },
-      "tip": {
-       "en": "Connect the lost object to who the character is.",
-       "fa": "شیء گم‌شده را به شخصیت وصل کن."
-      }
-     }
-    ]
-   },
-   "counts": {
-    "mcq": 5,
-    "truefalse": 3,
-    "blanks": 3,
-    "open": 2,
-    "all": 13
-   }
+   ]
   },
   {
    "id": "wizard_of_oz",
@@ -7834,7 +4480,6 @@
      "word": "cyclone",
      "pos": "n.",
      "meaning": {
-      "en": "a very strong wind that turns in a circle",
       "fa": "گردباد"
      },
      "example": "A cyclone lifted the house into the air.",
@@ -7844,7 +4489,6 @@
      "word": "scarecrow",
      "pos": "n.",
      "meaning": {
-      "en": "a figure of straw put in a field to frighten birds",
       "fa": "مترسک"
      },
      "example": "On the road she met a scarecrow.",
@@ -7854,7 +4498,6 @@
      "word": "brains",
      "pos": "n.",
      "meaning": {
-      "en": "the mind, the ability to think",
       "fa": "مغز"
      },
      "example": "The Scarecrow wanted brains.",
@@ -7864,7 +4507,6 @@
      "word": "courage",
      "pos": "n.",
      "meaning": {
-      "en": "being brave when you are afraid",
       "fa": "دلیری"
      },
      "example": "The Lion wanted courage.",
@@ -7874,7 +4516,6 @@
      "word": "balloon",
      "pos": "n.",
      "meaning": {
-      "en": "a bag of gas that flies",
       "fa": "بالن"
      },
      "example": "The wizard offered to take her in a balloon.",
@@ -7884,7 +4525,6 @@
      "word": "melted",
      "pos": "v.",
      "meaning": {
-      "en": "became liquid and disappeared",
       "fa": "آب شد"
      },
      "example": "The witch melted away.",
@@ -7895,7 +4535,6 @@
     {
      "phrase": "come down on",
      "meaning": {
-      "en": "land on top of something",
       "fa": "فرود آمدن روی"
      },
      "example": "The house came down on the witch.",
@@ -7904,7 +4543,6 @@
     {
      "phrase": "melt away",
      "meaning": {
-      "en": "disappear by turning to liquid",
       "fa": "آب شدن و ناپدید شدن"
      },
      "example": "The witch melted away.",
@@ -7913,7 +4551,6 @@
     {
      "phrase": "in anger",
      "meaning": {
-      "en": "because you are angry",
       "fa": "از عصبانیت"
      },
      "example": "She threw the water in anger.",
@@ -7922,7 +4559,6 @@
     {
      "phrase": "turn out to be",
      "meaning": {
-      "en": "be discovered to be",
       "fa": "از قرار معلوم ... بودن"
      },
      "example": "The wizard turned out to be a small man.",
@@ -7978,194 +4614,7 @@
      },
      "topic": "purpose_reason"
     }
-   ],
-   "questions": {
-    "mcq": [
-     {
-      "q": {
-       "en": "What does the house land on?",
-       "fa": "خانه روی چه چیزی فرود می‌آید؟"
-      },
-      "options": [
-       "A castle",
-       "A river",
-       "The Wicked Witch of the East",
-       "A farm"
-      ],
-      "answer": 2,
-      "why": {
-       "en": "It comes down on her and frees her people.",
-       "fa": "روی او می‌آید و مردمش را آزاد می‌کند."
-      }
-     },
-     {
-      "q": {
-       "en": "What does the Scarecrow want?",
-       "fa": "مترسک چه می‌خواهد؟"
-      },
-      "options": [
-       "A heart",
-       "Brains",
-       "Courage",
-       "Shoes"
-      ],
-      "answer": 1,
-      "why": {
-       "en": "He is made of straw and wants to think.",
-       "fa": "از کاه ساخته شده و می‌خواهد فکر کند."
-      }
-     },
-     {
-      "q": {
-       "en": "What does the witch send against them?",
-       "fa": "جادوگر چه چیزهایی را به جنگشان می‌فرستد؟"
-      },
-      "options": [
-       "A balloon",
-       "A storm",
-       "The wizard",
-       "Wolves, crows and bees"
-      ],
-      "answer": 3,
-      "why": {
-       "en": "Her animals fail every time.",
-       "fa": "حیوان‌هایش هر بار شکست می‌خورند."
-      }
-     },
-     {
-      "q": {
-       "en": "How does the witch die?",
-       "fa": "جادوگر چگونه می‌میرد؟"
-      },
-      "options": [
-       "Dorothy throws water on her",
-       "The monkeys leave her",
-       "Oz burns her",
-       "The shoes take her away"
-      ],
-      "answer": 0,
-      "why": {
-       "en": "Water is the one thing she cannot bear.",
-       "fa": "آب تنها چیزی است که تحملش را ندارد."
-      }
-     },
-     {
-      "q": {
-       "en": "What does Oz turn out to be?",
-       "fa": "اُز از قرار معلوم چیست؟"
-      },
-      "options": [
-       "A huge head",
-       "Another witch",
-       "A small man behind a curtain",
-       "A lion"
-      ],
-      "answer": 2,
-      "why": {
-       "en": "The curtain hides a person, not a power.",
-       "fa": "پرده آدمی را پنهان می‌کند، نه قدرتی را."
-      }
-     }
-    ],
-    "truefalse": [
-     {
-      "q": {
-       "en": "Dorothy lives in a big city at the start.",
-       "fa": "دوروتی در آغاز در شهری بزرگ زندگی می‌کند."
-      },
-      "answer": false,
-      "why": {
-       "en": "She lives on a gray farm in Kansas.",
-       "fa": "در مزرعه‌ای خاکستری در کانزاس زندگی می‌کند."
-      }
-     },
-     {
-      "q": {
-       "en": "The wizard gives them tokens, not real magic.",
-       "fa": "جادوگر به آن‌ها نشانه می‌دهد، نه جادوی واقعی."
-      },
-      "answer": true,
-      "why": {
-       "en": "A diploma, a heart and a medal stand for what they had.",
-       "fa": "دانشنامه، قلب و مدال نشانهٔ چیزی است که داشتند."
-      }
-     },
-     {
-      "q": {
-       "en": "Dorothy goes home in the balloon.",
-       "fa": "دوروتی با بالن به خانه می‌رود."
-      },
-      "answer": false,
-      "why": {
-       "en": "The balloon leaves without her.",
-       "fa": "بالن بی او می‌رود."
-      }
-     }
-    ],
-    "blanks": [
-     {
-      "sentence": "A ___ lifted the house into the air.",
-      "answer": "cyclone",
-      "hint": {
-       "en": "A wind that turns in a circle.",
-       "fa": "بادی که دور خود می‌چرخد."
-      }
-     },
-     {
-      "sentence": "The Lion wanted ___.",
-      "answer": "courage",
-      "hint": {
-       "en": "Being brave when afraid.",
-       "fa": "شجاعت در ترس."
-      }
-     },
-     {
-      "sentence": "The wizard planned to fly home in a ___.",
-      "answer": "balloon",
-      "hint": {
-       "en": "A bag of gas that flies.",
-       "fa": "کیسهٔ گازی که پرواز می‌کند."
-      }
-     }
-    ],
-    "open": [
-     {
-      "q": {
-       "en": "Why does Oz give gifts instead of magic?",
-       "fa": "چرا اُز به‌جای جادو هدیه می‌دهد؟"
-      },
-      "model": {
-       "en": "Because none of the three friends needs magic. The Scarecrow has been solving every problem on the road, the Woodman cries over small things, and the Lion keeps walking toward danger. Oz is a fraud, but he is an honest one: he gives them something to hold so they can believe what was already true.",
-       "fa": "چون هیچ‌کدام از سه دوست به جادو نیاز ندارند. مترسک تمام مشکل‌های راه را حل کرده، مرد حلبی برای چیزهای کوچک گریه می‌کند و شیر همچنان به سوی خطر می‌رود. اُز شارلاتان است، اما صادق است: چیزی به دستشان می‌دهد تا بتوانند باور کنند چیزی را که از پیش درست بود."
-      },
-      "tip": {
-       "en": "Find one moment on the road where each friend shows the quality.",
-       "fa": "برای هر دوست لحظه‌ای در راه پیدا کن که آن ویژگی را نشان می‌دهد."
-      }
-     },
-     {
-      "q": {
-       "en": "Is the Wizard of Oz a liar or a good man?",
-       "fa": "جادوگر شهر اُز دروغگوست یا مرد خوب؟"
-      },
-      "model": {
-       "en": "He is both, and the story is gentle about it. He pretends to be a head and a voice for years, which is a lie; but when he is caught he stops, explains himself to a child and does the one useful thing he can, which is to give people confidence. A liar who makes you braver is still a liar, and also still useful.",
-       "fa": "هر دو است و داستان با ملایمت دربارهٔ او حرف می‌زند. سال‌ها خودش را سر و صدا جا می‌زند، که دروغ است؛ اما وقتی گرفتار می‌شود می‌ایستد، خودش را برای کودکی توضیح می‌دهد و تنها کار سودمندی را که می‌تواند بکند انجام می‌دهد: اعتماد دادن. دروغگویی که شجاع‌ترت می‌کند هنوز دروغگوست، و هنوز هم سودمند."
-      },
-      "tip": {
-       "en": "Judge the lie and the result separately.",
-       "fa": "دروغ و نتیجه را جدا داوری کن."
-      }
-     }
-    ]
-   },
-   "counts": {
-    "mcq": 5,
-    "truefalse": 3,
-    "blanks": 3,
-    "open": 2,
-    "all": 13
-   }
+   ]
   },
   {
    "id": "sinbad_the_sailor",
@@ -8269,7 +4718,6 @@
      "word": "porter",
      "pos": "n.",
      "meaning": {
-      "en": "a person who carries loads for money",
       "fa": "حمال"
      },
      "example": "A poor porter rested at the gate.",
@@ -8279,7 +4727,6 @@
      "word": "whale",
      "pos": "n.",
      "meaning": {
-      "en": "the largest animal in the sea",
       "fa": "نهنگ"
      },
      "example": "The island was a sleeping whale.",
@@ -8289,7 +4736,6 @@
      "word": "harbor",
      "pos": "n.",
      "meaning": {
-      "en": "a safe place where ships stop",
       "fa": "بندر"
      },
      "example": "The king gave him work at the harbor.",
@@ -8299,7 +4745,6 @@
      "word": "bale",
      "pos": "n.",
      "meaning": {
-      "en": "a large bundle of goods tied up",
       "fa": "عدل"
      },
      "example": "He named what was inside each bale.",
@@ -8309,7 +4754,6 @@
      "word": "jewels",
      "pos": "n.",
      "meaning": {
-      "en": "precious stones",
       "fa": "جواهر"
      },
      "example": "He came home with jewels.",
@@ -8319,7 +4763,6 @@
      "word": "voyage",
      "pos": "n.",
      "meaning": {
-      "en": "a long journey by sea",
       "fa": "سفر دریایی"
      },
      "example": "His second voyage was harder than the first.",
@@ -8330,7 +4773,6 @@
     {
      "phrase": "go to sea",
      "meaning": {
-      "en": "leave to work on ships",
       "fa": "به دریا رفتن"
      },
      "example": "He sold his goods and went to sea.",
@@ -8339,7 +4781,6 @@
     {
      "phrase": "light a fire",
      "meaning": {
-      "en": "make something burn",
       "fa": "آتش روشن کردن"
      },
      "example": "The men lit a fire on the sand.",
@@ -8348,7 +4789,6 @@
     {
      "phrase": "at last",
      "meaning": {
-      "en": "after a long time",
       "fa": "سرانجام"
      },
      "example": "At last his own ship arrived.",
@@ -8357,7 +4797,6 @@
     {
      "phrase": "stay at home",
      "meaning": {
-      "en": "remain in your house",
       "fa": "در خانه ماندن"
      },
      "example": "He could not stay at home for long.",
@@ -8412,194 +4851,7 @@
       "fa": "make + مفعول + صفت تفضیلی تغییری رشدی را نشان می‌دهد."
      }
     }
-   ],
-   "questions": {
-    "mcq": [
-     {
-      "q": {
-       "en": "What is the island really?",
-       "fa": "جزیره در واقع چیست؟"
-      },
-      "options": [
-       "A rock",
-       "A ship",
-       "A whale",
-       "A garden"
-      ],
-      "answer": 2,
-      "why": {
-       "en": "The fire wakes it and it dives.",
-       "fa": "آتش بیدارش می‌کند و به زیر آب می‌رود."
-      }
-     },
-     {
-      "q": {
-       "en": "How does Sinbad stay above the water?",
-       "fa": "سندباد چگونه روی آب می‌ماند؟"
-      },
-      "options": [
-       "On a wooden tub",
-       "In a boat",
-       "On a rope",
-       "In a barrel"
-      ],
-      "answer": 0,
-      "why": {
-       "en": "A tub from the ship keeps him afloat.",
-       "fa": "تغاری از کشتی نگهش می‌دارد."
-      }
-     },
-     {
-      "q": {
-       "en": "How does the captain know him?",
-       "fa": "ناخدا چگونه او را می‌شناسد؟"
-      },
-      "options": [
-       "By his face",
-       "By naming what is in the bales",
-       "By his ring",
-       "The king tells him so"
-      ],
-      "answer": 1,
-      "why": {
-       "en": "Only the owner could know each bale.",
-       "fa": "تنها صاحب کالا می‌توانست محتوای هر عدل را بداند."
-      }
-     },
-     {
-      "q": {
-       "en": "What carries him out of the valley?",
-       "fa": "چه چیزی او را از دره بیرون می‌برد؟"
-      },
-      "options": [
-       "A horse",
-       "A whale",
-       "A ship",
-       "A great bird"
-      ],
-      "answer": 3,
-      "why": {
-       "en": "He ties himself to a bird's leg.",
-       "fa": "خودش را به پای پرنده می‌بندد."
-      }
-     },
-     {
-      "q": {
-       "en": "What does the sailor give the porter?",
-       "fa": "دریانورد به حمال چه می‌دهد؟"
-      },
-      "options": [
-       "A hundred pieces of gold",
-       "A ship",
-       "A bale of goods",
-       "A book of stories"
-      ],
-      "answer": 0,
-      "why": {
-       "en": "He pays him for listening and asks him to come again.",
-       "fa": "برای شنیدن پول می‌دهد و می‌خواهد باز بیاید."
-      }
-     }
-    ],
-    "truefalse": [
-     {
-      "q": {
-       "en": "The fire wakes the whale.",
-       "fa": "آتش نهنگ را بیدار می‌کند."
-      },
-      "answer": true,
-      "why": {
-       "en": "It dives and the men run for the ship.",
-       "fa": "به زیر آب می‌رود و مردها به کشتی می‌گریزند."
-      }
-     },
-     {
-      "q": {
-       "en": "The captain recognizes him at once.",
-       "fa": "ناخدا فوراً او را می‌شناسد."
-      },
-      "answer": false,
-      "why": {
-       "en": "He thinks Sinbad went down with the whale.",
-       "fa": "فکر می‌کند سندباد با نهنگ غرق شد."
-      }
-     },
-     {
-      "q": {
-       "en": "Each voyage leaves him richer.",
-       "fa": "هر سفر او را ثروتمندتر می‌کند."
-      },
-      "answer": true,
-      "why": {
-       "en": "That is what makes staying at home so hard.",
-       "fa": "همین ماندن در خانه را سخت می‌کند."
-      }
-     }
-    ],
-    "blanks": [
-     {
-      "sentence": "The island was a sleeping ___.",
-      "answer": "whale",
-      "hint": {
-       "en": "The largest animal in the sea.",
-       "fa": "بزرگ‌ترین جانور دریا."
-      }
-     },
-     {
-      "sentence": "The king gave him work at the ___.",
-      "answer": "harbor",
-      "hint": {
-       "en": "Where ships stop.",
-       "fa": "جای ایستادن کشتی‌ها."
-      }
-     },
-     {
-      "sentence": "He came home with ___.",
-      "answer": "jewels",
-      "hint": {
-       "en": "Precious stones.",
-       "fa": "سنگ‌های گران‌بها."
-      }
-     }
-    ],
-    "open": [
-     {
-      "q": {
-       "en": "Why does Sinbad tell his stories to a porter?",
-       "fa": "چرا سندباد داستان‌هایش را برای حمال تعریف می‌کند؟"
-      },
-      "model": {
-       "en": "Because the porter is the person he used to be. He was a young man who spent his father's gold and then had to carry other people's loads, and the stories are the answer to the complaint he hears at the gate. Telling them also lets him enjoy the gold twice: once as a rich man and once as a man who survived.",
-       "fa": "چون حمال همان کسی است که خودش بود. جوانی بود که طلای پدر را خرج کرد و بعد ناچار شد بار دیگران را بکشد، و داستان‌ها پاسخ همان شکایتی است که دم در می‌شنود. تعریف کردنشان هم می‌گذارد طلا را دو بار بچشد: یک بار به‌عنوان مردی ثروتمند و یک بار به‌عنوان کسی که جان به در برد."
-      },
-      "tip": {
-       "en": "Compare the two men at the gate, then the two of them inside.",
-       "fa": "دو مرد دم در را مقایسه کن، بعد هر دو را در خانه."
-      }
-     },
-     {
-      "q": {
-       "en": "Is the whale a lucky escape or a lesson?",
-       "fa": "نهنگ یک فرار خوش‌شانسی است یا یک درس؟"
-      },
-      "model": {
-       "en": "A lesson. He is saved by luck, but the mistake is made by everyone on the ship: a whole crew lands on something they never looked at properly and lights a fire on it. His later voyages fail the same way, because he keeps going back to sea with the same confidence.",
-       "fa": "یک درس. شانس نجاتش می‌دهد، اما اشتباه را همهٔ کشتی می‌کنند: تمام خدمه روی چیزی پیاده می‌شوند که درست نگاهش نکرده‌اند و رویش آتش روشن می‌کنند. سفرهای بعدی هم همین‌گونه شکست می‌خورند، چون با همان اعتماد به دریا برمی‌گردد."
-      },
-      "tip": {
-       "en": "Separate the luck from the decision that needed it.",
-       "fa": "شانس را از تصمیمی که به آن نیاز داشت جدا کن."
-      }
-     }
-    ]
-   },
-   "counts": {
-    "mcq": 5,
-    "truefalse": 3,
-    "blanks": 3,
-    "open": 2,
-    "all": 13
-   }
+   ]
   },
   {
    "id": "alice_in_wonderland",
@@ -8703,7 +4955,6 @@
      "word": "hedge",
      "pos": "n.",
      "meaning": {
-      "en": "a line of bushes round a field",
       "fa": "پرچین"
      },
      "example": "The rabbit went down a hole under the hedge.",
@@ -8713,7 +4964,6 @@
      "word": "cupboards",
      "pos": "n.",
      "meaning": {
-      "en": "closed shelves with doors",
       "fa": "قفسه‌های دردار"
      },
      "example": "The sides of the hole had cupboards.",
@@ -8723,7 +4973,6 @@
      "word": "jar",
      "pos": "n.",
      "meaning": {
-      "en": "a glass container with a wide mouth",
       "fa": "شیشه"
      },
      "example": "She took down a jar that was empty.",
@@ -8733,7 +4982,6 @@
      "word": "curtain",
      "pos": "n.",
      "meaning": {
-      "en": "cloth that hangs over a window or door",
       "fa": "پرده"
      },
      "example": "The little door was behind a curtain.",
@@ -8743,7 +4991,6 @@
      "word": "shrank",
      "pos": "v.",
      "meaning": {
-      "en": "became smaller",
       "fa": "کوچک شد"
      },
      "example": "She shrank to the right size.",
@@ -8753,7 +5000,6 @@
      "word": "tears",
      "pos": "n.",
      "meaning": {
-      "en": "water from the eyes when crying",
       "fa": "اشک"
      },
      "example": "The hall became a pool of tears.",
@@ -8764,7 +5010,6 @@
     {
      "phrase": "without thinking",
      "meaning": {
-      "en": "acting before deciding",
       "fa": "بی‌فکر"
      },
      "example": "She went down after it without thinking.",
@@ -8773,7 +5018,6 @@
     {
      "phrase": "turn out to be",
      "meaning": {
-      "en": "be something unexpected",
       "fa": "از قرار معلوم ... بودن"
      },
      "example": "The jar turned out to be empty.",
@@ -8782,7 +5026,6 @@
     {
      "phrase": "far too small",
      "meaning": {
-      "en": "much too small",
       "fa": "بسیار کوچک‌تر از حد"
      },
      "example": "The door was far too small for her.",
@@ -8791,7 +5034,6 @@
     {
      "phrase": "afraid of",
      "meaning": {
-      "en": "frightened by something",
       "fa": "ترسیدن از"
      },
      "example": "She was afraid of dropping it.",
@@ -8847,194 +5089,7 @@
      },
      "topic": "past_perfect"
     }
-   ],
-   "questions": {
-    "mcq": [
-     {
-      "q": {
-       "en": "Why does Alice follow the rabbit?",
-       "fa": "چرا آلیس دنبال خرگوش می‌رود؟"
-      },
-      "options": [
-       "It calls her by name",
-       "It carries her sister's watch",
-       "It has a watch and can talk",
-       "Her sister tells her to"
-      ],
-      "answer": 2,
-      "why": {
-       "en": "A talking rabbit with a pocket watch is new to her.",
-       "fa": "خرگوشی سخنگو با ساعت جیبی برایش تازگی دارد."
-      }
-     },
-     {
-      "q": {
-       "en": "What does she take from a cupboard?",
-       "fa": "از قفسه چه چیزی برمی‌دارد؟"
-      },
-      "options": [
-       "An empty jar",
-       "A gold key",
-       "A cake",
-       "A bottle"
-      ],
-      "answer": 0,
-      "why": {
-       "en": "The jar has nothing in it.",
-       "fa": "شیشه چیزی در آن ندارد."
-      }
-     },
-     {
-      "q": {
-       "en": "What is behind the little door?",
-       "fa": "پشت در کوچک چیست؟"
-      },
-      "options": [
-       "A dark hole",
-       "The river",
-       "A castle",
-       "A bright garden"
-      ],
-      "answer": 3,
-      "why": {
-       "en": "She sees flowers and light through the gap.",
-       "fa": "از میان در گل و نور می‌بیند."
-      }
-     },
-     {
-      "q": {
-       "en": "Why can she not reach the key?",
-       "fa": "چرا به کلید نمی‌رسد؟"
-      },
-      "options": [
-       "The table is made of glass",
-       "She has grown too small",
-       "The rabbit takes it",
-       "It melts in her hand"
-      ],
-      "answer": 1,
-      "why": {
-       "en": "The drink makes her small and the table tall.",
-       "fa": "نوشیدنی کوچکش می‌کند و میز بلند است."
-      }
-     },
-     {
-      "q": {
-       "en": "What does the cake do?",
-       "fa": "کیک چه می‌کند؟"
-      },
-      "options": [
-       "Makes her small",
-       "Makes her sleepy",
-       "Gives her the key",
-       "Makes her grow"
-      ],
-      "answer": 3,
-      "why": {
-       "en": "She grows until the hall is too small for her.",
-       "fa": "آن‌قدر بزرگ می‌شود که تالار برایش کوچک است."
-      }
-     }
-    ],
-    "truefalse": [
-     {
-      "q": {
-       "en": "She lands unhurt on dry leaves.",
-       "fa": "سالم روی برگ‌های خشک فرود می‌آید."
-      },
-      "answer": true,
-      "why": {
-       "en": "The fall ends softly and nothing is broken.",
-       "fa": "سقوط نرم تمام می‌شود و چیزی نمی‌شکند."
-      }
-     },
-     {
-      "q": {
-       "en": "She keeps the empty jar with her.",
-       "fa": "شیشهٔ خالی را با خود نگه می‌دارد."
-      },
-      "answer": false,
-      "why": {
-       "en": "She puts it back on a shelf as she falls.",
-       "fa": "هنگام افتادن روی قفسه می‌گذاردش."
-      }
-     },
-     {
-      "q": {
-       "en": "The little door is big enough for her at first.",
-       "fa": "در کوچک در آغاز به اندازهٔ او هست."
-      },
-      "answer": false,
-      "why": {
-       "en": "It is far too small until she drinks.",
-       "fa": "تا وقتی نمی‌نوشد بسیار کوچک است."
-      }
-     }
-    ],
-    "blanks": [
-     {
-      "sentence": "A white ___ ran past her with a watch.",
-      "answer": "rabbit",
-      "hint": {
-       "en": "The animal with long ears.",
-       "fa": "حیوان گوش‌دراز."
-      }
-     },
-     {
-      "sentence": "She took a ___ from a cupboard.",
-      "answer": "jar",
-      "hint": {
-       "en": "A glass container.",
-       "fa": "ظرف شیشه‌ای."
-      }
-     },
-     {
-      "sentence": "Under the table she found a ___.",
-      "answer": "cake",
-      "hint": {
-       "en": "Sweet food, marked EAT ME.",
-       "fa": "خوراکی شیرین با نوشتهٔ مرا بخور."
-      }
-     }
-    ],
-    "open": [
-     {
-      "q": {
-       "en": "Why does Alice keep changing size?",
-       "fa": "چرا آلیس مدام اندازه‌اش عوض می‌شود؟"
-      },
-      "model": {
-       "en": "Because everything in the hall is a test of fit. The door is right for her only at one size, and every drink or cake moves her away from it in one direction or the other, so she is always either too small to reach the key or too big to go through. Growing up feels exactly like that from inside.",
-       "fa": "چون هر چیز در تالار آزمون اندازه است. در فقط در یک اندازه به او می‌خورد و هر نوشیدنی یا کیک او را به یک سو از آن دور می‌کند، پس همیشه یا برای رسیدن به کلید کوچک است یا برای گذشتن از در بزرگ. بزرگ شدن از درون دقیقاً همین حس را دارد."
-      },
-      "tip": {
-       "en": "Show that each change fixes one problem and creates another.",
-       "fa": "نشان بده هر تغییر یک مشکل را حل و یکی را می‌سازد."
-      }
-     },
-     {
-      "q": {
-       "en": "Is Alice brave or careless?",
-       "fa": "آلیس شجاع است یا بی‌احتیاط؟"
-      },
-      "model": {
-       "en": "Both, and the story needs the second to happen at all. She follows a talking rabbit down a hole without looking at the way back, which is careless; but once she is falling she stays calm enough to take a jar, put it back and land on her feet. Curiosity is what gets her in, and calm is what keeps her there.",
-       "fa": "هر دو، و داستان برای رخ دادن به دومی نیاز دارد. بی‌آنکه به راه بازگشت نگاه کند دنبال خرگوش سخنگو به چاله می‌رود، که بی‌احتیاطی است؛ اما وقتی می‌افتد آن‌قدر آرام می‌ماند که شیشه‌ای بردارد، برگرداندش و سالم فرود بیاید. کنجکاوی او را به درون می‌برد و آرامش نگهش می‌دارد."
-      },
-      "tip": {
-       "en": "Give one example of each and say which the story rewards.",
-       "fa": "برای هر کدام یک نمونه بیاور و بگو داستان کدام را پاداش می‌دهد."
-      }
-     }
-    ]
-   },
-   "counts": {
-    "mcq": 5,
-    "truefalse": 3,
-    "blanks": 3,
-    "open": 2,
-    "all": 13
-   }
+   ]
   },
   {
    "id": "hound_of_the_baskervilles",
@@ -9138,7 +5193,6 @@
      "word": "hound",
      "pos": "n.",
      "meaning": {
-      "en": "a large hunting dog",
       "fa": "سگ شکاری"
      },
      "example": "A great hound had killed him.",
@@ -9148,7 +5202,6 @@
      "word": "curse",
      "pos": "n.",
      "meaning": {
-      "en": "a magic words that brings bad luck",
       "fa": "نفرین"
      },
      "example": "The paper told of a family curse.",
@@ -9158,7 +5211,6 @@
      "word": "moor",
      "pos": "n.",
      "meaning": {
-      "en": "open wild land with grass and hills",
       "fa": "دشت"
      },
      "example": "She ran across the moor.",
@@ -9168,7 +5220,6 @@
      "word": "heir",
      "pos": "n.",
      "meaning": {
-      "en": "the person who gets a family's things",
       "fa": "وارث"
      },
      "example": "His heir was coming from America.",
@@ -9178,7 +5229,6 @@
      "word": "convict",
      "pos": "n.",
      "meaning": {
-      "en": "a prisoner",
       "fa": "زندانی"
      },
      "example": "A convict was hiding on the moor.",
@@ -9188,7 +5238,6 @@
      "word": "phosphorus",
      "pos": "n.",
      "meaning": {
-      "en": "a substance that glows in the dark",
       "fa": "فسفر"
      },
      "example": "He painted the dog with phosphorus.",
@@ -9199,7 +5248,6 @@
     {
      "phrase": "ever since",
      "meaning": {
-      "en": "from that time until now",
       "fa": "از آن زمان تا حالا"
      },
      "example": "The family had feared it ever since.",
@@ -9208,7 +5256,6 @@
     {
      "phrase": "take the house",
      "meaning": {
-      "en": "become the owner of a house",
       "fa": "خانه را تحویل گرفتن"
      },
      "example": "He came to take the house.",
@@ -9217,7 +5264,6 @@
     {
      "phrase": "in secret",
      "meaning": {
-      "en": "without telling anyone",
       "fa": "پنهانی"
      },
      "example": "Holmes came in secret.",
@@ -9226,7 +5272,6 @@
     {
      "phrase": "run at",
      "meaning": {
-      "en": "move quickly toward somebody",
       "fa": "به سوی کسی دویدن"
      },
      "example": "The hound ran at Sir Henry.",
@@ -9270,194 +5315,7 @@
      },
      "topic": "gerunds_infinitives"
     }
-   ],
-   "questions": {
-    "mcq": [
-     {
-      "q": {
-       "en": "What is the family curse?",
-       "fa": "نفرین خانواده چیست؟"
-      },
-      "options": [
-       "A flood",
-       "A fire",
-       "A great hound",
-       "A ghost"
-      ],
-      "answer": 2,
-      "why": {
-       "en": "A dog that killed the first cruel Baskerville.",
-       "fa": "سگی که نخستین باسکرویل بی‌رحم را کشت."
-      }
-     },
-     {
-      "q": {
-       "en": "Who goes to Devon?",
-       "fa": "چه کسی به دون می‌رود؟"
-      },
-      "options": [
-       "Holmes",
-       "Watson",
-       "Lanyon",
-       "Mortimer"
-      ],
-      "answer": 1,
-      "why": {
-       "en": "Holmes stays in London and sends his friend.",
-       "fa": "هولمز در لندن می‌ماند و دوستش را می‌فرستد."
-      }
-     },
-     {
-      "q": {
-       "en": "Who keeps the hound?",
-       "fa": "چه کسی سگ را نگه می‌دارد؟"
-      },
-      "options": [
-       "Sir Henry",
-       "The convict",
-       "Mortimer",
-       "Stapleton"
-      ],
-      "answer": 3,
-      "why": {
-       "en": "It is in a hut on his land.",
-       "fa": "در کلبه‌ای در زمین اوست."
-      }
-     },
-     {
-      "q": {
-       "en": "Why does the dog shine?",
-       "fa": "چرا سگ می‌درخشد؟"
-      },
-      "options": [
-       "It is painted with phosphorus",
-       "It is wet",
-       "It is a ghost",
-       "It carries a lamp"
-      ],
-      "answer": 0,
-      "why": {
-       "en": "The paint makes it look like fire in the dark.",
-       "fa": "رنگ آن را در تاریکی مثل آتش نشان می‌دهد."
-      }
-     },
-     {
-      "q": {
-       "en": "Why does Stapleton want the house?",
-       "fa": "چرا استپلتون خانه را می‌خواهد؟"
-      },
-      "options": [
-       "He is a Baskerville and wants the money",
-       "He wants a garden",
-       "He is afraid of London",
-       "He works for Sir Henry"
-      ],
-      "answer": 0,
-      "why": {
-       "en": "He is a hidden heir with nothing.",
-       "fa": "وارثی پنهان و بی‌چیز."
-      }
-     }
-    ],
-    "truefalse": [
-     {
-      "q": {
-       "en": "Watson hears a cry at night on the moor.",
-       "fa": "واتسون شب در دشت فریادی می‌شنود."
-      },
-      "answer": true,
-      "why": {
-       "en": "It is the hound, and he does not know it yet.",
-       "fa": "همان سگ است و هنوز نمی‌داند."
-      }
-     },
-     {
-      "q": {
-       "en": "Holmes goes to Devon at once.",
-       "fa": "هولمز فوراً به دون می‌رود."
-      },
-      "answer": false,
-      "why": {
-       "en": "He sends Watson first and comes in secret.",
-       "fa": "اول واتسون را می‌فرستد و پنهانی می‌آید."
-      }
-     },
-     {
-      "q": {
-       "en": "Stapleton is a Baskerville.",
-       "fa": "استپلتون باسکرویل است."
-      },
-      "answer": true,
-      "why": {
-       "en": "That is his reason for the whole plot.",
-       "fa": "دلیل تمام نقشه همین است."
-      }
-     }
-    ],
-    "blanks": [
-     {
-      "sentence": "A great ___ killed the first Baskerville.",
-      "answer": "hound",
-      "hint": {
-       "en": "A large hunting dog.",
-       "fa": "سگ شکاری بزرگ."
-      }
-     },
-     {
-      "sentence": "She ran across the ___.",
-      "answer": "moor",
-      "hint": {
-       "en": "Open wild land.",
-       "fa": "زمین باز و وحشی."
-      }
-     },
-     {
-      "sentence": "The paper told of a family ___.",
-      "answer": "curse",
-      "hint": {
-       "en": "Bad luck laid on a family.",
-       "fa": "بدبیاری بر یک خانواده."
-      }
-     }
-    ],
-    "open": [
-     {
-      "q": {
-       "en": "Why does the legend work better than the dog?",
-       "fa": "چرا افسانه از خود سگ بهتر کار می‌کند؟"
-      },
-      "model": {
-       "en": "Because a dog can be shot and a story cannot. The Baskervilles have been afraid for generations before anything appears, and Sir Charles dies of running from something he expected to see. Stapleton only has to keep the story alive and add a light in the dark.",
-       "fa": "چون سگ را می‌توان زد و داستان را نه. باسکرویل‌ها نسل‌ها پیش از اینکه چیزی پیدا شود می‌ترسیدند و سر چارلز از ترس چیزی می‌میرد که انتظار دیدنش را داشت. استپلتون فقط باید داستان را زنده نگه دارد و نوری در تاریکی بیفزاید."
-      },
-      "tip": {
-       "en": "Separate what the family fears from what is actually there.",
-       "fa": "آنچه خانواده از آن می‌ترسد را از آنچه واقعاً هست جدا کن."
-      }
-     },
-     {
-      "q": {
-       "en": "Why is Watson a good narrator for the middle of the book?",
-       "fa": "چرا واتسون راوی خوبی برای میانهٔ کتاب است؟"
-      },
-      "model": {
-       "en": "Because he is brave, honest and a little slow. He walks the moor, writes down what he sees and misses the answer that Holmes sees from London, so the reader has someone to stand beside. A clever narrator would have solved it on page twenty.",
-       "fa": "چون شجاع، صادق و کمی کند است. در دشت قدم می‌زند، آنچه می‌بیند می‌نویسد و پاسخ را نمی‌بیند، همان پاسخی که هولمز از لندن می‌بیند، پس خواننده کسی را دارد که کنارش بایستد. راوی زیرک در صفحهٔ بیستم معما را حل کرده بود."
-      },
-      "tip": {
-       "en": "Say what the story gains from a narrator who is not the detective.",
-       "fa": "بگو داستان از راوی‌ای که کارآگاه نیست چه به دست می‌آورد."
-      }
-     }
-    ]
-   },
-   "counts": {
-    "mcq": 5,
-    "truefalse": 3,
-    "blanks": 3,
-    "open": 2,
-    "all": 13
-   }
+   ]
   },
   {
    "id": "dracula",
@@ -9561,7 +5419,6 @@
      "word": "castle",
      "pos": "n.",
      "meaning": {
-      "en": "a large strong building with towers",
       "fa": "قصر"
      },
      "example": "He was taken to a dark castle.",
@@ -9571,7 +5428,6 @@
      "word": "prisoner",
      "pos": "n.",
      "meaning": {
-      "en": "a person kept somewhere by force",
       "fa": "زندانی"
      },
      "example": "Jonathan found that he was a prisoner.",
@@ -9581,7 +5437,6 @@
      "word": "vampire",
      "pos": "n.",
      "meaning": {
-      "en": "a dead person who drinks blood",
       "fa": "خون‌آشام"
      },
      "example": "A vampire was drinking her blood.",
@@ -9591,7 +5446,6 @@
      "word": "blood",
      "pos": "n.",
      "meaning": {
-      "en": "the red liquid in the body",
       "fa": "خون"
      },
      "example": "Her blood grew weaker every night.",
@@ -9601,7 +5455,6 @@
      "word": "crew",
      "pos": "n.",
      "meaning": {
-      "en": "the people who work a ship",
       "fa": "خدمه"
      },
      "example": "The ship came in with a dead crew.",
@@ -9611,7 +5464,6 @@
      "word": "earth",
      "pos": "n.",
      "meaning": {
-      "en": "soil, the ground",
       "fa": "خاک"
      },
      "example": "He slept in boxes of earth.",
@@ -9622,7 +5474,6 @@
     {
      "phrase": "send away",
      "meaning": {
-      "en": "tell somebody to leave",
       "fa": "فرستادن و راندن"
      },
      "example": "The Count sent the women away.",
@@ -9631,7 +5482,6 @@
     {
      "phrase": "come back",
      "meaning": {
-      "en": "return",
       "fa": "بازگشتن"
      },
      "example": "Lucy died and came back.",
@@ -9640,7 +5490,6 @@
     {
      "phrase": "one by one",
      "meaning": {
-      "en": "first one, then the next",
       "fa": "یکی‌یکی"
      },
      "example": "They destroyed the boxes one by one.",
@@ -9649,7 +5498,6 @@
     {
      "phrase": "cut down",
      "meaning": {
-      "en": "kill or knock to the ground",
       "fa": "از پای درآوردن"
      },
      "example": "They cut him down at the door.",
@@ -9692,194 +5540,7 @@
      },
      "topic": "relative_clauses"
     }
-   ],
-   "questions": {
-    "mcq": [
-     {
-      "q": {
-       "en": "Why does Jonathan travel?",
-       "fa": "چرا جاناتان سفر می‌کند؟"
-      },
-      "options": [
-       "To help a Count buy a house",
-       "To see the mountains",
-       "To find gold",
-       "To visit Mina"
-      ],
-      "answer": 0,
-      "why": {
-       "en": "The Count is buying a house in England.",
-       "fa": "کنت خانه‌ای در انگلستان می‌خرد."
-      }
-     },
-     {
-      "q": {
-       "en": "What is strange in the castle?",
-       "fa": "در قصر چه چیز عجیبی است؟"
-      },
-      "options": [
-       "The food",
-       "The garden",
-       "The music",
-       "The Count has no reflection"
-      ],
-      "answer": 3,
-      "why": {
-       "en": "He stands before the mirror and is not in it.",
-       "fa": "جلوی آینه می‌ایستد و در آن نیست."
-      }
-     },
-     {
-      "q": {
-       "en": "Who is Lucy?",
-       "fa": "لوسی کیست؟"
-      },
-      "options": [
-       "A vampire hunter",
-       "A woman whose blood grows weak",
-       "The Count's wife",
-       "A doctor"
-      ],
-      "answer": 1,
-      "why": {
-       "en": "She is the first person he feeds on in England.",
-       "fa": "نخستین کسی است که در انگلستان از او تغذیه می‌کند."
-      }
-     },
-     {
-      "q": {
-       "en": "How is the Count destroyed?",
-       "fa": "کنت چگونه نابود می‌شود؟"
-      },
-      "options": [
-       "By fire",
-       "By a cross",
-       "He is cut down at his door",
-       "By water"
-      ],
-      "answer": 2,
-      "why": {
-       "en": "They catch him at the castle he came from.",
-       "fa": "در همان قصری که از آن آمده بود گیرش می‌آورند."
-      }
-     },
-     {
-      "q": {
-       "en": "What happens to the mark on Mina's face?",
-       "fa": "بر سر نشان صورت مینا چه می‌آید؟"
-      },
-      "options": [
-       "It fades",
-       "It grows",
-       "It moves",
-       "It kills her"
-      ],
-      "answer": 0,
-      "why": {
-       "en": "It goes when the Count goes.",
-       "fa": "با رفتن کنت از میان می‌رود."
-      }
-     }
-    ],
-    "truefalse": [
-     {
-      "q": {
-       "en": "The Count has no reflection.",
-       "fa": "کنت انعکاسی در آینه ندارد."
-      },
-      "answer": true,
-      "why": {
-       "en": "Jonathan notices it on the first evening.",
-       "fa": "جاناتان نخستین شب متوجه می‌شود."
-      }
-     },
-     {
-      "q": {
-       "en": "Lucy survives the story.",
-       "fa": "لوسی در داستان زنده می‌ماند."
-      },
-      "answer": false,
-      "why": {
-       "en": "She dies and has to be killed again.",
-       "fa": "می‌میرد و باید دوباره کشته شود."
-      }
-     },
-     {
-      "q": {
-       "en": "Jonathan is a free guest in the castle.",
-       "fa": "جاناتان مهمان آزاد قصر است."
-      },
-      "answer": false,
-      "why": {
-       "en": "The doors are locked and he is a prisoner.",
-       "fa": "درها قفل‌اند و او زندانی است."
-      }
-     }
-    ],
-    "blanks": [
-     {
-      "sentence": "Jonathan was held in a dark ___.",
-      "answer": "castle",
-      "hint": {
-       "en": "A big stone building with towers.",
-       "fa": "ساختمانی سنگی با برج‌ها."
-      }
-     },
-     {
-      "sentence": "Doctor Van Helsing said a ___ was drinking her blood.",
-      "answer": "vampire",
-      "hint": {
-       "en": "A dead person who drinks blood.",
-       "fa": "مرده‌ای که خون می‌نوشد."
-      }
-     },
-     {
-      "sentence": "The Count slept in boxes of ___.",
-      "answer": "earth",
-      "hint": {
-       "en": "Soil from his own country.",
-       "fa": "خاک سرزمین خودش."
-      }
-     }
-    ],
-    "open": [
-     {
-      "q": {
-       "en": "Why is the castle scene told through a diary?",
-       "fa": "چرا صحنهٔ قصر از زبان دفتر خاطرات گفته می‌شود؟"
-      },
-      "model": {
-       "en": "Because nobody would believe it otherwise. Jonathan is a lawyer on a business trip, and his notes are dated, plain and full of small facts: no reflection, no food, a locked door. The horror arrives in the voice of a man writing things down carefully, which is more frightening than a scream.",
-       "fa": "چون وگرنه کسی باورش نمی‌کرد. جاناتان وکیلی در سفر کاری است و یادداشت‌هایش تاریخ‌دار، ساده و پر از جزئیات کوچک است: بی‌انعکاس، بی‌غذا، دری قفل. وحشت با صدای مردی می‌آید که با دقت چیزها را می‌نویسد و این از فریاد ترسناک‌تر است."
-      },
-      "tip": {
-       "en": "Say what a calm list of facts does that a scream cannot.",
-       "fa": "بگو فهرست آرام واقعیت‌ها چه می‌کند که فریاد نمی‌تواند."
-      }
-     },
-     {
-      "q": {
-       "en": "Why must Lucy be killed twice?",
-       "fa": "چرا لوسی باید دو بار کشته شود؟"
-      },
-      "model": {
-       "en": "Because the first death is not the end of her. She comes back changed, and the men who loved her have to choose between the friend they remember and the thing drinking children in the night. The second killing is the harder one, and that is the point of it.",
-       "fa": "چون مرگ اول پایان او نیست. دگرگون بازمی‌گردد و مردانی که دوستش داشتند باید میان دوستی که به یاد می‌آورند و چیزی که شب‌ها خون کودکان را می‌نوشد یکی را انتخاب کنند. کشتن دوم سخت‌تر است و منظور همین است."
-      },
-      "tip": {
-       "en": "Name what the second death asks of the people who loved her.",
-       "fa": "بگو کشتن دوم از کسانی که دوستش داشتند چه می‌خواهد."
-      }
-     }
-    ]
-   },
-   "counts": {
-    "mcq": 5,
-    "truefalse": 3,
-    "blanks": 3,
-    "open": 2,
-    "all": 13
-   }
+   ]
   },
   {
    "id": "frankenstein",
@@ -9983,7 +5644,6 @@
      "word": "sledge",
      "pos": "n.",
      "meaning": {
-      "en": "a vehicle that slides on snow",
       "fa": "سورتمه"
      },
      "example": "A giant man crossed the ice on a sledge.",
@@ -9993,7 +5653,6 @@
      "word": "creature",
      "pos": "n.",
      "meaning": {
-      "en": "a living thing, here one that was made",
       "fa": "آفریده"
      },
      "example": "The creature was huge and ugly.",
@@ -10003,7 +5662,6 @@
      "word": "revenge",
      "pos": "n.",
      "meaning": {
-      "en": "hurting someone who hurt you",
       "fa": "انتقام"
      },
      "example": "The creature swore revenge.",
@@ -10013,7 +5671,6 @@
      "word": "body",
      "pos": "n.",
      "meaning": {
-      "en": "the whole physical form of a person",
       "fa": "بدن"
      },
      "example": "He built a body from dead parts.",
@@ -10023,7 +5680,6 @@
      "word": "ice",
      "pos": "n.",
      "meaning": {
-      "en": "frozen water",
       "fa": "یخ"
      },
      "example": "Ice trapped the ship.",
@@ -10033,7 +5689,6 @@
      "word": "fear",
      "pos": "n.",
      "meaning": {
-      "en": "the feeling you have when afraid",
       "fa": "ترس"
      },
      "example": "Victor ran away from it in fear.",
@@ -10044,7 +5699,6 @@
     {
      "phrase": "grow up",
      "meaning": {
-      "en": "spend your childhood",
       "fa": "بزرگ شدن"
      },
      "example": "Victor grew up in Geneva.",
@@ -10053,7 +5707,6 @@
     {
      "phrase": "give life",
      "meaning": {
-      "en": "make something alive",
       "fa": "زندگی بخشیدن"
      },
      "example": "He gave the body life.",
@@ -10062,7 +5715,6 @@
     {
      "phrase": "run away from",
      "meaning": {
-      "en": "escape something",
       "fa": "گریختن از"
      },
      "example": "He ran away from the creature.",
@@ -10071,7 +5723,6 @@
     {
      "phrase": "swear revenge",
      "meaning": {
-      "en": "promise to punish somebody",
       "fa": "قسم خوردن به انتقام"
      },
      "example": "It swore revenge on its maker.",
@@ -10115,194 +5766,7 @@
      },
      "topic": "purpose_reason"
     }
-   ],
-   "questions": {
-    "mcq": [
-     {
-      "q": {
-       "en": "Who is Victor?",
-       "fa": "ویکتور کیست؟"
-      },
-      "options": [
-       "A captain",
-       "A creature",
-       "The sick man on the ice",
-       "A doctor"
-      ],
-      "answer": 2,
-      "why": {
-       "en": "They find him half frozen on a sledge.",
-       "fa": "او را نیمه‌یخ‌زده روی سورتمه‌ای می‌یابند."
-      }
-     },
-     {
-      "q": {
-       "en": "What does Victor build?",
-       "fa": "ویکتور چه می‌سازد؟"
-      },
-      "options": [
-       "A body and gives it life",
-       "A ship",
-       "A sledge",
-       "A house"
-      ],
-      "answer": 0,
-      "why": {
-       "en": "Dead parts, and then life.",
-       "fa": "اندام مرده، و بعد زندگی."
-      }
-     },
-     {
-      "q": {
-       "en": "What does the creature ask for?",
-       "fa": "آفریده چه می‌خواهد؟"
-      },
-      "options": [
-       "Money",
-       "A ship",
-       "Revenge on Walton",
-       "A woman like itself"
-      ],
-      "answer": 3,
-      "why": {
-       "en": "It asks for a companion, and is refused.",
-       "fa": "همدمی می‌خواهد و رد می‌شود."
-      }
-     },
-     {
-      "q": {
-       "en": "Who dies on the wedding night?",
-       "fa": "چه کسی در شب عروسی می‌میرد؟"
-      },
-      "options": [
-       "Victor's brother",
-       "Victor's wife",
-       "Elizabeth's father",
-       "Walton"
-      ],
-      "answer": 1,
-      "why": {
-       "en": "The creature takes her instead of Victor.",
-       "fa": "آفریده به‌جای ویکتور او را می‌گیرد."
-      }
-     },
-     {
-      "q": {
-       "en": "What does Walton do in the end?",
-       "fa": "والتون در پایان چه می‌کند؟"
-      },
-      "options": [
-       "He stays in the ice",
-       "He kills the creature",
-       "He turns south",
-       "He dies on the ship"
-      ],
-      "answer": 2,
-      "why": {
-       "en": "His crew will not go on, so he gives up the voyage.",
-       "fa": "خدمه ادامه نمی‌دهند، پس سفر را رها می‌کند."
-      }
-     }
-    ],
-    "truefalse": [
-     {
-      "q": {
-       "en": "The creature is beautiful.",
-       "fa": "آفریده زیباست."
-      },
-      "answer": false,
-      "why": {
-       "en": "It is huge and ugly, and that is the problem.",
-       "fa": "بزرگ و زشت است و مشکل همین است."
-      }
-     },
-     {
-      "q": {
-       "en": "Victor destroys the half-made woman.",
-       "fa": "ویکتور زن نیمه‌ساخته را نابود می‌کند."
-      },
-      "answer": true,
-      "why": {
-       "en": "That is the moment the revenge starts.",
-       "fa": "همان لحظه است که انتقام آغاز می‌شود."
-      }
-     },
-     {
-      "q": {
-       "en": "The creature cries over Victor's body.",
-       "fa": "آفریده بر بدن ویکتور می‌گرید."
-      },
-      "answer": true,
-      "why": {
-       "en": "It loses the only person who knew it.",
-       "fa": "تنها کسی را از دست می‌دهد که می‌شناختش."
-      }
-     }
-    ],
-    "blanks": [
-     {
-      "sentence": "They saw a giant man on a ___.",
-      "answer": "sledge",
-      "hint": {
-       "en": "It slides on snow.",
-       "fa": "روی برف می‌لغزد."
-      }
-     },
-     {
-      "sentence": "Victor built a ___ from dead parts.",
-      "answer": "body",
-      "hint": {
-       "en": "The whole physical form.",
-       "fa": "شکل جسمانی کامل."
-      }
-     },
-     {
-      "sentence": "The creature swore ___.",
-      "answer": "revenge",
-      "hint": {
-       "en": "It wanted to punish its maker.",
-       "fa": "می‌خواست سازنده‌اش را تنبیه کند."
-      }
-     }
-    ],
-    "open": [
-     {
-      "q": {
-       "en": "Why does the creature become cruel?",
-       "fa": "چرا آفریده بی‌رحم می‌شود؟"
-      },
-      "model": {
-       "en": "Because it is never once looked at kindly. It teaches itself to speak, to read and to want company, and every person it meets screams or throws something. The killing starts after the woman is destroyed, which is the moment it is told it will always be alone.",
-       "fa": "چون حتی یک بار با مهربانی به آن نگاه نمی‌شود. خودش سخن گفتن و خواندن می‌آموزد و همدم می‌خواهد و هر کسی که می‌بیند فریاد می‌زند یا چیزی پرتاب می‌کند. کشتن پس از نابودی زن آغاز می‌شود، همان لحظه‌ای که به آن گفته می‌شود همیشه تنها خواهد بود."
-      },
-      "tip": {
-       "en": "Find the moment the story turns, and what happened just before it.",
-       "fa": "لحظهٔ چرخش داستان و چیزی را که پیش از آن رخ داد پیدا کن."
-      }
-     },
-     {
-      "q": {
-       "en": "Who is more responsible, the maker or the creature?",
-       "fa": "چه کسی مسئول‌تر است، سازنده یا آفریده؟"
-      },
-      "model": {
-       "en": "The maker, because he could have stayed in the room. The creature is born with no language, no company and no idea what it is, and the first thing it learns about itself is the face of the man running away. Everything after that is a consequence of one night of abandoning something that could think.",
-       "fa": "سازنده، چون می‌توانست در اتاق بماند. آفریده با هیچ زبان و همدمی و هیچ تصوری از خودش به دنیا می‌آید و نخستین چیزی که دربارهٔ خودش می‌آموزد صورت مردی است که می‌گریزد. هر چه بعد می‌آید نتیجهٔ یک شب رها کردن چیزی است که می‌تواند بیندیشد."
-      },
-      "tip": {
-       "en": "Point to the first decision that could have gone the other way.",
-       "fa": "نخستین تصمیمی را نشان بده که می‌توانست جور دیگری باشد."
-      }
-     }
-    ]
-   },
-   "counts": {
-    "mcq": 5,
-    "truefalse": 3,
-    "blanks": 3,
-    "open": 2,
-    "all": 13
-   }
+   ]
   },
   {
    "id": "a_christmas_carol",
@@ -10406,7 +5870,6 @@
      "word": "clerk",
      "pos": "n.",
      "meaning": {
-      "en": "a person who writes and keeps records in an office",
       "fa": "کارمند"
      },
      "example": "Bob was his clerk.",
@@ -10416,7 +5879,6 @@
      "word": "ghost",
      "pos": "n.",
      "meaning": {
-      "en": "the spirit of a dead person",
       "fa": "روح"
      },
      "example": "Marley's ghost came in.",
@@ -10426,7 +5888,6 @@
      "word": "chain",
      "pos": "n.",
      "meaning": {
-      "en": "metal rings joined together",
       "fa": "زنجیر"
      },
      "example": "The ghost dragged a chain of cash boxes.",
@@ -10436,7 +5897,6 @@
      "word": "grave",
      "pos": "n.",
      "meaning": {
-      "en": "the place where a dead person lies",
       "fa": "قبر"
      },
      "example": "The spirit showed him a grave.",
@@ -10446,7 +5906,6 @@
      "word": "turkey",
      "pos": "n.",
      "meaning": {
-      "en": "a large bird eaten at Christmas",
       "fa": "بوقلمون"
      },
      "example": "He sent a great turkey to Bob.",
@@ -10456,7 +5915,6 @@
      "word": "pay",
      "pos": "n.",
      "meaning": {
-      "en": "the money you get for work",
       "fa": "حقوق"
      },
      "example": "He raised Bob's pay.",
@@ -10467,7 +5925,6 @@
     {
      "phrase": "wish somebody a merry Christmas",
      "meaning": {
-      "en": "say you hope they have a happy Christmas",
       "fa": "کریسمس خوش آرزو کردن"
      },
      "example": "Fred wished him a merry Christmas.",
@@ -10476,7 +5933,6 @@
     {
      "phrase": "with relief",
      "meaning": {
-      "en": "because a worry has gone",
       "fa": "از سر آسودگی"
      },
      "example": "He laughed with relief.",
@@ -10485,7 +5941,6 @@
     {
      "phrase": "go to prison",
      "meaning": {
-      "en": "be sent to jail",
       "fa": "به زندان رفتن"
      },
      "example": "He said the poor should go to prison.",
@@ -10494,7 +5949,6 @@
     {
      "phrase": "second father",
      "meaning": {
-      "en": "a man who takes a father's place",
       "fa": "پدر دوم"
      },
      "example": "Scrooge became a second father to Tim.",
@@ -10538,194 +5992,7 @@
      },
      "topic": "word_order"
     }
-   ],
-   "questions": {
-    "mcq": [
-     {
-      "q": {
-       "en": "Who is Bob?",
-       "fa": "باب کیست؟"
-      },
-      "options": [
-       "His clerk",
-       "His nephew",
-       "His partner",
-       "A spirit"
-      ],
-      "answer": 0,
-      "why": {
-       "en": "He works in Scrooge's office for little money.",
-       "fa": "با پول کم در دفتر اسکروج کار می‌کند."
-      }
-     },
-     {
-      "q": {
-       "en": "What does Marley's ghost drag?",
-       "fa": "روح مارلی چه چیزی می‌کشد؟"
-      },
-      "options": [
-       "A heavy coat",
-       "Bags of gold",
-       "A chain of cash boxes",
-       "A dog"
-      ],
-      "answer": 2,
-      "why": {
-       "en": "The chain is made of the things he cared about.",
-       "fa": "زنجیر از چیزهایی ساخته شده که به آن‌ها دل بسته بود."
-      }
-     },
-     {
-      "q": {
-       "en": "What is wrong with Tiny Tim?",
-       "fa": "تیم کوچک چه مشکلی دارد؟"
-      },
-      "options": [
-       "He is lost",
-       "He is rich",
-       "He is a ghost",
-       "He is ill"
-      ],
-      "answer": 3,
-      "why": {
-       "en": "The second spirit says he will die.",
-       "fa": "روح دوم می‌گوید خواهد مرد."
-      }
-     },
-     {
-      "q": {
-       "en": "What does the third spirit show him?",
-       "fa": "روح سوم چه چیزی نشانش می‌دهد؟"
-      },
-      "options": [
-       "A party",
-       "His own grave",
-       "A turkey",
-       "The office"
-      ],
-      "answer": 1,
-      "why": {
-       "en": "A grave nobody visits with sorrow.",
-       "fa": "قبری که کسی با اندوه به آن نمی‌آید."
-      }
-     },
-     {
-      "q": {
-       "en": "What does Scrooge do on Christmas morning?",
-       "fa": "اسکروج صبح کریسمس چه می‌کند؟"
-      },
-      "options": [
-       "He sends a turkey to Bob",
-       "He goes to work",
-       "He sells his house",
-       "He goes back to sleep"
-      ],
-      "answer": 0,
-      "why": {
-       "en": "The first thing he does is feed someone else.",
-       "fa": "نخستین کارش غذا دادن به دیگری است."
-      }
-     }
-    ],
-    "truefalse": [
-     {
-      "q": {
-       "en": "Scrooge gives money gladly at the start.",
-       "fa": "اسکروج در آغاز با خوشحالی پول می‌دهد."
-      },
-      "answer": false,
-      "why": {
-       "en": "He refuses both his nephew and the two men.",
-       "fa": "هم برادرزاده‌اش و هم آن دو مرد را رد می‌کند."
-      }
-     },
-     {
-      "q": {
-       "en": "Tiny Tim lives in the end.",
-       "fa": "تیم کوچک در پایان زنده می‌ماند."
-      },
-      "answer": true,
-      "why": {
-       "en": "Scrooge becoming a second father saves him.",
-       "fa": "پدر دوم شدن اسکروج نجاتش می‌دهد."
-      }
-     },
-     {
-      "q": {
-       "en": "Scrooge raises Bob's pay.",
-       "fa": "اسکروج حقوق باب را بالا می‌برد."
-      },
-      "answer": true,
-      "why": {
-       "en": "That is the last change the story reports.",
-       "fa": "این آخرین تغییری است که داستان می‌گوید."
-      }
-     }
-    ],
-    "blanks": [
-     {
-      "sentence": "Bob was Scrooge's ___.",
-      "answer": "clerk",
-      "hint": {
-       "en": "He works in the office.",
-       "fa": "در دفتر کار می‌کند."
-      }
-     },
-     {
-      "sentence": "He sent a great ___ to Bob's house.",
-      "answer": "turkey",
-      "hint": {
-       "en": "A large bird for Christmas.",
-       "fa": "پرندهٔ بزرگ کریسمس."
-      }
-     },
-     {
-      "sentence": "The third spirit showed him a ___.",
-      "answer": "grave",
-      "hint": {
-       "en": "Where a dead person lies.",
-       "fa": "جای خوابیدن مرده."
-      }
-     }
-    ],
-    "open": [
-     {
-      "q": {
-       "en": "Why do the spirits show rather than tell?",
-       "fa": "چرا روح‌ها نشان می‌دهند و نمی‌گویند؟"
-      },
-      "model": {
-       "en": "Because Scrooge argues with words and cannot argue with a scene. He has a reply for every sentence, and he says nothing at all when he is standing in Bob's little house. A picture of a child's empty chair does what no argument about charity ever did.",
-       "fa": "چون اسکروج با حرف بحث می‌کند و با یک صحنه نمی‌تواند. برای هر جمله جوابی دارد، اما وقتی در خانهٔ کوچک باب ایستاده هیچ نمی‌گوید. تصویر صندلی خالی یک کودک کاری می‌کند که هیچ بحثی دربارهٔ بخشش نکرد."
-      },
-      "tip": {
-       "en": "Compare what he does with an argument and with a scene.",
-       "fa": "مقایسه کن با یک بحث چه می‌کند و با یک صحنه چه."
-      }
-     },
-     {
-      "q": {
-       "en": "Is Scrooge a bad man or a frightened one?",
-       "fa": "اسکروج مرد بدی است یا ترسیده؟"
-      },
-      "model": {
-       "en": "Frightened, mostly. He hoards money because he is afraid of being poor, and he is rude to Fred because kindness costs him something he does not want to spend. The story never says he enjoys other people's suffering, only that he has decided not to look at it.",
-       "fa": "بیشتر ترسیده. پول را احتکار می‌کند چون از فقیر شدن می‌ترسد و با فرد بدرفتاری می‌کند چون مهربانی چیزی از او می‌گیرد که نمی‌خواهد خرج کند. داستان هرگز نمی‌گوید از رنج دیگران لذت می‌برد، فقط می‌گوید تصمیم گرفته به آن نگاه نکند."
-      },
-      "tip": {
-       "en": "Ask what he is protecting, not what he enjoys.",
-       "fa": "بپرس از چه چیزی محافظت می‌کند، نه از چه لذت می‌برد."
-      }
-     }
-    ]
-   },
-   "counts": {
-    "mcq": 5,
-    "truefalse": 3,
-    "blanks": 3,
-    "open": 2,
-    "all": 13
-   }
+   ]
   },
   {
    "id": "the_call_of_the_wild",
@@ -10829,7 +6096,6 @@
      "word": "club",
      "pos": "n.",
      "meaning": {
-      "en": "a heavy stick used as a weapon",
       "fa": "چماق"
      },
      "example": "The man hit him with a club.",
@@ -10839,7 +6105,6 @@
      "word": "sledge",
      "pos": "n.",
      "meaning": {
-      "en": "a vehicle that slides on snow",
       "fa": "سورتمه"
      },
      "example": "He learned to pull a sledge.",
@@ -10849,7 +6114,6 @@
      "word": "pack",
      "pos": "n.",
      "meaning": {
-      "en": "a group of animals that hunt together",
       "fa": "گله"
      },
      "example": "The dogs taught him the law of the pack.",
@@ -10859,7 +6123,6 @@
      "word": "wolves",
      "pos": "n.",
      "meaning": {
-      "en": "wild animals like large dogs",
       "fa": "گرگ‌ها"
      },
      "example": "He ran with the wolves.",
@@ -10869,7 +6132,6 @@
      "word": "master",
      "pos": "n.",
      "meaning": {
-      "en": "a man who owns and controls",
       "fa": "ارباب"
      },
      "example": "A man with a club was a master.",
@@ -10879,7 +6141,6 @@
      "word": "leader",
      "pos": "n.",
      "meaning": {
-      "en": "the one at the front",
       "fa": "سرکرده"
      },
      "example": "Buck became the leader of the team.",
@@ -10890,7 +6151,6 @@
     {
      "phrase": "at cards",
      "meaning": {
-      "en": "in a card game for money",
       "fa": "در بازی ورق"
      },
      "example": "He lost money at cards.",
@@ -10899,7 +6159,6 @@
     {
      "phrase": "keep warm",
      "meaning": {
-      "en": "stay warm",
       "fa": "گرم ماندن"
      },
      "example": "He slept in a hole to keep warm.",
@@ -10908,7 +6167,6 @@
     {
      "phrase": "take away from",
      "meaning": {
-      "en": "remove somebody from a place or person",
       "fa": "گرفتن از"
      },
      "example": "Thornton took him away from that man.",
@@ -10917,7 +6175,6 @@
     {
      "phrase": "at his side",
      "meaning": {
-      "en": "next to him",
       "fa": "کنار او"
      },
      "example": "Buck would not leave his side.",
@@ -10960,194 +6217,7 @@
      },
      "topic": "future_in_past"
     }
-   ],
-   "questions": {
-    "mcq": [
-     {
-      "q": {
-       "en": "Why is Buck sold?",
-       "fa": "چرا باک فروخته می‌شود؟"
-      },
-      "options": [
-       "He is ill",
-       "He bites the Judge",
-       "A worker lost money at cards",
-       "He runs away"
-      ],
-      "answer": 2,
-      "why": {
-       "en": "The debt is paid with the dog.",
-       "fa": "بدهی با سگ پرداخت می‌شود."
-      }
-     },
-     {
-      "q": {
-       "en": "What does Buck learn in the city?",
-       "fa": "باک در شهر چه می‌آموزد؟"
-      },
-      "options": [
-       "A man with a club is a master",
-       "To pull a sledge",
-       "To swim",
-       "To sing"
-      ],
-      "answer": 0,
-      "why": {
-       "en": "The club teaches him before anything else.",
-       "fa": "چماق پیش از هر چیز درسش می‌دهد."
-      }
-     },
-     {
-      "q": {
-       "en": "Who is Spitz?",
-       "fa": "اسپیتز کیست؟"
-      },
-      "options": [
-       "A man",
-       "The lead dog",
-       "A wolf",
-       "A sledge"
-      ],
-      "answer": 1,
-      "why": {
-       "en": "He holds the front place until Buck takes it.",
-       "fa": "جای جلو را دارد تا باک بگیردش."
-      }
-     },
-     {
-      "q": {
-       "en": "Who is kind to Buck?",
-       "fa": "چه کسی به باک مهربانی می‌کند؟"
-      },
-      "options": [
-       "The man in red",
-       "The two men",
-       "The Judge",
-       "John Thornton"
-      ],
-      "answer": 3,
-      "why": {
-       "en": "He takes him from the man who beats him.",
-       "fa": "او را از مردی که می‌زندش می‌گیرد."
-      }
-     },
-     {
-      "q": {
-       "en": "What happens at the end?",
-       "fa": "در پایان چه می‌شود؟"
-      },
-      "options": [
-       "Buck joins the wolves",
-       "He goes home",
-       "He dies",
-       "He pulls a sledge again"
-      ],
-      "answer": 0,
-      "why": {
-       "en": "The forest takes him, as the songs promised.",
-       "fa": "جنگل او را می‌گیرد، همان‌گونه که آوازها وعده داده بودند."
-      }
-     }
-    ],
-    "truefalse": [
-     {
-      "q": {
-       "en": "Buck stays on the farm.",
-       "fa": "باک در مزرعه می‌ماند."
-      },
-      "answer": false,
-      "why": {
-       "en": "He is sold in the first pages.",
-       "fa": "در صفحه‌های نخست فروخته می‌شود."
-      }
-     },
-     {
-      "q": {
-       "en": "Buck becomes the leader of the team.",
-       "fa": "باک سرکردهٔ گله می‌شود."
-      },
-      "answer": true,
-      "why": {
-       "en": "He takes the front place from Spitz.",
-       "fa": "جای جلو را از اسپیتز می‌گیرد."
-      }
-     },
-     {
-      "q": {
-       "en": "Thornton is killed.",
-       "fa": "تورنتون کشته می‌شود."
-      },
-      "answer": true,
-      "why": {
-       "en": "His death is what frees Buck completely.",
-       "fa": "مرگش باک را کامل آزاد می‌کند."
-      }
-     }
-    ],
-    "blanks": [
-     {
-      "sentence": "The man in the red sweater hit him with a ___.",
-      "answer": "club",
-      "hint": {
-       "en": "A heavy stick.",
-       "fa": "چوب سنگین."
-      }
-     },
-     {
-      "sentence": "Buck learned to pull a ___.",
-      "answer": "sledge",
-      "hint": {
-       "en": "It slides on snow.",
-       "fa": "روی برف می‌لغزد."
-      }
-     },
-     {
-      "sentence": "He ran with the ___ of the forest.",
-      "answer": "wolves",
-      "hint": {
-       "en": "Wild animals like large dogs.",
-       "fa": "حیوانات وحشی مثل سگ‌های بزرگ."
-      }
-     }
-    ],
-    "open": [
-     {
-      "q": {
-       "en": "Is Buck's change a loss or a return?",
-       "fa": "تغییر باک از دست دادن است یا بازگشت؟"
-      },
-      "model": {
-       "en": "A return, in the story's own voice, and a loss in ours. He learns cruelty because he is beaten into it, and every step north makes the farm quieter in his memory. The last chapter calls it a call he was born to answer, which is a grand way of describing a dog who has nothing left to stay for.",
-       "fa": "بازگشت، به زبان خود داستان، و از دست دادن به نظر ما. بی‌رحمی را می‌آموزد چون با زدن به او آموخته می‌شود و هر قدم به شمال مزرعه را در خاطرش آرام‌تر می‌کند. فصل آخر آن را آوازی می‌داند که برای پاسخش زاده شده و این توصیف باشکوهی است از سگی که چیزی برای ماندن ندارد."
-      },
-      "tip": {
-       "en": "Compare the story's word for it with what actually happened.",
-       "fa": "واژهٔ داستان را با آنچه واقعاً رخ داد مقایسه کن."
-      }
-     },
-     {
-      "q": {
-       "en": "Why is Thornton's kindness the turning point?",
-       "fa": "چرا مهربانی تورنتون نقطهٔ چرخش است؟"
-      },
-      "model": {
-       "en": "Because it is the only kindness that asks nothing. The other men feed him to work him, and Thornton takes him back from a beating without knowing whether he is worth anything. After that Buck can be loyal rather than obedient, and the ending means something because he has something to lose.",
-       "fa": "چون تنها مهربانی‌ای است که چیزی نمی‌خواهد. مردهای دیگر غذایش می‌دهند تا کار کند و تورنتون او را از زیر کتک بازمی‌گرداند بی‌آنکه بداند ارزشی دارد. بعد از آن باک می‌تواند وفادار باشد نه مطیع، و پایان معنا پیدا می‌کند چون چیزی برای از دست دادن دارد."
-      },
-      "tip": {
-       "en": "Compare kindness that wants something with kindness that does not.",
-       "fa": "مهربانی طلبکار را با مهربانی بی‌طلب مقایسه کن."
-      }
-     }
-    ]
-   },
-   "counts": {
-    "mcq": 5,
-    "truefalse": 3,
-    "blanks": 3,
-    "open": 2,
-    "all": 13
-   }
+   ]
   }
  ]
 }

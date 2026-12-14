@@ -372,8 +372,7 @@ export function createHome(ports: HomePorts, studyPlan: StudyPlanApi, masteryApi
     const wants = map[String(band || '').toUpperCase()] || ['VE', 'E', 'M'];
     const scored = stories.map((s) => {
       const i = wants.indexOf(s.level);
-      const p = ports.storiesProgress(s.id);
-      return {s, score: (i < 0 ? 9 : i) + (p.finished ? 6 : p.started ? 3 : 0)};
+      return {s, score: i < 0 ? 9 : i};
     }).sort((a, b) => a.score - b.score || a.s.title_en.localeCompare(b.s.title_en));
     return scored.length ? (scored[0]?.s ?? null) : null;
   }

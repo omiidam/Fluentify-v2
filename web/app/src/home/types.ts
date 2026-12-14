@@ -5,7 +5,7 @@
  * the panel switcher. Every door is a lazy wrapper in webapp.py, resolved at
  * call time, because the modules behind them mount in the same bundle.
  */
-import type { StoryCatalogRow, StoryProgress } from '../reading/types';
+import type { StoryCatalogRow } from '../reading/types';
 
 export interface GrammarRow {
   id: string;
@@ -73,7 +73,6 @@ export interface HomePorts {
   /** Read the stories catalog if it has not been read. */
   storiesLoad(): Promise<void>;
   storiesCatalog(): StoryCatalogRow[];
-  storiesProgress(id: string): StoryProgress;
   /** Open one story; false when the stories module is absent. */
   storiesOpen(id: string): boolean;
   /** The weekly review's state, or null. */

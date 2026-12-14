@@ -1,14 +1,14 @@
 /* ---- mini stories (#stpanel / #stbody), in TypeScript --------------------
  * The Python-owned Stories module, moved whole: the shelf, one story with
- * its Persian under every sentence, the words and structures worth
- * keeping, and the four question sets with their marking. It keeps its
- * public shape (mount, load, openLevel, openStory, catalog, progress) for
- * Home and the level check, and its storage (fluentify.stories.v1).
+ * its Persian under every sentence, and the words and structures worth
+ * keeping, with their Persian meaning under the English word. The questions
+ * were removed: Home reads the shelf through the same ports, and the level
+ * check still lands here.
  * The JSON door, the panel switcher, the header
  * search wiring and the Grammar bridge arrive through the reading ports.
  */
 import { fa, faP, h, ripple, skeleton } from './dom';
-import type { ReadingPorts, StoriesDoc, Story, StoryBlank, StoryCatalogRow, StoryMcq, StoryOpen, StoryProgress, StoryQuestions, StoryState, StoryTf } from './types';
+import type { ReadingPorts, StoriesDoc, Story, StoryCatalogRow } from './types';
 
 export interface StoriesApi {
   mount(): Promise<void>;
@@ -16,50 +16,19 @@ export interface StoriesApi {
   openLevel(level: string): void;
   openStory(id: string): boolean;
   catalog(): StoryCatalogRow[];
-  progress(id: string): StoryProgress;
 }
 
 export function createStories(ports: ReadingPorts): StoriesApi {
 
 const body = (): HTMLElement => document.getElementById('stbody') as HTMLElement;
-const docOr = (): StoriesDoc => doc as StoriesDoc;
-const KEY = 'fluentify.stories.v1';
-const GROUPS = ['mcq', 'truefalse', 'blanks'] as const;
-const LETTERS = ['A', 'B', 'C', 'D'] as const;
-
 
 let doc: StoriesDoc | null = null;
 let pending: Promise<StoriesDoc> | null = null;
 let view = 'list';
 let filter = 'all';
-let openId: string | null = null;
 let query = '';
 let searchRow: HTMLElement | null = null;
-
-
-const read = (): Record<string, StoryState> => {
-  try { return JSON.parse(localStorage.getItem(KEY) || '{}'); }
-  catch (e) { return {}; }
-};
-const write = (all: Record<string, StoryState>) => {
-  try { localStorage.setItem(KEY, JSON.stringify(all)); } catch (e) { /* full or private */ }
-};
-const st = (id: string): StoryState => read()[id] || {};
-const patch = (id: string, fn: (one: StoryState) => void) => {
-  const all = read();
-  const one = all[id] || (all[id] = {});
-  fn(one);
-  write(all);
-};
-
-/* How many of the three markable sets have been checked for a story. */
-const marked = (id: string) => {
-  const one = st(id);
-  return GROUPS.filter((g) => one.checked && one.checked[g]).length;
-};
-const rightOf = (id: string) =>
-  Object.values(st(id).score || {}).reduce((a: number, b: number) => a + b, 0);
-
+const docOr = (): StoriesDoc => doc as StoriesDoc;
 const tidy = (x: string) => String(x).toLowerCase()
   .replace(/[.,!?;:'"\u00ab\u00bb()\u2019]/g, ' ')
   .replace(/\s+/g, ' ').trim();
@@ -80,19 +49,6 @@ function renderList() {
   view = 'list';
 
   const total = docOr().stories.length;
-  const finished = docOr().stories.filter((s: Story) => marked(s.id) === GROUPS.length).length;
-  const started = docOr().stories.filter((s: Story) => marked(s.id) > 0).length;
-
-  /* how far the shelf has got - finished is the number that matters */
-  wrap.append(h('div', {class: 'stprog'},
-    h('div', {class: 'stprogbar'},
-      h('i', {style: 'width:' + Math.round(finished * 100 / total) + '%'})),
-    h('div', {class: 'stprogline'},
-      h('b', {}, finished + ' of ' + total + ' finished'),
-      h('span', {}, finished === total ? 'the whole shelf'
-        : started > finished ? started - finished + ' started'
-        : started ? started + ' started' : 'nothing started yet'))));
-
   const search = h('input', {
     type: 'search', class: 'stsearch', value: query,
     placeholder: 'Search a title or a subject',
@@ -152,11 +108,6 @@ function renderList() {
      holds its own ghost "Read" affordance. Enter and Space still work, and
      the ripple answers the pointer. */
   function storyCard(s: Story, i: number) {
-    const c = marked(s.id);
-    const done = c === GROUPS.length;
-    const checked = st(s.id).checked || {};
-    const dots = h('span', {class: 'stdots', 'aria-hidden': 'true'});
-    GROUPS.forEach((g) => dots.append(h('i', {class: checked[g] ? 'on' : ''})));
     const go = () => open(s.id);
     const card = h('div', {
       class: 'stcard lv-' + s.level,
@@ -164,8 +115,7 @@ function renderList() {
       'aria-label': s.title.en + ' — ' + levelOf(s.level).en + ', '
         + s.words + ' words, ' + s.minutes + ' minutes',
     },
-      h('span', {class: 'stnum', 'aria-hidden': 'true'},
-        done ? '✓' : String(i + 1)),
+      h('span', {class: 'stnum', 'aria-hidden': 'true'}, String(i + 1)),
       h('span', {class: 'stmain'},
         h('span', {class: 'steyebrow'},
           h('span', {class: 'lvl'}, levelOf(s.level).en)),
@@ -176,11 +126,7 @@ function renderList() {
         h('span', {class: 'stmeta'},
           h('span', {class: 'stfacts'},
             s.words + ' words · ' + s.minutes + ' min · '
-            + s.sentences + ' sentences'),
-          h('span', {class: 'ststate'}, dots,
-            done ? ' finished'
-                 : c ? ' ' + c + ' of 3 sets checked'
-                     : ' not started'))),
+            + s.sentences + ' sentences'))),
       h('span', {class: 'stgo'}, 'Read', h('i', {'aria-hidden': 'true'}, '→')));
     /* The ring is drawn from the press, then the reader opens one beat
        later, so the feedback is actually seen instead of being replaced by
@@ -226,8 +172,6 @@ function renderStory(id: string) {
   wrap.replaceChildren();
   if (!s) { renderList(); return; }
   view = id;
-  openId = id;
-  const one = st(id);
 
   const back = h('button', {type: 'button', class: 'rdback',
     onclick: () => { view = 'list'; renderList(); }}, '‹ All stories');
@@ -242,8 +186,7 @@ function renderStory(id: string) {
     faP(s.title.fa, 'rdhero-fa'),
     h('div', {class: 'rdherometa'},
       s.words + ' words · ' + s.minutes + ' min read · ' +
-      s.chapters.length + ' chapter' + (s.chapters.length === 1 ? '' : 's') +
-      ' · ' + s.counts.all + ' questions')));
+      s.chapters.length + ' chapter' + (s.chapters.length === 1 ? '' : 's'))));
 
   /* the story itself, sentence by sentence, with its Persian underneath */
   const story = h('div', {});
@@ -267,8 +210,7 @@ function renderStory(id: string) {
   s.vocab.forEach((v) => {
     vocab.append(h('div', {class: 'stv'},
       h('div', {class: 'w'}, v.word, ' ', h('i', {}, v.pos)),
-      h('div', {class: 'm'}, v.meaning.en,
-        h('span', {class: 'fasep'}, ' \u00b7 '), fa(v.meaning.fa)),
+      h('div', {class: 'm'}, fa(v.meaning.fa)),
       h('div', {class: 'ex'}, v.example),
       h('div', {class: 'ex fa', dir: 'rtl', lang: 'fa'}, v.exampleFa)));
   });
@@ -280,8 +222,7 @@ function renderStory(id: string) {
   s.expressions.forEach((e) => {
     exprs.append(h('div', {class: 'stv'},
       h('div', {class: 'w'}, e.phrase),
-      h('div', {class: 'm'}, e.meaning.en,
-        h('span', {class: 'fasep'}, ' \u00b7 '), fa(e.meaning.fa)),
+      h('div', {class: 'm'}, fa(e.meaning.fa)),
       h('div', {class: 'ex'}, e.example),
       h('div', {class: 'ex fa', dir: 'rtl', lang: 'fa'}, e.exampleFa)));
   });
@@ -289,44 +230,6 @@ function renderStory(id: string) {
     h('div', {class: 'rdlabel'}, 'Useful expressions',
       fa('\u0639\u0628\u0627\u0631\u062a\u200c\u0647\u0627\u06cc \u06a9\u0627\u0631\u0628\u0631\u062f\u06cc')), exprs));
 
-  /* the questions, in the order a class would ask them */
-  const order: [string, string, string, string][] = [
-    ['mcq', 'Multiple choice', '\u0686\u0646\u062f\u06af\u0632\u06cc\u0646\u0647\u200c\u0627\u06cc',
-     'one right answer each'],
-    ['truefalse', 'True or false', '\u062f\u0631\u0633\u062a \u06cc\u0627 \u063a\u0644\u0637',
-     'does the story say so?'],
-    ['blanks', 'Fill in the blank', '\u062c\u0627\u06cc \u062e\u0627\u0644\u06cc',
-     'a word from the story'],
-    ['open', 'Think and write', '\u0641\u06a9\u0631 \u06a9\u0646 \u0648 \u0628\u0646\u0648\u06cc\u0633',
-     'compare with a model answer'],
-  ];
-
-  /* all four question kinds on one page: one card per kind, in order */
-  const qsec = h('div', {class: 'rdsec stquestions'},
-    h('div', {class: 'rdlabel'}, 'Questions', fa('\u067e\u0631\u0633\u0634\u200c\u0647\u0627')));
-  order.forEach(([group, title, titleFa, sub]) => {
-    const blk = h('section', {class: 'stqblock', 'data-g': group});
-    blk.append(h('div', {class: 'rdqhead'},
-      h('b', {}, title), fa(titleFa),
-      h('span', {class: 'n'}, (group === 'open' ? 2 : (s.questions[group as keyof StoryQuestions] as unknown[]).length) +
-        ' \u00b7 ' + sub)));
-    const list = h('div', {class: 'rdq'});
-    (s.questions[group as keyof StoryQuestions] as (StoryMcq|StoryTf|StoryBlank|StoryOpen)[]).forEach((item: StoryMcq|StoryTf|StoryBlank|StoryOpen, i: number) => {
-      list.append(itemCard(s, item, group, i, one));
-    });
-    blk.append(list);
-    if (GROUP_SCORE.includes(group)) {
-      const btn = h('button', {type: 'button', class: 'rdgo ghost',
-        'data-check': group, onclick: () => check(group)},
-        'Check these answers');
-      btn.style.marginTop = '9px';
-      blk.append(btn);
-    }
-    qsec.append(blk);
-  });
-  wrap.append(qsec);
-
-  wrap.append(h('div', {class: 'rdresult', hidden: true}));
   const at = docOr().stories.indexOf(s);
   const prev = docOr().stories[at - 1];
   const next = docOr().stories[at + 1];
@@ -338,12 +241,6 @@ function renderStory(id: string) {
   };
 
   wrap.append(h('div', {class: 'rdfoot'},
-    h('button', {type: 'button', class: 'rdgo ghost', onclick: () => {
-      patch(id, (x) => {
-        x.picks = {}; x.checked = {}; x.score = {}; x.open = {};
-      });
-      renderStory(id);
-    }}, 'Reset this story'),
     h('button', {type: 'button', class: 'rdgo', onclick: () => { view = 'list'; renderList(); }},
       'All stories ›')));
 
@@ -357,249 +254,6 @@ function renderStory(id: string) {
       h('span', {class: 'k'}, 'Next ›'), h('b', {}, next.title.en))
       : h('span', {})));
 
-  refreshHead();
-  if (one.checked) {
-    GROUPS.forEach((g) => { if (one.checked?.[g]) setTimeout(() => check(g), 0); });
-  }
-}
-
-const GROUP_SCORE = ['mcq', 'truefalse', 'blanks'];
-
-/* One question card. Choices and true/false mark themselves as you go; the
-   blank waits for the check button; the open question keeps what you wrote. */
-function itemCard(s: Story, rawItem: StoryMcq | StoryTf | StoryBlank | StoryOpen, group: string, i: number, one: StoryState) {
-  const item = rawItem as unknown as { q: { en: string; fa: string }; options: string[]; answer: number | boolean | string; why: { en: string; fa: string }; sentence: string; hint: { en: string; fa: string }; model: { en: string; fa: string }; tip: { en: string; fa: string } };
-  const picks = one.picks || {};
-  if (group === 'mcq') {
-    const opts = h('div', {style: 'margin-top:6px'});
-    item.options.forEach((opt, k) => {
-      const b = h('button', {
-        type: 'button',
-        class: 'rdopt' + (picks['m' + i] === k ? ' on' : ''),
-        onclick: () => {
-          opts.querySelectorAll('.rdopt').forEach((x) => x.classList.remove('on'));
-          b.classList.add('on');
-          patch(s.id, (y) => {
-            y.picks = y.picks || {};
-            y.picks['m' + i] = k;
-            if (y.checked) delete y.checked.mcq;
-          });
-          refreshHead();
-        },
-      }, h('span', {class: 'k'}, LETTERS[k]), ' ' + opt);
-      opts.append(b);
-    });
-    return h('div', {class: 'rditem'},
-      h('div', {class: 'rdstem'}, item.q.en),
-      faP(item.q.fa, 'rdstem fa'), opts);
-  }
-
-  if (group === 'truefalse') {
-    const row = h('div', {class: 'rdtf', style: 'margin-top:6px'});
-    ([['True', true], ['False', false]] as [string, boolean][]).forEach(([label, val]) => {
-      const b = h('button', {
-        type: 'button',
-        class: 'rdopt' + (picks['t' + i] === (val as boolean) ? ' on' : ''),
-        onclick: () => {
-          row.querySelectorAll('button').forEach((x) => x.classList.remove('on'));
-          b.classList.add('on');
-          patch(s.id, (y) => {
-            y.picks = y.picks || {};
-            y.picks['t' + i] = val as boolean;
-            if (y.checked) delete y.checked.truefalse;
-          });
-          refreshHead();
-        },
-      }, label);
-      row.append(b);
-    });
-    return h('div', {class: 'rditem'},
-      h('div', {class: 'rdstem'}, item.q.en),
-      faP(item.q.fa, 'rdstem fa'), row);
-  }
-
-  if (group === 'blanks') {
-    const input = h('input', {
-      type: 'text', class: 'rdblank', autocomplete: 'off',
-      'aria-label': 'Missing word', value: picks['b' + i] || '',
-    });
-    input.addEventListener('input', () => {
-      patch(s.id, (y) => {
-        y.picks = y.picks || {};
-        y.picks['b' + i] = (input as HTMLInputElement).value;
-        if (y.checked) delete y.checked.blanks;
-      });
-      refreshHead();
-    });
-    return h('div', {class: 'rditem'},
-      h('div', {class: 'rdstem'}, item.sentence.split('___')[0], input,
-        item.sentence.split('___')[1] || ''),
-      h('p', {class: 'rdnote'}, item.hint.en, ' ', fa(item.hint.fa)));
-  }
-
-  /* open-ended: a paragraph of your own, then the model to compare with */
-  const area = h('textarea', {class: 'rdarea', rows: '4',
-    placeholder: 'Write two or three sentences.',
-    'aria-label': 'Your answer'});
-  (area as HTMLTextAreaElement).value = ((one.open || {})['o' + i] as string) || '';
-  area.addEventListener('input', () => {
-    patch(s.id, (y) => {
-      y.open = y.open || {};
-      y.open['o' + i] = (area as HTMLTextAreaElement).value;
-    });
-  });
-  const model = h('div', {class: 'rdmodel', hidden: true},
-    h('div', {class: 'rdlabel'}, 'A model answer',
-      fa('\u067e\u0627\u0633\u062e \u0646\u0645\u0648\u0646\u0647')),
-    h('p', {}, item.model.en), faP(item.model.fa));
-  const btn = h('button', {type: 'button', class: 'rdsumbtn',
-    style: 'margin-top:6px',
-    onclick: () => {
-      model.hidden = !model.hidden;
-      btn.textContent = model.hidden ? 'Show a model answer' : 'Hide the model answer';
-    }}, 'Show a model answer');
-  return h('div', {class: 'rditem'},
-    h('div', {class: 'rdstem'}, item.q.en),
-    faP(item.q.fa, 'rdstem fa'), area, btn, model,
-    h('p', {class: 'rdnote'}, item.tip.en, ' ', fa(item.tip.fa)));
-}
-
-/* ---------------------------------------------------------------- marking - */
-function check(group: string) {
-  const s = docOr().stories.find((x: Story) => x.id === openId);
-  if (!s) return;
-  const sec = body().querySelector('[data-g="' + group + '"]');
-  if (!sec) return;
-  const items = [...sec.querySelectorAll('.rditem')];
-  const picks = st(s.id).picks || {};
-  let right = 0;
-
-  items.forEach((card, i) => {
-    const item = (s.questions[group as keyof StoryQuestions] as unknown[])[i] as { answer: number | boolean | string; why: { en: string; fa: string }; hint: { en: string; fa: string } };
-    card.classList.remove('right', 'wrong');
-    card.querySelectorAll('.right, .wrong').forEach((x) =>
-      x.classList.remove('right', 'wrong'));
-    const old = card.querySelector('.rdfb');
-    if (old) old.remove();
-    let ok = false;
-    let fb;
-
-    if (group === 'mcq') {
-      const given = picks['m' + i];
-      ok = given === item.answer;
-      card.querySelectorAll('.rdopt').forEach((b, k) => {
-        if (k === item.answer) b.classList.add('right');
-        else if (k === given) b.classList.add('wrong');
-      });
-      fb = h('div', {class: 'rdfb'},
-        h('span', {class: ok ? 'ok' : 'no'},
-          ok ? '\u2713 Correct' : '\u2717 The answer is ' + LETTERS[item.answer as number] +
-            (given === undefined ? '' : ' \u2014 you chose ' + LETTERS[given as number])),
-        h('p', {}, item.why.en), faP(item.why.fa));
-    } else if (group === 'truefalse') {
-      const given = picks['t' + i];
-      ok = given === item.answer;
-      card.querySelectorAll('.rdtf button').forEach((b, k) => {
-        const val = k === 0;
-        if (val === item.answer) b.classList.add('right');
-        else if (val === given) b.classList.add('wrong');
-      });
-      fb = h('div', {class: 'rdfb'},
-        h('span', {class: ok ? 'ok' : 'no'},
-          ok ? '\u2713 Correct' : '\u2717 ' + (item.answer ? 'True' : 'False')),
-        h('p', {}, item.why.en), faP(item.why.fa));
-    } else {
-      const input = card.querySelector('.rdblank') as HTMLInputElement | null;
-      const given = String(picks['b' + i] || '').trim();
-      ok = tidy(given) === tidy(item.answer as string);
-      input?.classList.add(ok ? 'right' : 'wrong');
-      fb = h('div', {class: 'rdfb'},
-        h('span', {class: ok ? 'ok' : 'no'},
-          ok ? '\u2713 Correct' : '\u2717 The word in the story is "' +
-            String(item.answer) + '"'),
-        h('p', {}, item.hint.en), faP(item.hint.fa));
-    }
-
-    card.classList.add(ok ? 'right' : 'wrong');
-    card.append(fb);
-    if (ok) right++;
-  });
-
-  patch(s.id, (y) => {
-    y.checked = y.checked || {};
-    y.checked[group] = true;
-    y.score = y.score || {};
-    y.score[group] = right;
-  });
-
-  const btn = sec.querySelector('[data-check="' + group + '"]');
-  if (btn) {
-    btn.textContent = right + ' of ' + items.length + ' correct';
-    btn.classList.remove('ghost');
-  }
-  refreshHead();
-}
-
-/* Result box, recomputed from storage so it never disagrees with
-   what is marked on the page. */
-function refreshHead() {
-  const s = docOr().stories.find((x: Story) => x.id === openId);
-  if (!s) return;
-  const one = st(s.id);
-  const sets = GROUPS.filter((g) => one.checked && one.checked[g]).length;
-  const total = s.counts.mcq + s.counts.truefalse + s.counts.blanks;
-  const right = rightOf(s.id);
-
-  const box = body().querySelector('.rdresult');
-  if (!box) return;
-  if (sets < GROUPS.length) { (box as HTMLElement).hidden = true; return; }
-  (box as HTMLElement).hidden = false;
-  const pct = Math.round(right * 100 / total);
-  const head = pct >= 80
-    ? ['Strong reading. ' + right + ' of ' + total + ' right (' + pct + '%)',
-       '\u062e\u0648\u0627\u0646\u062f\u0646 \u0642\u0648\u06cc. ' + right +
-       ' \u0627\u0632 ' + total + ' \u062f\u0631\u0633\u062a (' + pct + '\u066a)',
-       'Reread only the sentences behind the ones you missed, then take the '
-         + 'next story. You are reading, not guessing.',
-       '\u0641\u0642\u0637 \u062c\u0645\u0644\u0647\u200c\u0647\u0627\u06cc\u06cc \u0631\u0627 '
-         + '\u06a9\u0647 \u062c\u0648\u0627\u0628\u0634\u0627\u0646 \u0631\u0627 '
-         + '\u0627\u0634\u062a\u0628\u0627\u0647 \u0632\u062f\u06cc '
-         + '\u062f\u0648\u0628\u0627\u0631\u0647 \u0628\u062e\u0648\u0627\u0646\u060c '
-         + '\u0628\u0639\u062f \u062f\u0627\u0633\u062a\u0627\u0646 \u0628\u0639\u062f\u06cc.']
-    : pct >= 50
-    ? ['Getting there. ' + right + ' of ' + total + ' right (' + pct + '%)',
-       '\u0646\u0632\u062f\u06cc\u06a9 \u0634\u062f\u06cc. ' + right + ' \u0627\u0632 ' +
-       total + ' \u062f\u0631\u0633\u062a (' + pct + '\u066a)',
-       'Read the story once more with the Persian hidden. The lines you '
-         + 'missed are the ones your eye skipped.',
-       '\u062f\u0627\u0633\u062a\u0627\u0646 \u0631\u0627 \u06cc\u06a9 '
-         + '\u0628\u0627\u0631 \u062f\u06cc\u06af\u0631 \u0628\u0627 '
-         + '\u0641\u0627\u0631\u0633\u06cc \u067e\u0646\u0647\u0627\u0646 '
-         + '\u0628\u062e\u0648\u0627\u0646\u061b \u062c\u0645\u0644\u0647\u200c\u0647\u0627\u06cc\u06cc '
-         + '\u06a9\u0647 \u0627\u0634\u062a\u0628\u0627\u0647 \u0634\u062f\u06cc '
-         + '\u0647\u0645\u0627\u0646\u200c\u0647\u0627\u06cc\u06cc \u0647\u0633\u062a\u0646\u062f '
-         + '\u06a9\u0647 \u0686\u0634\u0645\u062a \u0627\u0632 \u0622\u0646\u200c\u0647\u0627 '
-         + '\u067e\u0631\u06cc\u062f.']
-    : ['A second pass will pay. ' + right + ' of ' + total + ' right (' +
-       pct + '%)', '\u06cc\u06a9 \u062f\u0648\u0631 \u062f\u06cc\u06af\u0631 '
-       + '\u0644\u0627\u0632\u0645 \u0627\u0633\u062a. ' + right + ' \u0627\u0632 ' +
-       total + ' \u062f\u0631\u0633\u062a (' + pct + '\u066a)',
-       'Show the Persian, read the English sentence by sentence until each '
-         + 'one makes you nod, then answer again. The story is short.',
-       '\u0641\u0627\u0631\u0633\u06cc \u0631\u0627 \u0646\u0634\u0627\u0646 '
-         + '\u0628\u062f\u0647 \u0648 \u062c\u0645\u0644\u0647 \u0628\u0647 '
-         + '\u062c\u0645\u0644\u0647 \u0628\u062e\u0648\u0627\u0646 \u062a\u0627 '
-         + '\u0647\u0631 \u062c\u0645\u0644\u0647 \u0631\u0627 \u0628\u0641\u0647\u0645\u06cc\u060c '
-         + '\u0628\u0639\u062f \u062f\u0648\u0628\u0627\u0631\u0647 '
-         + '\u062c\u0648\u0627\u0628 \u0628\u062f\u0647.'];
-  box.replaceChildren(
-    h('b', {}, head[0] as string),
-    h('div', {class: 'rdrows'},
-      h('span', {}, 'Multiple choice ' + (one.score?.mcq ?? 0) + '/' + s.counts.mcq),
-      h('span', {}, 'True or false ' + (one.score?.truefalse ?? 0) + '/' + s.counts.truefalse),
-      h('span', {}, 'Fill in the blanks ' + (one.score?.blanks ?? 0) + '/' + s.counts.blanks)),
-    h('p', {class: 'rdp'}, head[2] as string),
-    faP(head[3] as string, 'rdp'));
 }
 
 function open(id: string) {
@@ -658,13 +312,10 @@ document.addEventListener('keydown', (e) => {
 function openLevel(level: string) {
   filter = level || 'all';
   view = 'list';
-  openId = null;
   if (doc) renderList();
 }
 
-/* Home reads the same shelf and the same marks: a story is started when
-   any of its three question sets has been checked, finished when all three
-   have. No progress is inferred from opening the page. */
+/* Home reads the same shelf, to land the learner on a story at their level. */
 function catalog() {
   if (!doc) return [];
   return docOr().stories.map((s: Story) => ({
@@ -673,12 +324,6 @@ function catalog() {
     blurb_en: (s.blurb || {}).en || '',
   }));
 }
-function progress(id: string) {
-  const sets = marked(id);
-  return {sets, total: GROUPS.length, started: sets > 0,
-          finished: sets === GROUPS.length,
-          right: rightOf(id)};
-}
 function openStory(id: string) {
   if (!doc || !doc.stories.some((s) => s.id === id)) return false;
   ports.openPanel('stpanel');
@@ -686,5 +331,5 @@ function openStory(id: string) {
   return true;
 }
 
-  return { mount, load, openLevel, openStory, catalog, progress };
+  return { mount, load, openLevel, openStory, catalog };
 }

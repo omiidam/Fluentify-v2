@@ -6,9 +6,9 @@
  *
  * Every shape below is the saved or served shape the Python-owned page used:
  * reading.json, reading_loop.json, stories.json and books.json on disk, and
- * the localStorage records (fluentify.reading.v1, fluentify.readloop.v1,
- * fluentify.stories.v1). A record written by the old page has to keep
- * loading, so nothing here is renamed.
+ * the localStorage records (fluentify.reading.v1, fluentify.readloop.v1).
+ * The old fluentify.stories.v1 record (question answers) is no longer read
+ * or written; it is simply left in place and ignored.
  */
 
 export interface Pair {
@@ -166,21 +166,10 @@ export interface StoryVocab {
   word?: string;
   phrase?: string;
   pos?: string;
-  meaning: Pair;
+  /* Persian only: the English definition was removed with the questions. */
+  meaning: { fa: string };
   example: string;
   exampleFa: string;
-}
-
-export interface StoryMcq { q: Pair; options: string[]; answer: number; why: Pair }
-export interface StoryTf { q: Pair; answer: boolean; why: Pair }
-export interface StoryBlank { sentence: string; answer: string; hint: Pair }
-export interface StoryOpen { q: Pair; model: Pair; tip: Pair }
-
-export interface StoryQuestions {
-  mcq: StoryMcq[];
-  truefalse: StoryTf[];
-  blanks: StoryBlank[];
-  open: StoryOpen[];
 }
 
 export interface Story {
@@ -194,8 +183,6 @@ export interface Story {
   chapters: { title: Pair; pairs: StoryPair[] }[];
   vocab: StoryVocab[];
   expressions: StoryVocab[];
-  questions: StoryQuestions;
-  counts: { mcq: number; truefalse: number; blanks: number; open: number; all: number };
 }
 
 export interface StoryLevel { id: string; name: Pair; words?: string }
@@ -207,13 +194,6 @@ export interface StoriesDoc {
   stories: Story[];
 }
 
-export interface StoryState {
-  picks?: Record<string, number | string | boolean>;
-  checked?: Record<string, boolean>;
-  score?: Record<string, number>;
-  open?: Record<string, string>;
-}
-
 export interface StoryCatalogRow {
   id: string;
   level: string;
@@ -221,14 +201,6 @@ export interface StoryCatalogRow {
   title_en: string;
   title_fa: string;
   blurb_en: string;
-}
-
-export interface StoryProgress {
-  sets: number;
-  total: number;
-  started: boolean;
-  finished: boolean;
-  right: number;
 }
 
 /* ---- the book shelf (books.json) ---------------------------------------- */

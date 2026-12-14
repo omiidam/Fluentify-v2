@@ -17081,7 +17081,7 @@ body.kids .seedplus{display:none}
         <i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 11.6a8.2 8.2 0 0 1-8.4 8.2 8.6 8.6 0 0 1-3.2-.6l-4.6 1.4 1.4-4.2a8.2 8.2 0 1 1 14.8-4.8Z"/><path d="M8.8 11.6h.01M12.2 11.6h.01M15.6 11.6h.01"/></svg></i><span>Say</span></button>
       <button class="hbtn tint-leaf" id="rdtoggle" data-cloud-feature="reading" aria-expanded="false" title="Reading strategies — راهبردهای خواندن" aria-label="Reading — strategies, a passage and questions">
         <i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6.6C10.4 5.2 8.2 4.6 5 4.8v13.4c3.2-.2 5.4.4 7 1.6 1.6-1.2 3.8-1.8 7-1.6V4.8c-3.2-.2-5.4.4-7 1.8Z"/><path d="M12 6.6v13.2"/><path d="M8 8.6h1.6M8 11.6h1.6M14.4 8.6H16M14.4 11.6H16"/></svg></i><span>Reading</span></button>
-      <button class="hbtn tint-violet" id="stoggle" data-cloud-feature="reading" aria-expanded="false" title="Mini stories — داستان‌های کوتاه" aria-label="Mini stories — an English story, its Persian, and questions">
+      <button class="hbtn tint-violet" id="stoggle" data-cloud-feature="reading" aria-expanded="false" title="Mini stories — داستان‌های کوتاه" aria-label="Mini stories — an English story, its Persian, its words and its expressions">
         <i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.6 5.4a1.6 1.6 0 0 1 1.6-1.6h5.2v16.4H6.2a1.6 1.6 0 0 1-1.6-1.6Z"/><path d="M19.4 5.4a1.6 1.6 0 0 0-1.6-1.6h-5.2v16.4h5.2a1.6 1.6 0 0 0 1.6-1.6Z"/><path d="M14.8 7.4h2M14.8 10.4h2"/><path d="m8.6 7.6.7 1.5 1.6.2-1.2 1.1.3 1.6-1.4-.8-1.4.8.3-1.6L6.3 9.3l1.6-.2Z"/></svg></i><span>Stories</span></button>
       <button class="hbtn tint-navy" id="btoggle" data-cloud-feature="reading" aria-expanded="false" title="Books — کتاب‌ها" aria-label="Books — lesson words from the course books">
         <i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.4 5.2a1.8 1.8 0 0 1 1.8-1.8h3.2A1.8 1.8 0 0 1 11.2 5.2v13.4H6.2a1.8 1.8 0 0 0-1.8 1.8Z"/><path d="M19.6 5.2a1.8 1.8 0 0 0-1.8-1.8h-3.2a1.8 1.8 0 0 0-1.8 1.8v13.4h5a1.8 1.8 0 0 1 1.8 1.8Z"/></svg></i><span>Books</span></button>
@@ -33468,9 +33468,6 @@ window.FluentifyPorts = {
       ? window.Stories.load() : Promise.resolve(null),
     storiesCatalog: () => (typeof window.Stories !== 'undefined' && window.Stories.catalog)
       ? window.Stories.catalog() : [],
-    storiesProgress: (id) => (typeof window.Stories !== 'undefined' && window.Stories.progress)
-      ? window.Stories.progress(String(id))
-      : {sets: 0, total: 0, started: false, finished: false, right: 0},
     storiesOpen: (id) => {
       if (typeof window.Stories !== 'undefined' && window.Stories.openStory)
         return !!window.Stories.openStory(String(id));
@@ -33625,6 +33622,102 @@ Stickers.mount();
 Player.mount();
 Motion.init();
 Panels.init();
+/* The hardware back button, on Android through Capacitor. Without a listener
+   here the App plugin lets the WebView go back, and a single-page app has
+   nowhere to go back to - so one press quit the app whatever was on screen.
+   One press now closes the topmost layer and returns to the previous
+   section, the way the Escape key closes a panel; only at the root, with
+   nothing left to close, does the first press arm the exit and the second
+   press within two seconds quit. Registered through the bridge's own
+   addListener - the page loads no Capacitor bundle - and only on a native
+   platform, so the web build is untouched. */
+(function () {
+  const cap = window.Capacitor;
+  if (!cap || !(cap.isNativePlatform && cap.isNativePlatform())) return;
+  const EXIT_WINDOW_MS = 2000;
+  let armedAt = 0;
+  let exiting = false;
+
+  function exitApp() {
+    if (exiting) return;
+    exiting = true;
+    try {
+      if (cap.nativePromise) cap.nativePromise('App', 'exitApp', {}).catch(() => {});
+      else if (cap.nativeCallback) cap.nativeCallback('App', 'exitApp', {}, () => {});
+      else if (navigator.app && navigator.app.exitApp) navigator.app.exitApp();
+    } catch (e) { /* the fallback below still leaves the page */ }
+    /* Older bridges name the exit through the Cordova shim, not a plugin call. */
+    try { if (navigator.app && navigator.app.exitApp) navigator.app.exitApp(); } catch (e) {}
+  }
+
+  /* Closes the top layer, if any. Returns true when a press was spent. */
+  function closeTopLayer() {
+    /* A word card collected in Word Quest sits over its panel. */
+    const wqBack = document.querySelector('.wqcardsheet .wqback, .wqcardsheet .wqgo');
+    if (wqBack) { wqBack.click(); return true; }
+    /* The certificate sheet covers the whole screen. */
+    const cert = document.getElementById('cert');
+    if (cert && !cert.hidden) {
+      if (window.Cert && window.Cert.close) window.Cert.close();
+      else cert.hidden = true;
+      return true;
+    }
+    /* A spelling suggestion pop-up over the composer. */
+    if (document.querySelector('.spellpop')) {
+      try { Spell.close(); } catch (e) { document.querySelector('.spellpop')?.remove(); }
+      return true;
+    }
+    /* The sticker picker over the composer. */
+    try {
+      if (typeof Stickers !== 'undefined' && Stickers.open) { Stickers.close(); return true; }
+    } catch (e) {}
+    /* The practice drawer over the transcript. */
+    try {
+      if (typeof PracticeDrawer !== 'undefined' && PracticeDrawer.isOpen()) {
+        PracticeDrawer.setOpen(false, true);
+        return true;
+      }
+    } catch (e) {}
+    /* The study-plan sheet floats over Home. */
+    const plan = document.getElementById('hplan');
+    if (plan && !plan.hidden && plan.classList.contains('on')) {
+      const close = plan.querySelector('[data-plan="close"]');
+      if (close) close.click();
+      return true;
+    }
+    /* An open section returns to the previous one: closing it lands on Home
+       through the shell, and Home itself returns to Chat. */
+    const openId = Panels.isOpen();
+    if (openId && openId !== 'hpanel') { Panels.set(openId, false); return true; }
+    if (openId === 'hpanel') {
+      if (window.Home && window.Home.openChat) window.Home.openChat();
+      else Panels.set('hpanel', false);
+      return true;
+    }
+    /* Nothing to close: a voice still speaking stops, instead of exiting. */
+    try {
+      let spoke = false;
+      if (typeof Speech !== 'undefined' && Speech.playing) { Speech.stop(); spoke = true; }
+      if (typeof Player !== 'undefined' && Player.stop && Player.playing) { Player.stop(); spoke = true; }
+      if (spoke) return true;
+    } catch (e) {}
+    return false;
+  }
+
+  function onBack(data) {
+    if (closeTopLayer()) { armedAt = 0; return; }
+    /* A real WebView history step, when there is one, is the previous page. */
+    if (data && data.canGoBack) { armedAt = 0; window.history.back(); return; }
+    /* At the root now: first press warns, second press within the window quits. */
+    const now = Date.now();
+    if (now - armedAt <= EXIT_WINDOW_MS) { exitApp(); return; }
+    armedAt = now;
+    toast('Press back again to exit — برای خروج دوباره دکمه برگشت را بزنید', EXIT_WINDOW_MS);
+  }
+
+  if (cap.addListener) cap.addListener('App', 'backButton', onBack);
+  else document.addEventListener('backbutton', () => onBack(null));
+})();
 /* A renderer that died takes the page with it; the reload says so in the URL
    and this puts the learner back in the section they were in. */
 if (/[?&]recover=1\b/.test(location.search)) {
