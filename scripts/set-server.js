@@ -8,7 +8,7 @@
    Your domain:     npm run android:server -- https://fluentify.example.com
 
    The app can also change this address itself: tap Server in the red bar
-   that shows when the server is not found. */
+   that shows when the server is not found.
 
    The app itself is packaged in the APK, so this only changes where the
    /api/* calls go. The page still opens when that server is off. */
