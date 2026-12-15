@@ -1,20 +1,42 @@
-/* Route Maven Central traffic through Google's public mirror first.
-   GitHub Actions runners share IP addresses and Maven Central returns
-   HTTP 429 (Too Many Requests) when that IP is busy. The mirror serves the
-   same artifacts; Maven Central stays as a fallback via the project files. */
+/*
+  Route Maven Central traffic through Google's public mirror first, but keep
+  Maven Central as a real fallback.
+
+  GitHub Actions runners share IP addresses and Maven Central returns
+  HTTP 429 (Too Many Requests) when that IP is busy.
+
+  A blocked or failed mirror must not fail a build. Gradle asks the first
+  repository first, moved here to the top of the list. If that repository
+  returns an error for a file such as HTTP 403 (Forbidden), Gradle asks the
+  next repository. The explicit mavenCentral() entry below is that next
+  repository, so Maven Central serves the file when the mirror does not.
+
+  The `beforeProject` hook runs before each project file is read. The
+  mirror is therefore also first in the buildscript and project
+  repositories of child projects, including Capacitor's own project files.
+*/
 def centralMirror = 'https://maven-central.storage-download.googleapis.com/maven2/'
 
 gradle.beforeSettings { settings ->
+    /* Plugin repository list. The project does not use the plugins DSL,
+       but add the same pair here so no plugin can be blocked. */
     settings.pluginManagement.repositories {
         maven { url centralMirror }
+        mavenCentral()
+    }
+    settings.dependencyResolutionManagement.repositories {
+        maven { url centralMirror }
+        mavenCentral()
     }
 }
 
 gradle.beforeProject { project ->
     project.buildscript.repositories {
         maven { url centralMirror }
+        mavenCentral()
     }
     project.repositories {
         maven { url centralMirror }
+        mavenCentral()
     }
 }
