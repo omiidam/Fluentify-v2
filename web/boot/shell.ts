@@ -1004,36 +1004,22 @@ export const BOOT_CSS = `
     100% { opacity: 1; }
   }
 
-  /* ---- the curtain ----------------------------------------------------
-     The exit is part of the loader, not a fade after it: the whole sheet -
-     card, bar, footer and all - travels up and off the screen, and the app
-     opens behind it once it has cleared. (No Barba.js here: this is one
-     document with no navigations to intercept, and the APK has no network
-     for a CDN.)
-
-     The sheet used to be masked away instead (a clip-path closing from the
-     bottom edge). A mask cuts what is inside it, so the card's lower half and
-     the progress bar were sliced off mid-flight while the chatroom showed
-     through the gap below - the finish read as a clipped loader rather than
-     as the loading page shifting up. Moving the sheet leaves its contents
-     whole and lets the viewport's own edge do the cutting. */
+  /* ---- the exit ---------------------------------------------------------
+     A plain cross-fade: the loading sheet dissolves in place while the app
+     underneath fades in at the same time. Nothing moves up, scales or is
+     clipped - the hand-off from boot to app is one calm, smooth transition. */
   html:not([data-band="kids"]) .boot.gone {
-    opacity: 1; visibility: visible;
-    animation: bootCurtain .66s cubic-bezier(.5,0,.3,1) both;
-    will-change: transform;
+    opacity: 1; visibility: visible; pointer-events: none;
+    animation: bootFade .45s ease both;
   }
-  @keyframes bootCurtain {
-    from { transform: translate3d(0, 0, 0); }
-    to   { transform: translate3d(0, -101%, 0); }
+  @keyframes bootFade {
+    from { opacity: 1; }
+    to   { opacity: 0; }
   }
-  /* The app is not on screen until the sheet is on its way out: fill-mode
-     holds the first frame through the delay, so what the sheet uncovers is the
-     backdrop, and the chatroom opens into it as the loader clears instead of
-     being visible - already half-shown and zoomed - behind the moving sheet. */
-  .app.boot-settle { animation: bootSettle .72s cubic-bezier(.22,1,.36,1) .28s both; }
+  .app.boot-settle { animation: bootSettle .5s ease both; }
   @keyframes bootSettle {
-    from { opacity: 0; transform: scale(1.024); }
-    to   { opacity: 1; transform: none; }
+    from { opacity: 0; }
+    to   { opacity: 1; }
   }
 
   /* The bar counts sections that have actually landed, so it has to be a
@@ -1084,7 +1070,7 @@ export const BOOT_CSS = `
     .boot-track i::after { animation: none; }
     .boot-fox-bob { animation: none; }
     .boot-track i { transition: none; }
-    /* reduced motion still gets out, but by the shortest route: no curtain,
+    /* reduced motion still gets out, but by the shortest route: no fade,
        no rise, no zoom - the sheet is just gone */
     html:not([data-band="kids"]) .boot.gone { animation: none; opacity: 0; visibility: hidden; }
     .app.boot-settle { animation: none; }

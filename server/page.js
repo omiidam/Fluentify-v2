@@ -15,7 +15,23 @@ const config = require('./config');
 
 const VIEWS = path.join(__dirname, 'views');
 const template = fs.readFileSync(path.join(VIEWS, 'page.html'), 'utf8');
-const adminTemplate = fs.readFileSync(path.join(VIEWS, 'admin.html'), 'utf8');
+
+/* The admin console is read again when admin.html changes on disk. Keeping one
+   startup copy behind a restart was why a changed dashboard could look stale
+   for hours after an update. */
+const ADMIN_VIEW = path.join(VIEWS, 'admin.html');
+let adminView = { mtime: -1, html: '' };
+function getAdminTemplate() {
+  try {
+    const stat = fs.statSync(ADMIN_VIEW);
+    if (stat.mtimeMs !== adminView.mtime) {
+      adminView = { mtime: stat.mtimeMs, html: fs.readFileSync(ADMIN_VIEW, 'utf8') };
+    }
+    return adminView.html;
+  } catch (e) {
+    return adminView.html;
+  }
+}
 
 /* Assets are read once at startup. renderPage() runs two string replaces
    and a small map lookup per request; it never touches the disk again.
@@ -53,6 +69,50 @@ const ASSETS = {
   bootMarkup: readAsset('web/boot/boot.html',
     '<div class="boot" id="boot" role="status" aria-live="polite" aria-label="Loading Fluentify"></div>'),
 };
+
+/* A compact copy of the local tutor's knowledge, bundled into the page so the
+   chat can answer even when /api/chat cannot be reached (the APK offline, or a
+   server that is down). It is the same glossary, grammar and phrase content
+   server/tutor.js reads, trimmed to what an answer needs. */
+const LOCAL_CHAT = (() => {
+  const read = (name) => {
+    try { return JSON.parse(fs.readFileSync(path.join(config.ROOT, name), 'utf8')); }
+    catch (e) { return {}; }
+  };
+  const glossary = read('glossary.json');
+  const grammar = read('grammar.json');
+  const phrases = read('phrases.json');
+  const words = [];
+  for (const [domainId, domain] of Object.entries(glossary.domains || {})) {
+    if (domainId === '_groups' || !domain || !Array.isArray(domain.words)) continue;
+    const group = (domain.list_label && (domain.list_label.en || domain.list_label.fa)) ||
+      (domain.label && (domain.label.en || domain.label.fa)) || 'Vocabulary';
+    for (const word of domain.words) {
+      if (!Array.isArray(word) || !word[0]) continue;
+      words.push([String(word[0]), String(word[1] == null ? '' : word[1]), String(group)]);
+    }
+  }
+  const grammarRows = Object.values(grammar.topics || {}).map((topic) => {
+    const example = (topic.examples || [])[0];
+    return {
+      t: (topic.title && topic.title.en) || '',
+      fa: (topic.title && topic.title.fa) || '',
+      k: (topic.keywords && topic.keywords.en) || [],
+      s: (topic.structure || []).slice(0, 3).map((row) => row && row.en).filter(Boolean),
+      e: example ? (example.en || String(example)).replace(/\*\*/g, '') : '',
+    };
+  }).filter((row) => row.t);
+  const phraseRows = Object.values(phrases.topics || {}).map((topic) => {
+    const first = (topic.phrases || [])[0];
+    return {
+      t: (topic.title && topic.title.en) || '',
+      k: (topic.keywords && topic.keywords.en) || [],
+      p: first ? [first.en || '', first.fa || ''] : [],
+    };
+  }).filter((row) => row.t);
+  return { w: words, g: grammarRows, p: phraseRows };
+})();
+const LOCAL_CHAT_JSON = JSON.stringify(LOCAL_CHAT).replace(/</g, '\\u003c');
 
 const stt = () => ASSETS.stt;
 const cloudJs = () => ASSETS.cloudJs;
@@ -257,6 +317,7 @@ function renderPageUncached(platform = 'web', apiBase = '') {
     NET_ALERT, SERVER_PROBE].join('\n');
   return template
     .replace('/*__STT_CONFIG__*/', `window.STT_CONFIG = ${JSON.stringify(stt())};`)
+    .replace('/*__LOCAL_CHAT__*/', () => `window.FluentifyLocalChat = ${LOCAL_CHAT_JSON};`)
     .replace('/*__CLOUD_CONFIG__*/', () => `window.CLOUD_CONFIG = ${JSON.stringify(cloud)};\n${extras}`)
     .replace('/*__CLOUD_JS__*/', () => cloudJs())
     .replace('/*__ADULTS_UI__*/', () => adultsJs().split('</' + 'script').join('<\\/script'))
@@ -266,4 +327,4 @@ function renderPageUncached(platform = 'web', apiBase = '') {
     .replace('<!--__BOOT_MARKUP__-->', () => bootMarkup());
 }
 
-module.exports = { renderPage, adminTemplate };
+module.exports = { renderPage, get adminTemplate() { return getAdminTemplate(); } };

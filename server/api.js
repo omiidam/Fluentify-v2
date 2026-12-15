@@ -17,6 +17,12 @@ const lessons = require('./lessons');
 
 const router = express.Router();
 router.use(express.json({ limit: '8mb' }));
+/* Every API response is per-user or live control data. No browser or proxy
+   should show an old dashboard count after a refresh. */
+router.use((req, res, next) => {
+  res.set('Cache-Control', 'no-store');
+  next();
+});
 
 class ApiError extends Error {
   constructor(status, code, message) {

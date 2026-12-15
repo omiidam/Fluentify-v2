@@ -255,14 +255,16 @@ var Boot = (() => {
     const app = document.querySelector(".app");
     if (!kid && app) {
       app.classList.add("boot-settle");
-      setTimeout(() => app.classList.remove("boot-settle"), 1500);
+      setTimeout(() => app.classList.remove("boot-settle"), 1200);
     }
     el.classList.add("gone");
-    const lift = kid ? 0 : 660;
+    /* bootFade in the stylesheet is a simple 0.45 s fade in place; this is
+       how long the page waits before it says the boot is done. */
+    const lift = kid ? 0 : 450;
     setTimeout(() => {
       if (el.parentNode)
         el.parentNode.removeChild(el);
-    }, kid ? 400 : 1250);
+    }, kid ? 400 : 900);
     setTimeout(() => {
       document.body.dataset.boot = "done";
       document.dispatchEvent(new CustomEvent("fluentify:boot-done"));

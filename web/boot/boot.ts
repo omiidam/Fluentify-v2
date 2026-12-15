@@ -375,26 +375,24 @@ const Boot: BootApi = (() => {
     clearTimeout(timer);
     timer = 0;
     clearTimeout(deadline);
-    /* Adults get the curtain: card out, sheet lifted, app settling in from a
-       slow zoom behind it. A child gets the plain fade, which is the screen
-       they already know. Both still leave the tree. */
+    /* Adults cross-fade the sheet away while the app fades in behind it; a
+       child gets the plain fade they already know. Both still leave the tree. */
     const kid = document.documentElement.dataset.band === 'kids';
     const app = document.querySelector('.app');
     if (!kid && app) {
       app.classList.add('boot-settle');
-      setTimeout(() => app.classList.remove('boot-settle'), 1500);
+      setTimeout(() => app.classList.remove('boot-settle'), 1200);
     }
     el.classList.add('gone');
-    /* How long the sheet takes to clear the screen: bootCurtain in the
-       stylesheet, which moves the whole overlay up by its own height. It is
-       not the removal timer below - that only takes the empty element out of
-       the tree. */
-    const lift = kid ? 0 : 660;
+    /* bootFade in the stylesheet is a simple 0.45 s fade in place. It is not
+       the removal timer below - that only takes the empty element out of the
+       tree. */
+    const lift = kid ? 0 : 450;
     // Removed as well as faded: left in the tree it stays a full-screen
     // element that a later focus can land on.
     setTimeout(() => {
       if (el.parentNode) el.parentNode.removeChild(el);
-    }, kid ? 400 : 1250);
+    }, kid ? 400 : 900);
     /* `done` means the sheet has cleared the screen, which is what the page
        waits for - not the later moment the empty element leaves the tree.
        The study plan opens half a second after this, never underneath the

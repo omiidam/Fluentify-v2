@@ -61,29 +61,31 @@ jobs:
             STORE_PASS="$KEYSTORE_PASSWORD"
             ALIAS="${KEY_ALIAS:-fluentify}"
             KEY_PASS="${KEY_PASSWORD:-$KEYSTORE_PASSWORD}"
+            cat > android/keystore.properties <<EOF
+            storeFile=$KEYSTORE
+            storePassword=$STORE_PASS
+            keyAlias=$ALIAS
+            keyPassword=$KEY_PASS
+            EOF
           else
-            STORE_PASS="fluentify2026"
-            ALIAS="fluentify"
-            KEY_PASS="fluentify2026"
-            keytool -genkeypair -v -keystore "$KEYSTORE" -alias "$ALIAS" \
-              -keyalg RSA -keysize 2048 -validity 10000 \
-              -storepass "$STORE_PASS" -keypass "$KEY_PASS" \
-              -dname "CN=Fluentify, OU=Mobile, O=Fluentify, L=Tehran, C=IR"
+            # Use the stable upload key committed in android/keystore so every
+            # build keeps the same signature. Generating a new key per run made
+            # Android reject each update as a package conflict.
+            rm -f android/keystore.properties
           fi
-          cat > android/keystore.properties <<EOF
-          storeFile=$KEYSTORE
-          storePassword=$STORE_PASS
-          keyAlias=$ALIAS
-          keyPassword=$KEY_PASS
-          EOF
 
-      - name: Build the release APK
+      - name: Build the release APK and app bundle
         working-directory: android
         run: |
           set -o pipefail
           chmod +x gradlew
-          # APK only: this release is for direct install, not the Play Store.
-          ./gradlew --no-daemon --build-cache --parallel --stacktrace assembleRelease 2>&1 | tee /tmp/gradle-release.log
+          # versionCode is a timestamp set by build.gradle, so every run is
+          # higher than the last. The APK is for direct install; the AAB is
+          # for Google Play.
+          VERSION_NAME="1.0.${GITHUB_RUN_NUMBER:-0}"
+          ./gradlew --no-daemon --build-cache --parallel --stacktrace \
+            -PfluentifyVersionName="$VERSION_NAME" \
+            assembleRelease bundleRelease 2>&1 | tee /tmp/gradle-release.log
 
       - name: Upload the build log
         if: always()
@@ -98,4 +100,11 @@ jobs:
         with:
           name: fluentify-release-apk
           path: android/app/build/outputs/apk/release/*.apk
+          if-no-files-found: error
+
+      - name: Upload the release bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: fluentify-release-bundle
+          path: android/app/build/outputs/bundle/release/*.aab
           if-no-files-found: error

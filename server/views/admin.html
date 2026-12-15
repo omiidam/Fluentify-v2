@@ -463,8 +463,14 @@
     dashTimer = setInterval(() => {
       if (document.hidden || active !== "dashboard") return;
       loadDashboard().catch(() => {});
-    }, 30000);
+    }, 10000);
   }
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden && active === "dashboard") loadDashboard().catch(() => {});
+  });
+  window.addEventListener("focus", () => {
+    if (active === "dashboard") loadDashboard().catch(() => {});
+  });
 
   function show(tab) {
     active = tab;

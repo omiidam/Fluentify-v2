@@ -1638,7 +1638,11 @@
     /* Two washes and a base, the same construction as the app behind it, so
        the gate looks like the room it opens into rather than a modal pasted
        over it. */
-    background: radial-gradient(70% 50% at 18% 0%, rgba(34,55,94,.10) 0%, transparent 62%),
+    /* Solid first, gradients second: a gradient-only overlay is transparent
+       until it rasterises, so a tab switch that resizes the card showed the
+       app behind the gate for a frame. */
+    background-color: var(--surf-4);
+    background-image: radial-gradient(70% 50% at 18% 0%, rgba(34,55,94,.10) 0%, transparent 62%),
       radial-gradient(60% 45% at 100% 100%, rgba(232,191,95,.30) 0%, transparent 60%),
       linear-gradient(158deg, var(--surf-2) 0%, var(--surf-3) 55%, var(--surf-4) 100%);
   }
@@ -1649,7 +1653,8 @@
        bottom of the gate on a short viewport. The gate scrolls instead. */
     flex: none;
     width: min(100%, 432px); margin: auto;
-    background: linear-gradient(180deg, var(--surf-1) 0%, var(--surf-2) 62%, var(--surf-2) 100%);
+    background-color: var(--surf-2);
+    background-image: linear-gradient(180deg, var(--surf-1) 0%, var(--surf-2) 62%, var(--surf-2) 100%);
     border: 1px solid var(--line); border-radius: 22px;
     box-shadow: 0 30px 70px -38px var(--line), 0 1px 0 var(--edge-light) inset;
     overflow: hidden;
@@ -17474,6 +17479,7 @@ body.kids .seedplus{display:none}
   }
 })();
 </script>
+<script>/*__LOCAL_CHAT__*/</script>
 <script>
 /* Fluentify's mascot — the fox, cut from the one brand picture
    (brand/fox-source.png, via tools/build_brand.py). The header, the boot
@@ -17656,6 +17662,256 @@ const loadJSONOnce = (name) => {
   _pendingJSON[name] = job;
   return job;
 };
+
+/* ----------------------------------------------------------------------------
+ * THE LOCAL TUTOR
+ * The server's chat route asks the AI gateway and falls back to server/tutor.js.
+ * In the APK, or whenever that server cannot be reached, fetch('/api/chat')
+ * throws before any route runs. This is the same small tutor on the device: it
+ * reads the compact glossary/grammar/phrase data bundled into the page, so a
+ * message always gets an answer instead of the "is the server running?" error.
+ * -------------------------------------------------------------------------- */
+const LocalTutor = (() => {
+  const data = window.FluentifyLocalChat || {};
+  const norm = (text) => String(text || '').toLowerCase()
+    .replace(/[^a-z\u0600-\u06ff\s']/g, ' ').replace(/\s+/g, ' ').trim();
+  const enIndex = new Map();
+  const faIndex = new Map();
+  (data.w || []).forEach((row) => {
+    if (!row || !row[0]) return;
+    const en = String(row[0]);
+    const fa = String(row[1] == null ? '' : row[1]);
+    const group = row[2] ? String(row[2]) : 'Vocabulary';
+    const entry = {en, fa, group};
+    const enKey = norm(en);
+    if (enKey && !enIndex.has(enKey)) enIndex.set(enKey, entry);
+    const faKey = norm(fa);
+    if (faKey && !faIndex.has(faKey)) faIndex.set(faKey, entry);
+  });
+  function lookup(text, index) {
+    const words = text.split(' ');
+    for (let size = Math.min(3, words.length); size >= 1; size -= 1) {
+      for (let start = 0; start + size <= words.length; start += 1) {
+        const key = words.slice(start, start + size).join(' ');
+        if (index.has(key)) return index.get(key);
+      }
+    }
+    return null;
+  }
+  function grammarAnswer(text) {
+    for (const row of (data.g || [])) {
+      if (!row || !row.t) continue;
+      const names = [row.t].concat(row.k || []).map(norm).filter(Boolean);
+      if (names.some((name) => text.includes(name))) {
+        const structure = (row.s || []).slice(0, 3).map((line) => '• ' + line).join('\n');
+        return row.t + (row.fa ? ' (' + row.fa + ')' : '') + '\n' + structure +
+          (row.e ? '\nExample: ' + row.e : '') +
+          '\nOpen the Grammar panel for the practice and the exam.';
+      }
+    }
+    return null;
+  }
+  function exampleFor(word) {
+    return 'Use "' + word + '" in a short sentence of your own.';
+  }
+  function reply(message) {
+    const text = norm(message);
+    if (!text) return 'Ask me for a word, a sentence, or a grammar point.';
+    if (/^(hi|hello|hey|salam|سلام)\b/.test(text)) {
+      return 'Hello. Ask me "meaning of travel", "how do I say سفر", or "simple present".';
+    }
+    if (/^(help|what can you do|commands)\b/.test(text)) {
+      return 'I can give a word\'s Persian meaning, find the English for a Persian word, ' +
+        'explain a grammar topic, and share a practical phrase. Try "meaning of journey".';
+    }
+    const grammarReply = /grammar|tense|rule|present|past|future|article|preposition|verb|noun|adjective/.test(text)
+      ? grammarAnswer(text) : null;
+    if (grammarReply) return grammarReply;
+    if (/how (do|can) i say|how to say|translate|english for|معنی|چطور/.test(text)) {
+      const found = lookup(text, faIndex);
+      if (found) return '"' + found.fa + '" is "' + found.en + '".\nExample: ' + exampleFor(found.en);
+    }
+    const found = lookup(text, enIndex);
+    if (found) {
+      return found.en + ' — ' + found.fa + '\nExample: ' + exampleFor(found.en) +
+        '\nIt belongs to the "' + found.group + '" word group.';
+    }
+    for (const row of (data.p || [])) {
+      if (!row || !row.t) continue;
+      const names = [row.t].concat(row.k || []).map(norm).filter(Boolean);
+      if (names.some((name) => text.includes(name))) {
+        const line = row.p || [];
+        return line[0] ? row.t + ': ' + line[0] + (line[1] ? '\n' + line[1] : '')
+          : row.t + ' is in the Phrases panel.';
+      }
+    }
+    return 'I do not have that one yet. Try a single word, "meaning of <word>", ' +
+      '"how do I say <Persian word>", or a grammar topic such as "simple present".';
+  }
+  return {reply};
+})();
+
+/* Every panel is its own scroll container and keeps its place while another
+   section is open. The map survives section switches (and a page reload), and
+   nested scrollers such as a listening transcript are kept per panel too. */
+const ScrollMemory = (() => {
+  const KEY = 'fluentify.scroll.v1';
+  let store = {};
+  try { store = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { store = {}; }
+  const pending = new Map();
+  const ignored = new WeakMap();
+  const applying = new WeakSet();
+  let persistTimer = 0;
+  let ready = false;
+
+  function persist() {
+    clearTimeout(persistTimer);
+    persistTimer = setTimeout(() => {
+      try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {}
+    }, 180);
+  }
+  function flush() {
+    clearTimeout(persistTimer);
+    try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {}
+  }
+  function isPanel(el) {
+    return !!(el && el.id && /panel$/.test(el.id) && el.id !== 'stickerpanel');
+  }
+  function panelOf(el) {
+    if (!el || el.nodeType !== 1 || !el.closest) return null;
+    const panel = el.closest('[id$="panel"]');
+    return isPanel(panel) ? panel : null;
+  }
+  function ensure(panelId) {
+    if (!store[panelId] || typeof store[panelId] !== 'object') store[panelId] = {top: 0, nested: {}};
+    if (!store[panelId].nested || typeof store[panelId].nested !== 'object') store[panelId].nested = {};
+    if (typeof store[panelId].top !== 'number') store[panelId].top = 0;
+    return store[panelId];
+  }
+  function pathFor(el, panel) {
+    if (el === panel) return '#self';
+    if (el.id) return '#' + (window.CSS && CSS.escape ? CSS.escape(el.id) : el.id);
+    const parts = [];
+    let node = el;
+    while (node && node !== panel && parts.length < 10) {
+      let part = node.tagName.toLowerCase();
+      const cls = (node.getAttribute && node.getAttribute('class') || '')
+        .trim().split(/\s+/).filter(Boolean)[0];
+      if (cls) part += '.' + (window.CSS && CSS.escape ? CSS.escape(cls) : cls);
+      const parent = node.parentElement;
+      if (!parent) break;
+      const kids = Array.prototype.slice.call(parent.children);
+      part += ':nth-child(' + (kids.indexOf(node) + 1) + ')';
+      parts.unshift(part);
+      node = parent;
+    }
+    return parts.join('>');
+  }
+  function capture(panel, el) {
+    const rec = ensure(panel.id);
+    if (el === panel) rec.top = Math.max(0, panel.scrollTop || 0);
+    else rec.nested[pathFor(el, panel)] = Math.max(0, el.scrollTop || 0);
+    persist();
+  }
+  function onScroll(ev) {
+    const el = ev.target;
+    if (!el || el.nodeType !== 1) return;
+    const panel = panelOf(el);
+    if (!panel) return;
+    if (applying.has(el) || Date.now() - (ignored.get(el) || 0) < 150) return;
+    capture(panel, el);
+  }
+  function cancel(panelId) {
+    const job = pending.get(panelId);
+    if (!job) return;
+    pending.delete(panelId);
+    job.timers.forEach(clearTimeout);
+    try { if (job.ro) job.ro.disconnect(); } catch (e) {}
+    try { if (job.mo) job.mo.disconnect(); } catch (e) {}
+  }
+  function apply(panelId) {
+    const job = pending.get(panelId);
+    if (!job) return;
+    const panel = document.getElementById(panelId);
+    if (!panel || !panel.classList.contains('open')) { cancel(panelId); return; }
+    const rec = job.rec;
+    let done = true;
+    function set(el, target) {
+      if (!el) return false;
+      const max = Math.max(0, el.scrollHeight - el.clientHeight);
+      const want = Math.min(Math.max(0, target), max);
+      if (Math.abs((el.scrollTop || 0) - want) > 1) {
+        applying.add(el);
+        ignored.set(el, Date.now());
+        try { el.scrollTop = want; } catch (e) {}
+        setTimeout(() => { applying.delete(el); }, 0);
+      }
+      return target <= 0 || max >= target - 1 || Math.abs((el.scrollTop || 0) - target) <= 1;
+    }
+    if (rec.top > 0) done = set(panel, rec.top) && done;
+    else if (panel.scrollTop) set(panel, 0);
+    Object.keys(rec.nested || {}).forEach((sel) => {
+      const target = Number(rec.nested[sel] || 0);
+      if (!(target > 0)) return;
+      let el = null;
+      try { el = panel.querySelector(sel); } catch (e) { el = null; }
+      if (!el) { done = false; return; }
+      done = set(el, target) && done;
+    });
+    if (done) cancel(panelId);
+  }
+  function restore(panelId) {
+    const rec = store[panelId];
+    if (!rec) return;
+    const hasNested = Object.keys(rec.nested || {}).some((k) => Number(rec.nested[k]) > 0);
+    if (!(Number(rec.top) > 0) && !hasNested) return;
+    cancel(panelId);
+    const job = {rec, timers: [], ro: null, mo: null};
+    pending.set(panelId, job);
+    const run = () => { if (pending.has(panelId)) apply(panelId); };
+    [0, 40, 120, 300, 650, 1100, 1800, 2800].forEach((ms) => {
+      job.timers.push(setTimeout(run, ms));
+    });
+    const panel = document.getElementById(panelId);
+    if (panel && 'ResizeObserver' in window) {
+      try { job.ro = new ResizeObserver(run); job.ro.observe(panel); } catch (e) {}
+    }
+    if (panel && 'MutationObserver' in window) {
+      try {
+        job.mo = new MutationObserver(run);
+        job.mo.observe(panel, {childList: true, subtree: true});
+      } catch (e) {}
+    }
+  }
+  function save(panelId) {
+    const panel = document.getElementById(panelId);
+    if (!panel) return;
+    ensure(panelId).top = Math.max(0, panel.scrollTop || 0);
+    persist();
+  }
+  function saveOpen() {
+    document.querySelectorAll('[id$="panel"]').forEach((panel) => {
+      if (isPanel(panel) && panel.classList.contains('open')) save(panel.id);
+    });
+    flush();
+  }
+  function cancelForInput(ev) {
+    if (!pending.size) return;
+    const panel = panelOf(ev.target);
+    if (panel && pending.has(panel.id)) cancel(panel.id);
+  }
+  function init() {
+    if (ready) return;
+    ready = true;
+    document.addEventListener('scroll', onScroll, true);
+    ['wheel', 'touchstart', 'pointerdown', 'keydown'].forEach((name) => {
+      document.addEventListener(name, cancelForInput, true);
+    });
+    window.addEventListener('pagehide', saveOpen);
+    document.addEventListener('visibilitychange', () => { if (document.hidden) saveOpen(); });
+  }
+  return {init, save, restore, flush};
+})();
 
 const chat = document.getElementById('chat');
 const input = document.getElementById('input');
@@ -18580,6 +18836,13 @@ const ChatFox = (() => {
   return {mount, nod, hello, upset};
 })();
 
+function localChatReply(text) {
+  try { return LocalTutor.reply(text); } catch (e) {
+    return 'I am here — ask me for a word, a sentence, or a grammar point.\n' +
+      'من اینجام؛ معنی یک واژه یا یک نکتهٔ گرامری را بپرس.';
+  }
+}
+
 /* One stable install id, so an account-less install still has a server-side
    token bucket of its own instead of sharing the machine's address. */
 async function send(text) {
@@ -18635,61 +18898,80 @@ async function send(text) {
   if (!metered) Seed.add(1);   // offline only: the server counts the rest
   showTyping();
   try {
-    const r = await fetch('/api/chat?message=' + encodeURIComponent(text),
-                          {headers: deviceHeaders()});
-    const data = await r.json();
-    hideTyping();
-    /* The server owns the count. A refused request cost nothing, and the
-       number on the rail is whatever it just returned. */
-    if (data.chat) Seed.sync(data.chat);
-    if (!r.ok) {
-      if (data.error && data.error.code === 'chat_quota_exhausted') {
-        add('🌙 Your free Chat tokens for today are finished — 5 of 5. / ' +
-            'سهمیهٔ امروز چت رایگان (۵ پیام) تمام شد.\n' +
-            `The next ${SEED_GOAL} arrive in ${Seed.msText()} (00:00 GMT+3:30).\n` +
-            'برای گفتگوی بیشتر، روی «+» کنار شمار توکن بزن تا بازارچه باز شود. / ' +
-            'پریمیوم روزی ۲۵ پیام می‌دهد.', 'bot');
-        if (typeof Premium !== 'undefined') Premium.open('chat');
-      } else {
-        add('⚠️ The tutor could not answer that just now. / ' +
-            'همین حالا پاسخ نداد. Try once more.', 'bot', {err: true});
+    let r = null;
+    let data = null;
+    try {
+      const ctrl = ('AbortController' in window) ? new AbortController() : null;
+      const timer = ctrl ? setTimeout(() => { try { ctrl.abort(); } catch (e) {} }, 15000) : 0;
+      try {
+        r = await fetch('/api/chat?message=' + encodeURIComponent(text),
+                        {headers: deviceHeaders(), signal: ctrl ? ctrl.signal : undefined});
+      } finally {
+        if (timer) clearTimeout(timer);
       }
-      busy = false;
-      sendbtn.disabled = false;
-      /* The market opens over the chat, and buying can take the user away
-         to payment and back. The typed words stay in the box, untouched,
-         so nothing is lost to a market trip. */
-      if (!String(input.value || '').trim()) input.value = text;
-      input.focus();
-      return;
+      const raw = await r.text();
+      try { data = JSON.parse(raw); } catch (e) { data = null; }
+    } catch (netErr) {
+      /* No server answer at all: the device tutor handles this message. */
+      r = null; data = null;
     }
-    try { if (typeof Premium !== 'undefined' && Premium.clearDraft) Premium.clearDraft(); } catch (e) {}
-    /* The kids layer wraps the same reply: the knowledge base is untouched, and
-       an adult's reply is passed through exactly as it arrived. */
-    add(Kids.says(text, data.reply), 'bot');
-    // finishing a practice unlocks that topic's exam — refresh the panel so
-    // the 🎓 button stops showing the lock
-    if (/exam is now open|آزمون باز شد/i.test(data.reply) &&
-        document.getElementById('gpanel').classList.contains('open') &&
-        typeof window.loadGrammar === 'function') {
-      window.loadGrammar();
+    hideTyping();
+    if (!r) {
+      add(Kids.says(text, localChatReply(text)), 'bot');
+    } else {
+      /* The server owns the count. A refused request cost nothing, and the
+         number on the rail is whatever it just returned. */
+      if (data && data.chat) Seed.sync(data.chat);
+      if (!r.ok) {
+        if (data && data.error && data.error.code === 'chat_quota_exhausted') {
+          add('🌙 Your free Chat tokens for today are finished — 5 of 5. / ' +
+              'سهمیهٔ امروز چت رایگان (۵ پیام) تمام شد.\n' +
+              `The next ${SEED_GOAL} arrive in ${Seed.msText()} (00:00 GMT+3:30).\n` +
+              'برای گفتگوی بیشتر، روی «+» کنار شمار توکن بزن تا بازارچه باز شود. / ' +
+              'پریمیوم روزی ۲۵ پیام می‌دهد.', 'bot');
+          if (typeof Premium !== 'undefined') Premium.open('chat');
+          busy = false;
+          sendbtn.disabled = false;
+          if (!String(input.value || '').trim()) input.value = text;
+          input.focus();
+          return;
+        }
+        /* A broken or non-JSON server error still has a local answer; a clean
+           4xx business error keeps the server's own message. */
+        if (r.status >= 500 || !data) {
+          add(Kids.says(text, localChatReply(text)), 'bot');
+        } else {
+          add('⚠️ The tutor could not answer that just now. / ' +
+              'همین حالا پاسخ نداد. Try once more.', 'bot', {err: true});
+        }
+        busy = false;
+        sendbtn.disabled = false;
+        /* The market opens over the chat, and buying can take the user away
+           to payment and back. The typed words stay in the box, untouched,
+           so nothing is lost to a market trip. */
+        if (r.status < 500 && data && !String(input.value || '').trim()) input.value = text;
+        input.focus();
+        return;
+      }
+      if (!data || typeof data.reply !== 'string' || !data.reply.trim()) {
+        add(Kids.says(text, localChatReply(text)), 'bot');
+      } else {
+        try { if (typeof Premium !== 'undefined' && Premium.clearDraft) Premium.clearDraft(); } catch (e) {}
+        /* The kids layer wraps the same reply: the knowledge base is untouched,
+           and an adult's reply is passed through exactly as it arrived. */
+        add(Kids.says(text, data.reply), 'bot');
+        // finishing a practice unlocks that topic's exam — refresh the panel so
+        // the 🎓 button stops showing the lock
+        if (/exam is now open|آزمون باز شد/i.test(data.reply) &&
+            document.getElementById('gpanel').classList.contains('open') &&
+            typeof window.loadGrammar === 'function') {
+          window.loadGrammar();
+        }
+      }
     }
   } catch (e) {
     hideTyping();
-    // A message that never arrived costs nothing: the server only takes a
-    // token when it has an answer to send back, and the offline build gives
-    // its own count back here.
-    if (!metered) Seed.add(-1);
-
-    // The composer was already cleared, so the words are gone from the screen
-    // unless we put them back. Someone who typed a full Persian sentence and
-    // lost the connection should not have to write it twice.
-    input.value = text;
-    add('⚠️ No reply came back — is the server running?\n' +
-        `Your message is back in the box, and none of your ${SEED_GOAL} ` +
-        'daily messages was used.\n' +
-        'پاسخی نرسید. پیام شما به کادر برگشت و از سهم امروز کم نشد.',
-        'bot', {err: true});
+    add(Kids.says(text, localChatReply(text)), 'bot');
   }
   busy = false;
   sendbtn.disabled = false;
@@ -20432,6 +20714,7 @@ const Panels = (() => {
     const tile = document.getElementById(TILES[panelId]);
 
     if (!wantOpen) {
+      try { ScrollMemory.save(panelId); } catch (e) {}
       panel.classList.remove('open');
       tile?.classList.remove('on');
       tile?.setAttribute('aria-expanded', 'false');
@@ -20492,6 +20775,9 @@ const Panels = (() => {
     // A panel whose content is generated rather than static has to be told to
     // redraw when it opens. Without this the Review panel opened blank.
     if (hook) hook();
+    // Put the section back where the learner left it, after the open hook has
+    // had its chance to repaint the panel.
+    try { ScrollMemory.restore(panelId); } catch (e) {}
 
     // Panels fill themselves lazily, so a search box attached before the list
     // existed would filter nothing. One deferred pass catches the late ones.
@@ -20520,6 +20806,7 @@ const Panels = (() => {
 
   /* Escape closes the topmost thing: an open panel, else the audio. */
   function init() {
+    try { ScrollMemory.init(); } catch (e) {}
     Object.keys(TILES).forEach(ensureShell);
 
     document.addEventListener('keydown', (e) => {
@@ -21906,8 +22193,21 @@ const Listen = (() => {
       if (on) r.setAttribute('aria-current', 'true');
       else r.removeAttribute('aria-current');
     });
-    if (playing && p.rows[line] && p.rows[line].scrollIntoView) {
-      try { p.rows[line].scrollIntoView({block: 'nearest'}); } catch (e) { /* older WebView */ }
+    /* Keep the active line visible inside the transcript only. scrollIntoView
+       also moves ancestor scrollers, which pulled the whole page and panel to
+       the top on every spoken line. */
+    if (playing && line >= 0 && p.rows[line] && !p.trans.hidden) {
+      const row = p.rows[line];
+      const box = p.trans;
+      const boxRect = box.getBoundingClientRect();
+      const rowRect = row.getBoundingClientRect();
+      const rowTop = rowRect.top - boxRect.top + box.scrollTop;
+      const rowBottom = rowTop + rowRect.height;
+      if (rowTop < box.scrollTop) {
+        box.scrollTop = Math.max(0, rowTop - 6);
+      } else if (rowBottom > box.scrollTop + box.clientHeight) {
+        box.scrollTop = rowBottom - box.clientHeight + 6;
+      }
     }
   }
 
