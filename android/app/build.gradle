@@ -12,7 +12,7 @@ def hasFallbackKey = fallbackKeystore.exists()
 /* Seconds since 2025-01-01: every build gets a larger code than the one before,
    even when two builds come from a local machine and GitHub Actions. */
 def stampCode = Math.min(2100000000L, Math.max(1L,
-    (System.currentTimeMillis() / 1000L) - 1735689600L)).toInteger()
+    Math.floorDiv(System.currentTimeMillis() - 1735689600000L, 1000L))).intValue()
 def releaseVersionCode = (project.findProperty('fluentifyVersionCode')
     ?: System.getenv('FLUENTIFY_VERSION_CODE') ?: String.valueOf(stampCode)).toString().toInteger()
 def releaseVersionName = (project.findProperty('fluentifyVersionName')
