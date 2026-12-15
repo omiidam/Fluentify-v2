@@ -75,11 +75,11 @@ function reply(message) {
   if (!text) return 'Ask me for a word, a sentence, or a grammar point.';
 
   if (/^(hi|hello|hey|salam|سلام)\b/.test(text)) {
-    return 'Hello. Ask me "meaning of travel", "how do I say سفر", or "simple present".';
+    return 'Hello. Ask me "meaning of trip", "how do I say سفر", or "simple present".';
   }
   if (/^(help|what can you do|commands)\b/.test(text)) {
     return 'I can give a word\'s Persian meaning, find the English for a Persian word, ' +
-      'explain a grammar topic, and share a practical phrase. Try "meaning of journey".';
+      'explain a grammar topic, and share a practical phrase. Try "meaning of apple".';
   }
 
   const grammarReply = /grammar|tense|rule|present|past|future|article|preposition|verb|noun|adjective/.test(text)

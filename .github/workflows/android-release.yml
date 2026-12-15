@@ -61,12 +61,12 @@ jobs:
             STORE_PASS="$KEYSTORE_PASSWORD"
             ALIAS="${KEY_ALIAS:-fluentify}"
             KEY_PASS="${KEY_PASSWORD:-$KEYSTORE_PASSWORD}"
-            cat > android/keystore.properties <<EOF
-            storeFile=$KEYSTORE
-            storePassword=$STORE_PASS
-            keyAlias=$ALIAS
-            keyPassword=$KEY_PASS
-            EOF
+            {
+              printf 'storeFile=%s\n' "$KEYSTORE"
+              printf 'storePassword=%s\n' "$STORE_PASS"
+              printf 'keyAlias=%s\n' "$ALIAS"
+              printf 'keyPassword=%s\n' "$KEY_PASS"
+            } > android/keystore.properties
           else
             # Use the stable upload key committed in android/keystore so every
             # build keeps the same signature. Generating a new key per run made
