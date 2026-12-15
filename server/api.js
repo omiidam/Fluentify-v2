@@ -10,6 +10,10 @@ const { db, audit, activeConfig, setting, setSetting } = require('./db');
 const auth = require('./auth');
 const config = require('./config');
 const ai = require('./ai');
+const fs = require('fs');
+const path = require('path');
+const content = require('./content');
+const lessons = require('./lessons');
 
 const router = express.Router();
 router.use(express.json({ limit: '8mb' }));
@@ -226,11 +230,14 @@ function entitlementFor(user) {
   const sub = user ? subscriptionFor(user.id) : null;
   const plan = sub ? sub.plan : 'free';
   const premium = !!sub && plan !== 'free' && (sub.status === 'active' || sub.status === 'trialing');
+  const sections = lessons.lessonAccess();
   return {
     plan, tier: plan, premium,
     audience: user ? user.audience : 'adult',
+    sections,
+    free_open_per_group: lessons.freeOpenPerGroup(),
     chat: { allowance: premium ? 25 : 5, used: 0, left: premium ? 25 : 5 },
-    listening: { premium },
+    listening: { premium: premium || sections.listening === 'open' },
   };
 }
 
@@ -311,8 +318,11 @@ function latestRelease(platform) {
 }
 
 function publicAnnouncements(audience, platform) {
+  const now = auth.iso();
   const rows = db.prepare('SELECT * FROM announcements WHERE active = 1 ORDER BY created_at DESC').all();
-  return rows.filter((row) => row.audience === 'all' || row.audience === audience)
+  return rows.filter((row) => (row.audience === 'all' || row.audience === audience)
+      && (!row.starts_at || row.starts_at <= now)
+      && (!row.ends_at || row.ends_at >= now))
     .map((row) => ({ id: row.id, message_en: row.message_en, message_fa: row.message_fa,
       severity: row.severity, audience: row.audience }));
 }
@@ -415,7 +425,6 @@ router.get('/content/packages/:id/files/:name', (req, res) => {
   return res.type('application/json; charset=utf-8').send(require('fs').readFileSync(file));
 });
 
-const path = require('path');
 function path_join_safe(base, name) {
   try {
     const root = path.resolve(config.ROOT, base || '.');
@@ -537,6 +546,9 @@ router.get('/admin/dashboard', (req, res) => {
     },
     sessions_open: count('SELECT COUNT(*) AS n FROM sessions WHERE revoked_at IS NULL AND expires_at > ?', auth.iso()),
     config_version: activeConfig().version,
+    content_version: db.prepare("SELECT COALESCE(MAX(version), 0) AS v FROM content_packages WHERE status = 'published'").get().v,
+    announcements_active: count('SELECT COUNT(*) AS n FROM announcements WHERE active = 1'),
+    features_enabled: count('SELECT COUNT(*) AS n FROM feature_flags WHERE enabled = 1'),
     health: { database: 'ok', schema: 1 },
     recent_audit: db.prepare('SELECT * FROM audit_logs ORDER BY id DESC LIMIT 8').all()
       .map((row) => ({ ...row, meta: JSON.parse(row.meta || '{}') })),
@@ -708,9 +720,59 @@ router.post('/admin/releases', (req, res) => {
   return ok(res, { id }, 201);
 });
 
+/* The files a content package carries. The derived routes are built through
+   content.build so the package holds the same shape the page reads from
+   /api/*; the rest are the JSON files at the repository root. */
+const PACKAGE_FILES = [
+  'daily', 'grammar', 'listening', 'bbc', 'wordarch', 'phrases', 'vocabulary',
+  'journeys', 'travel', 'stories', 'books', 'reading', 'reading_loop', 'kids',
+  'path', 'level_test', 'wordquest', 'heroquest', 'senses', 'collocations',
+  'register', 'spell', 'vocab_use', 'vocab_examples', 'listen_map', 'foxes',
+  'corrections',
+];
+const DERIVED_FILES = new Set(['grammar', 'listening', 'bbc', 'wordarch', 'phrases', 'vocabulary']);
+
+function buildContentPackage(id) {
+  const dir = path.join(config.ROOT, 'data', 'content', id);
+  fs.mkdirSync(dir, { recursive: true });
+  const files = [];
+  let size = 0;
+  for (const name of PACKAGE_FILES) {
+    let text = null;
+    if (DERIVED_FILES.has(name)) {
+      text = content.build('/api/' + name);
+    } else {
+      const file = path.join(config.ROOT, name + '.json');
+      if (fs.existsSync(file)) text = fs.readFileSync(file, 'utf8');
+    }
+    if (!text) continue;
+    const file = name + '.json';
+    fs.writeFileSync(path.join(dir, file), text);
+    const sha256 = crypto.createHash('sha256').update(text).digest('hex');
+    const bytes = Buffer.byteLength(text);
+    files.push({ name: file, sha256, size: bytes });
+    size += bytes;
+  }
+  if (!files.length) throw new ApiError(500, 'content_empty', 'No content files were found to publish.');
+  const manifest = JSON.stringify({ files });
+  return {
+    dir: path.relative(config.ROOT, dir),
+    files,
+    size,
+    sha256: crypto.createHash('sha256').update(manifest).digest('hex'),
+    manifest,
+  };
+}
+
 router.get('/admin/content/packages', (req, res) => {
   requireAdmin(req);
-  return ok(res, { packages: db.prepare('SELECT * FROM content_packages ORDER BY version DESC').all() });
+  const packages = db.prepare('SELECT * FROM content_packages ORDER BY version DESC').all()
+    .map((row) => {
+      let files = [];
+      try { files = JSON.parse(row.manifest || '{}').files || []; } catch (e) { files = []; }
+      return { ...row, files_count: files.length };
+    });
+  return ok(res, { packages });
 });
 
 router.post('/admin/content/packages', (req, res) => {
@@ -719,14 +781,14 @@ router.post('/admin/content/packages', (req, res) => {
   const category = String(body.category || 'core').slice(0, 40);
   const version = db.prepare('SELECT COALESCE(MAX(version), 0) + 1 AS v FROM content_packages WHERE category = ?')
     .get(category).v;
-  const files = JSON.parse(setting('content_files', '[]'));
   const id = auth.newId('pkg');
+  const built = buildContentPackage(id);
   db.prepare(`INSERT INTO content_packages(id, version, category, audience, size, manifest, sha256, status, storage_path, published_at)
-    VALUES (?,?,?,?,?,?,?, 'published', '', ?)`).run(
+    VALUES (?,?,?,?,?,?,?, 'published', ?, ?)`).run(
     id, version, category, ['all', 'adult', 'kids'].includes(body.audience) ? body.audience : 'all',
-    Number(setting('content_size', 0)), JSON.stringify({ files }), String(setting('content_sha', '')), auth.iso());
-  audit(admin.id, admin.email, 'content.publish', id, { category, version }, clientIp(req));
-  return ok(res, { id, version }, 201);
+    built.size, built.manifest, built.sha256, built.dir, auth.iso());
+  audit(admin.id, admin.email, 'content.publish', id, { category, version, files: built.files.length }, clientIp(req));
+  return ok(res, { id, version, files: built.files.length, size: built.size }, 201);
 });
 
 router.get('/admin/audit-logs', (req, res) => {
@@ -740,6 +802,54 @@ router.get('/admin/audit-logs', (req, res) => {
 router.get('/admin/admins', (req, res) => {
   requireAdmin(req);
   return ok(res, { admins: db.prepare('SELECT id, email, name, role, status, created_at FROM admins').all() });
+});
+
+/* --------------------------------------------------------- lesson access */
+
+router.get('/admin/lessons', (req, res) => {
+  requireAdmin(req);
+  return ok(res, {
+    sections: lessons.lessonAccess(),
+    free_open_per_group: lessons.freeOpenPerGroup(),
+    labels: lessons.LABELS,
+    modes: lessons.MODES,
+    keys: lessons.SECTIONS,
+  });
+});
+
+router.put('/admin/lessons', (req, res) => {
+  const admin = requireAdmin(req);
+  const body = req.body || {};
+  let saved;
+  try {
+    saved = lessons.saveLessonAccess(body.sections, body.free_open_per_group);
+  } catch (err) {
+    throw new ApiError(400, err.code || 'invalid_lesson_access', err.message);
+  }
+  audit(admin.id, admin.email, 'lessons.update', 'lesson_access', saved, clientIp(req));
+  return ok(res, {
+    ...saved,
+    labels: lessons.LABELS,
+    modes: lessons.MODES,
+    keys: lessons.SECTIONS,
+  });
+});
+
+router.put('/admin/lessons/:section', (req, res) => {
+  const admin = requireAdmin(req);
+  const section = String(req.params.section || '');
+  if (!lessons.SECTIONS.includes(section)) {
+    throw new ApiError(404, 'lesson_section_not_found', 'No such lesson section.');
+  }
+  const mode = String((req.body || {}).mode || '');
+  let saved;
+  try {
+    saved = lessons.saveLessonAccess({ [section]: mode }, (req.body || {}).free_open_per_group);
+  } catch (err) {
+    throw new ApiError(400, err.code || 'invalid_lesson_access', err.message);
+  }
+  audit(admin.id, admin.email, 'lessons.update', section, { mode }, clientIp(req));
+  return ok(res, saved);
 });
 
 /* ------------------------------------------------------------ AI gateway */
@@ -757,7 +867,8 @@ function aiPublic(cfg) {
     api_key_set: !!key,
     api_key_hint: key ? `••••${key.slice(-4)}` : '',
     temperature: Number(cfg.temperature),
-    max_tokens: Number(cfg.max_tokens),
+    input_tokens: Number(cfg.input_tokens) || ai.DEFAULT_INPUT_TOKENS,
+    max_tokens: Number(cfg.max_tokens) || ai.DEFAULT_OUTPUT_TOKENS,
     timeout_ms: Number(cfg.timeout_ms),
     system_prompt: cfg.system_prompt || ai.DEFAULT_SYSTEM,
     extra_headers: cfg.extra_headers || '{}',
@@ -784,6 +895,10 @@ router.put('/admin/ai', (req, res) => {
   if (!Number.isFinite(temperature) || temperature < 0 || temperature > 2) {
     throw new ApiError(400, 'invalid_temperature', 'Temperature must be between 0 and 2.');
   }
+  const inputTokens = Math.round(Number(body.input_tokens === undefined ? (current.input_tokens || ai.DEFAULT_INPUT_TOKENS) : body.input_tokens));
+  if (!Number.isFinite(inputTokens) || inputTokens < 256 || inputTokens > 32000) {
+    throw new ApiError(400, 'invalid_input_tokens', 'Input tokens must be between 256 and 32000.');
+  }
   const maxTokens = Math.round(Number(body.max_tokens === undefined ? current.max_tokens : body.max_tokens));
   if (!Number.isFinite(maxTokens) || maxTokens < 1 || maxTokens > 32000) {
     throw new ApiError(400, 'invalid_max_tokens', 'Max tokens must be between 1 and 32000.');
@@ -805,8 +920,8 @@ router.put('/admin/ai', (req, res) => {
   const enabled = body.enabled === undefined ? Number(current.enabled) : (body.enabled ? 1 : 0);
 
   db.prepare(`UPDATE ai_settings SET enabled=?, base_url=?, model=?, api_key=?,
-    temperature=?, max_tokens=?, timeout_ms=?, system_prompt=?, extra_headers=?, updated_at=?
-    WHERE id=1`).run(enabled, baseUrl, model, apiKey, temperature, maxTokens, timeout,
+    temperature=?, input_tokens=?, max_tokens=?, timeout_ms=?, system_prompt=?, extra_headers=?, updated_at=?
+    WHERE id=1`).run(enabled, baseUrl, model, apiKey, temperature, inputTokens, maxTokens, timeout,
     String(body.system_prompt === undefined ? current.system_prompt : body.system_prompt).slice(0, 8000),
     extraHeaders, auth.iso());
   audit(admin.id, admin.email, 'ai.update', '1',

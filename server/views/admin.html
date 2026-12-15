@@ -5,60 +5,116 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Fluentify Control</title>
 <style>
-  :root{--ink:#20263d;--muted:#5c6780;--paper:#f4efe1;--card:#fffdf6;--line:#ded5bf;
-        --accent:#3f5f8a;--good:#2f7d5b;--bad:#a5413b;--warn:#9a6b16;}
+  :root{--ink:#1d2438;--muted:#66708a;--paper:#f2eee3;--card:#fffdf7;--line:#ddd4c0;
+        --field:#fff;--accent:#2f5d8a;--accent-2:#3f7d5b;--good:#2f7d5b;--bad:#a5413b;
+        --warn:#9a6b16;--shadow:0 18px 40px -28px rgba(30,35,55,.45);--radius:16px;}
+  @media (prefers-color-scheme: dark){
+    :root{--ink:#e8ecf6;--muted:#a6b0c6;--paper:#0f131c;--card:#171d2a;--line:#2a3346;
+          --field:#111722;--accent:#6ea8d8;--accent-2:#6fbf94;--good:#6fbf94;--bad:#e08a84;
+          --warn:#e0b96a;--shadow:0 18px 40px -24px rgba(0,0,0,.8);}
+  }
   *{box-sizing:border-box}
-  body{margin:0;font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);
-       background:var(--paper)}
-  header{display:flex;gap:16px;align-items:center;justify-content:space-between;
-         padding:12px 20px;background:var(--card);border-bottom:1px solid var(--line)}
-  header b{font-size:17px}
-  main{max-width:1180px;margin:0 auto;padding:20px}
-  nav{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:18px}
-  nav button{border:1px solid var(--line);background:var(--card);padding:7px 12px;
-             border-radius:999px;cursor:pointer;color:var(--ink)}
-  nav button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+  html,body{min-height:100%}
+  body{margin:0;font:15px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);
+       background:radial-gradient(900px 500px at 8% -10%, rgba(63,125,91,.14), transparent 60%),
+         radial-gradient(900px 500px at 100% 0%, rgba(47,93,138,.12), transparent 55%),
+         var(--paper)}
+  header{position:sticky;top:0;z-index:30;display:flex;gap:16px;align-items:center;
+         justify-content:space-between;padding:12px 22px;background:var(--card);
+         border-bottom:1px solid var(--line)}
+  header .brand{display:flex;align-items:center;gap:10px;min-width:0}
+  header .mark{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;
+         font-weight:800;color:#fff;background:linear-gradient(135deg,var(--accent),var(--accent-2));
+         box-shadow:0 8px 18px -10px rgba(47,93,138,.7)}
+  header b{font-size:16px;letter-spacing:.01em}
+  header small{display:block;color:var(--muted);font-size:11px;letter-spacing:.08em;text-transform:uppercase}
+  header .who{display:flex;align-items:center;gap:10px;min-width:0}
+  header .who button{white-space:nowrap}
+  main{max-width:1320px;margin:0 auto;padding:22px}
+  #app{display:grid;grid-template-columns:232px minmax(0,1fr);gap:20px;align-items:start}
+  #app nav{position:sticky;top:78px;display:flex;flex-direction:column;gap:4px;padding:10px;
+         background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+         box-shadow:var(--shadow);scrollbar-width:none}
+  #app nav::-webkit-scrollbar{display:none}
+  .navhead{display:flex;align-items:center;gap:9px;padding:6px 8px 12px;margin-bottom:4px;
+         border-bottom:1px solid var(--line)}
+  .navhead .mark{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;
+         font-weight:800;font-size:13px;color:#fff;background:linear-gradient(135deg,var(--accent),var(--accent-2))}
+  .navhead b{font-size:13px}
+  .navhead small{display:block;color:var(--muted);font-size:10px;letter-spacing:.1em;text-transform:uppercase}
+  #app nav button{border:1px solid transparent;background:transparent;padding:9px 11px;
+         border-radius:10px;cursor:pointer;color:var(--ink);text-align:left;font:inherit;
+         display:flex;align-items:center;justify-content:space-between;gap:8px}
+  #app nav button:hover{background:rgba(47,93,138,.08)}
+  #app nav button.on{background:var(--accent);color:#fff;border-color:var(--accent);
+         box-shadow:0 8px 18px -12px rgba(47,93,138,.8)}
+  #app nav button:disabled{opacity:.45;cursor:not-allowed}
   section{display:none;background:var(--card);border:1px solid var(--line);
-          border-radius:14px;padding:18px;margin-bottom:16px}
+         border-radius:var(--radius);padding:20px;box-shadow:var(--shadow);overflow-x:auto}
   section.on{display:block}
   #login:not([hidden]){display:block}
-  h2{margin:0 0 12px;font-size:18px}
-  h3{margin:18px 0 8px;font-size:15px}
-  label{display:block;margin:8px 0 4px;font-size:13px;color:var(--muted)}
-  input,select,textarea{width:100%;padding:8px 10px;border:1px solid var(--line);
-        border-radius:8px;background:#fff;color:var(--ink);font:inherit}
-  textarea{min-height:240px;font-family:ui-monospace,Menlo,monospace;font-size:12px}
-  button.act{border:0;background:var(--accent);color:#fff;padding:8px 14px;
-             border-radius:8px;cursor:pointer;margin-top:10px}
-  button.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
+  #login{max-width:440px;margin:9vh auto;padding:26px}
+  h2{margin:0 0 6px;font-size:19px;letter-spacing:-.01em}
+  h3{margin:22px 0 8px;font-size:14px;letter-spacing:.02em;text-transform:uppercase;color:var(--muted)}
+  p{margin:8px 0}
+  label{display:block;margin:12px 0 5px;font-size:12px;font-weight:600;
+       letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+  input,select,textarea{width:100%;padding:9px 11px;border:1px solid var(--line);
+       border-radius:9px;background:var(--field);color:var(--ink);font:inherit}
+  input:focus,select:focus,textarea:focus{outline:2px solid rgba(47,93,138,.35);
+       outline-offset:1px;border-color:var(--accent)}
+  textarea{min-height:240px;font-family:ui-monospace,Menlo,monospace;font-size:12px;line-height:1.5}
+  button.act{border:0;background:var(--accent);color:#fff;padding:9px 15px;border-radius:9px;
+       cursor:pointer;margin-top:12px;font:inherit;font-weight:600;
+       box-shadow:0 8px 18px -12px rgba(47,93,138,.8)}
+  button.act:hover{filter:brightness(1.06)}
+  button.act:disabled{opacity:.55;cursor:progress}
+  button.ghost{background:var(--field);color:var(--ink);border:1px solid var(--line);box-shadow:none}
   button.danger{background:var(--bad)}
-  table{width:100%;border-collapse:collapse;margin-top:10px;font-size:13px}
-  th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
-  th{color:var(--muted);font-weight:600}
-  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
-  .stat{background:var(--paper);border-radius:10px;padding:12px}
-  .stat b{display:block;font-size:24px}
-  .stat span{font-size:12px;color:var(--muted)}
-  .msg{margin:12px 0;padding:10px 12px;border-radius:8px;display:none}
+  table{width:100%;border-collapse:collapse;margin-top:12px;font-size:13px;min-width:560px}
+  th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{color:var(--muted);font-weight:600;font-size:11px;letter-spacing:.06em;text-transform:uppercase}
+  tbody tr:hover{background:rgba(47,93,138,.05)}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+  .stat{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:13px}
+  .stat b{display:block;font-size:26px;line-height:1.1;letter-spacing:-.02em}
+  .stat span{font-size:11px;color:var(--muted);letter-spacing:.04em;text-transform:uppercase}
+  .msg{margin:12px 0;padding:10px 12px;border-radius:9px;display:none}
   .msg.on{display:block}
-  .msg.err{background:#fbeceb;color:var(--bad)}
-  .msg.ok{background:#eaf5ef;color:var(--good)}
+  .msg.err{background:rgba(165,65,59,.12);color:var(--bad);border:1px solid rgba(165,65,59,.25)}
+  .msg.ok{background:rgba(47,125,91,.12);color:var(--good);border:1px solid rgba(47,125,91,.25)}
+  #msg{position:fixed;right:18px;bottom:18px;z-index:60;max-width:min(440px,calc(100vw - 36px));
+       margin:0;box-shadow:var(--shadow);cursor:pointer}
   .pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;
-        background:var(--paper);border:1px solid var(--line)}
-  .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+       background:var(--paper);border:1px solid var(--line);white-space:nowrap}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
   .muted{color:var(--muted);font-size:12px}
-  #login{max-width:420px;margin:8vh auto}
+  code{font-family:ui-monospace,Menlo,monospace;font-size:12px;background:var(--paper);
+       padding:1px 5px;border-radius:5px;border:1px solid var(--line)}
+  details{margin-top:10px}
+  summary{cursor:pointer;color:var(--muted);font-size:12px}
+  pre{white-space:pre-wrap;word-break:break-word;background:var(--paper);border:1px solid var(--line);
+      border-radius:9px;padding:10px;font-size:12px;overflow:auto}
   #app[hidden],#login[hidden]{display:none}
-  @media(max-width:680px){.row{grid-template-columns:1fr}main{padding:12px}}
+  @media(max-width:900px){
+    #app{grid-template-columns:1fr}
+    #app nav{position:static;flex-direction:row;overflow-x:auto;padding:8px}
+    .navhead{display:none}
+    #app nav button{white-space:nowrap}
+    main{padding:14px}
+    header{padding:10px 14px}
+    .row{grid-template-columns:1fr}
+  }
+  @media(max-width:680px){.row{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
 <header>
-  <b>Fluentify Control</b>
-  <span>
+  <div class="brand"><span class="mark">F</span><span><b>Fluentify Control</b><small>Admin console</small></span></div>
+  <div class="who">
     <span id="who" class="muted"></span>
     <button id="signout" class="act ghost" hidden>Sign out</button>
-  </span>
+  </div>
 </header>
 
 <main>
@@ -80,6 +136,7 @@
 
   <div id="app" hidden>
     <nav>
+      <div class="navhead"><span class="mark">F</span><span><b>Fluentify</b><small>Control</small></span></div>
       <button data-tab="dashboard" class="on">Overview</button>
       <button data-tab="users">Accounts</button>
       <button data-tab="config">Configuration</button>
@@ -87,6 +144,7 @@
       <button data-tab="announce">Announcements</button>
       <button data-tab="releases">Releases</button>
       <button data-tab="content">Content</button>
+      <button data-tab="lessons">Lessons</button>
       <button data-tab="ai">AI</button>
       <button data-tab="audit">Audit</button>
       <button data-tab="mfa">Security</button>
@@ -190,6 +248,19 @@
       <div id="packages"></div>
     </section>
 
+    <section id="tab-lessons">
+      <h2>Lesson access</h2>
+      <p class="muted">Control what a free account can open in each section. Premium accounts
+        always get every lesson. Choose a section and unlock it for everyone, keep the
+        first two items free, or make the whole section Premium only.</p>
+      <div class="row">
+        <div><label for="lesson_free_n">Free lessons per group</label>
+          <input id="lesson_free_n" type="number" min="0" max="50" value="2"></div>
+      </div>
+      <div id="lesson_sections"></div>
+      <button class="act" id="lessonsave">Save lesson access</button>
+    </section>
+
     <section id="tab-ai">
       <h2>AI gateway <span class="pill" id="aistate">—</span></h2>
       <p class="muted">One gateway serves every learner chat and the admin copilot.
@@ -213,8 +284,12 @@
       <div class="row">
         <div><label for="ai_temp">Temperature (0–2)</label>
           <input id="ai_temp" type="number" step="0.1" min="0" max="2" value="0.7"></div>
-        <div><label for="ai_maxtokens">Max tokens</label>
-          <input id="ai_maxtokens" type="number" min="1" max="32000" value="512"></div>
+        <div><label for="ai_maxtokens">Output tokens</label>
+          <input id="ai_maxtokens" type="number" min="1" max="32000" value="2000"></div>
+      </div>
+      <div class="row">
+        <div><label for="ai_inputtokens">Input tokens</label>
+          <input id="ai_inputtokens" type="number" min="256" max="32000" value="4000"></div>
       </div>
       <div class="row">
         <div><label for="ai_timeout">Timeout (ms)</label>
@@ -307,6 +382,8 @@
     const box = $("msg");
     box.textContent = text;
     box.className = "msg on " + (ok ? "ok" : "err");
+    box.title = "Click to dismiss";
+    box.onclick = () => { box.className = "msg"; };
     if (ok) setTimeout(() => { if (box.textContent === text) box.className = "msg"; }, 4000);
   }
 
@@ -360,6 +437,7 @@
   }
 
   function showLogin() {
+    stopDashboardPoll();
     $("app").hidden = true;
     $("login").hidden = false;
     $("who").textContent = "";
@@ -375,15 +453,31 @@
     button.addEventListener("click", () => show(button.dataset.tab));
   });
 
+  let dashTimer = null;
+  function stopDashboardPoll() {
+    if (dashTimer) clearInterval(dashTimer);
+    dashTimer = null;
+  }
+  function startDashboardPoll() {
+    stopDashboardPoll();
+    dashTimer = setInterval(() => {
+      if (document.hidden || active !== "dashboard") return;
+      loadDashboard().catch(() => {});
+    }, 30000);
+  }
+
   function show(tab) {
     active = tab;
+    if (location.hash !== "#" + tab) location.hash = tab;
     document.querySelectorAll("nav button").forEach((b) =>
       b.classList.toggle("on", b.dataset.tab === tab));
     document.querySelectorAll("section").forEach((s) =>
       s.classList.toggle("on", s.id === "tab-" + tab));
     const loaders = {dashboard: loadDashboard, users: loadUsers, config: loadConfig,
       flags: loadFlags, announce: loadAnnouncements, releases: loadReleases,
-      content: loadPackages, ai: loadAi, audit: loadAudit, copilot: loadCopilot};
+      content: loadPackages, lessons: loadLessons, ai: loadAi, audit: loadAudit,
+      copilot: loadCopilot};
+    if (tab === "dashboard") startDashboardPoll(); else stopDashboardPoll();
     if (loaders[tab]) loaders[tab]().catch((e) => msg(e.message));
   }
 
@@ -400,7 +494,8 @@
       ["Accounts", d.users.total], ["Active", d.users.active],
       ["Suspended", d.users.suspended], ["New in 7 days", d.users.recent_7d],
       ["Open sessions", d.sessions_open], ["Config version", d.config_version],
-      ["Database", d.health.database],
+      ["Content version", d.content_version], ["Announcements", d.announcements_active],
+      ["Features on", d.features_enabled], ["Database", d.health.database],
     ].map(([label, value]) => '<div class="stat"><b>' + esc(value) +
       '</b><span>' + esc(label) + "</span></div>").join("");
     $("recent").innerHTML = table(["When", "Actor", "Action", "Target"],
@@ -439,6 +534,8 @@
       (canSessions ? '<button class="act ghost" id="revoke">Revoke sessions</button>' : "");
     document.querySelectorAll("[data-status]").forEach((b) =>
       b.addEventListener("click", async () => {
+        if (b.dataset.status !== "active"
+            && !confirm("Change this account to " + b.dataset.status + "?")) return;
         try {
           await api("/users/" + encodeURIComponent(id), {method: "PATCH",
             body: {status: b.dataset.status}});
@@ -448,12 +545,16 @@
       }));
     const revoke = $("revoke");
     if (revoke) revoke.addEventListener("click", async () => {
+      if (!confirm("Revoke every session for this account?")) return;
       try { await api("/users/" + encodeURIComponent(id) + "/sessions", {method: "DELETE"});
         msg("Sessions revoked.", true); openUser(id); } catch (e) { msg(e.message); }
     });
   }
 
   $("usersearch").addEventListener("click", () => loadUsers().catch((e) => msg(e.message)));
+  $("userq").addEventListener("keydown", (e) => {
+    if (e.key === "Enter") { e.preventDefault(); loadUsers().catch((err) => msg(err.message)); }
+  });
 
   async function loadConfig() {
     const d = await api("/app/config");
@@ -555,19 +656,24 @@
 
   async function loadPackages() {
     const d = await api("/content/packages");
-    $("packages").innerHTML = table(["Category", "Version", "Audience", "Size", "Status", "Published", "SHA-256"],
+    $("packages").innerHTML = table(["Category", "Version", "Audience", "Files", "Size", "Status", "Published", "SHA-256"],
       d.packages.map((p) => [esc(p.category), esc(p.version), esc(p.audience),
-        esc(Math.round(p.size / 1024)) + " KB", esc(p.status),
+        esc(p.files_count || 0), esc(Math.round(p.size / 1024)) + " KB", esc(p.status),
         esc((p.published_at || "").slice(0, 16)), esc(p.sha256.slice(0, 16)) + "…"]));
   }
 
   $("pkgpublish").addEventListener("click", async () => {
+    const button = $("pkgpublish");
+    button.disabled = true;
     try {
-      await api("/content/packages", {method: "POST", body: {
+      const d = await api("/content/packages", {method: "POST", body: {
         category: $("pkg_category").value, audience: $("pkg_audience").value,
       }});
-      msg("Content package published.", true); loadPackages();
+      msg("Content package published: " + d.files + " files, " +
+        Math.round(d.size / 1024) + " KB. The app downloads it on its next sync.", true);
+      loadPackages();
     } catch (e) { msg(e.message); }
+    finally { button.disabled = false; }
   });
 
   async function loadAudit() {
@@ -735,6 +841,34 @@
     } catch (e) { msg(e.message); }
   });
 
+  /* --------------------------------------------------------- lesson access */
+  async function loadLessons() {
+    const d = await api("/lessons");
+    $("lesson_free_n").value = d.free_open_per_group;
+    const modeLabel = {limited: "First N free", open: "Open to everyone", premium: "Premium only"};
+    $("lesson_sections").innerHTML = table(["Section", "Free access"],
+      d.keys.map((key) => [esc(d.labels[key] || key),
+        '<select data-lesson-section="' + esc(key) + '">' +
+        d.modes.map((m) => '<option value="' + esc(m) + '"' +
+          (d.sections[key] === m ? " selected" : "") + ">" +
+          esc(modeLabel[m] || m) + "</option>").join("") + "</select>"]));
+  }
+
+  $("lessonsave").addEventListener("click", async () => {
+    const sections = {};
+    document.querySelectorAll("[data-lesson-section]").forEach((select) => {
+      sections[select.dataset.lessonSection] = select.value;
+    });
+    try {
+      await api("/lessons", {method: "PUT", body: {
+        sections,
+        free_open_per_group: Number($("lesson_free_n").value),
+      }});
+      msg("Lesson access saved.", true);
+      loadLessons();
+    } catch (e) { msg(e.message); }
+  });
+
   /* ------------------------------------------------------------ AI gateway */
   async function loadAi() {
     const d = await api("/ai");
@@ -747,6 +881,7 @@
       ? "saved (" + cfg.api_key_hint + ") — type to replace" : "no key saved";
     $("ai_clearkey").value = "0";
     $("ai_temp").value = cfg.temperature;
+    $("ai_inputtokens").value = cfg.input_tokens;
     $("ai_maxtokens").value = cfg.max_tokens;
     $("ai_timeout").value = cfg.timeout_ms;
     $("ai_prompt").value = cfg.system_prompt || "";
@@ -767,6 +902,7 @@
         api_key: $("ai_key").value,
         clear_api_key: $("ai_clearkey").value === "1",
         temperature: Number($("ai_temp").value),
+        input_tokens: Number($("ai_inputtokens").value),
         max_tokens: Number($("ai_maxtokens").value),
         timeout_ms: Number($("ai_timeout").value),
         system_prompt: $("ai_prompt").value,
@@ -805,6 +941,12 @@
   });
 
   $("loginform").addEventListener("submit", signIn);
+  window.addEventListener("hashchange", () => {
+    const tab = (location.hash || "").replace(/^#/, "");
+    if (tab && tab !== active && document.getElementById("tab-" + tab)) show(tab);
+  });
+  const initialTab = (location.hash || "").replace(/^#/, "");
+  if (initialTab && document.getElementById("tab-" + initialTab)) active = initialTab;
   resume();
 })();
 </script>

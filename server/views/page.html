@@ -48,6 +48,20 @@
       var ram = navigator.deviceMemory || 8;
       if (cores <= 4 || ram <= 4) document.documentElement.classList.add('perf-lite');
     } catch (e) {}
+    /* The APK runs in a WebView. It gets the same no-blur treatment as a
+       low-end phone, because a blurred layer under a scrolling panel is the
+       most expensive paint this page asks for. */
+    try {
+      if (window.Capacitor && window.Capacitor.isNativePlatform
+          && window.Capacitor.isNativePlatform()) {
+        document.documentElement.dataset.native = '1';
+      }
+    } catch (e) {}
+    /* A page in the background has no reason to keep a decorative animation
+       running. The class pauses every animation until the app is visible. */
+    document.addEventListener('visibilitychange', function () {
+      document.documentElement.classList.toggle('app-hidden', document.hidden);
+    });
   })();
 </script>
 <style>
@@ -16800,9 +16814,30 @@
      border and shadow - the glass reads the same against a flat backdrop. */
   html.perf-lite *,
   html.perf-lite *::before,
-  html.perf-lite *::after {
+  html.perf-lite *::after,
+  html[data-native] *,
+  html[data-native] *::before,
+  html[data-native] *::after {
     -webkit-backdrop-filter: none !important;
     backdrop-filter: none !important;
+  }
+  /* Backgrounded app: stop every animation, including the endless ones that
+     would otherwise keep the compositor awake while nobody is looking. */
+  html.app-hidden *,
+  html.app-hidden *::before,
+  html.app-hidden *::after {
+    animation-play-state: paused !important;
+  }
+  /* Native: the decorative loops go. The functional ones (typing, mic, the
+     listening wave) stay, because they tell the learner what is happening. */
+  html[data-native] .orb,
+  html[data-native] .backdrop::before,
+  html[data-native] .avatar img,
+  html[data-native] .stflip,
+  html[data-native] .stspin,
+  html[data-native] .foxeyes,
+  html[data-native] .mav.bot {
+    animation: none !important;
   }
 
 </style>
@@ -17454,7 +17489,115 @@ const MASCOT =
    emoji picker is the one place that asks for a file by name. Without it here
    the picker never opened at all: the call threw, the module caught the throw,
    and the composer's emoji button hid itself rather than sit there dead. */
+/* The APK keeps the last answer for every content file it has read. The next
+   start paints from that copy at once and refreshes it in the background, so
+   the learner does not wait on the network for a panel they already opened.
+   Web keeps network-first: the server is the source and it is close. */
+const ContentCache = (() => {
+  const DB = 'fluentify.content.cache.v1';
+  const STORE = 'files';
+  let opening = null;
+  function open() {
+    if (opening) return opening;
+    opening = new Promise((resolve, reject) => {
+      if (!window.indexedDB) return reject(new Error('no indexedDB'));
+      const req = indexedDB.open(DB, 1);
+      req.onupgradeneeded = () => {
+        const database = req.result;
+        if (!database.objectStoreNames.contains(STORE))
+          database.createObjectStore(STORE, {keyPath: 'name'});
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error || new Error('indexedDB failed'));
+    });
+    return opening;
+  }
+  async function get(name) {
+    try {
+      const database = await open();
+      return await new Promise((resolve) => {
+        const tx = database.transaction(STORE, 'readonly');
+        const req = tx.objectStore(STORE).get(name);
+        req.onsuccess = () => resolve(req.result || null);
+        req.onerror = () => resolve(null);
+      });
+    } catch (e) { return null; }
+  }
+  async function put(name, text) {
+    try {
+      const database = await open();
+      await new Promise((resolve) => {
+        const tx = database.transaction(STORE, 'readwrite');
+        tx.objectStore(STORE).put({name, text, at: Date.now()});
+        tx.oncomplete = resolve;
+        tx.onerror = resolve;
+      });
+    } catch (e) { /* the cache is best effort */ }
+  }
+  return { get, put };
+})();
+
 const _json = {};
+const authHeaders = () => {
+  try {
+    const tok = window.Cloud && Cloud.accessToken;
+    return tok ? { Authorization: 'Bearer ' + tok } : {};
+  } catch (e) { return {}; }
+};
+/* Client-side copy of the lesson policy. The server already gates each
+   response, and this repeats the same rule for a verified content package or
+   a stale cache, so a free account can never see a premium lesson. */
+function lessonPlan(section) {
+  const kids = !!(document.body && document.body.classList.contains('kids'));
+  const prem = !!(window.Premium && Premium.isPremium && Premium.isPremium());
+  const ent = (window.Premium && Premium.entitlement) ? Premium.entitlement() : null;
+  const mode = (ent && ent.sections && ent.sections[section]) || 'limited';
+  const rawN = ent && ent.free_open_per_group != null ? Number(ent.free_open_per_group) : 2;
+  const n = Number.isFinite(rawN) ? Math.max(0, Math.round(rawN)) : 2;
+  if (kids || prem || mode === 'open') return { all: true, none: false, n };
+  if (mode === 'premium') return { all: false, none: true, n: 0 };
+  return { all: false, none: false, n };
+}
+function applyGrammarGate(list) {
+  const plan = lessonPlan('grammar');
+  const seen = {};
+  return (list || []).map((t) => {
+    const level = t.level || '';
+    const index = seen[level] || 0;
+    seen[level] = index + 1;
+    const locked = !plan.all && (plan.none || index >= plan.n);
+    if (!locked) {
+      if (t.locked) { const copy = { ...t }; delete copy.locked; return copy; }
+      return t;
+    }
+    return {
+      id: t.id, title_en: t.title_en || '', title_fa: t.title_fa || '',
+      query_en: t.query_en || '', query_fa: t.query_fa || '',
+      practice_en: t.practice_en || '', practice_fa: t.practice_fa || '',
+      exam_en: t.exam_en || '', exam_fa: t.exam_fa || '',
+      practice_n: t.practice_n || 0, exam_n: t.exam_n || 0,
+      unlocked: false, locked: true, level, gid: t.gid || '',
+      minutes: t.minutes || 3,
+    };
+  });
+}
+function applyVocabGate(groups) {
+  const plan = lessonPlan('vocabulary');
+  return (groups || []).map((group) => ({
+    ...group,
+    items: (group.items || []).map((item, index) => {
+      const locked = !plan.all && (plan.none || index >= plan.n);
+      if (locked) {
+        const copy = { ...item, locked: true };
+        delete copy.words;
+        return copy;
+      }
+      const copy = { ...item };
+      if (plan.all) delete copy.locked;
+      return copy;
+    }),
+  }));
+}
 const loadJSON = (name) => (_json[name] ||= (async () => {
   /* A verified content package, if one has been downloaded, is the copy to
      read. It only ever contains fully hash-checked files, and the bundled or
@@ -17465,9 +17608,25 @@ const loadJSON = (name) => (_json[name] ||= (async () => {
       if (cached) return cached;
     }
   } catch (e) { /* fall through to the normal source */ }
-  const r = await fetch('/api/' + name);
+  const native = window.CLOUD_CONFIG && window.CLOUD_CONFIG.platform === 'android';
+  if (native) {
+    const cached = await ContentCache.get(name);
+    if (cached && cached.text) {
+      /* Paint from the stored copy now; refresh it without blocking. */
+      fetch('/api/' + name, { headers: authHeaders() }).then((r) => (r.ok ? r.text() : null)).then((text) => {
+        if (!text) return;
+        try { JSON.parse(text); ContentCache.put(name, text); } catch (e) {}
+      }).catch(() => {});
+      try { return JSON.parse(cached.text); } catch (e) { /* a bad copy is ignored */ }
+    }
+  }
+  const r = await fetch('/api/' + name, { headers: authHeaders() });
   if (!r.ok) throw new Error(name + ' could not be read (HTTP ' + r.status + ')');
-  return r.json();
+  const text = await r.text();
+  if (native) {
+    try { JSON.parse(text); ContentCache.put(name, text); } catch (e) {}
+  }
+  return JSON.parse(text);
 })());
 
 /* The same read, shared while it is in the air.
@@ -17484,6 +17643,10 @@ const loadJSON = (name) => (_json[name] ||= (async () => {
 const clearJsonCache = (names) => {
   (names || []).forEach((name) => { delete _json[name]; delete _pendingJSON[name]; });
 };
+function clearLessonCaches() {
+  clearJsonCache(['grammar', 'vocabulary', 'listen_map', 'daily', 'bbc', 'listening']);
+  try { if (typeof bbcDocCache !== 'undefined') bbcDocCache = null; } catch (e) {}
+}
 
 const _pendingJSON = {};
 const loadJSONOnce = (name) => {
@@ -19061,6 +19224,9 @@ const Seed = {
      ever re-read the day was a send, which a locked composer cannot do, so the
      app never unlocked itself at midnight. This is that tick. */
   tick() {
+    /* A backgrounded page has no reader to update. The visibility listener
+       below runs the same tick the moment the app comes back. */
+    if (document.hidden) return;
     if (this.rollDay()) { this.paint(); return; }
     this.noteText();
   },
@@ -19346,9 +19512,13 @@ const Speech = {
       this.emit();
     };
     this.playing = { text, utter: u, rate };
-    speechSynthesis.cancel();
+    try {
+      if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel();
+    } catch (e) { /* nothing to cancel */ }
     try {
       speechSynthesis.speak(u);
+      /* Some engines stay paused after a preceding utterance. */
+      if (speechSynthesis.paused && speechSynthesis.resume) speechSynthesis.resume();
     } catch (err) {
       /* speak() throws synchronously on a bad utterance, and on some engines
          when it is already mid-sentence. Unhandled, this.playing stayed set
@@ -19382,7 +19552,11 @@ const Speech = {
     return false;
   },
   stop() {
-    if (this.playing && this.playing.utter && 'speechSynthesis' in window) speechSynthesis.cancel();
+    if (this.playing && this.playing.utter && 'speechSynthesis' in window) {
+      try {
+        if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel();
+      } catch (e) { /* nothing to stop */ }
+    }
     if (window.AndroidTTS && window.AndroidTTS.stop) window.AndroidTTS.stop();
     this.playing = null;
     this.paused = false;
@@ -19563,7 +19737,8 @@ const Player = (() => {
     if (audio) return audio;
     audio = new Audio();
     audio.preload = 'none';
-    audio.crossOrigin = 'anonymous';
+    /* Remote clips (ArvanCloud/BBC) do not send CORS headers, and setting
+       crossOrigin='anonymous' makes the browser reject them. Play normally. */
     audio.addEventListener('timeupdate', paint);
     audio.addEventListener('loadedmetadata', paint);
     // Both directions. Only notifying on play left the card reading
@@ -21126,6 +21301,20 @@ const Listen = (() => {
     const d = await loadJSON('daily');
     convs = new Map((((d || {}).conversations) || []).map((c) => [c.id, c]));
     try {
+      const plan = lessonPlan('listening');
+      const seen = {};
+      (((m || {}).conversations) || []).forEach((row) => {
+        if (!row) return;
+        const topic = row.topic || '';
+        const index = seen[topic] || 0;
+        seen[topic] = index + 1;
+        const locked = !plan.all && (plan.none || index >= plan.n);
+        if (locked) row.locked = true;
+        else if (plan.all) delete row.locked;
+        if (row.locked) convs.delete(row.id);
+      });
+    } catch (e) { /* a failed gate must not break the catalog */ }
+    try {
       const openSet2 = (window.__offlineListenOpen && typeof window.__offlineListenOpen === 'object')
         ? new Set(Object.keys(window.__offlineListenOpen)) : null;
       if (openSet2) {
@@ -21804,7 +21993,7 @@ let bbcDocCache = null;
 /* The graded catalog, cached. It is about a megabyte, and the boot warms it
    so the first tap on the Listen tab is not the thing that discovers it. */
 async function bbcDoc() {
-  bbcDocCache ||= fetch('/api/bbc').then((r) => r.json());
+  bbcDocCache ||= loadJSON('bbc');
   return bbcDocCache;
 }
 
@@ -21817,6 +22006,15 @@ async function loadBBC() {
     // section can play, and its transcript link is exactly the dead PDF the
     // section no longer offers - so it is not listed at all.
     const all = doc.episodes || [];
+    try {
+      const plan = lessonPlan('bbc');
+      all.forEach((e, i) => {
+        if (!e) return;
+        const locked = !plan.all && (plan.none || i >= plan.n);
+        if (locked) { e.locked = true; e.audio = null; }
+        else if (plan.all) { delete e.locked; }
+      });
+    } catch (e) {}
     try { if (window.__offlineBbcLocked && typeof Premium !== 'undefined' && !Premium.isPremium()) all.forEach((e) => { e.locked = true; e.audio = null; }); } catch (e) {}
     const episodes = all.filter((e) => e.audio || e.locked);
     if (!episodes.length) return;
@@ -22231,8 +22429,7 @@ async function loadWordArch() {
   if (wordArchPromise) return wordArchPromise;
   wordArchPromise = (async () => {
     try {
-    const r = await fetch('/api/wordarch');
-    const bands = await r.json();
+    const bands = await loadJSON('wordarch');
     Object.assign(wordArch, bands);
     wordArchLoaded = true;
     } catch (e) {
@@ -22493,6 +22690,8 @@ const Study = (() => {
   const KEY = 'fluentify.time.v1';
   const TICK = 15;          // seconds added per heartbeat
   const IDLE = 180;         // no input for three minutes = not studying
+  const FLUSH = 60;         // write to storage once a minute, not every tick
+  let pending = 0;          // seconds not yet written
   const MIN_DAY = 60;       // a minute is what makes a day count
   let state = null, timer = null, last = Date.now();
 
@@ -22518,6 +22717,11 @@ const Study = (() => {
       localStorage.setItem(KEY, JSON.stringify(
         {total: Math.round(state.total), days: state.days}));
     } catch (e) { /* private mode: the minutes just do not persist */ }
+    pending = 0;
+  }
+
+  function flush() {
+    if (pending > 0) save();
   }
 
   function add(sec) {
@@ -22525,7 +22729,11 @@ const Study = (() => {
     state.total += sec;
     const k = dayKey(Date.now());
     state.days[k] = Math.round((state.days[k] || 0) + sec);
-    save();
+    pending += sec;
+    /* Every write is also a sync candidate. One write a minute is enough for
+       a clock; one every fifteen seconds kept the app talking to the server
+       while the learner was reading. */
+    if (pending >= FLUSH) save();
   }
 
   function mount() {
@@ -22534,8 +22742,10 @@ const Study = (() => {
     ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach((evt) =>
       document.addEventListener(evt, () => { last = Date.now(); }, {passive: true}));
     document.addEventListener('visibilitychange', () => {
-      if (!document.hidden) last = Date.now();
+      if (document.hidden) flush();
+      else last = Date.now();
     });
+    window.addEventListener('pagehide', flush);
     timer = setInterval(() => {
       if (document.hidden) return;
       if (Date.now() - last > IDLE * 1000) return;
@@ -33323,7 +33533,7 @@ window.FluentifyPorts = {
       const list = Array.isArray(doc) ? doc
         : Object.entries((doc && doc.topics) || {}).map(([id, t]) => ({ id, ...t }));
       const first = (xs) => (Array.isArray(xs) ? xs[0] : undefined) || '';
-      return list.map((t) => {
+      const mapped = list.map((t) => {
         const kw = t.keywords || {};
         const en = t.query_en || first(kw.en);
         const fa = t.query_fa || first(kw.fa);
@@ -33340,6 +33550,7 @@ window.FluentifyPorts = {
           exam_n: t.exam_n != null ? t.exam_n : (t.exam || []).length,
         };
       });
+      return applyGrammarGate(mapped);
     },
     /* The shelf search's fold: the one normalisation PanelSearch always used,
        so "ميرود" still finds "می‌رود". */
@@ -33360,9 +33571,9 @@ window.FluentifyPorts = {
       const key = String(name);
       if (key === 'vocabulary' && window.FluentifyOfflineVocab) {
         if (window.FluentifyOfflinePremium || document.body.classList.contains('kids')) {
-          return window.FluentifyOfflineVocabFull || window.FluentifyOfflineVocab;
+          return applyVocabGate(window.FluentifyOfflineVocabFull || window.FluentifyOfflineVocab);
         }
-        return window.FluentifyOfflineVocab;
+        return applyVocabGate(window.FluentifyOfflineVocab);
       }
       if ((key === 'vocab_use' || key === 'vocab_examples')
           && window.FluentifyOfflineUseFull
@@ -33400,7 +33611,8 @@ window.FluentifyPorts = {
           && (window.FluentifyOfflinePremium || document.body.classList.contains('kids'))) {
         return window.FluentifyOfflineUseFull;
       }
-      return loadJSON(key);
+      const doc = await loadJSON(key);
+      return key === 'vocabulary' ? applyVocabGate(doc) : doc;
     },
     clearJsonCache: (names) => clearJsonCache(names),
     senses: (word) => sensesFor(word),
@@ -33577,32 +33789,52 @@ window.FluentifyGrammarSearch = {
  * nobody was waiting on and made those two sections feel broken.
  */
 async function loadAllSections() {
-  /* An ordered list of readers, counted so the bar reflects work done. The
-     names used to be here as well, for a line that told the reader which file
-     was open; that line now carries a fact about the app instead, so the
-     labels would only be a second copy of the order below. */
-  const steps = [
+  /* Home and Today are the first screen. Everything else is read after the
+     loading screen is gone, one section at a time while the phone is idle:
+     the boot ends at its floor time, not at the slowest network answer. */
+  const first = [
     loadDaily,
     () => Stickers.load(),
-      /* Grammar is the TypeScript app's; the bridge it installs is the loader
-         the boot has always called, so the shelf is still read during boot. */
-      () => (typeof window.loadGrammar === 'function' ? window.loadGrammar() : Promise.resolve()),
+  ];
+  let done = 0;
+  Boot.step(0, first.length);
+  await Promise.all(first.map(async (run) => {
+    try { await run(); } catch (e) { /* one thin section beats no app */ }
+    Boot.step(++done, first.length);
+  }));
+}
+
+/* The sections that are not the first screen. They are read after
+   fluentify:boot-done, one at a time, in an idle slot, so a slow file never
+   holds the loader and never blocks a tap. */
+function loadLaterSections() {
+  const later = [
+    () => (typeof window.loadGrammar === 'function' ? window.loadGrammar() : Promise.resolve()),
     loadPhrases,
     loadListening,
     loadWordArch,
     bbcDoc,
   ];
-  let done = 0;
-  Boot.step(0, steps.length);
-  await Promise.all(steps.map(async (run) => {
-    try { await run(); } catch (e) { /* one thin section beats no app */ }
-    Boot.step(++done, steps.length);
-  }));
+  const idle = (fn) => new Promise((resolve) => {
+    const go = () => Promise.resolve().then(fn).catch(() => {}).finally(resolve);
+    if ('requestIdleCallback' in window) requestIdleCallback(go, {timeout: 2500});
+    else setTimeout(go, 400);
+  });
+  later.reduce((chain, fn) => chain.then(() => idle(fn)), Promise.resolve());
 }
 
-/* The offline build replaces this line with its bundled boot block, which
-   reads the same sections out of the APK's assets and calls
-   loadAllSections() itself once the engine is built. */
+let laterStarted = false;
+function startLaterSections() {
+  if (laterStarted) return;
+  laterStarted = true;
+  loadLaterSections();
+}
+if (document.body.dataset.boot === 'done') startLaterSections();
+else document.addEventListener('fluentify:boot-done', startLaterSections, {once: true});
+/* A boot that never dispatches (an old build, a failed script) still gets
+   the rest of the app after the ceiling. */
+setTimeout(startLaterSections, 9000);
+
 loadAllSections().finally(() => Boot.ready());
 
 /* live-filter the vocabulary panel as you type */
@@ -39117,13 +39349,13 @@ const Premium = (() => {
 
   function readCache(){try{const r=localStorage.getItem(KEY);return r?JSON.parse(r):null}catch(e){return null}}
   function writeCache(v){try{localStorage.setItem(KEY,JSON.stringify(v))}catch(e){}}
-  function freeShape(){return{tier:'free',premium:false,developer:false,sections:{vocabulary:'limited',grammar:'limited'},free_open_per_group:2,chat:{allowance:5,daily_allowance:5,bought:0,used:0,remaining:5,daily_remaining:5,exhausted:false},market:{token_packs:[{tokens:25,price_toman:20000},{tokens:50,price_toman:38000},{tokens:100,price_toman:75000},{tokens:500,price_toman:350000},{tokens:1000,price_toman:670000}],subscriptions:[{days:30,months:1,price_toman:250000},{days:90,months:3,price_toman:730000},{days:180,months:6,price_toman:1400000},{days:365,months:12,price_toman:2400000}],subscription:{price_toman:250000,days:30},payment_open:false,payment_provider:'zibal'}}}
+  function freeShape(){return{tier:'free',premium:false,developer:false,sections:{vocabulary:'limited',grammar:'limited',listening:'limited',bbc:'limited'},free_open_per_group:2,chat:{allowance:5,daily_allowance:5,bought:0,used:0,remaining:5,daily_remaining:5,exhausted:false},market:{token_packs:[{tokens:25,price_toman:20000},{tokens:50,price_toman:38000},{tokens:100,price_toman:75000},{tokens:500,price_toman:350000},{tokens:1000,price_toman:670000}],subscriptions:[{days:30,months:1,price_toman:250000},{days:90,months:3,price_toman:730000},{days:180,months:6,price_toman:1400000},{days:365,months:12,price_toman:2400000}],subscription:{price_toman:250000,days:30},payment_open:false,payment_provider:'zibal'}}}
   async function fetchEntitlement(){
     try{if(window.Cloud&&Cloud.enabled&&Cloud.request){const d=await Cloud.request('/me/entitlement',{});if(d&&d.entitlement)return d.entitlement}}catch(e){}
     try{const r=await fetch(API,{credentials:'include',headers:{'Accept':'application/json'}});if(!r.ok)return null;const d=await r.json();return(d&&d.data&&d.data.entitlement)||null}catch(e){return null}
   }
   function tierOf(e){if(!e)return'free';return e.tier||(e.premium?'premium':'free')}
-  function isPremium(){const t=tierOf(ent);return t==='premium'||t==='developer'}
+  function isPremium(){const t=tierOf(ent);return !!(ent&&(ent.premium||t==='premium'||t==='developer'))}
   function isKids(){return document.body&&document.body.classList.contains('kids')}
   function faNum(n){return String(n).replace(/[0-9]/g,d=>'۰۱۲۳۴۵۶۷۸۹'[+d])}
   /* The chat draft survives a trip to the market (and a payment round
@@ -39409,7 +39641,7 @@ paintChat();paintVocabLocks();paintGrammarLocks();const r=document.getElementByI
     }).observe(ac,{childList:true,subtree:true});
     await load();
     paintPlus();paintVocabLocks();paintGrammarLocks();
-    const reloadPanels=()=>{try{if(window.Grammar&&Grammar.load)Grammar.load()}catch(e){}try{if(window.AdultsUI&&AdultsUI.vocab&&AdultsUI.vocab.reload)AdultsUI.vocab.reload()}catch(e){}};
+    const reloadPanels=()=>{try{if(typeof clearLessonCaches==='function')clearLessonCaches()}catch(e){}try{if(window.Grammar&&Grammar.load)Grammar.load()}catch(e){}try{if(window.AdultsUI&&AdultsUI.vocab&&AdultsUI.vocab.reload)AdultsUI.vocab.reload()}catch(e){}};
     document.addEventListener('fluentify:cloud-signed-in',()=>{load();reloadPanels()});
     document.addEventListener('fluentify:cloud-signed-out',()=>{reloadPanels()});
     document.addEventListener('fluentify:cloud-signed-out',()=>{apply(freeShape(),false);paintVocabLocks();paintGrammarLocks()});

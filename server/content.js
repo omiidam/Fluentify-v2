@@ -9,6 +9,9 @@ const path = require('path');
 const config = require('./config');
 const tutor = require('./tutor');
 const ai = require('./ai');
+const { db } = require('./db');
+const auth = require('./auth');
+const lessons = require('./lessons');
 
 const crypto = require('crypto');
 
@@ -23,14 +26,12 @@ function doc(name) {
   return cache.get(name);
 }
 
-/* Route responses are built once and kept as text. vocabulary(), grammar()
-   and friends rebuild derived shapes on every call; here they run on the
-   first request for a route only. The text is the cache key for everyone:
-   it carries no user data, so it is safe to serve to every learner and to
-   mark public with an ETag. */
+/* Route responses are built once and kept as text. Gated routes include the
+   tier and the current access policy in the key, so a free response is never
+   served to a premium account or the other way round. */
 const routeCache = new Map();
-function routeText(prefix, build) {
-  let hit = routeCache.get(prefix);
+function routeText(key, build) {
+  let hit = routeCache.get(key);
   if (!hit) {
     const body = build();
     const text = typeof body === 'string' ? body : JSON.stringify(body);
@@ -38,30 +39,80 @@ function routeText(prefix, build) {
       text,
       etag: `"${crypto.createHash('sha256').update(text).digest('hex').slice(0, 32)}"`,
     };
-    routeCache.set(prefix, hit);
+    routeCache.set(key, hit);
   }
   return hit;
 }
 const raw = (name) => fs.readFileSync(path.join(config.ROOT, name), 'utf8');
 
-function vocabulary() {
+/* ------------------------------------------------------------ access gate */
+
+function premiumFor(req) {
+  const rawHeader = String(req.headers.authorization || '');
+  const bearer = rawHeader.replace(/^Bearer\s+/i, '').trim();
+  const token = bearer || String(req.headers['x-fluentify-access'] || '').trim();
+  if (!token) return false;
+  let user = null;
+  try {
+    user = auth.userForAccess(db, token);
+  } catch (e) {
+    user = null;
+  }
+  if (!user) return false;
+  try {
+    const sub = db.prepare('SELECT * FROM subscriptions WHERE user_id = ?').get(user.id);
+    return !!sub && sub.plan !== 'free' && (sub.status === 'active' || sub.status === 'trialing');
+  } catch (e) {
+    return false;
+  }
+}
+
+function buildGate(req) {
+  const sections = lessons.lessonAccess();
+  return {
+    premium: premiumFor(req),
+    sections,
+    free: lessons.freeOpenPerGroup(),
+  };
+}
+
+function openPlan(gate, section) {
+  const mode = (gate && gate.sections && gate.sections[section]) || 'limited';
+  if (!gate) return { all: true, none: false, n: 0 };
+  if (gate.premium || mode === 'open') return { all: true, none: false, n: 0 };
+  if (mode === 'premium') return { all: false, none: true, n: 0 };
+  return { all: false, none: false, n: gate.free };
+}
+
+function gateKey(gate) {
+  if (!gate) return '';
+  if (gate.premium) return 'premium';
+  return JSON.stringify(gate.sections) + ':' + gate.free;
+}
+
+/* --------------------------------------------------------------- routes */
+
+function vocabulary(gate) {
   const domains = doc('glossary.json').domains || {};
   const groups = Array.isArray(domains._groups) && domains._groups.length
     ? domains._groups
     : [{ id: 'all', en: 'All domains', fa: 'همه دامنه‌ها',
          domains: Object.keys(domains).filter((id) => id !== '_groups') }];
-  return groups.map((group) => ({
-    en: group.en, fa: group.fa,
-    items: (group.domains || []).filter((id) => domains[id]).map((id) => {
+  const plan = openPlan(gate, 'vocabulary');
+  return groups.map((group) => {
+    const items = (group.domains || []).filter((id) => domains[id]).map((id, index) => {
       const d = domains[id];
-      return {
+      const locked = !plan.all && (plan.none || index >= plan.n);
+      const base = {
         title_en: d.list_label.en, title_fa: d.list_label.fa,
         query_en: d.keywords.en[0], query_fa: d.keywords.fa[0],
         count: d.words.length, level: d.level || 'A1', id,
-        words: d.words,
       };
-    }),
-  })).filter((group) => group.items.length);
+      if (locked) return { ...base, locked: true };
+      return { ...base, locked: false, words: d.words };
+    });
+    return { en: group.en, fa: group.fa, items };
+  }).filter((group) => group.items.length);
 }
 
 function phrases() {
@@ -72,26 +123,43 @@ function phrases() {
   }));
 }
 
-function grammar() {
+function grammar(gate) {
   const topics = doc('grammar.json').topics || {};
-  return Object.entries(topics).map(([id, t]) => ({
-    id,
-    title_en: t.title.en, title_fa: t.title.fa,
-    query_en: t.keywords.en[0], query_fa: t.keywords.fa[0],
-    practice_en: `${t.keywords.en[0]} exercises`,
-    practice_fa: `تمرین ${t.keywords.fa[0]}`,
-    exam_en: `${t.keywords.en[0]} exam`,
-    exam_fa: `آزمون ${t.keywords.fa[0]}`,
-    practice_n: (t.practice || []).length,
-    exam_n: (t.exam || []).length,
-    unlocked: true,
-    level: t.level || '',
-    structure: t.structure || [], explain: t.explain || [],
-    function: t.function || [], examples: t.examples || [],
-    tip: t.tip || {}, practice: t.practice || [], exam: t.exam || [],
-    gid: t.gid || '', context: t.context || [], contrast: t.contrast || {},
-    mistakes: t.mistakes || [], minutes: t.minutes || 3, scene: t.scene || null,
-  }));
+  const plan = openPlan(gate, 'grammar');
+  const seen = {};
+  return Object.entries(topics).map(([id, t]) => {
+    const level = t.level || '';
+    const index = seen[level] || 0;
+    seen[level] = index + 1;
+    const locked = !plan.all && (plan.none || index >= plan.n);
+    const base = {
+      id,
+      title_en: t.title.en, title_fa: t.title.fa,
+      query_en: t.keywords.en[0], query_fa: t.keywords.fa[0],
+      practice_en: `${t.keywords.en[0]} exercises`,
+      practice_fa: `تمرین ${t.keywords.fa[0]}`,
+      exam_en: `${t.keywords.en[0]} exam`,
+      exam_fa: `آزمون ${t.keywords.fa[0]}`,
+      practice_n: (t.practice || []).length,
+      exam_n: (t.exam || []).length,
+      level,
+      gid: t.gid || '',
+      minutes: t.minutes || 3,
+    };
+    if (locked) {
+      return { ...base, unlocked: false, locked: true };
+    }
+    return {
+      ...base,
+      unlocked: true,
+      locked: false,
+      structure: t.structure || [], explain: t.explain || [],
+      function: t.function || [], examples: t.examples || [],
+      tip: t.tip || {}, practice: t.practice || [], exam: t.exam || [],
+      context: t.context || [], contrast: t.contrast || {},
+      mistakes: t.mistakes || [], scene: t.scene || null,
+    };
+  });
 }
 
 function listening() {
@@ -102,11 +170,59 @@ function listening() {
   }));
 }
 
-function bbc() {
-  const catalog = doc('bbc_6min.json');
-  (catalog.episodes || []).forEach((ep) => { delete ep.transcript; });
-  catalog.count = (catalog.episodes || []).length;
-  return catalog;
+function listenRows(gate) {
+  const base = doc('listen_map.json');
+  const map = {
+    ...base,
+    conversations: (base.conversations || []).map((row) => ({ ...row })),
+  };
+  const plan = openPlan(gate, 'listening');
+  const seen = {};
+  for (const row of map.conversations) {
+    const topic = row.topic || '';
+    const index = seen[topic] || 0;
+    seen[topic] = index + 1;
+    const locked = !plan.all && (plan.none || index >= plan.n);
+    if (locked) row.locked = true;
+    else delete row.locked;
+  }
+  return map;
+}
+
+function listenMap(gate) {
+  return listenRows(gate);
+}
+
+function daily(gate) {
+  const base = doc('daily.json');
+  if (!gate) return base;
+  const plan = openPlan(gate, 'listening');
+  if (plan.all) return base;
+  const map = listenRows(gate);
+  const locked = new Set((map.conversations || [])
+    .filter((row) => row && row.locked).map((row) => row.id));
+  return {
+    ...base,
+    conversations: (base.conversations || []).filter((conv) => !locked.has(conv.id)),
+  };
+}
+
+function bbc(gate) {
+  const base = doc('bbc_6min.json');
+  const plan = openPlan(gate, 'bbc');
+  const episodes = (base.episodes || []).map((ep, index) => {
+    const copy = { ...ep };
+    delete copy.transcript;
+    const locked = !plan.all && (plan.none || index >= plan.n);
+    if (locked) {
+      copy.locked = true;
+      delete copy.audio;
+    } else {
+      delete copy.locked;
+    }
+    return copy;
+  });
+  return { ...base, episodes, count: episodes.length };
 }
 
 function wordArch() {
@@ -145,8 +261,8 @@ const ROUTES = [
   ['/api/vocab_examples', () => doc('vocab_examples.json')],
   ['/api/travel', () => doc('travel.json')],
   ['/api/journeys', () => doc('journeys.json')],
-  ['/api/listen_map', () => doc('listen_map.json')],
-  ['/api/daily', () => doc('daily.json')],
+  ['/api/listen_map', listenMap],
+  ['/api/daily', daily],
   ['/api/kids', () => doc('kids.json')],
   ['/api/wordquest', () => doc('wordquest.json')],
   ['/api/heroquest', () => doc('heroquest.json')],
@@ -154,40 +270,66 @@ const ROUTES = [
   ['/api/emojis', () => ({ emojis: [] })],
 ];
 
+const GATED = new Set(['/api/vocabulary', '/api/grammar', '/api/bbc', '/api/listen_map', '/api/daily']);
+
 async function handle(req, res) {
   const pathname = req.path;
   if (pathname.startsWith('/api/chat')) {
-    const message = String(req.query.message || '');
-    if (!message.trim()) {
-      return res.json({ reply: '', chat: { allowance: 25, used: 0, left: 25 } });
-    }
-    /* One gateway for every learner. The key is on this server only. A slow
-       or broken gateway falls back to the local tutor, never to an error. */
-    let reply = '';
-    let source = 'local';
-    if (ai.configured()) {
+    try {
+      const message = String(req.query.message || '').slice(0, 2000);
+      if (!message.trim()) {
+        return res.json({ reply: '', chat: { allowance: 25, used: 0, left: 25 } });
+      }
+      /* One gateway for every learner. The key is on this server only. A slow
+         or broken gateway falls back to the local tutor, never to an error. */
+      let reply = '';
+      let source = 'local';
       try {
-        const answer = await ai.chat(message);
-        reply = answer.reply;
-        source = 'gateway';
+        if (ai.configured()) {
+          const answer = await ai.chat(message);
+          reply = answer.reply;
+          source = 'gateway';
+        }
       } catch (err) {
         console.error('[ai]', err.message);
       }
+      if (!reply) {
+        try {
+          reply = tutor.reply(message);
+        } catch (err) {
+          console.error('[tutor]', err);
+          reply = 'I could not read the lesson data just now. Ask me again in a moment.';
+        }
+      }
+      if (!reply) reply = 'Ask me for a word, a sentence, or a grammar point.';
+      return res.json({
+        reply,
+        chat: { allowance: 25, used: 0, left: 25 },
+        ai: { source },
+      });
+    } catch (err) {
+      console.error('[chat]', err);
+      return res.json({
+        reply: 'Ask me for a word, a sentence, or a grammar point.',
+        chat: { allowance: 25, used: 0, left: 25 },
+        ai: { source: 'local' },
+      });
     }
-    if (!reply) reply = tutor.reply(message);
-    return res.json({
-      reply,
-      chat: { allowance: 25, used: 0, left: 25 },
-      ai: { source },
-    });
   }
+  const gate = buildGate(req);
   for (const [prefix, build] of ROUTES) {
     if (pathname === prefix || pathname.startsWith(prefix + '?')) {
       try {
-        const { text, etag } = routeText(prefix, build);
+        const gated = GATED.has(prefix);
+        const key = prefix + '|' + (gated ? gateKey(gate) : '');
+        const { text, etag } = routeText(key, () => build(gated ? gate : null));
         /* Public, versioned-by-content caching: a repeat visit revalidates
-           with If-None-Match and gets a 304 instead of megabytes. */
-        res.set('Cache-Control', 'public, max-age=300, stale-while-revalidate=86400');
+           with If-None-Match and gets a 304 instead of megabytes. Gated
+           responses depend on the caller's tier, so they stay private. */
+        res.set('Cache-Control', gated
+          ? 'private, no-store'
+          : 'public, max-age=300, stale-while-revalidate=86400');
+        if (gated) res.set('Vary', 'Authorization');
         res.set('ETag', etag);
         if (req.headers['if-none-match'] === etag) return res.status(304).end();
         return res.type('application/json; charset=utf-8').send(text);
@@ -200,4 +342,14 @@ async function handle(req, res) {
   res.status(404).json({ error: { code: 'not_found', message: 'No such content route.' } });
 }
 
-module.exports = { handle, raw, doc };
+/* The same text a route serves, for the admin content package. Derived routes
+   (grammar, listening, bbc, wordarch, phrases, vocabulary) must be packaged in
+   their derived shape, because that is what the page reads. The package is
+   always the full copy; access is enforced again when the app reads it online. */
+function build(prefix) {
+  const hit = ROUTES.find(([route]) => route === prefix);
+  if (!hit) return null;
+  return routeText(prefix + '|full', () => hit[1](null)).text;
+}
+
+module.exports = { handle, raw, doc, build, ROUTES };

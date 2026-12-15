@@ -16,6 +16,11 @@ const norm = (text) => String(text || '').toLowerCase().replace(/[^a-z\u0600-\u0
 const glossary = read('glossary.json').domains;
 const phrases = read('phrases.json').topics;
 const grammar = read('grammar.json').topics;
+/* The examples file is large (about 2 MB). Read it once at start-up instead of
+   parsing it on every chat request; if it is missing, the tutor still answers
+   with a generic example sentence. */
+let examplesDoc = null;
+try { examplesDoc = read('vocab_examples.json'); } catch (e) { examplesDoc = {}; }
 
 const enIndex = new Map();
 const faIndex = new Map();
@@ -90,8 +95,10 @@ function reply(message) {
 
   const found = meaning(text);
   if (found) {
+    const group = found.domain && found.domain.list_label && found.domain.list_label.en
+      ? found.domain.list_label.en : 'Vocabulary';
     return `${found.en} — ${found.fa}\nExample: ${exampleFor(found.en)}\n` +
-      `It belongs to the "${found.domain.list_label.en}" word group.`;
+      `It belongs to the "${group}" word group.`;
   }
 
   for (const topic of Object.values(phrases)) {
@@ -108,11 +115,13 @@ function reply(message) {
 }
 
 function exampleFor(word) {
-  const examples = read('vocab_examples.json');
-  const page = examples && (examples[word] || examples[String(word).toLowerCase()]);
-  const first = Array.isArray(page) ? page[0] : page && (page.examples || [])[0];
-  if (typeof first === 'string') return first;
-  if (first && first.en) return first.en;
+  try {
+    const examples = examplesDoc || {};
+    const page = examples[word] || examples[String(word).toLowerCase()];
+    const first = Array.isArray(page) ? page[0] : page && (page.examples || [])[0];
+    if (typeof first === 'string') return first;
+    if (first && first.en) return first.en;
+  } catch (e) { /* fall through to the generic line */ }
   return `Use "${word}" in a short sentence of your own.`;
 }
 

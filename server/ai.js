@@ -15,6 +15,53 @@ const DEFAULT_SYSTEM = [
   'Keep answers under 120 words. Correct mistakes gently and give one example.',
 ].join(' ');
 
+/* The gateway is shared by every learner. Keep the prompt plus the newest
+   message inside 4000 input tokens and ask for at most 2000 output tokens. */
+const DEFAULT_INPUT_TOKENS = 4000;
+const DEFAULT_OUTPUT_TOKENS = 2000;
+
+function estimateTokens(text) {
+  return Math.ceil(String(text || '').length / 4);
+}
+
+/* Trim a message list to the input budget. The system prompt is kept first
+   (cut if it alone is too large), then the newest turns are kept and older
+   history is dropped. The newest user message is always present. */
+function fitMessages(messages, budget) {
+  const list = (Array.isArray(messages) ? messages : [])
+    .filter((m) => m && (m.role === 'system' || m.role === 'user' || m.role === 'assistant'))
+    .map((m) => ({ role: m.role, content: String(m.content == null ? '' : m.content) }));
+  const maxChars = Math.max(400, (Number(budget) || DEFAULT_INPUT_TOKENS) * 4);
+  const system = list.filter((m) => m.role === 'system').map((m) => m.content).join('\n\n').trim();
+  const dialog = list.filter((m) => m.role !== 'system');
+
+  let remaining = maxChars;
+  let sysText = '';
+  if (system) {
+    /* Leave at least half of the budget for the conversation when the system
+       prompt is oversized, and keep a very short prompt whole. */
+    const limit = Math.min(system.length, Math.max(200, Math.floor(maxChars * 0.5)));
+    sysText = system.slice(0, limit);
+    remaining -= sysText.length;
+  }
+
+  const kept = [];
+  for (let i = dialog.length - 1; i >= 0; i -= 1) {
+    const item = dialog[i];
+    let content = item.content;
+    if (content.length > remaining) content = content.slice(0, Math.max(0, remaining));
+    if (!content && kept.length) break;
+    kept.unshift({ role: item.role, content });
+    remaining -= content.length;
+    if (remaining <= 0) break;
+  }
+
+  const out = [];
+  if (sysText) out.push({ role: 'system', content: sysText });
+  out.push(...kept);
+  return out;
+}
+
 function settings() {
   const row = db.prepare('SELECT * FROM ai_settings WHERE id = 1').get();
   return row || {
@@ -22,7 +69,8 @@ function settings() {
     // 12 s default: a normal gateway answer lands in 1-4 s. The old 30 s
     // default made learners stare at a spinner before the local tutor
     // fallback. Admins can still raise it in the AI tab (max 120 s).
-    max_tokens: 512, timeout_ms: 12000, system_prompt: '', extra_headers: '{}',
+    input_tokens: DEFAULT_INPUT_TOKENS, max_tokens: DEFAULT_OUTPUT_TOKENS,
+    timeout_ms: 12000, system_prompt: '', extra_headers: '{}',
   };
 }
 
@@ -66,6 +114,7 @@ async function complete(messages, options = {}) {
     throw new Error('The AI gateway is not configured. Set the URL and the model in the admin panel.');
   }
   const url = endpoint(cfg.base_url);
+  const fitted = fitMessages(messages, Number(cfg.input_tokens) || DEFAULT_INPUT_TOKENS);
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), Number(cfg.timeout_ms) || 30000);
   const started = Date.now();
@@ -77,9 +126,9 @@ async function complete(messages, options = {}) {
         headers: headers(cfg),
         body: JSON.stringify({
           model: cfg.model,
-          messages,
+          messages: fitted,
           temperature: Number(cfg.temperature),
-          max_tokens: options.maxTokens || Number(cfg.max_tokens) || 512,
+          max_tokens: Math.min(32000, options.maxTokens || Number(cfg.max_tokens) || DEFAULT_OUTPUT_TOKENS),
           stream: false,
         }),
         signal: controller.signal,
@@ -122,4 +171,7 @@ async function chat(message) {
   ], { cfg });
 }
 
-module.exports = { settings, configured, endpoint, complete, chat, DEFAULT_SYSTEM };
+module.exports = {
+  settings, configured, endpoint, complete, chat, fitMessages, estimateTokens,
+  DEFAULT_SYSTEM, DEFAULT_INPUT_TOKENS, DEFAULT_OUTPUT_TOKENS,
+};

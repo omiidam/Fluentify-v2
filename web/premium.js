@@ -44,13 +44,13 @@ const Premium = (() => {
 
   function readCache(){try{const r=localStorage.getItem(KEY);return r?JSON.parse(r):null}catch(e){return null}}
   function writeCache(v){try{localStorage.setItem(KEY,JSON.stringify(v))}catch(e){}}
-  function freeShape(){return{tier:'free',premium:false,developer:false,sections:{vocabulary:'limited',grammar:'limited'},free_open_per_group:2,chat:{allowance:5,daily_allowance:5,bought:0,used:0,remaining:5,daily_remaining:5,exhausted:false},market:{token_packs:[{tokens:25,price_toman:20000},{tokens:50,price_toman:38000},{tokens:100,price_toman:75000},{tokens:500,price_toman:350000},{tokens:1000,price_toman:670000}],subscriptions:[{days:30,months:1,price_toman:250000},{days:90,months:3,price_toman:730000},{days:180,months:6,price_toman:1400000},{days:365,months:12,price_toman:2400000}],subscription:{price_toman:250000,days:30},payment_open:false,payment_provider:'zibal'}}}
+  function freeShape(){return{tier:'free',premium:false,developer:false,sections:{vocabulary:'limited',grammar:'limited',listening:'limited',bbc:'limited'},free_open_per_group:2,chat:{allowance:5,daily_allowance:5,bought:0,used:0,remaining:5,daily_remaining:5,exhausted:false},market:{token_packs:[{tokens:25,price_toman:20000},{tokens:50,price_toman:38000},{tokens:100,price_toman:75000},{tokens:500,price_toman:350000},{tokens:1000,price_toman:670000}],subscriptions:[{days:30,months:1,price_toman:250000},{days:90,months:3,price_toman:730000},{days:180,months:6,price_toman:1400000},{days:365,months:12,price_toman:2400000}],subscription:{price_toman:250000,days:30},payment_open:false,payment_provider:'zibal'}}}
   async function fetchEntitlement(){
     try{if(window.Cloud&&Cloud.enabled&&Cloud.request){const d=await Cloud.request('/me/entitlement',{});if(d&&d.entitlement)return d.entitlement}}catch(e){}
     try{const r=await fetch(API,{credentials:'include',headers:{'Accept':'application/json'}});if(!r.ok)return null;const d=await r.json();return(d&&d.data&&d.data.entitlement)||null}catch(e){return null}
   }
   function tierOf(e){if(!e)return'free';return e.tier||(e.premium?'premium':'free')}
-  function isPremium(){const t=tierOf(ent);return t==='premium'||t==='developer'}
+  function isPremium(){const t=tierOf(ent);return !!(ent&&(ent.premium||t==='premium'||t==='developer'))}
   function isKids(){return document.body&&document.body.classList.contains('kids')}
   function faNum(n){return String(n).replace(/[0-9]/g,d=>'۰۱۲۳۴۵۶۷۸۹'[+d])}
   /* The chat draft survives a trip to the market (and a payment round

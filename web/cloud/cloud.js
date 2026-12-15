@@ -273,6 +273,10 @@ const Cloud = (() => {
     } catch (e) {
       const cached = cachedBootstrap();
       setState(navigator.onLine ? 'server-unavailable' : 'offline', e.message);
+      /* The last good bootstrap still carries the admin's announcements,
+         maintenance notice and feature flags. Paint them from the cache. */
+      renderChrome();
+      applyFeatures();
       return cached;
     }
   }
@@ -417,7 +421,9 @@ const Cloud = (() => {
     const box = outbox();
     box[key] = Date.now();
     setOutbox(box);
-    scheduleSync();
+    /* The study clock is a background fact, not a reason to interrupt a
+       reader. Its write is already once a minute; the push waits longer. */
+    scheduleSync(key === 'fluentify.study' ? 20000 : undefined);
   }
   function installOutboxHook() {
     try {
@@ -430,19 +436,31 @@ const Cloud = (() => {
   }
 
   let syncFailures = 0;
+  let syncToken = 0;
   function scheduleSync(delay) {
-    if (!CFG.enabled || !isOnline()) return;
+    if (!CFG.enabled || !isOnline() || document.hidden) return;
     clearTimeout(syncTimer);
-    syncTimer = setTimeout(() => {
-      syncNow().then(() => { syncFailures = 0; }).catch(() => {
-        syncFailures += 1;
-        setState('sync-failed');
-        // Bounded exponential backoff with jitter: the queue stays put, and
-        // a flaky link is not hammered.
-        scheduleSync(Math.min(60000, 2000 * Math.pow(2, syncFailures - 1)) +
-                     Math.random() * 1000);
-      });
-    }, delay === undefined ? 2500 : delay);
+    const token = ++syncToken;
+    const run = () => {
+      if (token !== syncToken) return;
+      syncTimer = setTimeout(() => {
+        syncNow().then(() => { syncFailures = 0; }).catch(() => {
+          syncFailures += 1;
+          setState('sync-failed');
+          // Bounded exponential backoff with jitter: the queue stays put, and
+          // a flaky link is not hammered.
+          scheduleSync(Math.min(60000, 2000 * Math.pow(2, syncFailures - 1)) +
+                       Math.random() * 1000);
+        });
+      }, delay === undefined ? 2500 : delay);
+    };
+    /* A push is not urgent. Let the frame, the scroll or the tap finish first;
+       the timeout is the safety net. A hidden app syncs when it is visible. */
+    if (delay === undefined && 'requestIdleCallback' in window) {
+      requestIdleCallback(run, {timeout: 15000});
+    } else {
+      run();
+    }
   }
 
   function collectionFor(key) {
@@ -548,8 +566,11 @@ const Cloud = (() => {
   async function contentCheck() {
     if (!CFG.enabled || !isOnline()) return {updated: false, reason: 'offline'};
     const manifest = await request('/content/manifest', {auth: false});
+    const audience = (profile && profile.audience) || 'adult';
     const latest = {};
-    (manifest.packages || []).forEach((pkg) => {
+    (manifest.packages || [])
+      .filter((pkg) => !pkg.audience || pkg.audience === 'all' || pkg.audience === audience)
+      .forEach((pkg) => {
       (pkg.files || []).forEach((file) => {
         if (!latest[file.name] || pkg.version > latest[file.name].version)
           latest[file.name] = Object.assign({packageId: pkg.id, version: pkg.version}, file);

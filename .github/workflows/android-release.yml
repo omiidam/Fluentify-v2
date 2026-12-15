@@ -83,7 +83,7 @@ jobs:
           set -o pipefail
           chmod +x gradlew
           # APK only: this release is for direct install, not the Play Store.
-          ./gradlew --no-daemon --stacktrace assembleRelease 2>&1 | tee /tmp/gradle-release.log
+          ./gradlew --no-daemon --build-cache --parallel --stacktrace assembleRelease 2>&1 | tee /tmp/gradle-release.log
 
       - name: Upload the build log
         if: always()

@@ -161,7 +161,8 @@ CREATE TABLE IF NOT EXISTS ai_settings (
   model TEXT NOT NULL DEFAULT '',
   api_key TEXT NOT NULL DEFAULT '',
   temperature REAL NOT NULL DEFAULT 0.7,
-  max_tokens INTEGER NOT NULL DEFAULT 512,
+  input_tokens INTEGER NOT NULL DEFAULT 4000,
+  max_tokens INTEGER NOT NULL DEFAULT 2000,
   timeout_ms INTEGER NOT NULL DEFAULT 30000,
   system_prompt TEXT NOT NULL DEFAULT '',
   extra_headers TEXT NOT NULL DEFAULT '{}',
@@ -216,6 +217,17 @@ function migrate() {
   db.exec(SCHEMA);
   db.prepare('INSERT OR IGNORE INTO schema_migrations(version) VALUES (1)').run();
   db.prepare('INSERT OR IGNORE INTO schema_migrations(version) VALUES (2)').run();
+  /* Additive migration for older databases: add the input-token budget and
+     move the old 512-token output default to the new 2000-token setting. */
+  try {
+    const cols = db.prepare('PRAGMA table_info(ai_settings)').all().map((c) => c.name);
+    if (!cols.includes('input_tokens')) {
+      db.exec('ALTER TABLE ai_settings ADD COLUMN input_tokens INTEGER NOT NULL DEFAULT 4000');
+    }
+    db.prepare('UPDATE ai_settings SET max_tokens = 2000 WHERE max_tokens = 512').run();
+  } catch (e) {
+    console.error('[migrate]', e.message);
+  }
   seed();
   startRetention();
 }
