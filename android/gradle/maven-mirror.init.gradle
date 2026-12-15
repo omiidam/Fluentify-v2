@@ -1,0 +1,20 @@
+/* Route Maven Central traffic through Google's public mirror first.
+   GitHub Actions runners share IP addresses and Maven Central returns
+   HTTP 429 (Too Many Requests) when that IP is busy. The mirror serves the
+   same artifacts; Maven Central stays as a fallback via the project files. */
+def centralMirror = 'https://maven-central.storage-download.googleapis.com/maven2/'
+
+gradle.beforeSettings { settings ->
+    settings.pluginManagement.repositories {
+        maven { url centralMirror }
+    }
+}
+
+gradle.beforeProject { project ->
+    project.buildscript.repositories {
+        maven { url centralMirror }
+    }
+    project.repositories {
+        maven { url centralMirror }
+    }
+}

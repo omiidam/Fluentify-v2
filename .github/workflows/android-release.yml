@@ -83,9 +83,21 @@ jobs:
           # higher than the last. The APK is for direct install; the AAB is
           # for Google Play.
           VERSION_NAME="1.0.${GITHUB_RUN_NUMBER:-0}"
-          ./gradlew --no-daemon --build-cache --parallel --stacktrace \
-            -PfluentifyVersionName="$VERSION_NAME" \
-            assembleRelease bundleRelease 2>&1 | tee /tmp/gradle-release.log
+          # Retry the build when a download fails with a temporary server
+          # error such as HTTP 429 from Maven Central.
+          for attempt in 1 2 3; do
+            echo "Gradle build attempt $attempt of 3"
+            if ./gradlew --no-daemon --build-cache --parallel --stacktrace \
+              --init-script gradle/maven-mirror.init.gradle \
+              -PfluentifyVersionName="$VERSION_NAME" \
+              assembleRelease bundleRelease 2>&1 | tee /tmp/gradle-release.log; then
+              exit 0
+            fi
+            if [ "$attempt" -lt 3 ]; then
+              sleep 20
+            fi
+          done
+          exit 1
 
       - name: Upload the build log
         if: always()
