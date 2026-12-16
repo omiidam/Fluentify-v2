@@ -31,7 +31,7 @@
       radial-gradient(72% 50% at 102% 22%, var(--boot-wash-b) 0%, transparent 70%),
       radial-gradient(80% 46% at 46% 106%, var(--boot-wash-c) 0%, transparent 72%),
       linear-gradient(168deg, var(--surf-2) 0%, var(--surf-3) 52%, var(--surf-3) 100%);
-    transition: opacity .4s cubic-bezier(.22,1,.36,1), visibility .4s;
+    transition: opacity .2s cubic-bezier(.22, 1, .36, 1), visibility .2s;
 
     /* ---- the boot's own palette -----------------------------------------
        Peach, mint and gold washes, a glass sheet, a lit well, and the one
@@ -239,8 +239,8 @@
     background-image: linear-gradient(168deg, var(--boot-card-1),
       var(--boot-card-2) 56%, var(--boot-card-3));
     border: 1px solid var(--boot-card-line);
-    backdrop-filter: blur(30px) saturate(150%);
-    -webkit-backdrop-filter: blur(30px) saturate(150%);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
     overflow: hidden;
     /* No entrance animation. It was a .72s rise-and-settle, and it cost the
        first frame the whole card's contents: a transform animation promotes
@@ -317,7 +317,7 @@
        own mascot. A src in the markup was the adults' fox, and the swap to
        this one waited for body.kids, which the app adds after the boot has
        painted - one frame of the wrong animal. */
-    content: url("brand/kids-fox.png");
+    content: url("../brand/kids-fox.webp");
     filter:none;
   }
 
@@ -711,7 +711,7 @@
     background-color: var(--bm-tile);
     border: 1px solid var(--bm-tile-line);
 
-    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: none; -webkit-backdrop-filter: none;
   }
   .bm-aa {
     width: 96px; height: 96px; left: calc(50% - 500px); top: 17%;
@@ -834,7 +834,7 @@
 
     /* it arrives with a bounce instead of a fade: the first thing a child sees
        should feel like it landed, not like it loaded */
-    animation: bkCardIn .9s cubic-bezier(.2, 1.5, .4, 1) both;
+    animation: bkCardIn .28s cubic-bezier(.2, 1.5, .4, 1) both;
   }
   @keyframes bkCardIn {
     0% { opacity: 0; transform: scale(.78) translateY(14px); }
@@ -982,13 +982,13 @@
      clipped - the hand-off from boot to app is one calm, smooth transition. */
   html:not([data-band="kids"]) .boot.gone {
     opacity: 1; visibility: visible; pointer-events: none;
-    animation: bootFade .45s ease both;
+    animation: bootFade .28s ease both;
   }
   @keyframes bootFade {
     from { opacity: 1; }
     to   { opacity: 0; }
   }
-  .app.boot-settle { animation: bootSettle .5s ease both; }
+  .app.boot-settle { animation: bootSettle .28s ease both; }
   @keyframes bootSettle {
     from { opacity: 0; }
     to   { opacity: 1; }
@@ -1047,3 +1047,7 @@
     .app.boot-settle { animation: none; }
   }
 
+
+  /* solid boot card, no blur */
+  .bm-glass { background: var(--surf-1) !important; }
+  *, *::before, *::after { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }

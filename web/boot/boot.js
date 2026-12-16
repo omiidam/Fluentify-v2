@@ -11,7 +11,7 @@ var Boot = (() => {
      screen still waits for the critical data (Boot.ready), so a slow
      network or disk can take longer than the floor, and CEILING_MS is the
      safety net for a resource that never answers. */
-  const FLOOR_MS = 3000;
+  const FLOOR_MS = 1200;
   const CEILING_MS = 8000;
   const CLOCK0 = performance.now();
   const spanLeft = (span) => Math.max(0, span - (performance.now() - CLOCK0));

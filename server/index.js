@@ -4,6 +4,7 @@
    One process serves the frontend and the backend: the learner page, its
    content API, the online API at /api/v1 and the admin panel at /admin. */
 
+const fs = require('fs');
 const path = require('path');
 const zlib = require('zlib');
 const crypto = require('crypto');
@@ -87,6 +88,53 @@ function compress(req, res, next) {
   return next();
 }
 app.use(compress);
+
+/* App shell files: CSS and JS split out of page.html so the browser caches
+   them and the service worker can keep them for the next open. */
+const APP_FILES = {
+  'page-head.css': 'web/app/page-head.css',
+  'page-body.css': 'web/app/page-body.css',
+  'main-core.js': 'web/app/main-core.js',
+  'main-mid.js': 'web/app/main-mid.js',
+  'main-late.js': 'web/app/main-late.js',
+  'games.js': 'web/app/games.js',
+  'adults.js': 'web/app/adults.js',
+  'home.css': 'web/home.css',
+  'boot.css': 'web/boot/boot.css',
+  'boot.js': 'web/boot/boot.js',
+  'cloud.js': 'web/cloud/cloud.js',
+  'premium.css': 'web/premium.css',
+  'premium.js': 'web/premium.js',
+};
+const appFileCache = new Map();
+app.get('/app/:file', (req, res, next) => {
+  const name = String(req.params.file || '');
+  if (name === 'local-chat.js') {
+    res.type('application/javascript').set('Cache-Control', 'public, max-age=3600');
+    return res.send(page.localChatScript());
+  }
+  const rel = APP_FILES[name];
+  if (!rel) return next();
+  const full = path.join(config.ROOT, rel);
+  if (!fs.existsSync(full)) return next();
+  let body = appFileCache.get(name);
+  if (body === undefined) {
+    try { body = fs.readFileSync(full, 'utf8'); } catch (e) { return next(); }
+    appFileCache.set(name, body);
+  }
+  res.type(name.endsWith('.css') ? 'text/css' : 'application/javascript');
+  res.set('Cache-Control', 'public, max-age=3600');
+  return res.send(body);
+});
+
+app.get('/sw.js', (req, res) => {
+  const body = page.swScript;
+  if (!body) return res.status(404).end();
+  res.type('application/javascript');
+  res.set('Cache-Control', 'no-cache');
+  res.set('Service-Worker-Allowed', '/');
+  return res.send(body);
+});
 
 /* The same asset folders the Python server exposed, plus lexicon/ for the
    chat dictionary shards. Long cache for brand pictures and dictionary

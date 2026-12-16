@@ -45,7 +45,7 @@ body.kids #hometoggle, body.kids #chattoggle { display: none !important; }
   min-height: 42px; display: inline-flex; align-items: center; justify-content: center;
   gap: 8px; padding: 0 16px; border-radius: 12px; cursor: pointer;
   border: 1px solid transparent; font: 700 13px/1.1 var(--font-display);
-  transition: transform .15s var(--motion-ease), background .15s, box-shadow .15s;
+  transition: transform .15s var(--motion-ease), background .15s;
 }
 .hbtn.primary {
   color: var(--on-fill); background: linear-gradient(135deg, var(--fill-navy), var(--fill-slate));
@@ -99,7 +99,7 @@ body.kids #hometoggle, body.kids #chattoggle { display: none !important; }
 }
 .hprogressline { display: flex; align-items: center; gap: 10px; margin-top: 12px; }
 .hprogressline .hbar { flex: 1 1 auto; height: 7px; border-radius: 99px; background: var(--line); overflow: hidden; }
-.hprogressline .hbar i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--gold2), var(--leaf)); transition: width .35s var(--motion-ease); }
+.hprogressline .hbar i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--gold2), var(--leaf)); transition: width .2s var(--motion-ease); }
 .hprogressline b { font-size: 11px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
 .hnote { margin: 9px 0 0; font-size: 11px; line-height: 1.55; color: var(--ink-4); }
 
@@ -353,10 +353,10 @@ body.hplan-open #hpanel { overflow: hidden; }
 .hplan-foot .hbtn { flex: 1 1 auto; min-width: 0; }
 .hplan-glass {
   position: absolute; inset: 0; pointer-events: none;
-  background: color-mix(in srgb, var(--mask) 42%, transparent);
-  -webkit-backdrop-filter: blur(5px) saturate(1.04);
-  backdrop-filter: blur(5px) saturate(1.04);
-  opacity: 0; transition: opacity .3s var(--motion-ease);
+  background: var(--surf-1);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  opacity: 0; transition: opacity .2s var(--motion-ease);
 }
 .hplan.on .hplan-glass { opacity: 1; }
 .hplan.closing .hplan-glass { opacity: 0; transition-duration: .18s; }
@@ -371,19 +371,12 @@ body.hplan-open #hpanel { overflow: hidden; }
   padding: clamp(18px, 2.1vw, 30px);
   border-radius: 26px;
   border: 1px solid color-mix(in srgb, var(--gold2) 30%, var(--line2));
-  background:
-    radial-gradient(120% 92% at 8% 0%,
-      color-mix(in srgb, var(--gold) 30%, transparent), transparent 60%),
-    radial-gradient(92% 84% at 100% 100%,
-      color-mix(in srgb, var(--band-b1) 22%, transparent), transparent 66%),
-    linear-gradient(158deg,
-      color-mix(in srgb, var(--surf-1) 92%, transparent),
-      color-mix(in srgb, var(--surf-2) 86%, transparent));
-  -webkit-backdrop-filter: blur(22px) saturate(1.2);
-  backdrop-filter: blur(22px) saturate(1.2);
+  background: var(--surf-1);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
   box-shadow:none;
   opacity: 0; transform: translateY(20px) scale(.962);
-  transition: opacity .3s var(--motion-ease), transform .36s var(--motion-ease);
+  transition: opacity .2s var(--motion-ease), transform .2s var(--motion-ease);
   outline: none;
 }
 .hplan.on .hplan-card { opacity: 1; transform: none; }
@@ -709,7 +702,7 @@ body.hplan-open #hpanel { overflow: hidden; }
     color-mix(in srgb, var(--on-fill) 92%, var(--gold)),
     var(--gold));
 
-  transition: transform .15s var(--motion-ease), box-shadow .15s;
+  transition: transform .15s var(--motion-ease);
 }
 .hsig-cta:hover {
   transform: translateY(-1px);
@@ -783,9 +776,9 @@ body.hplan-open #hpanel { overflow: hidden; }
   direction: rtl;
   display: flex; align-items: center; gap: 9px;
   padding: 8px 11px; border-radius: 9px;
-  background: color-mix(in srgb, var(--user2) 66%, transparent);
+  background: color-mix(in srgb, var(--user2) 82%, #000);
   border: 1px solid color-mix(in srgb, var(--on-fill) 14%, transparent);
-  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: none; backdrop-filter: none;
 }
 .hsig-path b { font-size: 13.5px; color: var(--on-fill); }
 .hsig-path b.next { color: var(--gold); }

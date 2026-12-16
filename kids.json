@@ -27,7 +27,7 @@
        "level": "A2"
       }
      ],
-     "img": "kids/words/book.jpg"
+     "img": "kids/words/book.webp"
     },
     {
      "word": "pencil",
@@ -39,7 +39,7 @@
      "example_en": "My pencil is yellow and sharp.",
      "example_fa": "مداد من زرد و نوک‌تیز است.",
      "move": "wiggle",
-     "img": "kids/words/pencil.jpg"
+     "img": "kids/words/pencil.webp"
     },
     {
      "word": "teacher",
@@ -51,7 +51,7 @@
      "example_en": "Our teacher reads a story to us every day.",
      "example_fa": "معلم ما هر روز برایمان یک داستان می‌خواند.",
      "move": "tilt",
-     "img": "kids/words/teacher.jpg"
+     "img": "kids/words/teacher.webp"
     },
     {
      "word": "desk",
@@ -63,7 +63,7 @@
      "example_en": "My desk is next to the window.",
      "example_fa": "میز من کنار پنجره است.",
      "move": "tilt",
-     "img": "kids/words/desk.jpg"
+     "img": "kids/words/desk.webp"
     },
     {
      "word": "bag",
@@ -75,7 +75,7 @@
      "example_en": "My school bag is too heavy today.",
      "example_fa": "کیف مدرسهٔ من امروز خیلی سنگین است.",
      "move": "bob",
-     "img": "kids/words/bag.jpg"
+     "img": "kids/words/bag.webp"
     },
     {
      "word": "class",
@@ -97,7 +97,7 @@
        "level": "A2"
       }
      ],
-     "img": "kids/words/class.jpg"
+     "img": "kids/words/class.webp"
     }
    ]
   },
@@ -117,7 +117,7 @@
      "example_en": "My mother makes the best soup.",
      "example_fa": "مادرم بهترین سوپ را درست می‌کند.",
      "move": "bob",
-     "img": "kids/words/mother.jpg"
+     "img": "kids/words/mother.webp"
     },
     {
      "word": "father",
@@ -129,7 +129,7 @@
      "example_en": "My father tells funny stories at dinner.",
      "example_fa": "پدرم موقع شام داستان‌های خنده‌دار تعریف می‌کند.",
      "move": "bob",
-     "img": "kids/words/father.jpg"
+     "img": "kids/words/father.webp"
     },
     {
      "word": "sister",
@@ -141,7 +141,7 @@
      "example_en": "My sister is six years old.",
      "example_fa": "خواهرم شش سال دارد.",
      "move": "hop",
-     "img": "kids/words/sister.jpg"
+     "img": "kids/words/sister.webp"
     },
     {
      "word": "brother",
@@ -153,7 +153,7 @@
      "example_en": "My brother plays football with me after school.",
      "example_fa": "برادرم بعد از مدرسه با من فوتبال بازی می‌کند.",
      "move": "hop",
-     "img": "kids/words/brother.jpg"
+     "img": "kids/words/brother.webp"
     },
     {
      "word": "grandmother",
@@ -165,7 +165,7 @@
      "example_en": "My grandmother has a small garden with red flowers.",
      "example_fa": "مادربزرگم یک باغچهٔ کوچک با گل‌های قرمز دارد.",
      "move": "bob",
-     "img": "kids/words/grandmother.jpg"
+     "img": "kids/words/grandmother.webp"
     },
     {
      "word": "cousin",
@@ -177,7 +177,7 @@
      "example_en": "My cousin lives in another city, and we talk every week.",
      "example_fa": "پسرخاله‌ام در شهر دیگری زندگی می‌کند و هر هفته با هم حرف می‌زنیم.",
      "move": "bob",
-     "img": "kids/words/cousin.jpg"
+     "img": "kids/words/cousin.webp"
     }
    ]
   },
@@ -197,7 +197,7 @@
      "example_en": "The cat sleeps on my bed all afternoon.",
      "example_fa": "گربه تمام بعدازظهر روی تخت من می‌خوابد.",
      "move": "wiggle",
-     "img": "kids/words/cat.jpg"
+     "img": "kids/words/cat.webp"
     },
     {
      "word": "dog",
@@ -209,7 +209,7 @@
      "example_en": "Our dog runs after the ball in the garden.",
      "example_fa": "سگ ما در باغچه دنبال توپ می‌دود.",
      "move": "wiggle",
-     "img": "kids/words/dog.jpg"
+     "img": "kids/words/dog.webp"
     },
     {
      "word": "bird",
@@ -221,7 +221,7 @@
      "example_en": "A bird sings near my window every morning.",
      "example_fa": "پرنده‌ای هر صبح نزدیک پنجرهٔ من آواز می‌خواند.",
      "move": "fly",
-     "img": "kids/words/bird.jpg"
+     "img": "kids/words/bird.webp"
     },
     {
      "word": "rabbit",
@@ -233,7 +233,7 @@
      "example_en": "The rabbit eats a carrot in the grass.",
      "example_fa": "خرگوش در چمن یک هویج می‌خورد.",
      "move": "hop",
-     "img": "kids/words/rabbit.jpg"
+     "img": "kids/words/rabbit.webp"
     },
     {
      "word": "horse",
@@ -245,7 +245,7 @@
      "example_en": "The horse is brown and very tall.",
      "example_fa": "اسب قهوه‌ای است و خیلی بلند.",
      "move": "hop",
-     "img": "kids/words/horse.jpg"
+     "img": "kids/words/horse.webp"
     },
     {
      "word": "fish",
@@ -267,7 +267,7 @@
        "level": "A2"
       }
      ],
-     "img": "kids/words/fish.jpg"
+     "img": "kids/words/fish.webp"
     }
    ]
   },
@@ -287,7 +287,7 @@
      "example_en": "I eat an apple at break time.",
      "example_fa": "من در زنگ تفریح یک سیب می‌خورم.",
      "move": "bob",
-     "img": "kids/words/apple.jpg"
+     "img": "kids/words/apple.webp"
     },
     {
      "word": "bread",
@@ -299,7 +299,7 @@
      "example_en": "Warm bread smells wonderful.",
      "example_fa": "نان گرم بوی خیلی خوبی دارد.",
      "move": "bob",
-     "img": "kids/words/bread.jpg"
+     "img": "kids/words/bread.webp"
     },
     {
      "word": "milk",
@@ -311,7 +311,7 @@
      "example_en": "I drink milk with my breakfast.",
      "example_fa": "من صبحانه‌ام را با شیر می‌خورم.",
      "move": "bob",
-     "img": "kids/words/milk.jpg"
+     "img": "kids/words/milk.webp"
     },
     {
      "word": "rice",
@@ -323,7 +323,7 @@
      "example_en": "We eat rice with vegetables.",
      "example_fa": "ما برنج را با سبزی می‌خوریم.",
      "move": "bob",
-     "img": "kids/words/rice.jpg"
+     "img": "kids/words/rice.webp"
     },
     {
      "word": "egg",
@@ -335,7 +335,7 @@
      "example_en": "She cooks an egg for lunch.",
      "example_fa": "او برای ناهار یک تخم‌مرغ می‌پزد.",
      "move": "bob",
-     "img": "kids/words/egg.jpg"
+     "img": "kids/words/egg.webp"
     },
     {
      "word": "cake",
@@ -347,7 +347,7 @@
      "example_en": "The birthday cake has six candles.",
      "example_fa": "کیک تولد شش شمع دارد.",
      "move": "bob",
-     "img": "kids/words/cake.jpg"
+     "img": "kids/words/cake.webp"
     }
    ]
   },
@@ -367,7 +367,7 @@
      "example_en": "We play with a red ball after school.",
      "example_fa": "ما بعد از مدرسه با یک توپ قرمز بازی می‌کنیم.",
      "move": "bounce",
-     "img": "kids/words/ball.jpg"
+     "img": "kids/words/ball.webp"
     },
     {
      "word": "game",
@@ -389,7 +389,7 @@
        "level": "A2"
       }
      ],
-     "img": "kids/words/game.jpg"
+     "img": "kids/words/game.webp"
     },
     {
      "word": "jump",
@@ -401,7 +401,7 @@
      "example_en": "The children jump over the little line.",
      "example_fa": "بچه‌ها از روی خط کوچک می‌پرند.",
      "move": "hop",
-     "img": "kids/words/jump.jpg"
+     "img": "kids/words/jump.webp"
     },
     {
      "word": "run",
@@ -413,7 +413,7 @@
      "example_en": "I run to the gate every morning.",
      "example_fa": "من هر صبح تا دروازه می‌دوم.",
      "move": "hop",
-     "img": "kids/words/run.jpg"
+     "img": "kids/words/run.webp"
     },
     {
      "word": "swim",
@@ -425,7 +425,7 @@
      "example_en": "She can swim very well.",
      "example_fa": "او خیلی خوب شنا می‌کند.",
      "move": "swim",
-     "img": "kids/words/swim.jpg"
+     "img": "kids/words/swim.webp"
     },
     {
      "word": "ride",
@@ -447,7 +447,7 @@
        "level": "A2"
       }
      ],
-     "img": "kids/words/ride.jpg"
+     "img": "kids/words/ride.webp"
     }
    ]
   },
@@ -467,7 +467,7 @@
      "example_en": "The sun is hot at noon.",
      "example_fa": "خورشید ظهر گرم است.",
      "move": "twinkle",
-     "img": "kids/words/sun.jpg"
+     "img": "kids/words/sun.webp"
     },
     {
      "word": "rain",
@@ -479,7 +479,7 @@
      "example_en": "The rain makes the garden green.",
      "example_fa": "باران باغچه را سبز می‌کند.",
      "move": "fall",
-     "img": "kids/words/rain.jpg"
+     "img": "kids/words/rain.webp"
     },
     {
      "word": "cloud",
@@ -491,7 +491,7 @@
      "example_en": "One cloud looks like a sheep.",
      "example_fa": "یک ابر شبیه گوسفند است.",
      "move": "bob",
-     "img": "kids/words/cloud.jpg"
+     "img": "kids/words/cloud.webp"
     },
     {
      "word": "wind",
@@ -503,7 +503,7 @@
      "example_en": "The wind moves the leaves on the tree.",
      "example_fa": "باد برگ‌های درخت را تکان می‌دهد.",
      "move": "sway",
-     "img": "kids/words/wind.jpg"
+     "img": "kids/words/wind.webp"
     },
     {
      "word": "snow",
@@ -515,7 +515,7 @@
      "example_en": "Snow covers the roof and the garden.",
      "example_fa": "برف پشت‌بام و باغچه را می‌پوشاند.",
      "move": "fall",
-     "img": "kids/words/snow.jpg"
+     "img": "kids/words/snow.webp"
     },
     {
      "word": "star",
@@ -537,7 +537,7 @@
        "level": "A2"
       }
      ],
-     "img": "kids/words/star.jpg"
+     "img": "kids/words/star.webp"
     }
    ]
   },
@@ -557,7 +557,7 @@
      "example_en": "I am tired after football practice.",
      "example_fa": "من بعد از تمرین فوتبال خسته‌ام.",
      "move": "droop",
-     "img": "kids/words/tired.jpg"
+     "img": "kids/words/tired.webp"
     },
     {
      "word": "excited",
@@ -569,7 +569,7 @@
      "example_en": "She is excited about the school trip.",
      "example_fa": "او برای سفر مدرسه هیجان‌زده است.",
      "move": "bounce",
-     "img": "kids/words/excited.jpg"
+     "img": "kids/words/excited.webp"
     },
     {
      "word": "scared",
@@ -581,7 +581,7 @@
      "example_en": "The little dog is scared of thunder.",
      "example_fa": "سگ کوچک از رعد می‌ترسد.",
      "move": "wiggle",
-     "img": "kids/words/scared.jpg"
+     "img": "kids/words/scared.webp"
     },
     {
      "word": "proud",
@@ -593,7 +593,7 @@
      "example_en": "I am proud of my drawing.",
      "example_fa": "من به نقاشی‌ام افتخار می‌کنم.",
      "move": "breathe",
-     "img": "kids/words/proud.jpg"
+     "img": "kids/words/proud.webp"
     },
     {
      "word": "calm",
@@ -605,7 +605,7 @@
      "example_en": "Take a deep breath and stay calm.",
      "example_fa": "یک نفس عمیق بکش و آرام بمان.",
      "move": "breathe",
-     "img": "kids/words/calm.jpg"
+     "img": "kids/words/calm.webp"
     },
     {
      "word": "lonely",
@@ -617,7 +617,7 @@
      "example_en": "He feels lonely at his new school.",
      "example_fa": "او در مدرسهٔ جدید احساس تنهایی می‌کند.",
      "move": "droop",
-     "img": "kids/words/lonely.jpg"
+     "img": "kids/words/lonely.webp"
     }
    ]
   },
@@ -637,7 +637,7 @@
      "example_en": "We sit under the big tree in the park.",
      "example_fa": "ما زیر درخت بزرگ پارک می‌نشینیم.",
      "move": "sway",
-     "img": "kids/words/tree.jpg"
+     "img": "kids/words/tree.webp"
     },
     {
      "word": "flower",
@@ -649,7 +649,7 @@
      "example_en": "This yellow flower smells sweet.",
      "example_fa": "این گل زرد بوی خوشی دارد.",
      "move": "sway",
-     "img": "kids/words/flower.jpg"
+     "img": "kids/words/flower.webp"
     },
     {
      "word": "leaf",
@@ -661,7 +661,7 @@
      "example_en": "A red leaf fell on my shoe.",
      "example_fa": "یک برگ قرمز روی کفش من افتاد.",
      "move": "sway",
-     "img": "kids/words/leaf.jpg"
+     "img": "kids/words/leaf.webp"
     },
     {
      "word": "river",
@@ -673,7 +673,7 @@
      "example_en": "The river runs behind our village.",
      "example_fa": "رود از پشت روستای ما می‌گذرد.",
      "move": "swim",
-     "img": "kids/words/river.jpg"
+     "img": "kids/words/river.webp"
     },
     {
      "word": "mountain",
@@ -685,7 +685,7 @@
      "example_en": "The mountain is white with snow in winter.",
      "example_fa": "کوه در زمستان از برف سفید است.",
      "move": "breathe",
-     "img": "kids/words/mountain.jpg"
+     "img": "kids/words/mountain.webp"
     },
     {
      "word": "grass",
@@ -697,7 +697,7 @@
      "example_en": "The rabbit hides in the tall grass.",
      "example_fa": "خرگوش در چمن بلند پنهان می‌شود.",
      "move": "sway",
-     "img": "kids/words/grass.jpg"
+     "img": "kids/words/grass.webp"
     }
    ]
   },
@@ -717,7 +717,7 @@
      "example_en": "Put your hat on your head.",
      "example_fa": "کلاهت را روی سرت بگذار.",
      "move": "bob",
-     "img": "kids/words/head.jpg"
+     "img": "kids/words/head.webp"
     },
     {
      "word": "hand",
@@ -729,7 +729,7 @@
      "example_en": "Wash your hands before you eat.",
      "example_fa": "قبل از غذا دست‌هایت را بشور.",
      "move": "wiggle",
-     "img": "kids/words/hand.jpg"
+     "img": "kids/words/hand.webp"
     },
     {
      "word": "eye",
@@ -741,7 +741,7 @@
      "example_en": "I have something in my eye.",
      "example_fa": "چیزی در چشم من رفته است.",
      "move": "breathe",
-     "img": "kids/words/eye.jpg"
+     "img": "kids/words/eye.webp"
     },
     {
      "word": "ear",
@@ -753,7 +753,7 @@
      "example_en": "The rabbit has two long ears.",
      "example_fa": "خرگوش دو گوش بلند دارد.",
      "move": "wiggle",
-     "img": "kids/words/ear.jpg"
+     "img": "kids/words/ear.webp"
     },
     {
      "word": "mouth",
@@ -765,7 +765,7 @@
      "example_en": "Close your mouth when you chew.",
      "example_fa": "وقتی غذا می‌خوری دهانت را ببند.",
      "move": "breathe",
-     "img": "kids/words/mouth.jpg"
+     "img": "kids/words/mouth.webp"
     },
     {
      "word": "tooth",
@@ -777,7 +777,7 @@
      "example_en": "I brush every tooth twice a day.",
      "example_fa": "من هر روز دو بار همهٔ دندان‌هایم را مسواک می‌زنم.",
      "move": "tilt",
-     "img": "kids/words/tooth.jpg"
+     "img": "kids/words/tooth.webp"
     }
    ]
   },
@@ -797,7 +797,7 @@
      "example_en": "My blue shirt has a small pocket.",
      "example_fa": "پیراهن آبی من یک جیب کوچک دارد.",
      "move": "bob",
-     "img": "kids/words/shirt.jpg"
+     "img": "kids/words/shirt.webp"
     },
     {
      "word": "shoes",
@@ -809,7 +809,7 @@
      "example_en": "These shoes are too small for me.",
      "example_fa": "این کفش‌ها برای من خیلی کوچک است.",
      "move": "tilt",
-     "img": "kids/words/shoes.jpg"
+     "img": "kids/words/shoes.webp"
     },
     {
      "word": "hat",
@@ -821,7 +821,7 @@
      "example_en": "Wear a hat when the sun is strong.",
      "example_fa": "وقتی آفتاب تند است کلاه بگذار.",
      "move": "bob",
-     "img": "kids/words/hat.jpg"
+     "img": "kids/words/hat.webp"
     },
     {
      "word": "socks",
@@ -833,7 +833,7 @@
      "example_en": "My socks are wet from the rain.",
      "example_fa": "جوراب‌هایم از باران خیس شده است.",
      "move": "wiggle",
-     "img": "kids/words/socks.jpg"
+     "img": "kids/words/socks.webp"
     },
     {
      "word": "coat",
@@ -845,7 +845,7 @@
      "example_en": "Put on your coat; it is cold today.",
      "example_fa": "پالتویت را بپوش؛ امروز هوا سرد است.",
      "move": "bob",
-     "img": "kids/words/coat.jpg"
+     "img": "kids/words/coat.webp"
     },
     {
      "word": "dress",
@@ -857,7 +857,7 @@
      "example_en": "Her dress has little flowers on it.",
      "example_fa": "پیراهنش گل‌های کوچک دارد.",
      "move": "sway",
-     "img": "kids/words/dress.jpg"
+     "img": "kids/words/dress.webp"
     }
    ]
   },
@@ -877,7 +877,7 @@
      "example_en": "My room has a big window.",
      "example_fa": "اتاق من یک پنجرهٔ بزرگ دارد.",
      "move": "bob",
-     "img": "kids/words/room.jpg"
+     "img": "kids/words/room.webp"
     },
     {
      "word": "door",
@@ -889,7 +889,7 @@
      "example_en": "Please close the door quietly.",
      "example_fa": "لطفاً در را آرام ببند.",
      "move": "tilt",
-     "img": "kids/words/door.jpg"
+     "img": "kids/words/door.webp"
     },
     {
      "word": "window",
@@ -901,7 +901,7 @@
      "example_en": "Open the window; the room is warm.",
      "example_fa": "پنجره را باز کن؛ اتاق گرم است.",
      "move": "bob",
-     "img": "kids/words/window.jpg"
+     "img": "kids/words/window.webp"
     },
     {
      "word": "bed",
@@ -913,7 +913,7 @@
      "example_en": "My bed is next to the door.",
      "example_fa": "تخت من کنار در است.",
      "move": "breathe",
-     "img": "kids/words/bed.jpg"
+     "img": "kids/words/bed.webp"
     },
     {
      "word": "chair",
@@ -925,7 +925,7 @@
      "example_en": "There is a red chair by the window.",
      "example_fa": "کنار پنجره یک صندلی قرمز هست.",
      "move": "tilt",
-     "img": "kids/words/chair.jpg"
+     "img": "kids/words/chair.webp"
     },
     {
      "word": "kitchen",
@@ -937,7 +937,7 @@
      "example_en": "We eat breakfast in the kitchen.",
      "example_fa": "ما صبحانه را در آشپزخانه می‌خوریم.",
      "move": "bob",
-     "img": "kids/words/kitchen.jpg"
+     "img": "kids/words/kitchen.webp"
     }
    ]
   },
@@ -957,7 +957,7 @@
      "example_en": "The moon is bright tonight.",
      "example_fa": "ماه امشب روشن است.",
      "move": "twinkle",
-     "img": "kids/words/moon.jpg"
+     "img": "kids/words/moon.webp"
     },
     {
      "word": "planet",
@@ -969,7 +969,7 @@
      "example_en": "Earth is the planet we live on.",
      "example_fa": "زمین سیاره‌ای است که ما در آن زندگی می‌کنیم.",
      "move": "spin",
-     "img": "kids/words/planet.jpg"
+     "img": "kids/words/planet.webp"
     },
     {
      "word": "rocket",
@@ -981,7 +981,7 @@
      "example_en": "The rocket goes up with a loud noise.",
      "example_fa": "موشک با صدای بلند بالا می‌رود.",
      "move": "launch",
-     "img": "kids/words/rocket.jpg"
+     "img": "kids/words/rocket.webp"
     },
     {
      "word": "astronaut",
@@ -993,7 +993,7 @@
      "example_en": "The astronaut wears a big white suit.",
      "example_fa": "فضانورد یک لباس سفید بزرگ می‌پوشد.",
      "move": "bob",
-     "img": "kids/words/astronaut.jpg"
+     "img": "kids/words/astronaut.webp"
     },
     {
      "word": "spaceship",
@@ -1005,7 +1005,7 @@
      "example_en": "The spaceship flies past the moon.",
      "example_fa": "سفینهٔ فضایی از کنار ماه می‌گذرد.",
      "move": "fly",
-     "img": "kids/words/spaceship.jpg"
+     "img": "kids/words/spaceship.webp"
     },
     {
      "word": "telescope",
@@ -1017,7 +1017,7 @@
      "example_en": "We look at the stars through a telescope.",
      "example_fa": "ما با تلسکوپ به ستاره‌ها نگاه می‌کنیم.",
      "move": "tilt",
-     "img": "kids/words/telescope.jpg"
+     "img": "kids/words/telescope.webp"
     }
    ]
   },
@@ -1037,7 +1037,7 @@
      "example_en": "My father works on the computer at home.",
      "example_fa": "پدرم در خانه با کامپیوتر کار می‌کند.",
      "move": "bob",
-     "img": "kids/words/computer.jpg"
+     "img": "kids/words/computer.webp"
     },
     {
      "word": "phone",
@@ -1049,7 +1049,7 @@
      "example_en": "I call my grandmother on the phone.",
      "example_fa": "من با تلفن به مادربزرگم زنگ می‌زنم.",
      "move": "tilt",
-     "img": "kids/words/phone.jpg"
+     "img": "kids/words/phone.webp"
     },
     {
      "word": "tablet",
@@ -1061,7 +1061,7 @@
      "example_en": "She draws a cat on the tablet.",
      "example_fa": "او روی تبلت یک گربه می‌کشد.",
      "move": "bob",
-     "img": "kids/words/tablet.jpg"
+     "img": "kids/words/tablet.webp"
     },
     {
      "word": "screen",
@@ -1073,7 +1073,7 @@
      "example_en": "The screen is bright in the dark.",
      "example_fa": "صفحه‌نمایش در تاریکی روشن است.",
      "move": "twinkle",
-     "img": "kids/words/screen.jpg"
+     "img": "kids/words/screen.webp"
     },
     {
      "word": "button",
@@ -1085,7 +1085,7 @@
      "example_en": "Press the green button to start the game.",
      "example_fa": "برای شروع بازی دکمهٔ سبز را فشار بده.",
      "move": "bounce",
-     "img": "kids/words/button.jpg"
+     "img": "kids/words/button.webp"
     },
     {
      "word": "robot",
@@ -1097,7 +1097,7 @@
      "example_en": "The little robot carries my cup.",
      "example_fa": "ربات کوچک فنجان من را می‌برد.",
      "move": "bob",
-     "img": "kids/words/robot.jpg"
+     "img": "kids/words/robot.webp"
     }
    ]
   },
@@ -1117,7 +1117,7 @@
      "example_en": "The shop at the corner sells milk and bread.",
      "example_fa": "مغازهٔ سر کوچه شیر و نان می‌فروشد.",
      "move": "bob",
-     "img": "kids/words/shop.jpg"
+     "img": "kids/words/shop.webp"
     },
     {
      "word": "park",
@@ -1129,7 +1129,7 @@
      "example_en": "We play football in the park on Fridays.",
      "example_fa": "جمعه‌ها در پارک فوتبال بازی می‌کنیم.",
      "move": "sway",
-     "img": "kids/words/park.jpg"
+     "img": "kids/words/park.webp"
     },
     {
      "word": "library",
@@ -1141,7 +1141,7 @@
      "example_en": "The library is quiet and full of books.",
      "example_fa": "کتابخانه ساکت است و پر از کتاب.",
      "move": "bob",
-     "img": "kids/words/library.jpg"
+     "img": "kids/words/library.webp"
     },
     {
      "word": "hospital",
@@ -1153,7 +1153,7 @@
      "example_en": "My aunt works in a hospital.",
      "example_fa": "خاله‌ام در یک بیمارستان کار می‌کند.",
      "move": "bob",
-     "img": "kids/words/hospital.jpg"
+     "img": "kids/words/hospital.webp"
     },
     {
      "word": "bus",
@@ -1165,7 +1165,7 @@
      "example_en": "I go to school by bus.",
      "example_fa": "من با اتوبوس به مدرسه می‌روم.",
      "move": "bob",
-     "img": "kids/words/bus.jpg"
+     "img": "kids/words/bus.webp"
     },
     {
      "word": "street",
@@ -1177,7 +1177,7 @@
      "example_en": "Be careful when you cross the street.",
      "example_fa": "وقتی از خیابان رد می‌شوی مراقب باش.",
      "move": "bob",
-     "img": "kids/words/street.jpg"
+     "img": "kids/words/street.webp"
     }
    ]
   },
@@ -1197,7 +1197,7 @@
      "example_en": "An elephant is a big animal.",
      "example_fa": "فیل یک حیوان بزرگ است.",
      "move": "breathe",
-     "img": "kids/words/big.jpg"
+     "img": "kids/words/big.webp"
     },
     {
      "word": "small",
@@ -1209,7 +1209,7 @@
      "example_en": "A mouse is a small animal.",
      "example_fa": "موش یک حیوان کوچک است.",
      "move": "breathe",
-     "img": "kids/words/small.jpg"
+     "img": "kids/words/small.webp"
     },
     {
      "word": "happy",
@@ -1221,7 +1221,7 @@
      "example_en": "I am happy when my friends come to play.",
      "example_fa": "وقتی دوستانم برای بازی می‌آیند خوشحال می‌شوم.",
      "move": "bounce",
-     "img": "kids/words/happy.jpg"
+     "img": "kids/words/happy.webp"
     },
     {
      "word": "sad",
@@ -1233,7 +1233,7 @@
      "example_en": "She is sad because her kite flew away.",
      "example_fa": "او غمگین است چون بادبادکش پرواز کرد و رفت.",
      "move": "droop",
-     "img": "kids/words/sad.jpg"
+     "img": "kids/words/sad.webp"
     },
     {
      "word": "hot",
@@ -1245,7 +1245,7 @@
      "example_en": "The soup is too hot to eat now.",
      "example_fa": "سوپ برای خوردن الان خیلی گرم است.",
      "move": "breathe",
-     "img": "kids/words/hot.jpg"
+     "img": "kids/words/hot.webp"
     },
     {
      "word": "cold",
@@ -1257,7 +1257,7 @@
      "example_en": "My hands are cold in the snow.",
      "example_fa": "دست‌هایم در برف سرد است.",
      "move": "wiggle",
-     "img": "kids/words/cold.jpg"
+     "img": "kids/words/cold.webp"
     }
    ]
   }

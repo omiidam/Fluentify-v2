@@ -11,10 +11,30 @@
 
 const fs = require('fs');
 const path = require('path');
+const crypto = require('crypto');
 const config = require('./config');
 
 const VIEWS = path.join(__dirname, 'views');
 const template = fs.readFileSync(path.join(VIEWS, 'page.html'), 'utf8');
+
+/* A short content hash for cache busting. It changes when an app asset
+   changes, so the service worker installs a fresh cache and the shell's
+   ?v= URLs point at the new files. */
+const BUILD_FILES = ['web/home.css', 'web/premium.css', 'web/premium.js',
+  'web/boot/boot.js', 'web/boot/boot.css', 'web/cloud/cloud.js',
+  'web/app/page-head.css', 'web/app/page-body.css', 'web/app/main-core.js',
+  'web/app/main-mid.js', 'web/app/main-late.js', 'web/app/games.js',
+  'web/app/adults.js', 'web/sw.js'];
+const BUILD = (() => {
+  const hash = crypto.createHash('sha1');
+  for (const rel of BUILD_FILES) {
+    try {
+      const stat = fs.statSync(path.join(config.ROOT, rel));
+      hash.update(rel + ':' + stat.size + ':' + Math.floor(stat.mtimeMs));
+    } catch (e) { /* a missing optional asset is skipped */ }
+  }
+  return hash.digest('hex').slice(0, 10);
+})();
 
 /* The admin console is read again when admin.html changes on disk. Keeping one
    startup copy behind a restart was why a changed dashboard could look stale
@@ -324,7 +344,29 @@ function renderPageUncached(platform = 'web', apiBase = '') {
     .replace('/*__BOOT__*/', () => bootJs())
     .replace('/*__HOME_CSS__*/', () => homeCss())
     .replace('/*__BOOT_CSS__*/', () => bootCss())
-    .replace('<!--__BOOT_MARKUP__-->', () => bootMarkup());
+    .replace('<!--__BOOT_MARKUP__-->', () => bootMarkup())
+    .replace(/__APP_VERSION__/g, BUILD);
 }
 
-module.exports = { renderPage, get adminTemplate() { return getAdminTemplate(); } };
+/* The offline tutor dictionary, loaded only when a chat needs it. */
+function localChatScript() {
+  return `window.FluentifyLocalChat = ${LOCAL_CHAT_JSON};\n`;
+}
+
+/* The service worker, with this build's cache name filled in. */
+function swScript() {
+  try {
+    return fs.readFileSync(path.join(config.ROOT, 'web', 'sw.js'), 'utf8')
+      .replace(/__APP_VERSION__/g, BUILD);
+  } catch (e) {
+    return '';
+  }
+}
+
+module.exports = {
+  renderPage,
+  localChatScript,
+  get swScript() { return swScript(); },
+  get build() { return BUILD; },
+  get adminTemplate() { return getAdminTemplate(); },
+};

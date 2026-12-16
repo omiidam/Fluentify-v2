@@ -1326,20 +1326,14 @@ export function createHome(ports: HomePorts, studyPlan: StudyPlanApi, masteryApi
 
   /* ---- load + paint ----------------------------------------------------- */
   async function collect(): Promise<{path: PathSummary | null; grammar: GrammarRow[]; stories: StoryCatalogRow[]}> {
+    /* Use only what is already in memory. The path, grammar and story panels
+       read their files on open (or after a long idle delay); Home must not
+       pull them at boot for a recommendation card. */
     const path = await ports.pathSummary();
     let grammar: GrammarRow[] = [];
-    try {
-      grammar = ports.grammarList();
-      if (!grammar.length) {
-        await ports.loadGrammar();
-        grammar = ports.grammarList();
-      }
-    } catch { /* the shelf is optional to Home */ }
+    try { grammar = ports.grammarList(); } catch { /* the shelf is optional to Home */ }
     let stories: StoryCatalogRow[] = [];
-    try {
-      await ports.storiesLoad();
-      stories = ports.storiesCatalog();
-    } catch { /* same */ }
+    try { stories = ports.storiesCatalog(); } catch { /* same */ }
     return {path, grammar, stories};
   }
 

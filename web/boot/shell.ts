@@ -338,7 +338,7 @@ export const BOOT_CSS = `
        own mascot. A src in the markup was the adults' fox, and the swap to
        this one waited for body.kids, which the app adds after the boot has
        painted - one frame of the wrong animal. */
-    content: url("brand/kids-fox.png");
+    content: url("brand/kids-fox.webp");
     filter: drop-shadow(0 10px 16px rgba(74, 58, 30, .22));
   }
 

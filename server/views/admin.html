@@ -201,7 +201,6 @@
       <button data-tab="ai" data-ico="AI">AI</button>
       <button data-tab="audit" data-ico="AU">Audit</button>
       <button data-tab="mfa" data-ico="SC">Security</button>
-      <button data-tab="copilot" data-ico="CP">Copilot</button>
     </nav>
 
     <div class="content">
@@ -321,7 +320,7 @@
 
       <section id="tab-ai" aria-busy="false">
         <h2>AI gateway <span class="pill" id="aistate">—</span></h2>
-        <p class="muted">One gateway serves every learner chat and the admin copilot.
+        <p class="muted">One gateway serves every learner chat.
           The browser and the APK never receive the key.</p>
         <div class="row">
           <div><label for="ai_enabled">Gateway</label>
@@ -379,50 +378,6 @@
         <div id="mfaout"></div>
       </section>
 
-      <section id="tab-copilot" aria-busy="false">
-        <h2>Admin Copilot <span class="pill">read-only</span></h2>
-        <p class="muted">Answers use live backend reports. Verified facts are separated from
-          interpretation; the copilot cannot execute a change.</p>
-        <div id="copilotstatus" class="muted"></div>
-        <div class="row">
-          <input id="copilotq" maxlength="2000" placeholder="Ask about accounts, subscriptions, security, payments, releases…">
-          <button class="act" id="copilotask">Ask</button>
-        </div>
-        <p class="muted">Try:</p>
-        <div id="copilotsuggest"></div>
-        <div id="copilotout"></div>
-
-        <h3>Live report</h3>
-        <button class="act ghost" id="copilotreports">Generate live report</button>
-        <div id="copilotreportsout"></div>
-
-        <h3>Security alerts</h3>
-        <button class="act ghost" id="copilotdetect">Run detection</button>
-        <div id="copilotalerts"></div>
-
-        <h3>AI usage</h3>
-        <div id="copilotusage"></div>
-
-        <h3>Prepared actions</h3>
-        <p class="muted">Prepare → preview → confirm. The confirmation token is shown once and
-          expires in ten minutes; the same administrator must confirm.</p>
-        <div class="row">
-          <div><label for="actkind">Action</label>
-            <select id="actkind">
-              <option value="account_suspension">Suspend / reactivate account</option>
-              <option value="session_revocation">Revoke sessions</option>
-              <option value="subscription_change">Change subscription</option>
-              <option value="feature_flag_change">Change feature flag</option>
-              <option value="configuration_update">Publish configuration</option>
-              <option value="maintenance_operation">Maintenance mode</option>
-            </select></div>
-          <div><label for="actpayload">Payload (JSON)</label>
-            <textarea id="actpayload" spellcheck="false" style="min-height:120px">{}</textarea></div>
-        </div>
-        <button class="act" id="actprepare">Prepare action</button>
-        <div id="actpreview"></div>
-        <div id="copilotactions"></div>
-      </section>
     </div>
   </div>
 </main>
@@ -446,10 +401,9 @@
     releases: ["Application releases", "Version policy and download links for the app."],
     content: ["Content packages", "Publish a verified content snapshot for the app to download."],
     lessons: ["Lesson access", "Choose what a free account can open in each section."],
-    ai: ["AI gateway", "Connection settings for learner chat and the admin copilot."],
+    ai: ["AI gateway", "Connection settings for learner chat."],
     audit: ["Audit log", "Every administrative change, newest first."],
     mfa: ["Security", "Two-factor authentication for this administrator."],
-    copilot: ["Admin Copilot", "Read-only reports, alerts and prepared actions."],
   };
 
   /* GET responses are short-lived in memory. Switching tabs and polling do
@@ -609,7 +563,7 @@
     const map = {
       dashboard: "stats", users: "users", config: "cfghistory", flags: "flags",
       announce: "annlist", releases: "releases", content: "packages",
-      lessons: "lesson_sections", audit: "audit", ai: "aiinfo", copilot: "copilotstatus",
+      lessons: "lesson_sections", audit: "audit", ai: "aiinfo",
     };
     const id = map[tab];
     const box = id ? $(id) : null;
@@ -938,173 +892,6 @@
   LOADERS.audit = loadAudit;
   $("auditrefresh").addEventListener("click", () => loadAudit(true).catch((e) => msg(e.message)));
 
-  /* ------------------------------------------------------------ copilot */
-  async function aiApi(path, options = {}) {
-    const res = await fetch("/api/v1/intelligence" + path, {
-      method: options.method || "GET", credentials: "same-origin",
-      headers: {"Content-Type": "application/json"},
-      body: options.body ? JSON.stringify(options.body) : undefined,
-    });
-    let payload = null;
-    try { payload = await res.json(); } catch (e) { payload = null; }
-    if (!res.ok) {
-      if (res.status === 401) showLogin();
-      const text = payload && payload.error ? payload.error.message
-        : "Request failed (" + res.status + ")";
-      throw new Error(text);
-    }
-    return payload ? payload.data : null;
-  }
-
-  const copilotQuestions = [
-    "Which subscriptions expire in the next seven days?",
-    "How many accounts are active and suspended?",
-    "Show suspicious activity and failed sign-ins.",
-    "Summarise payment verification status.",
-    "What application releases and content versions are published?",
-  ];
-
-  function copilotAnswer(data) {
-    const facts = data.facts ? '<details><summary>Verified backend facts</summary><pre style="white-space:pre-wrap;font-size:12px">' +
-      esc(JSON.stringify(data.facts, null, 2)) + "</pre></details>" : "";
-    const cites = (data.citations || []).map((c) =>
-      '<span class="pill">' + esc(c.source || c.tool || "") +
-      (c.at ? " · " + esc(c.at) : "") + "</span>").join(" ");
-    return '<div class="msg on ' + (data.ai ? "ok" : "") + '" style="display:block">' +
-      '<div style="white-space:pre-wrap">' + esc(data.answer || "") + "</div>" +
-      '<p class="muted">' + (data.ai ? "AI interpretation of verified data" : "Backend facts only") +
-      (data.mode ? " · mode: " + esc(data.mode) : "") +
-      (data.injection_flags && data.injection_flags.length ? " · injection attempt ignored" : "") +
-      " · read-only</p>" + (cites ? "<p>" + cites + "</p>" : "") + facts + "</div>";
-  }
-
-  async function askCopilot(question) {
-    const box = $("copilotout");
-    box.innerHTML = '<p class="muted">Reading live backend data…</p>';
-    try {
-      const data = await aiApi("/admin/chat", {method: "POST", body: {question}});
-      box.innerHTML = copilotAnswer(data);
-    } catch (e) { box.innerHTML = '<div class="msg on err" style="display:block">' + esc(e.message) + "</div>"; }
-  }
-
-  let copilotAt = 0;
-  async function loadCopilot(force) {
-    $("copilotsuggest").innerHTML = copilotQuestions.map((q, i) =>
-      '<button class="act ghost sm" data-ask="' + i + '">' + esc(q) + "</button>").join(" ");
-    document.querySelectorAll("[data-ask]").forEach((b) => b.addEventListener("click", () => {
-      $("copilotq").value = copilotQuestions[Number(b.dataset.ask)];
-      askCopilot($("copilotq").value);
-    }));
-    if (!force && Date.now() - copilotAt < 20000) return;
-    copilotAt = Date.now();
-    try {
-      const health = await aiApi("/admin/health");
-      $("copilotstatus").textContent = "Provider: " + health.provider + " / " + health.model +
-        (health.configured ? " · configured" : " · not configured (deterministic fallback)") +
-        " · knowledge records: " + Object.values(health.knowledge || {}).reduce((a, b) => a + b, 0);
-    } catch (e) { $("copilotstatus").textContent = e.message; }
-    await Promise.all([loadCopilotReports(), loadCopilotAlerts(), loadCopilotUsage(),
-      loadCopilotActions()]);
-  }
-  LOADERS.copilot = loadCopilot;
-
-  async function loadCopilotReports() {
-    try {
-      const d = await aiApi("/admin/reports");
-      const facts = d.facts || {};
-      const dash = facts.dashboard && facts.dashboard.data ? facts.dashboard.data : {};
-      const exp = facts.expiring && facts.expiring.data ? facts.expiring.data : {};
-      $("copilotreportsout").innerHTML =
-        '<div class="cards"><div class="stat"><b>' + esc(dash.users ? dash.users.total : "—") +
-        '</b><span>Accounts</span></div><div class="stat"><b>' + esc(exp.count == null ? "—" : exp.count) +
-        '</b><span>Expiring in 7 days</span></div><div class="stat"><b>' + esc((d.alerts || []).length) +
-        '</b><span>Open alerts</span></div><div class="stat"><b>' + esc(d.usage ? d.usage.tokens_today : "—") +
-        '</b><span>Tokens today</span></div></div><p class="muted">Generated ' +
-        esc(d.generated_at || "") + " from live backend records.</p>";
-    } catch (e) { $("copilotreportsout").innerHTML = '<p class="muted">' + esc(e.message) + "</p>"; }
-  }
-
-  async function loadCopilotAlerts() {
-    try {
-      const d = await aiApi("/admin/alerts?status=open");
-      $("copilotalerts").innerHTML = table(["When", "Category", "Severity", "Risk", "Evidence", ""],
-        (d.alerts || []).map((a) => [esc((a.created_at || "").slice(0, 16)), esc(a.category),
-          esc(a.severity), esc(a.risk), esc(JSON.stringify(a.evidence)).slice(0, 120),
-          '<button class="act ghost sm" data-alert="' + esc(a.id) + '" data-status="resolved">Resolve</button>']));
-      document.querySelectorAll("[data-alert]").forEach((b) =>
-        b.addEventListener("click", async () => {
-          busyButton(b, true);
-          try { await aiApi("/admin/alerts/" + encodeURIComponent(b.dataset.alert),
-            {method: "PATCH", body: {status: b.dataset.status}});
-            loadCopilotAlerts(); } catch (e) { msg(e.message); busyButton(b, false); }
-        }));
-    } catch (e) { $("copilotalerts").innerHTML = '<p class="muted">' + esc(e.message) + "</p>"; }
-  }
-
-  async function loadCopilotUsage() {
-    try {
-      const d = await aiApi("/usage?days=7");
-      const t = d.totals || {};
-      $("copilotusage").innerHTML =
-        '<div class="cards"><div class="stat"><b>' + esc(t.requests || 0) +
-        '</b><span>Requests (7d)</span></div><div class="stat"><b>' + esc(t.input_tokens || 0) +
-        '</b><span>Input tokens</span></div><div class="stat"><b>' + esc(t.output_tokens || 0) +
-        '</b><span>Output tokens</span></div><div class="stat"><b>' + esc(t.tool_calls || 0) +
-        '</b><span>Tool calls</span></div></div><p class="muted">Budget ' +
-        esc(d.budget_tokens_per_day) + " tokens/day · " + esc(d.cost_note) + "</p>";
-    } catch (e) { $("copilotusage").innerHTML = '<p class="muted">' + esc(e.message) + "</p>"; }
-  }
-
-  async function loadCopilotActions() {
-    try {
-      const d = await aiApi("/admin/actions");
-      $("copilotactions").innerHTML = table(["When", "Action", "Preview", "Status", ""],
-        (d.actions || []).map((a) => [esc((a.created_at || "").slice(0, 16)), esc(a.action),
-          esc(a.preview), esc(a.status), a.status === "prepared" ?
-          '<button class="act ghost sm" data-cancel="' + esc(a.id) + '">Pending confirm</button>' : ""]));
-    } catch (e) { $("copilotactions").innerHTML = '<p class="muted">' + esc(e.message) + "</p>"; }
-  }
-
-  $("copilotask").addEventListener("click", () => {
-    const q = $("copilotq").value.trim();
-    if (q) askCopilot(q);
-  });
-  $("copilotq").addEventListener("keydown", (e) => {
-    if (e.key === "Enter") { e.preventDefault(); $("copilotask").click(); }
-  });
-  $("copilotreports").addEventListener("click", loadCopilotReports);
-  $("copilotdetect").addEventListener("click", async () => {
-    const btn = $("copilotdetect");
-    busyButton(btn, true, "Running detection…");
-    try { const d = await aiApi("/admin/detect", {method: "POST"});
-      msg((d.new_alerts || 0) + " new alert(s).", true); loadCopilotAlerts();
-    } catch (e) { msg(e.message); }
-    finally { busyButton(btn, false); }
-  });
-  $("actprepare").addEventListener("click", async () => {
-    let payload;
-    try { payload = JSON.parse($("actpayload").value || "{}"); }
-    catch (e) { msg("Payload is not valid JSON: " + e.message); return; }
-    try {
-      const d = await aiApi("/admin/actions", {method: "POST",
-        body: {action: $("actkind").value, payload}});
-      $("actpreview").innerHTML = '<div class="msg on ok" style="display:block"><b>Preview:</b> ' +
-        esc(d.preview) + '<p class="muted">Nothing has happened yet. Confirm within ten minutes.</p>' +
-        '<button class="act danger sm" id="actconfirm">Confirm and execute</button></div>';
-      $("actconfirm").addEventListener("click", async () => {
-        const button = $("actconfirm");
-        busyButton(button, true, "Executing…");
-        try {
-          const r = await aiApi("/admin/actions/" + encodeURIComponent(d.id) + "/confirm",
-            {method: "POST", body: {token: d.confirmation_token}});
-          msg("Action executed: " + r.action, true);
-          $("actpreview").innerHTML = '<p class="muted">Executed. The audit log has the record.</p>';
-          loadCopilotActions();
-        } catch (e) { msg(e.message); busyButton(button, false); }
-      });
-    } catch (e) { msg(e.message); }
-  });
-
   /* --------------------------------------------------------- lesson access */
   async function loadLessons(force) {
     const d = await api("/lessons", {force: !!force});
@@ -1158,7 +945,7 @@
     $("aistate").textContent = cfg.configured ? "live · " + cfg.model : "off";
     $("aiinfo").innerHTML = "Endpoint: <code>" + esc(cfg.endpoint || "—") + "</code>" +
       (cfg.updated_at ? " · updated " + esc(cfg.updated_at.slice(0, 16)) : "") +
-      "<br>Every learner chat and the admin copilot use this gateway. The key stays on the server.";
+      "<br>Every learner chat uses this gateway. The key stays on the server.";
   }
   LOADERS.ai = loadAi;
 
@@ -1222,7 +1009,6 @@
     cache.clear();
     const btn = $("refresh");
     busyButton(btn, true, "Refreshing…");
-    if (active === "copilot") copilotAt = 0;
     show(active, true);
   });
 

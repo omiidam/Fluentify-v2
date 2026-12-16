@@ -8,133 +8,133 @@
  "topics": [
   {
    "id": "travel",
-   "image": "brand/listen/topic-travel.jpg",
+   "image": "brand/listen/topic-travel.webp",
    "alt": "Traveller at an airport departure gate",
    "description_en": "Airports, stations, hotels and tickets.",
    "description_fa": "فرودگاه، ایستگاه، هتل و بلیت."
   },
   {
    "id": "directions",
-   "image": "brand/listen/topic-directions.jpg",
+   "image": "brand/listen/topic-directions.webp",
    "alt": "Street corner with a signpost and a folded map",
    "description_en": "Asking the way and understanding the answer.",
    "description_fa": "پرسیدن مسیر و فهمیدن پاسخ."
   },
   {
    "id": "restaurant",
-   "image": "brand/listen/topic-restaurant.jpg",
+   "image": "brand/listen/topic-restaurant.webp",
    "alt": "Café table with coffee and a pastry",
    "description_en": "Cafés, ordering and booking a table.",
    "description_fa": "کافه، سفارش دادن و رزرو میز."
   },
   {
    "id": "shopping",
-   "image": "brand/listen/topic-shopping.jpg",
+   "image": "brand/listen/topic-shopping.webp",
    "alt": "Clothing rail in a small boutique",
    "description_en": "Buying, sizes and returning something.",
    "description_fa": "خرید، اندازه و پس دادن کالا."
   },
   {
    "id": "work_study",
-   "image": "brand/listen/topic-work_study.jpg",
+   "image": "brand/listen/topic-work_study.webp",
    "alt": "Study desk with an open notebook and laptop",
    "description_en": "Study plans, deadlines and revision.",
    "description_fa": "برنامه مطالعه، مهلت و مرور."
   },
   {
    "id": "health",
-   "image": "brand/listen/topic-health.jpg",
+   "image": "brand/listen/topic-health.webp",
    "alt": "Doctor's consultation room",
    "description_en": "Doctors, symptoms and the pharmacy.",
    "description_fa": "پزشک، علائم و داروخانه."
   },
   {
    "id": "job_work",
-   "image": "brand/listen/topic-job_work.jpg",
+   "image": "brand/listen/topic-job_work.webp",
    "alt": "Job interview across a desk",
    "description_en": "Interviews and starting a job.",
    "description_fa": "مصاحبه و شروع کار."
   },
   {
    "id": "banking",
-   "image": "brand/listen/topic-banking.jpg",
+   "image": "brand/listen/topic-banking.webp",
    "alt": "Customer and bank clerk at a branch counter",
    "description_en": "Accounts, deposits and transfers, cards and payments, loans and credit, saving and budgeting, online security, and statements and invoices.",
    "description_fa": "حساب، واریز و انتقال، کارت و پرداخت، وام و اعتبار، پس‌انداز و بودجه، امنیت آنلاین، و صورت‌حساب و فاکتور."
   },
   {
    "id": "housing",
-   "image": "brand/listen/topic-housing.jpg",
+   "image": "brand/listen/topic-housing.webp",
    "alt": "Empty apartment with moving boxes",
    "description_en": "Renting an apartment and moving in.",
    "description_fa": "اجاره آپارتمان و اسباب‌کشی."
   },
   {
    "id": "phone_calls",
-   "image": "brand/listen/topic-phone_calls.jpg",
+   "image": "brand/listen/topic-phone_calls.webp",
    "alt": "Phone call at a kitchen table",
    "description_en": "Appointments and calls that get things done.",
    "description_fa": "نوبت گرفتن و تماس‌های کاری."
   },
   {
    "id": "problems_complaints",
-   "image": "brand/listen/topic-problems_complaints.jpg",
+   "image": "brand/listen/topic-problems_complaints.webp",
    "alt": "Open parcel on a table beside a laptop",
    "description_en": "When an order or a plan goes wrong.",
    "description_fa": "وقتی سفارش یا برنامه خراب می‌شود."
   },
   {
    "id": "family_talk",
-   "image": "brand/listen/topic-family_talk.jpg",
+   "image": "brand/listen/topic-family_talk.webp",
    "alt": "Family tea table at home",
    "description_en": "Meeting family and talking at home.",
    "description_fa": "دیدن خانواده و گفت‌وگو در خانه."
   },
   {
    "id": "making_arrangements",
-   "image": "brand/listen/topic-making_arrangements.jpg",
+   "image": "brand/listen/topic-making_arrangements.webp",
    "alt": "Friends planning together on a park bench",
    "description_en": "Weekends, invitations and changing plans.",
    "description_fa": "آخر هفته، دعوت و تغییر برنامه."
   },
   {
    "id": "workplace_b1",
-   "image": "brand/listen/topic-workplace_b1.jpg",
+   "image": "brand/listen/topic-workplace_b1.webp",
    "alt": "Colleagues at an office coffee machine",
    "description_en": "Small talk and projects with colleagues.",
    "description_fa": "گپ کاری و پروژه با همکاران."
   },
   {
    "id": "meetings_b2",
-   "image": "brand/listen/topic-meetings_b2.jpg",
+   "image": "brand/listen/topic-meetings_b2.webp",
    "alt": "Meeting room set for a discussion",
    "description_en": "Agreeing priorities before a deadline.",
    "description_fa": "تعیین اولویت پیش از مهلت."
   },
   {
    "id": "academic_discussion",
-   "image": "brand/listen/topic-academic_discussion.jpg",
+   "image": "brand/listen/topic-academic_discussion.webp",
    "alt": "Professor's office with an essay on the desk",
    "description_en": "Talking to a professor about your work.",
    "description_fa": "گفت‌وگو با استاد درباره کار."
   },
   {
    "id": "neighbors",
-   "image": "brand/listen/topic-neighbors.jpg",
+   "image": "brand/listen/topic-neighbors.webp",
    "alt": "Neighbours talking in an apartment hallway",
    "description_en": "The people in your building.",
    "description_fa": "آدم‌های ساختمان شما."
   },
   {
    "id": "relationships_b1",
-   "image": "brand/listen/topic-relationships_b1.jpg",
+   "image": "brand/listen/topic-relationships_b1.webp",
    "alt": "Couple cooking dinner at home",
    "description_en": "Friends, dinner and how the day went.",
    "description_fa": "دوستی، شام و روزی که گذشت."
   },
   {
    "id": "empathy_feelings",
-   "image": "brand/listen/topic-empathy_feelings.jpg",
+   "image": "brand/listen/topic-empathy_feelings.webp",
    "alt": "Friend listening on a sofa",
    "description_en": "Listening when someone has had a hard day.",
    "description_fa": "شنیدن وقتی کسی روز سختی داشته."
@@ -146,7 +146,7 @@
    "topic": "making_arrangements",
    "title_en": "Weekend plans",
    "title_fa": "برنامه آخر هفته",
-   "image": "brand/listen/talk-c001.jpg",
+   "image": "brand/listen/talk-c001.webp",
    "alt": "Weekend plans — conversation scene"
   },
   {
@@ -154,7 +154,7 @@
    "topic": "restaurant",
    "title_en": "Coffee and a snack",
    "title_fa": "قهوه و یک میان‌وعده",
-   "image": "brand/listen/talk-c002.jpg",
+   "image": "brand/listen/talk-c002.webp",
    "alt": "Coffee and a snack — conversation scene"
   },
   {
@@ -162,7 +162,7 @@
    "topic": "health",
    "title_en": "At the doctor's",
    "title_fa": "پیش دکتر",
-   "image": "brand/listen/talk-c003.jpg",
+   "image": "brand/listen/talk-c003.webp",
    "alt": "At the doctor's — conversation scene"
   },
   {
@@ -170,7 +170,7 @@
    "topic": "directions",
    "title_en": "Finding the museum",
    "title_fa": "پیدا کردن موزه",
-   "image": "brand/listen/talk-c004.jpg",
+   "image": "brand/listen/talk-c004.webp",
    "alt": "Finding the museum — conversation scene"
   },
   {
@@ -178,7 +178,7 @@
    "topic": "housing",
    "title_en": "Renting an apartment",
    "title_fa": "اجاره آپارتمان",
-   "image": "brand/listen/talk-c005.jpg",
+   "image": "brand/listen/talk-c005.webp",
    "alt": "Renting an apartment — conversation scene"
   },
   {
@@ -186,7 +186,7 @@
    "topic": "job_work",
    "title_en": "The first interview questions",
    "title_fa": "اولین سؤال‌های مصاحبه",
-   "image": "brand/listen/talk-c006.jpg",
+   "image": "brand/listen/talk-c006.webp",
    "alt": "The first interview questions — conversation scene"
   },
   {
@@ -194,7 +194,7 @@
    "topic": "problems_complaints",
    "title_en": "A problem with the order",
    "title_fa": "مشکلی در سفارش",
-   "image": "brand/listen/talk-c007.jpg",
+   "image": "brand/listen/talk-c007.webp",
    "alt": "A problem with the order — conversation scene"
   },
   {
@@ -202,7 +202,7 @@
    "topic": "neighbors",
    "title_en": "In the elevator",
    "title_fa": "در آسانسور",
-   "image": "brand/listen/talk-c008.jpg",
+   "image": "brand/listen/talk-c008.webp",
    "alt": "In the elevator — conversation scene"
   },
   {
@@ -210,7 +210,7 @@
    "topic": "travel",
    "title_en": "A round-trip ticket",
    "title_fa": "بلیت رفت‌وبرگشت",
-   "image": "brand/listen/talk-c009.jpg",
+   "image": "brand/listen/talk-c009.webp",
    "alt": "A round-trip ticket — conversation scene"
   },
   {
@@ -218,7 +218,7 @@
    "topic": "academic_discussion",
    "title_en": "More time for an essay",
    "title_fa": "وقت بیشتر برای مقاله",
-   "image": "brand/listen/talk-c010.jpg",
+   "image": "brand/listen/talk-c010.webp",
    "alt": "More time for an essay — conversation scene"
   },
   {
@@ -226,7 +226,7 @@
    "topic": "travel",
    "title_en": "Calling a taxi",
    "title_fa": "تلفن به تاکسی",
-   "image": "brand/listen/talk-c011.jpg",
+   "image": "brand/listen/talk-c011.webp",
    "alt": "Calling a taxi — conversation scene"
   },
   {
@@ -234,7 +234,7 @@
    "topic": "travel",
    "title_en": "Checking into a hotel",
    "title_fa": "ورود به هتل",
-   "image": "brand/listen/talk-c012.jpg",
+   "image": "brand/listen/talk-c012.webp",
    "alt": "Checking into a hotel — conversation scene"
   },
   {
@@ -242,7 +242,7 @@
    "topic": "restaurant",
    "title_en": "A table for four",
    "title_fa": "میز برای چهار نفر",
-   "image": "brand/listen/talk-c013.jpg",
+   "image": "brand/listen/talk-c013.webp",
    "alt": "A table for four — conversation scene"
   },
   {
@@ -250,7 +250,7 @@
    "topic": "health",
    "title_en": "Something for a cough",
    "title_fa": "چیزی برای سرفه",
-   "image": "brand/listen/talk-c014.jpg",
+   "image": "brand/listen/talk-c014.webp",
    "alt": "Something for a cough — conversation scene"
   },
   {
@@ -258,7 +258,7 @@
    "topic": "shopping",
    "title_en": "Returning a sweater",
    "title_fa": "پس دادن پلیور",
-   "image": "brand/listen/talk-c015.jpg",
+   "image": "brand/listen/talk-c015.webp",
    "alt": "Returning a sweater — conversation scene"
   },
   {
@@ -266,7 +266,7 @@
    "topic": "phone_calls",
    "title_en": "A dental appointment",
    "title_fa": "نوبت دندان‌پزشکی",
-   "image": "brand/listen/talk-c016.jpg",
+   "image": "brand/listen/talk-c016.webp",
    "alt": "A dental appointment — conversation scene"
   },
   {
@@ -274,7 +274,7 @@
    "topic": "workplace_b1",
    "title_en": "Monday at the coffee machine",
    "title_fa": "دوشنبه کنار دستگاه قهوه",
-   "image": "brand/listen/talk-c017.jpg",
+   "image": "brand/listen/talk-c017.webp",
    "alt": "Monday at the coffee machine — conversation scene"
   },
   {
@@ -282,7 +282,7 @@
    "topic": "relationships_b1",
    "title_en": "Dinner at home",
    "title_fa": "شام در خانه",
-   "image": "brand/listen/talk-c018.jpg",
+   "image": "brand/listen/talk-c018.webp",
    "alt": "Dinner at home — conversation scene"
   },
   {
@@ -290,7 +290,7 @@
    "topic": "meetings_b2",
    "title_en": "Before the deadline",
    "title_fa": "پیش از مهلت",
-   "image": "brand/listen/talk-c019.jpg",
+   "image": "brand/listen/talk-c019.webp",
    "alt": "Before the deadline — conversation scene"
   },
   {
@@ -298,7 +298,7 @@
    "topic": "banking",
    "title_en": "Opening an account",
    "title_fa": "باز کردن حساب",
-   "image": "brand/listen/talk-c020.jpg",
+   "image": "brand/listen/talk-c020.webp",
    "alt": "Opening an account — conversation scene"
   },
   {
@@ -306,7 +306,7 @@
    "topic": "travel",
    "title_en": "Bag drop and gate",
    "title_fa": "تحویل چمدان و گیت",
-   "image": "brand/listen/talk-c021.jpg",
+   "image": "brand/listen/talk-c021.webp",
    "alt": "Bag drop and gate — conversation scene"
   },
   {
@@ -314,7 +314,7 @@
    "topic": "family_talk",
    "title_en": "Meeting the parents",
    "title_fa": "دیدن پدر و مادر دوست",
-   "image": "brand/listen/talk-c022.jpg",
+   "image": "brand/listen/talk-c022.webp",
    "alt": "Meeting the parents — conversation scene"
   },
   {
@@ -322,7 +322,7 @@
    "topic": "empathy_feelings",
    "title_en": "A day that went wrong",
    "title_fa": "روزی که بد پیش رفت",
-   "image": "brand/listen/talk-c023.jpg",
+   "image": "brand/listen/talk-c023.webp",
    "alt": "A day that went wrong — conversation scene"
   },
   {
@@ -330,7 +330,7 @@
    "topic": "work_study",
    "title_en": "Revising for Monday",
    "title_fa": "مرور برای دوشنبه",
-   "image": "brand/listen/talk-c024.jpg",
+   "image": "brand/listen/talk-c024.webp",
    "alt": "Revising for Monday — conversation scene"
   },
   {
@@ -338,7 +338,7 @@
    "topic": "banking",
    "title_en": "Deposits and transfers",
    "title_fa": "واریز و انتقال",
-   "image": "brand/listen/talk-c025.jpg",
+   "image": "brand/listen/talk-c025.webp",
    "alt": "Deposits and transfers — conversation scene"
   },
   {
@@ -346,7 +346,7 @@
    "topic": "banking",
    "title_en": "When the card fails",
    "title_fa": "وقتی کارت رد می‌شود",
-   "image": "brand/listen/talk-c026.jpg",
+   "image": "brand/listen/talk-c026.webp",
    "alt": "When the card fails — conversation scene"
   },
   {
@@ -354,7 +354,7 @@
    "topic": "banking",
    "title_en": "A loan appointment",
    "title_fa": "جلسهٔ وام",
-   "image": "brand/listen/talk-c027.jpg",
+   "image": "brand/listen/talk-c027.webp",
    "alt": "A loan appointment — conversation scene"
   },
   {
@@ -362,7 +362,7 @@
    "topic": "banking",
    "title_en": "Planning the month",
    "title_fa": "برنامه‌ریزی ماه",
-   "image": "brand/listen/talk-c028.jpg",
+   "image": "brand/listen/talk-c028.webp",
    "alt": "Planning the month — conversation scene"
   },
   {
@@ -370,7 +370,7 @@
    "topic": "banking",
    "title_en": "A message that isn't the bank",
    "title_fa": "پیامی که از بانک نیست",
-   "image": "brand/listen/talk-c029.jpg",
+   "image": "brand/listen/talk-c029.webp",
    "alt": "A message that isn't the bank — conversation scene"
   },
   {
@@ -378,12 +378,12 @@
    "topic": "banking",
    "title_en": "One charge too many",
    "title_fa": "یک هزینهٔ اضافه",
-   "image": "brand/listen/talk-c030.jpg",
+   "image": "brand/listen/talk-c030.webp",
    "alt": "One charge too many — conversation scene"
   }
  ],
  "hero": {
-  "image": "brand/listen/hero.jpg",
+  "image": "brand/listen/hero.webp",
   "alt": "Two friends talking over coffee in a warm living room"
  }
 }

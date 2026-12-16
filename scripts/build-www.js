@@ -10,7 +10,8 @@
 
 const fs = require('fs');
 const path = require('path');
-const { renderPage } = require('../server/page');
+const page = require('../server/page');
+const { renderPage } = page;
 
 const root = path.join(__dirname, '..');
 const www = path.join(root, 'www');
@@ -50,6 +51,37 @@ fs.mkdirSync(www, { recursive: true });
 
 const html = renderPage('android', server);
 fs.writeFileSync(path.join(www, 'index.html'), html);
+
+/* The split shell files stay external in the APK too, in the same app/
+   folder the page asks for. The service worker and offline chat dictionary
+   are written from the same source the server uses. */
+const APP_FILES = {
+  'page-head.css': 'web/app/page-head.css',
+  'page-body.css': 'web/app/page-body.css',
+  'main-core.js': 'web/app/main-core.js',
+  'main-mid.js': 'web/app/main-mid.js',
+  'main-late.js': 'web/app/main-late.js',
+  'games.js': 'web/app/games.js',
+  'adults.js': 'web/app/adults.js',
+  'home.css': 'web/home.css',
+  'boot.css': 'web/boot/boot.css',
+  'boot.js': 'web/boot/boot.js',
+  'cloud.js': 'web/cloud/cloud.js',
+  'premium.css': 'web/premium.css',
+  'premium.js': 'web/premium.js',
+};
+const appDir = path.join(www, 'app');
+fs.mkdirSync(appDir, { recursive: true });
+for (const [name, rel] of Object.entries(APP_FILES)) {
+  const source = path.join(root, rel);
+  if (!fs.existsSync(source)) {
+    console.error(`Missing app asset: ${rel}`);
+    process.exit(1);
+  }
+  fs.copyFileSync(source, path.join(appDir, name));
+}
+fs.writeFileSync(path.join(appDir, 'local-chat.js'), page.localChatScript());
+fs.writeFileSync(path.join(www, 'sw.js'), page.swScript);
 
 const copy = (from, to) => {
   fs.mkdirSync(path.dirname(to), { recursive: true });

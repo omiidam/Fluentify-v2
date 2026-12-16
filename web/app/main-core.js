@@ -1,0 +1,2973 @@
+/* Fluentify's mascot — the fox, cut from the one brand picture
+   (brand/fox-source.png, via tools/build_brand.py). The header, the boot
+   screen, the launcher icon and every message row show this same animal, and
+   all of them keep the picture's transparent background: the face here
+   because a full-length portrait at 26px is an orange smudge. */
+const MASCOT =
+  '<img class="mface" src="brand/fox-face.png" alt="" width="26" ' +
+  'height="26" decoding="async">';
+
+/* Reading a data file by name. The offline bundle defines this against its own
+   data/*.json; the web build reads every section over /api instead, and the
+   emoji picker is the one place that asks for a file by name. Without it here
+   the picker never opened at all: the call threw, the module caught the throw,
+   and the composer's emoji button hid itself rather than sit there dead. */
+/* The APK keeps the last answer for every content file it has read. The next
+   start paints from that copy at once and refreshes it in the background, so
+   the learner does not wait on the network for a panel they already opened.
+   Web keeps network-first: the server is the source and it is close. */
+const ContentCache = (() => {
+  const DB = 'fluentify.content.cache.v1';
+  const STORE = 'files';
+  let opening = null;
+  function open() {
+    if (opening) return opening;
+    opening = new Promise((resolve, reject) => {
+      if (!window.indexedDB) return reject(new Error('no indexedDB'));
+      const req = indexedDB.open(DB, 1);
+      req.onupgradeneeded = () => {
+        const database = req.result;
+        if (!database.objectStoreNames.contains(STORE))
+          database.createObjectStore(STORE, {keyPath: 'name'});
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error || new Error('indexedDB failed'));
+    });
+    return opening;
+  }
+  async function get(name) {
+    try {
+      const database = await open();
+      return await new Promise((resolve) => {
+        const tx = database.transaction(STORE, 'readonly');
+        const req = tx.objectStore(STORE).get(name);
+        req.onsuccess = () => resolve(req.result || null);
+        req.onerror = () => resolve(null);
+      });
+    } catch (e) { return null; }
+  }
+  async function put(name, text) {
+    try {
+      const database = await open();
+      await new Promise((resolve) => {
+        const tx = database.transaction(STORE, 'readwrite');
+        tx.objectStore(STORE).put({name, text, at: Date.now()});
+        tx.oncomplete = resolve;
+        tx.onerror = resolve;
+      });
+    } catch (e) { /* the cache is best effort */ }
+  }
+  return { get, put };
+})();
+
+const _json = {};
+const authHeaders = () => {
+  try {
+    const tok = window.Cloud && Cloud.accessToken;
+    return tok ? { Authorization: 'Bearer ' + tok } : {};
+  } catch (e) { return {}; }
+};
+/* Client-side copy of the lesson policy. The server already gates each
+   response, and this repeats the same rule for a verified content package or
+   a stale cache, so a free account can never see a premium lesson. */
+function lessonPlan(section) {
+  const kids = !!(document.body && document.body.classList.contains('kids'));
+  const prem = !!(window.Premium && Premium.isPremium && Premium.isPremium());
+  const ent = (window.Premium && Premium.entitlement) ? Premium.entitlement() : null;
+  const mode = (ent && ent.sections && ent.sections[section]) || 'limited';
+  const rawN = ent && ent.free_open_per_group != null ? Number(ent.free_open_per_group) : 2;
+  const n = Number.isFinite(rawN) ? Math.max(0, Math.round(rawN)) : 2;
+  if (kids || prem || mode === 'open') return { all: true, none: false, n };
+  if (mode === 'premium') return { all: false, none: true, n: 0 };
+  return { all: false, none: false, n };
+}
+function applyGrammarGate(list) {
+  const plan = lessonPlan('grammar');
+  /* First N lessons of each level are free; the rest are title shells. */
+  const seen = {};
+  return (list || []).map((t) => {
+    const level = t.level || '';
+    const index = seen[level] || 0;
+    seen[level] = index + 1;
+    const locked = !plan.all && (plan.none || index >= plan.n);
+    if (!locked) {
+      if (t.locked) { const copy = { ...t }; delete copy.locked; return copy; }
+      return t;
+    }
+    return {
+      id: t.id, title_en: t.title_en || '', title_fa: t.title_fa || '',
+      query_en: t.query_en || '', query_fa: t.query_fa || '',
+      practice_en: t.practice_en || '', practice_fa: t.practice_fa || '',
+      exam_en: t.exam_en || '', exam_fa: t.exam_fa || '',
+      practice_n: t.practice_n || 0, exam_n: t.exam_n || 0,
+      unlocked: false, locked: true, level, gid: t.gid || '',
+      minutes: t.minutes || 3,
+    };
+  });
+}
+function applyVocabGate(groups) {
+  const plan = lessonPlan('vocabulary');
+  /* The free allowance is the first N domains in the whole catalog, not the
+     first N of every group. */
+  let seen = 0;
+  return (groups || []).map((group) => ({
+    ...group,
+    items: (group.items || []).map((item) => {
+      const index = seen;
+      seen += 1;
+      const locked = !plan.all && (plan.none || index >= plan.n);
+      if (locked) {
+        const copy = { ...item, locked: true };
+        delete copy.words;
+        return copy;
+      }
+      const copy = { ...item };
+      if (plan.all) delete copy.locked;
+      return copy;
+    }),
+  }));
+}
+const loadJSON = (name) => (_json[name] ||= (async () => {
+  /* A verified content package, if one has been downloaded, is the copy to
+     read. It only ever contains fully hash-checked files, and the bundled or
+     server copy remains the fallback. */
+  try {
+    if (window.Cloud && Cloud.enabled && Cloud.content) {
+      const cached = await Cloud.content.cached(name);
+      if (cached) return cached;
+    }
+  } catch (e) { /* fall through to the normal source */ }
+  const native = window.CLOUD_CONFIG && window.CLOUD_CONFIG.platform === 'android';
+  if (native) {
+    const cached = await ContentCache.get(name);
+    if (cached && cached.text) {
+      /* Paint from the stored copy now; refresh it without blocking. */
+      fetch('/api/' + name, { headers: authHeaders() }).then((r) => (r.ok ? r.text() : null)).then((text) => {
+        if (!text) return;
+        try { JSON.parse(text); ContentCache.put(name, text); } catch (e) {}
+      }).catch(() => {});
+      try { return JSON.parse(cached.text); } catch (e) { /* a bad copy is ignored */ }
+    }
+  }
+  const r = await fetch('/api/' + name, { headers: authHeaders() });
+  if (!r.ok) throw new Error(name + ' could not be read (HTTP ' + r.status + ')');
+  const text = await r.text();
+  if (native) {
+    try { JSON.parse(text); ContentCache.put(name, text); } catch (e) {}
+  }
+  return JSON.parse(text);
+})());
+
+/* The same read, shared while it is in the air.
+
+   Phonetics and Listening are each drawn twice on start-up - once by the
+   boot reader and once by the panel that owns them - and each caller fetched
+   its own copy, so those two files crossed the wire twice per load for 52 KB
+   of identical JSON. Only a request that is still in progress is shared: the
+   entry is dropped as soon as it settles, so a panel opened later still
+   re-reads its data the way it always did. */
+/* The word files are per-tier: a guest copy must never serve a signed-in
+   reader, or the other way round. Sign-in and sign-out drop these entries
+   so the next read asks the server again under the new entitlement. */
+const clearJsonCache = (names) => {
+  (names || []).forEach((name) => { delete _json[name]; delete _pendingJSON[name]; });
+};
+function clearLessonCaches() {
+  clearJsonCache(['grammar', 'vocabulary', 'listen_map', 'daily', 'bbc', 'listening']);
+  try { if (typeof bbcDocCache !== 'undefined') bbcDocCache = null; } catch (e) {}
+}
+
+const _pendingJSON = {};
+const loadJSONOnce = (name) => {
+  const hit = _pendingJSON[name];
+  if (hit) return hit;
+  const job = loadJSON(name).finally(() => { delete _pendingJSON[name]; });
+  _pendingJSON[name] = job;
+  return job;
+};
+
+/* ----------------------------------------------------------------------------
+ * THE LOCAL TUTOR
+ * The server's chat route asks the AI gateway and falls back to server/tutor.js.
+ * In the APK, or whenever that server cannot be reached, fetch('/api/chat')
+ * throws before any route runs. This is the same small tutor on the device: it
+ * reads the compact glossary/grammar/phrase data bundled into the page, so a
+ * message always gets an answer instead of the "is the server running?" error.
+ * -------------------------------------------------------------------------- */
+const LocalTutor = (() => {
+  let data = window.FluentifyLocalChat || {};
+  let dataPromise = null;
+  function ensureData() {
+    if (window.FluentifyLocalChat) { data = window.FluentifyLocalChat; return Promise.resolve(); }
+    if (!dataPromise) {
+      dataPromise = new Promise((resolve) => {
+        const tag = document.createElement('script');
+        tag.src = 'app/local-chat.js';
+        tag.async = true;
+        tag.onload = () => { data = window.FluentifyLocalChat || data; resolve(); };
+        tag.onerror = () => { dataPromise = null; resolve(); };
+        document.head.appendChild(tag);
+      });
+    }
+    return dataPromise;
+  }
+  const norm = (text) => String(text || '').toLowerCase()
+    .replace(/[^a-z\u0600-\u06ff\s']/g, ' ').replace(/\s+/g, ' ').trim();
+  const FA_RE = /[\u0600-\u06FF]/;
+  const toPersianDigits = (n) => String(n).replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[d]);
+  const fromPersianDigits = (s) => String(s || '').replace(/[۰-۹]/g, (d) => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d));
+  const detectLang = (text) => (FA_RE.test(String(text || '')) ? 'fa' : 'en');
+  function normalizeFa(text) {
+    let t = fromPersianDigits(String(text || ''));
+    t = t.replace(/\u200c/g, '').replace(/ي/g, 'ی').replace(/ك/g, 'ک');
+    t = t.replace(/[\u064b-\u0652\u0670]/g, '');
+    return t.replace(/\s+/g, '').trim();
+  }
+  function normalizeEn(text) {
+    return String(text || '').toLowerCase().replace(/[^\p{L}\p{N}_\s']/gu, '').trim();
+  }
+  const normalizeWord = (text) => normalizeEn(normalizeFa(text));
+  function isSubsequence(short, long) {
+    let at = 0;
+    for (const ch of short) {
+      at = long.indexOf(ch, at);
+      if (at === -1) return false;
+      at += ch.length;
+    }
+    return true;
+  }
+  function editDistance(a, b) {
+    if (a === b) return 0;
+    if (a.length < b.length) [a, b] = [b, a];
+    let previous = Array.from({length: b.length + 1}, (_, i) => i);
+    for (let i = 1; i <= a.length; i += 1) {
+      const current = [i];
+      for (let j = 1; j <= b.length; j += 1) {
+        current.push(Math.min(previous[j] + 1, current[j - 1] + 1,
+          previous[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)));
+      }
+      previous = current;
+    }
+    return previous[b.length];
+  }
+  const LEX_POS_FA = {noun: 'اسم', verb: 'فعل', adjective: 'صفت', adverb: 'قید'};
+  const LEX_FORM_LABEL = {
+    past: 'past', past_participle: 'past participle', '3rd_present': '3rd person',
+    gerund: '-ing form', plural: 'plural', comparative: 'comparative',
+    superlative: 'superlative', non_3rd_present: 'present',
+  };
+  const BRITISH_TO_AMERICAN = {
+    petrol: 'gas', queue: 'line', lift: 'elevator', flat: 'apartment',
+    biscuit: 'cookie', autumn: 'fall', fortnight: 'two weeks', chips: 'fries',
+    crisps: 'chips', sweets: 'candy', rubbish: 'trash', timetable: 'schedule',
+    holiday: 'vacation', film: 'movie', cinema: 'movie theater', jumper: 'sweater',
+    nappy: 'diaper', pram: 'stroller', cooker: 'stove', tap: 'faucet',
+    bin: 'trash can', wardrobe: 'closet', torch: 'flashlight', chemist: 'pharmacy',
+    postcode: 'zip code', maths: 'math', lorry: 'truck', motorway: 'highway',
+    pavement: 'sidewalk', trainers: 'sneakers', colour: 'color',
+    favourite: 'favorite', centre: 'center', theatre: 'theater',
+    organise: 'organize', realise: 'realize', travelling: 'traveling',
+    cancelled: 'canceled', programme: 'program', practise: 'practice',
+    licence: 'license', defence: 'defense',
+  };
+  const lexShardNames = (word) => {
+    const w = String(word || '').toLowerCase().replace(/[^a-z]/g, '');
+    if (w.length >= 3) return [w.slice(0, 3), w.slice(0, 2)];
+    if (w.length === 2) return [w];
+    if (w.length === 1) return [w + '_'];
+    return [];
+  };
+
+  const DEFINITION_ASK_RE = /\b(?:define|definition of|meaning of|what does|what's the meaning|what is the meaning)\b/i;
+  const LEX_SYNONYMS_RE = /\b(?:synonyms?|similar words?|other words? for|another word for|words? like)\b/i;
+  const LEX_SYNONYMS_FA = ['مترادف', 'هم معنی', 'هم‌معنی', 'هممعنی'];
+  const LEX_ANTONYMS_RE = /\b(?:antonyms?|opposite of|opposite to|opposites|contrary of)\b/i;
+  const LEX_ANTONYMS_FA = ['متضاد', 'مخالف', 'برعکس'];
+  const LEX_FORMS_RE = /\b(?:forms? of|inflections? of|verb forms? of)\b/i;
+  const LEX_FORM_ASKS = [
+    [/\bpast participle of\b/i, 'past_participle'],
+    [/\bpast (?:simple|tense|form) of\b/i, 'past'],
+    [/\b(?:plural|plural form) of\b/i, 'plural'],
+    [/\b(?:ing form|-ing form|gerund) of\b/i, 'gerund'],
+    [/\bcomparative of\b/i, 'comparative'],
+    [/\bsuperlative of\b/i, 'superlative'],
+    [/\bthird person(?: singular)?(?: form)? of\b/i, '3rd_present'],
+  ];
+  const LEX_CONTEXT_RE = /\b(?:in|inside|within)\s+(?:the\s+|a\s+|an\s+)?(.{2,50})$/i;
+  const LEX_ALL_RE = /\b(?:all|every|each)\s+(?:the\s+|its\s+|of\s+the\s+)?(?:meanings?|senses?|uses?)\b/i;
+  const LEX_ALL_FA = /(?:همه|تمام|کل)\s*[ی\u0654\u200c]*\s*(?:معنی|معانی|معنی\u200cها|کاربرد)/;
+  const LEX_ALL_PATTERNS = [
+    /(?:all|every|each)\s+(?:the\s+)?(?:meanings?|senses?)\s+(?:of|for)\s+(.+)/i,
+    /(?:meanings?|senses?)\s+of\s+(.+?)\s+(?:all|every|together)/i,
+    /(.+?)\s+(?:has|have)\s+(?:many|several|multiple)\s+meanings/i,
+    /(?:همه|تمام|کل)\s*[ی\u0654\u200c]*\s*(?:معنی|معانی|معنی\u200cها)(?:ی|های|ه)?\s*(.+)/,
+    /([A-Za-z][A-Za-z'\- ]{0,40}?)\s*(?:همه\s*)?(?:معنی|معانی)(?:ها|های|ش|یش|ی)?/,
+  ];
+  const LEX_SYN_PATTERNS = [
+    /synonyms? (?:of|for)\s+(.+)/i,
+    /(?:similar|other) words? (?:for|to)\s+(.+)/i,
+    /another word for\s+(.+)/i,
+    /words? like\s+(.+)/i,
+    /(?:مترادف|هم‌?معنی)\s*(?:های|ها|ی|کلمه|واژه)?\s*(.+)/,
+  ];
+  const LEX_ANT_PATTERNS = [
+    /antonyms? (?:of|for)\s+(.+)/i,
+    /(?:opposite|contrary) (?:of|to)\s+(.+)/i,
+    /(?:متضاد|مخالف|برعکس)\s*(?:های|ها|ی|کلمه|واژه)?\s*(.+)/,
+  ];
+  const LEX_FORM_PATTERNS = {
+    past: [/past (?:simple|tense|form) of\s+(.+)/i, /(?:ماضی|گذشته)\s*(.+)/],
+    past_participle: [/past participle of\s+(.+)/i, /اسم مفعول\s*(.+)/],
+    plural: [/plural of\s+(.+)/i, /جمع\s*(.+)/],
+    gerund: [/(?:ing form|-ing form|gerund) of\s+(.+)/i],
+    comparative: [/comparative of\s+(.+)/i],
+    superlative: [/superlative of\s+(.+)/i],
+    '3rd_present': [/third person(?: singular)?(?: form)? of\s+(.+)/i],
+  };
+  const LEX_EXAMPLE_PATTERNS = [
+    /examples? (?:with|of|for|using)\s+(.+)/i,
+    /sentences? (?:with|using)\s+(.+)/i,
+    /(?:use|using) (.+?) in (?:a|the|one) sentence/i,
+    /چند مثال با\s+(.+)/,
+    /مثال(?:ی|های)? با\s+(.+)/,
+  ];
+  const LEX_TARGET_TRIM = /\s*(?:رو\s*)?(?:بگو|بگویید|بگین|بگید|چیه|چیست|چی|هست|را|کلمه|واژه|یعنی|چه)\s*$/u;
+  const LEX_STOP = new Set([
+    'the', 'a', 'an', 'and', 'or', 'but', 'in', 'on', 'at', 'of', 'to',
+    'for', 'with', 'from', 'by', 'as', 'is', 'are', 'was', 'were', 'be',
+    'been', 'being', 'it', 'its', 'this', 'that', 'these', 'those', 'i',
+    'you', 'he', 'she', 'we', 'they', 'my', 'your', 'his', 'her', 'our',
+    'their', 'me', 'him', 'them', 'do', 'does', 'did', 'what', 'which',
+    'mean', 'means', 'meaning', 'word', 'sentence', 'use', 'used', 'using',
+    'say', 'said', 'tell', 'explain', 'please', 'can', 'could', 'would',
+    'should', 'how', 'when', 'where', 'why', 'there', 'here', 'not',
+  ]);
+  const LOOKUP_ASK_RE = /\b(?:translate|define|definition of|meaning of|what does|means)\b/i;
+  const LOOKUP_ASK_FA = ['معنی', 'ترجمه', 'به انگلیسی'];
+  const EN_LOOKUP_PATTERNS = [
+    /explain (?:the )?(?:word |meaning of )?(.+)/i,
+    /what is the (?:english|persian|farsi) (?:word|translation) for\s+(.+)/i,
+    /how do (?:i|you) say\s+(.+?)\s+in\s+(?:english|persian|farsi)/i,
+    /how (?:do|can) i say\s+(.+)/i,
+    /how to say\s+(.+)/i,
+    /what does\s+(.+?)\s+means?\b/i,
+    /meaning of\s+(.+)/i,
+    /define\s+(.+)/i,
+    /translate\s+(.+?)(?:\s+(?:to|in)\s+(?:english|persian|farsi))?$/i,
+    /what(?:'s| is| are)\s+(.+?)\s+in\s+(english|persian|farsi)\s*[?.!]*$/i,
+    /(.+?)\s+in\s+(english|persian|farsi)\s*[?.!]*$/i,
+  ];
+  const FA_LOOKUP_PATTERNS = [
+    /معنی\s+(.+?)\s*(?:چیه|چیست|هست)/,
+    /معنی\s+(.+)/,
+    /(.+?)\s*یعنی\s*چه/,
+    /(?:چطوری|چطور|چجوری)\s+(.+?)\s*بگم/,
+    /(.+?)\s*رو\s*(?:بگو|بگویم|بگید|بگین)\s*[؟?.!]*$/,
+    /ترجمه\s+(.+)/,
+    /کلمه\s+(.+?)\s*(?:چیه|چیست)/,
+    /(.+?)\s+به\s+(?:انگلیسی|فارسی)/,
+    /به\s+(?:انگلیسی|فارسی)\s+(.+)/,
+    /(.+?)\s*(?:چیه|چیست)$/,
+  ];
+  const LOOKUP_STOPWORDS = new Set([
+    'it', 'this', 'that', 'is', 'are', 'mean', 'means', 'the', 'a', 'an',
+    'what', 'which', 'word', 'translate', 'define',
+    'این', 'اون', 'است', 'چیه', 'چیست', 'کلمه', 'معنی',
+    'اسمت', 'نامت', 'اسم', 'تو', 'شما', 'من', 'خودت',
+    'بگو', 'بگویم', 'بگم', 'بگید', 'بگین', 'بگویید',
+  ]);
+
+  /* The lexicon is fetched one shard at a time from lexicon/ (served by the
+     server and packed in the APK), so the full 70,392-word dictionary is
+     available offline without putting 18 MB into the page itself. */
+  const Lexicon = (() => {
+    const shards = new Map();
+    const loading = new Map();
+    let indexNames = null;
+    let indexPromise = null;
+    let faDoc = null;
+    let faPromise = null;
+    const fetchJSON = async (url) => {
+      const res = await fetch(url, {credentials: 'same-origin'});
+      if (!res.ok) throw new Error('missing ' + url);
+      return res.json();
+    };
+    async function loadShard(name) {
+      if (shards.has(name)) return shards.get(name);
+      if (loading.has(name)) return loading.get(name);
+      const job = fetchJSON('lexicon/' + name + '.json')
+        .catch(() => null)
+        .then((doc) => { shards.set(name, doc); loading.delete(name); return doc; });
+      loading.set(name, job);
+      return job;
+    }
+    async function loadFor(text) {
+      if (indexNames === null) {
+        if (!indexPromise) {
+          indexPromise = fetchJSON('lexicon/_index.json')
+            .then((doc) => new Set((doc && doc.names) || []))
+            .catch(() => new Set());
+        }
+        try { indexNames = await indexPromise; } catch (e) { indexNames = new Set(); }
+      }
+      if (faDoc === null && FA_RE.test(String(text || ''))) {
+        if (!faPromise) faPromise = fetchJSON('lexicon/_fa.json').catch(() => null);
+        try { faDoc = await faPromise; } catch (e) { faDoc = null; }
+      }
+      const words = String(text || '').match(/[A-Za-z][A-Za-z'’-]*/g) || [];
+      const jobs = [];
+      for (const word of words) {
+        for (const name of lexShardNames(word)) {
+          if (indexNames.size && !indexNames.has(name)) continue;
+          if (shards.has(name) || loading.has(name)) continue;
+          jobs.push(loadShard(name));
+        }
+      }
+      if (jobs.length) await Promise.all(jobs);
+    }
+    const shard = (name) => (shards.has(name) ? shards.get(name) : null);
+    const persianIndex = () => ((faDoc && faDoc.p) || {});
+    return {loadFor, shard, persianIndex};
+  })();
+
+  function lexFind(word) {
+    const key = normalizeWord(word);
+    if (!key || !/^[a-z][a-z' -]*$/.test(key)) return null;
+    for (const name of lexShardNames(key)) {
+      const s = Lexicon.shard(name);
+      if (s && s.w && Object.prototype.hasOwnProperty.call(s.w, key)) return {head: key, entry: s.w[key]};
+    }
+    for (const name of lexShardNames(key)) {
+      const s = Lexicon.shard(name);
+      if (!s || !s.f) continue;
+      const base = s.f[key];
+      if (base && s.w && Object.prototype.hasOwnProperty.call(s.w, base)) return {head: base, entry: s.w[base]};
+    }
+    return null;
+  }
+  function lexNear(word, limit = 3) {
+    const key = normalizeWord(word);
+    if (key.length < 3) return [];
+    const maxDist = key.length <= 5 ? 1 : 2;
+    const found = [];
+    for (const name of lexShardNames(key)) {
+      const s = Lexicon.shard(name);
+      if (!s || !s.w) continue;
+      for (const candidate of Object.keys(s.w)) {
+        if (Math.abs(candidate.length - key.length) > maxDist) continue;
+        const dist = editDistance(key, candidate);
+        if (!dist || dist > maxDist) continue;
+        let shared = 0;
+        while (shared < key.length && shared < candidate.length && key[shared] === candidate[shared]) shared += 1;
+        found.push([dist, isSubsequence(key, candidate) ? 0 : 1, -shared, candidate]);
+      }
+    }
+    found.sort((a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2] ||
+      (a[3] < b[3] ? -1 : a[3] > b[3] ? 1 : 0));
+    const out = [];
+    for (const row of found) {
+      if (!out.includes(row[3])) out.push(row[3]);
+      if (out.length === limit) break;
+    }
+    return out;
+  }
+  const lexPersian = (word) => Lexicon.persianIndex()[normalizeFa(word)] || [];
+  const lexPosText = (entry, lang) => {
+    const pos = entry.p || [];
+    if (!pos.length) return '';
+    return lang === 'fa' ? pos.map((p) => LEX_POS_FA[p] || p).join('، ') : pos.join(', ');
+  };
+  const lexIpa = (entry) => {
+    const ipa = entry.i || {};
+    const us = ipa.us, uk = ipa.uk;
+    if (us && uk && us !== uk) return ` /${us}/ (US) · /${uk}/ (UK)`;
+    if (us || uk) return ` /${us || uk}/`;
+    return '';
+  };
+  const lexSenseScore = (sense, tokens) => {
+    const hay = [sense[1] || '', sense[3] || '', sense[2] || ''].join(' ');
+    const words = hay.toLowerCase().match(/[a-z']{2,}/g) || [];
+    let score = 0;
+    for (const w of new Set(words)) if (tokens.has(w)) score += 1;
+    return score;
+  };
+  function formatLexEntry(head, entry, asked, lang, context = null, contextText = '') {
+    const senses = entry.s || [];
+    let best = null;
+    if (context && context.size) {
+      const scored = senses.map((s, i) => [lexSenseScore(s, context), i])
+        .sort((a, b) => (a[0] !== b[0] ? b[0] - a[0] : a[1] - b[1]));
+      if (scored.length && scored[0][0] > 0) best = scored[0][1];
+    }
+    const askedNorm = normalizeWord(asked);
+    const askedFa = FA_RE.test(String(asked || ''));
+    const headOnly = askedNorm === head || askedFa;
+    const label = headOnly ? `**${head}**` : `**${asked}** → **${head}**`;
+    let line = `📖 ${label}${lexIpa(entry)}`;
+    const posEn = lexPosText(entry, 'en');
+    if (posEn) line += ` — ${posEn}`;
+    if (senses.length > 1) line += ` · ${senses.length} meanings`;
+    const lines = [line];
+    const american = BRITISH_TO_AMERICAN[askedNorm] || BRITISH_TO_AMERICAN[String(head).toLowerCase()];
+    if (american) lines.push(`   ↲ American English: **${american}**` + (askedFa ? ' (British English)' : ''));
+    const faBits = [];
+    if (askedFa && askedNorm !== head) faBits.push(asked);
+    const posFa = lexPosText(entry, 'fa');
+    if (posFa && lang === 'fa') faBits.push(posFa);
+    if (senses.length > 1 && lang === 'fa') faBits.push(`${toPersianDigits(senses.length)} معنی`);
+    if (faBits.length) lines.push(`   ↲ ${faBits.join(' · ')}`);
+    const shownCount = Math.min(senses.length, Math.max(3, (best === null ? 0 : best) + 1));
+    for (let i = 0; i < shownCount; i += 1) {
+      const shown = i + 1;
+      const sense = senses[i] || [];
+      const definition = sense[1] || '';
+      const meaning = sense[2] || '';
+      const example = sense[3] || '';
+      const mark = best !== null && i === best ? ' ★' : '';
+      const num = lang === 'fa' ? toPersianDigits(shown) : String(shown);
+      if (meaning && definition) {
+        lines.push(`   ${num}. ${meaning}${mark}`);
+        lines.push(`      ${definition}`);
+      } else {
+        lines.push(`   ${meaning ? num : shown}. ${meaning || definition}${mark}`);
+      }
+      if (example) lines.push(`      ▸ ${example}`);
+    }
+    if (context && best !== null) {
+      const num = lang === 'fa' ? toPersianDigits(best + 1) : String(best + 1);
+      lines.push(lang === 'fa'
+        ? `   ↲ در جمله تو، معنی ${num} مناسب‌تر است.`
+        : `   ↲ In your sentence, sense ${num} fits best.`);
+    } else if (context) {
+      const said = String(contextText || '').replace(/^[ .?!؟،]+|[ .?!؟،]+$/g, '');
+      lines.push(lang === 'fa'
+        ? `   ↲ برای «${said}» معنی‌ای ثبت نکرده‌ام — این‌ها معنی‌های موجودند.`
+        : `   ↲ I have no sense recorded for “${said}” — these are the meanings I have.`);
+    }
+    return lines.join('\n');
+  }
+  function formatLexAll(head, entry, asked, lang) {
+    const senses = entry.s || [];
+    const askedNorm = normalizeWord(asked);
+    const askedFa = FA_RE.test(String(asked || ''));
+    const headOnly = askedNorm === head || askedFa;
+    const label = headOnly ? `**${head}**` : `**${asked}** → **${head}**`;
+    if (!senses.length) {
+      return lang === 'fa' ? `📖 ${label} — معنی‌ای برای این واژه ثبت نشده است.`
+        : `📖 ${label} — no meanings are recorded for this word.`;
+    }
+    const lead = lang === 'fa' ? `${toPersianDigits(senses.length)} معنی`
+      : `${senses.length} meaning${senses.length > 1 ? 's' : ''}`;
+    const lines = [`📖 ${label}${lexIpa(entry)} — ${lead}`];
+    const posLine = lexPosText(entry, lang === 'fa' ? 'fa' : 'en');
+    if (posLine) lines.push(`   ${posLine}`);
+    let current = null;
+    senses.forEach((raw, idx) => {
+      const i = idx + 1;
+      const sense = raw || [];
+      const pos = sense[0] || '';
+      const definition = sense[1] || '';
+      const meaning = sense[2] || '';
+      const example = sense[3] || '';
+      if (pos !== current) {
+        current = pos;
+        lines.push('');
+        lines.push(lang === 'fa' ? `  ▸ ${LEX_POS_FA[pos] || pos}` : `  ▸ ${pos}`);
+      }
+      const num = lang === 'fa' ? toPersianDigits(i) : String(i);
+      if (meaning && definition) {
+        lines.push(`   ${num}. ${meaning}`);
+        lines.push(`      ${definition}`);
+      } else {
+        lines.push(`   ${i}. ${meaning || definition}`);
+        if (!meaning) lines.push(lang === 'fa' ? '      (معنی فارسی ثبت نشده)' : '      (no Persian gloss recorded)');
+      }
+      if (example) lines.push(`      ▸ ${example}`);
+    });
+    return lines.join('\n');
+  }
+  function formatLexRelations(head, entry, lang, kind) {
+    const groups = entry[kind] || {};
+    const syn = kind === 'y';
+    const title = lang === 'fa'
+      ? `${syn ? '🔗 مترادف‌های' : '⚖️ متضادهای'} **${head}**`
+      : `${syn ? '🔗 synonyms of' : '⚖️ opposites of'} **${head}**`;
+    if (!Object.keys(groups).length) {
+      return title + '\n' + (lang === 'fa'
+        ? '   ↲ در واژه‌نامه ثبت نشده است.' : '   ↲ none are recorded in my dictionary.');
+    }
+    const lines = [title];
+    for (const pos of Object.keys(groups)) {
+      const words = groups[pos] || [];
+      if (!words.length) continue;
+      const label = lang === 'fa' ? (LEX_POS_FA[pos] || pos) : pos;
+      lines.push(`   • (${label}) ${words.slice(0, 8).join(' · ')}`);
+    }
+    return lines.join('\n');
+  }
+  function formatLexExamples(head, entry, lang) {
+    const examples = (entry.s || []).map((s) => s[3] || '').filter(Boolean);
+    if (!examples.length) {
+      return lang === 'fa' ? `🔎 برای **${head}** جمله‌ای ثبت نشده.`
+        : `🔎 My dictionary records no example sentence for **${head}**.`;
+    }
+    const lines = [lang === 'fa' ? `📖 **${head}** — مثال‌ها` : `📖 **${head}** — examples`];
+    for (const example of examples.slice(0, 2)) lines.push(`   ▸ ${example}`);
+    return lines.join('\n');
+  }
+  function formatLexForms(head, entry, lang, only = null) {
+    const forms = entry.f || [];
+    if (only) {
+      const hits = forms.filter((f) => f[1] === only).map((f) => f[0]);
+      const label = LEX_FORM_LABEL[only] || only;
+      if (hits.length) {
+        return lang === 'fa' ? `🔤 **${head}** — ${label}: ${hits.join('، ')}`
+          : `🔤 ${label} of **${head}** → ${hits.join(', ')}`;
+      }
+      return lang === 'fa' ? `🔤 برای **${head}** شکل «${label}» ثبت نشده.`
+        : `🔤 My dictionary records no ${label} for **${head}**.`;
+    }
+    if (!forms.length) {
+      return lang === 'fa' ? `🔤 برای **${head}** شکلی ثبت نشده.`
+        : `🔤 My dictionary records no inflected forms for **${head}**.`;
+    }
+    const lines = [lang === 'fa' ? `🔤 صورت‌های **${head}**` : `🔤 forms of **${head}**`];
+    for (const [name, ftype] of forms.slice(0, 8)) {
+      const label = LEX_FORM_LABEL[ftype] || ftype || 'form';
+      lines.push(`   • ${label}: ${name}`);
+    }
+    return lines.join('\n');
+  }
+  function extractLookupTarget(text, lang) {
+    const patterns = lang === 'fa'
+      ? FA_LOOKUP_PATTERNS.concat(EN_LOOKUP_PATTERNS)
+      : EN_LOOKUP_PATTERNS.concat(FA_LOOKUP_PATTERNS);
+    for (const p of patterns) {
+      const m = String(text).match(p);
+      if (!m) continue;
+      const target = String(m[1] || '')
+        .replace(/^[\s.?!؟،,;:"'«»()[\]]+|[\s.?!؟،,;:"'«»()[\]]+$/g, '').trim();
+      if (target) return target;
+    }
+    return null;
+  }
+  function lexTarget(text, patterns) {
+    for (const p of patterns) {
+      const m = String(text).match(p);
+      if (!m) continue;
+      let target = String(m[1] || '')
+        .replace(/^[ .?!؟،,;:"'«»()[\]]+|[ .?!؟،,;:"'«»()[\]]+$/g, '');
+      for (let i = 0; i < 3; i += 1) {
+        const trimmed = target.replace(LEX_TARGET_TRIM, '').trim();
+        if (trimmed === target) break;
+        target = trimmed;
+      }
+      if (target) return target;
+    }
+    return null;
+  }
+  function lexResolve(target) {
+    if (!target) return null;
+    const candidates = [target].concat(String(target).trim().split(/\s+/).reverse());
+    for (const candidate of candidates) {
+      const found = lexFind(candidate);
+      if (found) return {asked: candidate, head: found.head, entry: found.entry};
+    }
+    return null;
+  }
+  const isDefinitionAsk = (text) => DEFINITION_ASK_RE.test(String(text || ''));
+  const isLookupAsk = (text) => LOOKUP_ASK_RE.test(String(text || '').toLowerCase()) ||
+    LOOKUP_ASK_FA.some((w) => String(text || '').includes(w));
+  const isLookupStopword = (word) => LOOKUP_STOPWORDS.has(normalizeWord(word));
+  function lexLookupReply(word, lang) {
+    const found = lexFind(word);
+    if (found) return formatLexEntry(found.head, found.entry, word, lang);
+    if (detectLang(word) === 'fa') {
+      const heads = lexPersian(word);
+      if (heads.length) {
+        const hit = lexFind(heads[0]);
+        if (hit) return formatLexEntry(hit.head, hit.entry, word, lang);
+      }
+    }
+    const close = lexNear(word);
+    if (close.length) {
+      const hit = lexFind(close[0]);
+      if (hit) {
+        const lead = lang === 'fa'
+          ? `🤔 «${word}» را ندارم — منظورت **${hit.head}** بود؟`
+          : `🤔 I don't have "${word}" — did you mean **${hit.head}**?`;
+        return `${lead}\n${formatLexEntry(hit.head, hit.entry, hit.head, lang)}`;
+      }
+    }
+    return null;
+  }
+  function handleLexicon(text, lang) {
+    const raw = String(text || '');
+    let target = lexTarget(raw, LEX_EXAMPLE_PATTERNS);
+    if (target) {
+      const resolved = lexResolve(target);
+      if (resolved) return formatLexExamples(resolved.head, resolved.entry, lang);
+    }
+    if (LEX_ALL_RE.test(raw) || LEX_ALL_FA.test(raw)) {
+      target = lexTarget(raw, LEX_ALL_PATTERNS);
+      const resolved = lexResolve(target);
+      if (resolved) return formatLexAll(resolved.head, resolved.entry, target, lang);
+    }
+    for (const [pattern, formType] of LEX_FORM_ASKS) {
+      if (!pattern.test(raw)) continue;
+      target = lexTarget(raw, LEX_FORM_PATTERNS[formType] || []);
+      const resolved = lexResolve(target);
+      if (!resolved) continue;
+      return formatLexForms(resolved.head, resolved.entry, lang, formType);
+    }
+    if (LEX_FORMS_RE.test(raw) || raw.includes('صورت‌های')) {
+      target = lexTarget(raw, [/forms? of\s+(.+)/i, /inflections? of\s+(.+)/i]);
+      const resolved = lexResolve(target);
+      if (resolved) return formatLexForms(resolved.head, resolved.entry, lang);
+    }
+    for (const [patterns, kind, marker, markerFa] of [
+      [LEX_SYN_PATTERNS, 'y', LEX_SYNONYMS_RE, LEX_SYNONYMS_FA],
+      [LEX_ANT_PATTERNS, 'a', LEX_ANTONYMS_RE, LEX_ANTONYMS_FA],
+    ]) {
+      const askedNow = marker.test(raw) || markerFa.some((w) => raw.includes(w));
+      if (!askedNow) continue;
+      target = lexTarget(raw, patterns);
+      const resolved = lexResolve(target);
+      if (resolved) return formatLexRelations(resolved.head, resolved.entry, lang, kind);
+    }
+    if (isLookupAsk(raw)) {
+      const context = raw.match(LEX_CONTEXT_RE);
+      target = extractLookupTarget(raw, lang);
+      if (context && target && target.split(/\s+/).length === 1) {
+        const found = lexFind(target);
+        if (found && (found.entry.s || []).length > 1) {
+          const tokens = new Set(((context[1] || '').toLowerCase().match(/[a-z']{2,}/g) || [])
+            .filter((w) => !LEX_STOP.has(w) && w !== normalizeWord(target)));
+          if (tokens.size) return formatLexEntry(found.head, found.entry, target, lang, tokens, context[1]);
+        }
+      }
+    }
+    return null;
+  }
+
+  const enIndex = new Map();
+  const faIndex = new Map();
+  (data.w || []).forEach((row) => {
+    if (!row || !row[0]) return;
+    const en = String(row[0]);
+    const fa = String(row[1] == null ? '' : row[1]);
+    const group = row[2] ? String(row[2]) : 'Vocabulary';
+    const entry = {en, fa, group};
+    const enKey = norm(en);
+    if (enKey && !enIndex.has(enKey)) enIndex.set(enKey, entry);
+    const faKey = norm(fa);
+    if (faKey && !faIndex.has(faKey)) faIndex.set(faKey, entry);
+  });
+  function lookup(text, index) {
+    const words = text.split(' ');
+    for (let size = Math.min(3, words.length); size >= 1; size -= 1) {
+      for (let start = 0; start + size <= words.length; start += 1) {
+        const key = words.slice(start, start + size).join(' ');
+        if (index.has(key)) return index.get(key);
+      }
+    }
+    return null;
+  }
+  function glossaryTarget(target) {
+    const key = norm(target);
+    if (!key) return null;
+    return enIndex.get(key) || faIndex.get(key) || null;
+  }
+  function glossaryReply(found, asked) {
+    const askedFa = detectLang(asked) === 'fa' && norm(asked) === norm(found.fa);
+    if (askedFa) return '"' + found.fa + '" is "' + found.en + '".\nExample: ' + exampleFor(found.en);
+    return found.en + ' — ' + found.fa + '\nExample: ' + exampleFor(found.en) +
+      '\nIt belongs to the "' + found.group + '" word group.';
+  }
+  function grammarAnswer(text) {
+    for (const row of (data.g || [])) {
+      if (!row || !row.t) continue;
+      const names = [row.t].concat(row.k || []).map(norm).filter(Boolean);
+      if (names.some((name) => text.includes(name))) {
+        const structure = (row.s || []).slice(0, 3).map((line) => '• ' + line).join('\n');
+        return row.t + (row.fa ? ' (' + row.fa + ')' : '') + '\n' + structure +
+          (row.e ? '\nExample: ' + row.e : '') +
+          '\nOpen the Grammar panel for the practice and the exam.';
+      }
+    }
+    return null;
+  }
+  function exampleFor(word) {
+    return 'Use "' + word + '" in a short sentence of your own.';
+  }
+  function lookupReply(raw, lang) {
+    const target = extractLookupTarget(raw, lang);
+    if (!target || isLookupStopword(target)) return null;
+    const targetFa = detectLang(target) === 'fa';
+    const single = !/\s/.test(target.trim());
+    const asksDefinition = isDefinitionAsk(raw) || raw.includes('معنی');
+    if (asksDefinition && single && !targetFa) {
+      const found = lexFind(target);
+      if (found && (found.entry.s || []).length) return formatLexEntry(found.head, found.entry, target, lang);
+    }
+    const taught = glossaryTarget(target);
+    if (taught) return glossaryReply(taught, target);
+    return lexLookupReply(target, lang);
+  }
+  async function load(message) {
+    await ensureData();
+    try { await Lexicon.loadFor(String(message || '')); } catch (e) { /* glossary still answers */ }
+  }
+  function reply(message) {
+    const raw = String(message == null ? '' : message).trim();
+    const text = norm(raw);
+    const lang = detectLang(raw);
+    if (!text) return 'Ask me for a word, a sentence, or a grammar point.';
+    if (/^(hi|hello|hey|salam|سلام)\b/.test(text)) {
+      return 'Hello. Ask me "meaning of trip", "how do I say سفر", or "simple present".';
+    }
+    if (/^(help|what can you do|commands)\b/.test(text)) {
+      return 'I can give a word\'s Persian meaning, define an English word, show its synonyms, ' +
+        'opposites, forms and examples, find the English for a Persian word, ' +
+        'explain a grammar topic, and share a practical phrase. Try "define apple".';
+    }
+    const lexReply = handleLexicon(raw, lang);
+    if (lexReply) return lexReply;
+    const lookupFound = lookupReply(raw, lang);
+    if (lookupFound) return lookupFound;
+    const grammarReply = /grammar|tense|rule|present|past|future|article|preposition|verb|noun|adjective/.test(text)
+      ? grammarAnswer(text) : null;
+    if (grammarReply) return grammarReply;
+    if (/how (do|can) i say|how to say|translate|english for|معنی|چطور/.test(text)) {
+      const found = lookup(text, faIndex);
+      if (found) return '"' + found.fa + '" is "' + found.en + '".\nExample: ' + exampleFor(found.en);
+    }
+    const found = lookup(text, enIndex);
+    if (found) {
+      return found.en + ' — ' + found.fa + '\nExample: ' + exampleFor(found.en) +
+        '\nIt belongs to the "' + found.group + '" word group.';
+    }
+    for (const row of (data.p || [])) {
+      if (!row || !row.t) continue;
+      const names = [row.t].concat(row.k || []).map(norm).filter(Boolean);
+      if (names.some((name) => text.includes(name))) {
+        const line = row.p || [];
+        return line[0] ? row.t + ': ' + line[0] + (line[1] ? '\n' + line[1] : '')
+          : row.t + ' is in the Phrases panel.';
+      }
+    }
+    const bare = raw.replace(/^[\s.?!؟،,;:"'«»()[\]]+|[\s.?!؟،,;:"'«»()[\]]+$/g, '').trim();
+    if (bare && !/\s/.test(bare) && /[A-Za-z]/.test(bare)) {
+      const dictFound = lexLookupReply(bare, lang);
+      if (dictFound) return dictFound;
+    }
+    return 'I do not have that one yet. Try a single word, "meaning of <word>", ' +
+      '"how do I say <Persian word>", or a grammar topic such as "simple present".';
+  }
+  return {reply, load};
+})();
+
+/* Every panel is its own scroll container and keeps its place while another
+   section is open. The map survives section switches (and a page reload), and
+   nested scrollers such as a listening transcript are kept per panel too. */
+const ScrollMemory = (() => {
+  const KEY = 'fluentify.scroll.v1';
+  let store = {};
+  try { store = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { store = {}; }
+  const pending = new Map();
+  const ignored = new WeakMap();
+  const applying = new WeakSet();
+  let persistTimer = 0;
+  let ready = false;
+
+  function persist() {
+    clearTimeout(persistTimer);
+    persistTimer = setTimeout(() => {
+      try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {}
+    }, 180);
+  }
+  function flush() {
+    clearTimeout(persistTimer);
+    try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {}
+  }
+  function isPanel(el) {
+    return !!(el && el.id && /panel$/.test(el.id) && el.id !== 'stickerpanel');
+  }
+  function panelOf(el) {
+    if (!el || el.nodeType !== 1 || !el.closest) return null;
+    const panel = el.closest('[id$="panel"]');
+    return isPanel(panel) ? panel : null;
+  }
+  function ensure(panelId) {
+    if (!store[panelId] || typeof store[panelId] !== 'object') store[panelId] = {top: 0, nested: {}};
+    if (!store[panelId].nested || typeof store[panelId].nested !== 'object') store[panelId].nested = {};
+    if (typeof store[panelId].top !== 'number') store[panelId].top = 0;
+    return store[panelId];
+  }
+  function pathFor(el, panel) {
+    if (el === panel) return '#self';
+    if (el.id) return '#' + (window.CSS && CSS.escape ? CSS.escape(el.id) : el.id);
+    const parts = [];
+    let node = el;
+    while (node && node !== panel && parts.length < 10) {
+      let part = node.tagName.toLowerCase();
+      const cls = (node.getAttribute && node.getAttribute('class') || '')
+        .trim().split(/\s+/).filter(Boolean)[0];
+      if (cls) part += '.' + (window.CSS && CSS.escape ? CSS.escape(cls) : cls);
+      const parent = node.parentElement;
+      if (!parent) break;
+      const kids = Array.prototype.slice.call(parent.children);
+      part += ':nth-child(' + (kids.indexOf(node) + 1) + ')';
+      parts.unshift(part);
+      node = parent;
+    }
+    return parts.join('>');
+  }
+  function capture(panel, el) {
+    const rec = ensure(panel.id);
+    if (el === panel) rec.top = Math.max(0, panel.scrollTop || 0);
+    else rec.nested[pathFor(el, panel)] = Math.max(0, el.scrollTop || 0);
+    persist();
+  }
+  function onScroll(ev) {
+    const el = ev.target;
+    if (!el || el.nodeType !== 1) return;
+    const panel = panelOf(el);
+    if (!panel) return;
+    if (applying.has(el) || Date.now() - (ignored.get(el) || 0) < 150) return;
+    capture(panel, el);
+  }
+  function cancel(panelId) {
+    const job = pending.get(panelId);
+    if (!job) return;
+    pending.delete(panelId);
+    job.timers.forEach(clearTimeout);
+    try { if (job.ro) job.ro.disconnect(); } catch (e) {}
+    try { if (job.mo) job.mo.disconnect(); } catch (e) {}
+  }
+  function apply(panelId) {
+    const job = pending.get(panelId);
+    if (!job) return;
+    const panel = document.getElementById(panelId);
+    if (!panel || !panel.classList.contains('open')) { cancel(panelId); return; }
+    const rec = job.rec;
+    let done = true;
+    function set(el, target) {
+      if (!el) return false;
+      const max = Math.max(0, el.scrollHeight - el.clientHeight);
+      const want = Math.min(Math.max(0, target), max);
+      if (Math.abs((el.scrollTop || 0) - want) > 1) {
+        applying.add(el);
+        ignored.set(el, Date.now());
+        try { el.scrollTop = want; } catch (e) {}
+        setTimeout(() => { applying.delete(el); }, 0);
+      }
+      return target <= 0 || max >= target - 1 || Math.abs((el.scrollTop || 0) - target) <= 1;
+    }
+    if (rec.top > 0) done = set(panel, rec.top) && done;
+    else if (panel.scrollTop) set(panel, 0);
+    Object.keys(rec.nested || {}).forEach((sel) => {
+      const target = Number(rec.nested[sel] || 0);
+      if (!(target > 0)) return;
+      let el = null;
+      try { el = panel.querySelector(sel); } catch (e) { el = null; }
+      if (!el) { done = false; return; }
+      done = set(el, target) && done;
+    });
+    if (done) cancel(panelId);
+  }
+  function restore(panelId) {
+    const rec = store[panelId];
+    if (!rec) return;
+    const hasNested = Object.keys(rec.nested || {}).some((k) => Number(rec.nested[k]) > 0);
+    if (!(Number(rec.top) > 0) && !hasNested) return;
+    cancel(panelId);
+    const job = {rec, timers: [], ro: null, mo: null};
+    pending.set(panelId, job);
+    const run = () => { if (pending.has(panelId)) apply(panelId); };
+    [0, 40, 120, 300, 650, 1100, 1800, 2800].forEach((ms) => {
+      job.timers.push(setTimeout(run, ms));
+    });
+    const panel = document.getElementById(panelId);
+    if (panel && 'ResizeObserver' in window) {
+      try { job.ro = new ResizeObserver(run); job.ro.observe(panel); } catch (e) {}
+    }
+    if (panel && 'MutationObserver' in window) {
+      try {
+        job.mo = new MutationObserver(run);
+        job.mo.observe(panel, {childList: true, subtree: true});
+      } catch (e) {}
+    }
+  }
+  function save(panelId) {
+    const panel = document.getElementById(panelId);
+    if (!panel) return;
+    ensure(panelId).top = Math.max(0, panel.scrollTop || 0);
+    persist();
+  }
+  function saveOpen() {
+    document.querySelectorAll('[id$="panel"]').forEach((panel) => {
+      if (isPanel(panel) && panel.classList.contains('open')) save(panel.id);
+    });
+    flush();
+  }
+  function cancelForInput(ev) {
+    if (!pending.size) return;
+    const panel = panelOf(ev.target);
+    if (panel && pending.has(panel.id)) cancel(panel.id);
+  }
+  function init() {
+    if (ready) return;
+    ready = true;
+    document.addEventListener('scroll', onScroll, true);
+    ['wheel', 'touchstart', 'pointerdown', 'keydown'].forEach((name) => {
+      document.addEventListener(name, cancelForInput, true);
+    });
+    window.addEventListener('pagehide', saveOpen);
+    document.addEventListener('visibilitychange', () => { if (document.hidden) saveOpen(); });
+  }
+  return {init, save, restore, flush};
+})();
+
+const chat = document.getElementById('chat');
+const input = document.getElementById('input');
+
+/* Focusing the composer from code is what raises the soft keyboard on a
+   phone, and the composer is the only text field on screen at boot. Two
+   places used to call input.focus() while the loading card was still up and
+   on the first paint after a room switch, so a Persian keyboard slid over the
+   loading screen and stayed there. A field is only focused here where there
+   is a real pointing device and no touch, which is the case a keyboard helps;
+   on a phone the learner opens it by tapping, and nothing else does. */
+function composerFocus() {
+  if (!input) return;
+  const touch = (navigator.maxTouchPoints || 0) > 0 || ('ontouchstart' in window);
+  const fine = !!(window.matchMedia && window.matchMedia('(pointer: fine)').matches);
+  if (touch || !fine) return;
+  try { input.focus({preventScroll: true}); } catch (e) { /* the field may not exist yet */ }
+}
+const jump = document.getElementById('jump');
+let pinned = true;   // false once the reader scrolls up
+function paintJump() {
+  jump.classList.toggle('show', !pinned && chat.scrollHeight > chat.clientHeight + 40);
+}
+jump.onclick = () => {
+  chat.scrollTo({top: chat.scrollHeight, behavior: 'smooth'});
+  pinned = true;
+  paintJump();
+};
+const sendbtn = document.getElementById('sendbtn');
+const isFa = s => /[\u0600-\u06FF]/.test(s);
+/* The learner's own marker: a sunny bird, so the two sides of the conversation
+   never look alike. This is not the brand mark - the fox is. */
+/* The learner's own avatar is this bird, and it wears the season the device's
+   calendar is in: pink in spring, yellow in summer, orange in fall, ice blue in
+   winter. The season is read from the local clock rather than a server, the
+   same reason the daily rotation is - there is no server to ask, and a bird
+   that is always yellow says "summer" in November.
+
+   One palette drives both halves: the SVG's own gradients and the tile it sits
+   on, so the ring around the bird is never a color the bird isn't. */
+const SEASONS = {
+  spring: { season: 'spring', fa: 'بهار',
+            body: ['#ffe6f1', '#ffb0d0', '#c26088'], wing: '#ff9dc3',
+            belly: '#fff7fb', beak: '#a84f74', crest: '#ffc9e0', eye: '#3d1d2c',
+            ring: '#eda6c4', wash: 'rgba(255,176,208,.22)' },
+  summer: { season: 'summer', fa: 'تابستان',
+            body: ['#ffe9a8', '#ffd257', '#b8872a'], wing: '#ffbe3d',
+            belly: '#fffdf2', beak: '#b8872a', crest: '#ffd979', eye: '#4a2b00',
+            ring: '#dfb457', wash: 'rgba(255,210,87,.24)' },
+  fall:   { season: 'fall', fa: 'پاییز',
+            body: ['#ffd9ab', '#f0913c', '#a3541a'], wing: '#e8812c',
+            belly: '#fff2e2', beak: '#8e4512', crest: '#f6a95c', eye: '#3d1f06',
+            ring: '#e08f45', wash: 'rgba(240,145,60,.22)' },
+  winter: { season: 'winter', fa: 'زمستان',
+            body: ['#eef8ff', '#c3e2f7', '#6f9dc2'], wing: '#b7dcf4',
+            belly: '#ffffff', beak: '#5b829e', crest: '#d9eefc', eye: '#17324a',
+            ring: '#9ac4e0', wash: 'rgba(158,201,230,.24)' },
+};
+
+/* Months are 0-based; the seasons turn on the first of March, June, September
+   and December, which is the meteorological year and the one a learner's own
+   calendar shows. */
+function seasonOf(when) {
+  const m = (when || new Date()).getMonth();
+  if (m === 11 || m < 2) return 'winter';   // Dec, Jan, Feb
+  if (m < 5) return 'spring';               // Mar, Apr, May
+  if (m < 8) return 'summer';               // Jun, Jul, Aug
+  return 'fall';                            // Sep, Oct, Nov
+}
+
+const SEASON = seasonOf();
+const BIRD_PAL = SEASONS[SEASON];
+/* Handed to CSS so the tile behind the bird is the same season as the bird. */
+try {
+  document.documentElement.dataset.season = SEASON;
+  document.documentElement.style.setProperty('--season-ring', BIRD_PAL.ring);
+  document.documentElement.style.setProperty('--season-wash', BIRD_PAL.wash);
+} catch (e) { /* a browser without dataset is not worth failing the page for */ }
+
+/* The bird itself. One silhouette, drawn in five pieces - tail, body, wing,
+   breast, head - so the gradient has something to fall across and the 20px
+   phone version still reads as a bird rather than a blob: bold shapes, no
+   hairline detail that disappears below 24px, and a single highlight in the
+   eye where the light comes from. */
+let birdSeq = 0;
+function birdSVG(p) {
+  /* Every bird carries its own gradient id, and its own means *every copy*: a
+     name taken from the palette was still a shared id, so the hero and the
+     button that picked it - same palette, two elements - claimed one id, and a
+     third copy elsewhere replaced the gradients the first two were pointing
+     at. A page that draws the learner's face in the chat, in the picker and on
+     the hero repaints all of them, and a gradient id that is reused across
+     repaints is how a bird comes back bald. A counter cannot collide. */
+  const ns = 'bird' + (++birdSeq);
+  return '<svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">' +
+    '<defs>' +
+      '<linearGradient id="' + ns + 'Body" x1="0" y1="0" x2="1" y2="1">' +
+        '<stop offset="0" stop-color="' + p.body[0] + '"/>' +
+        '<stop offset="55%" stop-color="' + p.body[1] + '"/>' +
+        '<stop offset="100%" stop-color="' + p.body[2] + '"/>' +
+      '</linearGradient>' +
+      '<radialGradient id="' + ns + 'Belly" cx="42%" cy="30%" r="72%">' +
+        '<stop offset="0" stop-color="#ffffff"/>' +
+        '<stop offset="100%" stop-color="' + p.belly + '"/>' +
+      '</radialGradient>' +
+    '</defs>' +
+    /* tail, kept to one wedge so it does not read as a second bird */
+    '<path d="M11.2 28.4 L4.2 20.6 L6.2 31.8 Z" fill="' + p.body[2] + '"/>' +
+    /* body */
+    '<ellipse cx="24" cy="27" rx="15.2" ry="12.9" fill="url(#' + ns + 'Body)"/>' +
+    /* breast: the light side, which is what makes it look round rather than flat */
+    '<ellipse cx="24" cy="30.4" rx="9.3" ry="7.3" fill="url(#' + ns + 'Belly)" opacity=".95"/>' +
+    /* folded wing */
+    '<path d="M13.4 23.5 q8.7 2.7 8.5 10.8 q-8.7-2.6-8.5-10.8Z" fill="' + p.wing + '"/>' +
+    /* crest, two feathers and a gap between them */
+    '<path d="M22.4 14 q.5-7.1 4.6-7.3 q-.6 4.2-1.8 6.6 q2.8-3.4 6-2.1 q-2.4 3-5 4.1Z" fill="' + p.crest + '"/>' +
+    /* beak, upper and lower halves split by the seam */
+    '<path d="M37 22.7 L44.2 26 L37 29.1 Z" fill="' + p.beak + '"/>' +
+    '<path d="M37.2 25.9 h6.4" stroke="' + p.body[2] + '" stroke-width=".7" opacity=".55"/>' +
+    /* eye, with the catch-light up and left of center */
+    '<circle cx="31.3" cy="21" r="3.4" fill="' + p.eye + '"/>' +
+    '<circle cx="32.7" cy="19.7" r="1.15" fill="#fff"/>' +
+    /* cheek, at 22% so it is a warmth rather than a spot */
+    '<ellipse cx="34.5" cy="27.7" rx="2.9" ry="1.8" fill="' + p.body[2] + '" opacity=".22"/>' +
+    /* feet, two strokes: the phone size cannot hold toes */
+    '<path d="M20.8 39.3 v2.3 M27.2 39.3 v2.3" stroke="' + p.beak + '" stroke-width="1.5" stroke-linecap="round"/>' +
+  '</svg>';
+}
+
+/* ---- the learner's face -------------------------------------------------
+   The tile beside the learner's messages is a bird, and a bird is a palette:
+   body gradient, wing, breast, beak, crest, eye, ring, wash. Six are offered -
+   the four seasons the app already dresses itself in, plus a dawn and a dusk
+   drawn for the pick - so the face is chosen rather than assigned. The choice
+   is stored once and read wherever a message is drawn. */
+const AVATARS = {
+  spring: {en: 'Spring', fa: 'بهار', pal: SEASONS.spring},
+  summer: {en: 'Summer', fa: 'تابستان', pal: SEASONS.summer},
+  fall:   {en: 'Autumn', fa: 'پاییز', pal: SEASONS.fall},
+  winter: {en: 'Winter', fa: 'زمستان', pal: SEASONS.winter},
+  dawn:   {en: 'Dawn', fa: 'سپیده', pal: {
+    body: ['#ffe9c7', '#f5b978', '#c9743a'], wing: '#efc08a', belly: '#fff6ea',
+    beak: '#b8622f', crest: '#ffe0b0', eye: '#3a2415', ring: '#e6a866',
+    wash: 'rgba(240,180,120,.22)'}},
+  dusk:   {en: 'Dusk', fa: 'غروب', pal: {
+    body: ['#e6e1ff', '#b3a8e8', '#6b5fa8'], wing: '#c6bdf0', belly: '#fbf9ff',
+    beak: '#5c4f8c', crest: '#ded7ff', eye: '#241d43', ring: '#a99cdb',
+    wash: 'rgba(160,144,220,.22)'}},
+};
+const AVATAR_KEY = 'fluentify.avatar';
+
+function avatarId() {
+  try {
+    const saved = localStorage.getItem(AVATAR_KEY);
+    if (saved && AVATARS[saved]) return saved;
+  } catch (e) { /* private mode: the season is a fine default */ }
+  return SEASON;
+}
+
+function avatarSVG(id) {
+  const key = AVATARS[id] ? id : SEASON;
+  return birdSVG(AVATARS[key].pal);
+}
+
+/* A face belongs to the learner, not to the message it was drawn beside. The
+   bubbles written before a change kept the old bird, so the chat showed two
+   different people - the new face on the next line, the old one above it. */
+function repaintAvatarTiles() {
+  document.querySelectorAll('#chat .row.user .mav').forEach((tile) => {
+    if (tile.querySelector('svg')) tile.innerHTML = avatarSVG(avatarId());
+  });
+}
+
+/* The tile behind the bird is ringed in the bird's own ring color, so a
+   chosen face changes the frame too and not just the animal inside it. */
+function applyAvatarSkin(id) {
+  const key = AVATARS[id] ? id : SEASON;
+  try {
+    document.documentElement.dataset.avatar = key;
+    document.documentElement.style.setProperty('--season-ring', AVATARS[key].pal.ring);
+    document.documentElement.style.setProperty('--season-wash', AVATARS[key].pal.wash);
+  } catch (e) { /* no dataset, no ring: the bird is still drawn */ }
+}
+applyAvatarSkin(avatarId());
+
+const WELCOME = "Hey! Fluentify here. Let's learn English together.";
+
+/* The four things this tutor does well, offered as the first move. Each one
+   is a sentence the engine already recognizes, so a tap gets a real answer
+   rather than a polite "I don't know that one". */
+/* The shortcuts are a week of drills, four to a day, laid out one weekday
+   after another from Sunday: the day the app is opened decides which four are
+   on screen. A new week brings the same drills back in a different order, so
+   Monday does not look like last Monday. The query is what the user bubble
+   will show, so every one is written the way its chip reads. */
+const STARTERS = [
+  // Sunday — talk
+  ['idioms and sayings', 'Idioms', 'اصطلاح‌ها و ضرب‌المثل‌ها'],
+  ['slang', 'Slang', 'اصطلاح‌های عامیانه'],
+  ['phrases', 'Sentence banks', 'بانک جمله‌ها'],
+  ['restaurant', 'Restaurant', 'رستوران و غذا'],
+  // Monday — the tenses, and articles
+  // It used to send 'present simple', which the lesson accepted as a keyword
+  // but echoed back reversed, under a chip that said "Simple present".
+  ['simple present', 'Simple present', 'درس حال ساده'],
+  ['simple past', 'Simple past', 'درس گذشته ساده'],
+  ['present perfect', 'Present perfect', 'درس حال کامل'],
+  ['articles', 'Articles', 'حروف تعیین'],
+  // Tuesday — the words a beginner starts with
+  ['colors', 'Colors', 'واژگان رنگ‌ها'],
+  ['animals', 'Animals', 'جانوران'],
+  ['numbers', 'Numbers', 'عددها'],
+  ['body parts', 'Body parts', 'اعضای بدن'],
+  // Wednesday — the ear, then the way somewhere
+  ['listen a1', 'Listen A1', 'شنیدن سطح A1'],
+  ['listen a2', 'Listen A2', 'شنیدن سطح A2'],
+  ['listen b1', 'Listen B1', 'شنیدن سطح B1'],
+  ['directions', 'Directions', 'جهت‌ها'],
+  // Thursday — the grammar that asks and compares
+  ['question words', 'Question words', 'کلمات پرسشی'],
+  ['comparatives', 'Comparatives', 'صفت‌های تفضیلی'],
+  ['conditionals', 'Conditionals', 'جملات شرطی'],
+  ['passive voice', 'Passive voice', 'فعل مجهول'],
+  // Friday — the words of an ordinary day
+  ['clothes', 'Clothes', 'واژگان لباس'],
+  ['jobs', 'Jobs', 'واژه‌های شغلی'],
+  ['house', 'House', 'خانه و وسایل'],
+  ['shopping', 'Shopping', 'خرید'],
+  // Saturday — the words of an ordinary life
+  ['feelings', 'Feelings', 'احساس‌ها'],
+  ['health', 'Health', 'سلامت و بیماری'],
+  ['money', 'Money', 'پول و بانک'],
+  ['sport', 'Sports', 'ورزش'],
+];
+
+/* Which four of the pool are today's. The pool is one weekday after another
+   (step = four for the adult week), so a day owns a window of its own; the
+   window then turns by the week number, which is how a new week shows the same
+   drills in a new order. The turn runs on an eight-week cycle - four turns,
+   the second four reversed - so no two weeks in a row are laid out alike. */
+const STARTER_DAY_MS = 24 * 60 * 60 * 1000;
+function starterDayIndex(date) {
+  const t = date || new Date();
+  const midnight = new Date(t.getFullYear(), t.getMonth(), t.getDate()).getTime();
+  /* local midnight, read as if it were UTC, so a timezone cannot move a day */
+  return Math.round((midnight - t.getTimezoneOffset() * 60000) / STARTER_DAY_MS);
+}
+function startersToday(pool, step, when) {
+  const list = pool || [];
+  if (!list.length) return [];
+  const t = when || new Date();
+  const days = starterDayIndex(t);
+  /* 1 January 1970 was a Thursday: +3 puts the week boundary on Monday */
+  const week = Math.floor((days + 3) / 7);
+  const size = Math.min(4, list.length);
+  const start = (t.getDay() * (step || 4)) % list.length;
+  const out = [];
+  for (let i = 0; i < size; i += 1) out.push(list[(start + i) % list.length]);
+  const turn = week % size;
+  const turned = out.slice(turn).concat(out.slice(0, turn));
+  return (week % (size * 2)) >= size ? turned.reverse() : turned;
+}
+
+/* A phone left open overnight must not still be showing yesterday's drills. */
+let startersDay = '';
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && starterDayIndex() !== startersDay) renderStarters();
+});
+
+function renderStarters() {
+  const old = document.getElementById('starters');
+  if (old) old.remove();
+  const wrap = document.createElement('div');
+  wrap.className = 'starters';
+  wrap.id = 'starters';
+
+  const row = document.createElement('div');
+  row.className = 'schips';
+  /* A child reads a picture before a word, so a kid's starters are cards with
+     the thing itself on them and the Persian underneath. The query a tap sends
+     is still the plain word the engine knows. */
+  const KID_ART = {
+    colors: ['🎨', '🏳️', '🍎'], animals: ['🐶', '🐱', '🐟'],
+    hello: ['👋', '😊', '🙋'], days: ['📅', '☀️', '🌙'],
+    numbers: ['🔢', '🎲', '🖐️'], family: ['👨‍👩‍👧', '🏠', '❤️'],
+    food: ['🍎', '🥛', '🍞'], weather: ['☀️', '🌧️', '❄️'],
+    school: ['🎒', '✏️', '📚'], body: ['🙂', '👋', '👀'],
+    home: ['🏠', '🚪', '🛏️'], toys: ['🧸', '⚽', '🎲'],
+    nature: ['🌳', '☀️', '🌧️'], 'thank you': ['🙏', '😊', '💛'],
+    'good night': ['🌙', '😴', '⭐'],
+  };
+  const art = (query, label) => {
+    const key = String(query + ' ' + label).toLowerCase();
+    const found = Object.keys(KID_ART).find((k) => key.indexOf(k) >= 0);
+    return found ? KID_ART[found] : ['📚', '✏️', '🎈'];
+  };
+  /* Kids get a smaller window over their own pool - two apart, because their
+     pool is short and four consecutive would repeat a day too soon. */
+  const plan = Kids.on() ? startersToday(Kids.starters(), 2)
+                         : startersToday(STARTERS, 4);
+  startersDay = starterDayIndex();
+  plan.forEach(([query, label, fa]) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'schip';
+    if (Kids.on()) {
+      b.classList.add('kschip');
+      const pics = document.createElement('span');
+      pics.className = 'art';
+      pics.setAttribute('aria-hidden', 'true');
+      /* one element per picture: a single text node of emoji and spaces cannot
+         wrap the way a row of boxes can, and on a narrow phone it ran over the
+         card's edge */
+      art(query, label).forEach((face) => {
+        const pic = document.createElement('i');
+        pic.textContent = face;
+        pics.appendChild(pic);
+      });
+      const cap = document.createElement('span');
+      cap.className = 'cap';
+      cap.textContent = label;
+      const sub = document.createElement('span');
+      sub.className = 'sub';
+      sub.dir = 'rtl';
+      sub.lang = 'fa';
+      sub.textContent = fa || '';
+      b.append(pics, cap, sub);
+      b.setAttribute('aria-label', label + ' — ' + (fa || ''));
+    } else {
+      b.textContent = label;
+      b.title = fa;
+    }
+    b.onclick = () => send(query);
+    row.appendChild(b);
+  });
+
+  wrap.append(row);
+  chat.appendChild(wrap);
+}
+
+function now() {
+  return new Date().toLocaleTimeString('en-US', {hour: 'numeric', minute: '2-digit'});
+}
+
+function escapeHtml(s) {
+  return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+/* ---------------------------------------------------------------- stickers
+   A fox travels through a message as [fox:cute]: the composer holds the
+   token, and the bubble holds the drawing. The catalog registers itself
+   when it loads, and the swap happens after the text has been escaped, so the
+   picture always comes from our own data and never from what someone typed. */
+const FOX_STICKERS = Object.create(null);
+
+function registerFoxes(list) {
+  (list || []).forEach((s) => { FOX_STICKERS[s.id] = s; });
+}
+
+function foxSvg(id, cls) {
+  const s = FOX_STICKERS[id];
+  if (!s) return '';
+  return '<svg class="' + (cls || 'stk') + '" viewBox="0 0 64 64" role="img" ' +
+    'aria-label="' + escapeHtml(s.name) + ' fox sticker">' + s.svg + '</svg>';
+}
+
+function stickerize(html) {
+  return html.replace(/\[fox:([a-z0-9-]+)\]/g, (m, id) => foxSvg(id) || m);
+}
+
+/* A run of Persian inside an English line is wrapped in <bdi>: an isolated
+   island that keeps its own right-to-left order. The spaces join it only when
+   another Persian word follows, so English spacing is untouched. This is what
+   puts "(فعل حال ساده)" back the right way round in an English sentence - the
+   brackets stay with the English, the Persian stays right-to-left. */
+/* Which way a line reads: the first *letter* decides, skipping the neutral mark
+   a line usually opens with (↲, •, a bullet, a number, an emoji). Counting the
+   letters instead would flip a Persian sentence to left-to-right as soon as the
+   English term it quotes was longer than the Persian around it. */
+function lineDir(raw) {
+  /* A digit is not a script. "۳. a number of sheets" used to open on a Persian
+     numeral, which is inside the Arabic block, so the whole line was laid out
+     right to left and reversed the English after it. Only a letter decides,
+     and the Arabic-Indic digits (\u0660-\u0669, \u06F0-\u06F9) are excluded. */
+  const first = raw.match(/[\u0621-\u064A\u066E-\u06D3\u06FA-\u06FF]|[A-Za-z]/);
+  return first && /[\u0621-\u064A\u066E-\u06D3\u06FA-\u06FF]/.test(first[0])
+    ? 'rtl' : 'ltr';
+}
+
+/* A mixed line is tokenised once and rebuilt as three kinds of run: Persian,
+   Latin, and everything neutral (spaces, punctuation, emoji). Building runs
+   first, instead of wrapping the already-escaped HTML, is what keeps the
+   brackets and the markup out of the pattern's way - an earlier version
+   matched the letters of its own <bdi> tag.
+ *
+ * Persian words are joined into one run across the spaces between them, so a
+ * phrase flows as one right-to-left island instead of a row of separate
+ * fragments. A single space between two Latin words stays neutral, which is
+ * what an inline English term inside a Persian sentence needs. */
+const FA_TOKEN = /^[\u0600-\u06FF][\u0600-\u06FF\u200c\u200d\u060c\u061b\u061f\u066b\u066c]*$/;
+const EN_TOKEN = /^[A-Za-z][A-Za-z0-9'\u2019._\-\/]*$/;
+
+/* A parenthetical is lifted out before the line is split, and put back as one
+   isolated unit of the line's own direction. Left in the stream, a bracket
+   holding a Latin term inside a Persian sentence is three neutrals around an
+   island, and the bidi algorithm is free to park the whole group at the end of
+   the line - which is what it did to "(he/she/it)".
+ *
+ * The markers are private-use characters, not NUL: a NUL cannot travel through
+ * HTML at all, and a backslash-u escape typed into a string stays six readable
+ * characters instead of becoming a sentinel.
+ */
+const PAREN_OPEN = '\ue000';
+const PAREN_CLOSE = '\ue001';
+const TOKEN_RE = /[\u0600-\u06FF][\u0600-\u06FF\u200c\u200d\u060c\u061b\u061f\u066b\u066c]*|[A-Za-z][A-Za-z0-9'\u2019\/_-]*(?:\.[A-Za-z0-9][A-Za-z0-9'\u2019\/_-]*)*|[\ue000]\d+[\ue001]|\s+|[\s\S]/g;
+
+function inlineHtml(raw, lineDirection) {
+  const groups = [];
+  raw = raw.replace(/\(([^()]*)\)/g, (m, inner) => {
+    groups.push(inner);
+    return PAREN_OPEN + (groups.length - 1) + PAREN_CLOSE;
+  });
+  const runs = [];
+  for (const tk of raw.match(TOKEN_RE) || []) {
+    const kind = FA_TOKEN.test(tk) ? 'fa' : EN_TOKEN.test(tk) ? 'en'
+      : tk[0] === PAREN_OPEN ? 'paren' : 'n';
+    const prev = runs[runs.length - 1];
+    if (prev && prev.kind === kind && kind !== 'paren') prev.text += tk;
+    else runs.push({kind, text: tk});
+  }
+  // fold the spaces between Persian words into the Persian run
+  for (let i = 1; i < runs.length - 1; i++) {
+    const space = runs[i], before = runs[i - 1], after = runs[i + 1];
+    if (space.kind === 'n' && !space.text.trim() && before.kind === 'fa' &&
+        after.kind === 'fa') {
+      before.text += space.text + after.text;
+      runs.splice(i, 2);
+      i -= 2;
+    }
+  }
+  return runs.map((run) => {
+    if (run.kind === 'paren') {
+      const inner = groups[Number(run.text.slice(1, -1))];
+      return `<bdi class="paren" dir="${lineDirection}">(${
+        inlineHtml(inner, lineDirection)})</bdi>`;
+    }
+    const esc = escapeHtml(run.text);
+    if (run.kind === 'fa') {
+      return `<bdi class="fa" lang="fa" dir="rtl">${esc}</bdi>`;
+    }
+    if (run.kind === 'en' && lineDirection === 'rtl') {
+      return `<bdi class="lat" lang="en" dir="ltr">${esc}</bdi>`;
+    }
+    return esc;
+  }).join('');
+}
+
+function renderText(s) {
+  // one block per line, each with its own direction, its own runs and its own
+  // language. A blank line keeps its height rather than collapsing.
+  return s.split('\n').map((raw) => {
+    if (!raw.trim()) return '<div class="bl">&nbsp;</div>';
+    const dir = lineDir(raw);
+    let html = stickerize(inlineHtml(raw, dir))
+      .replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+    html = html.replace(/^(\s*)↲/, (m, space) => `${space}<span class="trm">↲</span>`);
+    return `<div class="bl" dir="${dir}" lang="${dir === 'rtl' ? 'fa' : 'en'}">${html}</div>`;
+  }).join('');
+}
+
+/* A lesson arrives as five numbered parts plus a tip, separated only by blank
+   lines. Splitting on those markers is what lets each part have its own card;
+   everything else about the text - the words, the order, the bilingual ↲ lines
+   - is left exactly as the engine wrote it. Returns null for anything that is
+   not a lesson, so every other message keeps the plain bubble. */
+const GLESSON_PARTS = {'1️⃣': 'structure', '💡': 'tip', '2️⃣': 'explanation',
+                       '3️⃣': 'function', '4️⃣': 'examples', '5️⃣': 'exercises'};
+
+function parseGrammarSections(text) {
+  if (!text.trimStart().startsWith('📘 English Grammar')) return null;
+  const head = [];
+  const sections = [];
+  let cur = null;
+  for (const raw of text.split('\n')) {
+    const line = raw.replace(/\s+$/, '');
+    const m = line.match(/^(?:([1-5]️⃣)\s*(.+)|(💡)\s*(Tip:.*))$/);
+    if (m) {
+      cur = { title: m[1] ? m[1] + ' ' + m[2].trim() : '💡 ' + m[4].trim(),
+              body: [] };
+      sections.push(cur);
+      continue;
+    }
+    if (cur) cur.body.push(line); else head.push(line);
+  }
+  // A real lesson has the numbered parts; a menu or a stray mention does not.
+  if (sections.length < 3) return null;
+  return {
+    head: head.join('\n').trim(),
+    sections: sections.map((s) => ({title: s.title, body: s.body.join('\n').trim()}))
+      .filter((s) => s.body),
+  };
+}
+
+function renderGrammarLesson(bubble, parsed) {
+  bubble.classList.add('glesson');
+  bubble.textContent = '';
+  if (parsed.head) {
+    const h = document.createElement('div');
+    h.className = 'glesson-head';
+    h.innerHTML = renderText(parsed.head);
+    bubble.appendChild(h);
+  }
+  const body = document.createElement('div');
+  body.className = 'glbody';
+  parsed.sections.forEach((sec) => {
+    const card = document.createElement('section');
+    card.className = 'gsec';
+    card.dataset.kind = GLESSON_PARTS[sec.title.slice(0, sec.title.indexOf(' '))]
+                        || 'structure';
+    const h = document.createElement('div');
+    h.className = 'gsec-h';
+    h.innerHTML = renderText(sec.title);
+    const b = document.createElement('div');
+    b.className = 'gsec-b';
+    b.innerHTML = renderText(sec.body);
+    card.append(h, b);
+    body.appendChild(card);
+  });
+  bubble.appendChild(body);
+}
+
+/* A phrase bank arrives as "💬 Title\n• english\n  ↲ فارسی" pairs.
+   Render it as separate cards instead of one run-on pre-wrap block.
+   Only the 💬 banner marks a phrase bank — grammar lessons also use • and ↲,
+   and must stay as plain text or the parser tears them apart. */
+function parsePhraseList(text) {
+  if (!text.trimStart().startsWith('💬')) return null;
+  const head = [];
+  const pairs = [];
+  let cur = null;
+  for (const raw of text.split('\n')) {
+    const line = raw.replace(/\s+$/, '');
+    const bullet = line.match(/^\s*[•·]\s+(.*)$/);
+    const arrow = line.match(/^\s*↲\s*(.*)$/);
+    if (bullet) {
+      cur = { en: bullet[1].trim(), fa: '' };
+      pairs.push(cur);
+    } else if (arrow) {
+      // only a translation *directly under* a bullet belongs to it
+      if (cur) cur.fa = arrow[1].trim();
+    } else if (line.trim()) {
+      head.push(line.trim());   // a heading ends the current pair
+      cur = null;
+    }
+  }
+  // a real bank has a translation for nearly every line
+  const translated = pairs.filter((p) => p.fa).length;
+  if (!pairs.length || translated < pairs.length / 2) return null;
+  return { head: head.join('\n'), pairs };
+}
+
+function renderPhraseList(bubble, parsed) {
+  bubble.classList.add('plist');
+  bubble.textContent = '';
+  if (parsed.head) {
+    const h = document.createElement('div');
+    h.className = 'plist-head';
+    h.innerHTML = renderText(parsed.head);
+    bubble.appendChild(h);
+  }
+  for (const p of parsed.pairs) {
+    const card = document.createElement('div');
+    card.className = 'pcard';
+    const en = document.createElement('div');
+    en.className = 'pen';
+    en.innerHTML = renderText(p.en);
+    card.appendChild(en);
+    if (p.fa) {
+      const fa = document.createElement('div');
+      fa.className = 'pfa';
+      fa.innerHTML = renderText(p.fa);
+      card.appendChild(fa);
+    }
+    bubble.appendChild(card);
+  }
+}
+
+// The text the user last actually sent, so a bot message can offer to try the
+// question again. Commands never reach here - they are intercepted above and
+// never become chat messages - so this cannot replay "open grammar section".
+let lastUserText = '';
+
+function add(text, who, opts = {}) {
+  if (!String(text || '').trim()) return;
+  const row = document.createElement('div');
+  row.className = 'row ' + who;
+
+  // Grouping. The tutor answers in several bubbles - the reply, then a tip,
+  // then a correction - and repeating the full avatar and speaker name on
+  // each one reads as four separate people talking. Consecutive messages from
+  // the same speaker share one.
+  const prev = chat.lastElementChild;
+  if (!opts.err && !opts.typing && prev &&
+      prev.classList.contains('row') &&
+      prev.classList.contains(who) &&
+      !prev.classList.contains('typing-row')) {
+    row.classList.add('grouped');
+    prev.classList.add('grouped');
+  }
+
+  const av = document.createElement('div');
+  av.className = 'mav' + (who === 'bot' ? ' bot' : ' me');
+  av.innerHTML = who === 'bot' ? MASCOT : avatarSVG(avatarId());
+
+  const wrap = document.createElement('div');
+  wrap.className = 'bubble-wrap';
+
+  const bubble = document.createElement('div');
+  bubble.className = 'msg ' + who;
+  if (opts.err) bubble.classList.add('err');
+  if (isFa(text) && !/[A-Za-z]/.test(text.slice(0, 40))) bubble.classList.add('rtl');
+  if (text.split('\n').length > 10) bubble.classList.add('long');
+  const phrases = who === 'bot' && !opts.err && !opts.html ? parsePhraseList(text) : null;
+  const lesson = who === 'bot' && !opts.err && !opts.html ? parseGrammarSections(text) : null;
+  if (lesson) renderGrammarLesson(bubble, lesson);
+  else if (phrases) renderPhraseList(bubble, phrases);
+  // opts.html is renderAnalysis() output: already escaped field by field, and
+  // escaping it a second time would print the markup instead of the analysis.
+  else if (opts.html) bubble.innerHTML = text;
+  else bubble.innerHTML = renderText(text);
+
+  const meta = document.createElement('div');
+  meta.className = 'meta';
+  // The speaker name goes in an element rather than a bare text node so that
+  // grouping can hide it - CSS cannot select a text node.
+  meta.append(
+    Object.assign(document.createElement('span'), {className: 'who',
+      textContent: who === 'bot' ? 'Fluentify' : 'You'}),
+    Object.assign(document.createElement('i'), {textContent: now()}),
+  );
+
+  // A failed message gets one tool and it is not a copy button: there is
+  // nothing useful to copy, and the only thing to do about it is try again.
+  if (who === 'bot' && opts.err) {
+    const retry = document.createElement('button');
+    retry.className = 'mtool';
+    retry.textContent = '↻';
+    retry.title = 'Try again — دوباره';
+    retry.setAttribute('aria-label', 'Try that again');
+    retry.onclick = () => {
+      const again = input.value.trim();
+      if (!again || busy) return;
+      send(again);
+    };
+    const box = document.createElement('div');
+    box.className = 'tools-row';
+    box.appendChild(retry);
+    meta.appendChild(box);
+  }
+
+  // Every bot message gets its tools: hear it, copy it, ask again.
+  if (who === 'bot' && !opts.err) {
+    const tools = document.createElement('div');
+    tools.className = 'tools-row';
+
+    // No speaker on a message: the per-answer speaker is gone everywhere it
+    // appeared - it turned every answer into a player, and the app already
+    // has a Listening section for listening. Copy and ask-again stay.
+    const copyBtn = document.createElement('button');
+    copyBtn.className = 'mtool';
+    copyBtn.textContent = '⧉';
+    copyBtn.title = 'Copy — کپی';
+    copyBtn.setAttribute('aria-label', 'Copy message');
+    copyBtn.onclick = async () => {
+      try {
+        await navigator.clipboard.writeText(text);
+        copyBtn.textContent = '✓';
+        setTimeout(() => (copyBtn.textContent = '⧉'), 1400);
+      } catch (e) {
+        copyBtn.textContent = '!';
+        setTimeout(() => (copyBtn.textContent = '⧉'), 1400);
+      }
+    };
+
+    // "Try that again" re-sends what the user actually asked, rather than
+    // asking the bot to repeat itself - a learner who did not understand the
+    // answer wants a different one, not the same words louder.
+    const againBtn = document.createElement('button');
+    againBtn.className = 'mtool';
+    againBtn.textContent = '↻';
+    againBtn.title = 'Ask again — یک بار دیگر';
+    againBtn.setAttribute('aria-label', 'Ask that again');
+    againBtn.hidden = !lastUserText;
+    againBtn.onclick = () => {
+      if (busy || !lastUserText) return;
+      const again = lastUserText;
+      // drop the question and the answer being retried, so the thread reads
+      // as one attempt rather than three
+      const rows = [...chat.querySelectorAll('.row.user, .row.bot')];
+      const ui = rows.map((r) => r).filter((r) => r.classList.contains('user'));
+      const lastUi = ui[ui.length - 1];
+      if (lastUi) {
+        let n = lastUi;
+        while (n && n.nextElementSibling &&
+               !n.nextElementSibling.classList.contains('user')) {
+          n = n.nextElementSibling;
+          n.remove();
+        }
+        lastUi.remove();
+      }
+      send(again);
+    };
+
+    tools.append(copyBtn, againBtn);
+    meta.appendChild(tools);
+  }
+
+  wrap.appendChild(bubble);
+  wrap.appendChild(meta);
+
+  /* A child answers by tapping, not by typing. Under every answer sit the same
+     three cards: hear it, hear it slowly, and say you got it. They are drawn on
+     the reply so they are exactly where the words are, and all three work with
+     the network off. */
+  if (who === 'bot' && !opts.err && !opts.typing && typeof Kids !== 'undefined' && Kids.on()) {
+    const sticker = document.createElement('span');
+    sticker.className = 'ksticker';
+    sticker.setAttribute('aria-hidden', 'true');
+    sticker.textContent = Kids.kidSticker(text);
+    bubble.appendChild(sticker);
+    const chips = document.createElement('div');
+    chips.className = 'kchips';
+    Kids.kidChips().forEach((chip) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'kchip';
+      b.setAttribute('aria-label', chip.label + ' — ' + chip.fa);
+      const icon = document.createElement('span');
+      icon.className = 'e';
+      icon.textContent = chip.icon;
+      b.append(icon, Object.assign(document.createElement('span'), {textContent: chip.label}));
+      const say = () => Speech.speak(speakable(text));
+      b.onclick = () => {
+        if (chip.key === 'hear') say();
+        else if (chip.key === 'slow') Speech.speak(speakable(text), null, {rate: 0.72});
+        else {
+          add('⭐ I got it!', 'user', {quiet: true});
+          add(Kids.kidCheer(text), 'bot');
+        }
+      };
+      chips.appendChild(b);
+    });
+    wrap.appendChild(chips);
+  }
+
+  row.appendChild(av);
+  row.appendChild(wrap);
+  chat.appendChild(row);
+  if (pinned) chat.scrollTop = chat.scrollHeight;
+  else paintJump();
+  return bubble;
+}
+
+/* What a reply sounds like out loud: the markup off, the emoji out (a voice
+   reads them as their names), and the Persian lines out, because an English
+   voice reading Persian is noise. */
+function speakable(text) {
+  return String(text || '')
+    .replace(/```[\s\S]*?```/g, ' ')
+    .replace(/[*_`#>|]/g, ' ')
+    .split('\n')
+    .filter((line) => !/[\u0600-\u06FF]/.test(line))
+    .join(' ')
+    .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function showTyping() {
+  const row = document.createElement('div');
+  row.className = 'row bot';
+  row.id = 'typing';
+  row.innerHTML =
+    '<div class="mav bot">' + MASCOT + '</div>' +
+    '<div class="bubble-wrap"><div class="msg bot typing">' +
+    '<span></span><span></span><span></span></div></div>';
+  chat.appendChild(row);
+  if (pinned) chat.scrollTop = chat.scrollHeight;
+}
+function hideTyping() { document.getElementById('typing')?.remove(); }
+
+let busy = false;
+const history = [];      // ↑/↓ recall, like every real messenger
+let historyAt = -1;
+
+/* The fox in the send box.
+ *
+ * She is the app's own mascot - the same cut-out the launcher, the header and
+ * the boot card use - put where a companion belongs: inside the composer,
+ * with only her head above its lip. The climb, the bob, the glance and the
+ * blink are all CSS; this only decides when they start and adds the nod when a
+ * message goes out. Nothing here is announced: she is aria-hidden decoration,
+ * and her head takes one tap and nothing else - the band around her stays
+ * inert, so the field she lives in never loses a click to her. */
+/* One stable install id, so an account-less install still has a server-side
+   token bucket of its own instead of sharing the machine's address. */
+function deviceHeaders() {
+  let id = '';
+  try { id = localStorage.getItem('fluentify.device') || ''; } catch (e) { id = ''; }
+  if (!id) {
+    const bytes = new Uint8Array(12);
+    if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(bytes);
+    id = 'd' + Array.from(bytes).map((b) => b.toString(16).padStart(2, '0')).join('');
+    try { localStorage.setItem('fluentify.device', id); } catch (e) { /* private */ }
+  }
+  return {'X-Fluentify-Device': id};
+}
+
+
+
+const ChatFox = (() => {
+  let timer = 0;
+  let settle = 0;
+  let peekTimer = 0;
+  /* The sulk is for this visit only, and this is the whole of its memory: a
+     variable. Nothing is written to localStorage, to a cookie or to the
+     account, so a refresh or a reopened app always meets the fox as she was. */
+  let hid = false;
+  /* Reach, wave, point, shake. The CSS owns the timing; this only needs to know
+     when the last frame is done so the class can come off and the idle bob can
+     have the transform back. */
+  const HELLO_MS = 8250;
+  const el = () => document.getElementById('chatfox');
+  /* Reduced motion is read live: the pref can be switched while the page is
+     open, and an OS-level switch should not need a reload. */
+  const still = () => !!(window.matchMedia &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+  /* The nod is a class, so it can be replayed on the next message - but it
+     has to come off again or it would hold the head still: while it is on it
+     replaces the bob. */
+  function bindHead(head) {
+    if (!head || head.dataset.foxBound) return;
+    head.dataset.foxBound = '1';
+    head.addEventListener('animationend', (e) => {
+      if (e.animationName === 'foxNod') head.classList.remove('nod');
+    });
+  }
+
+  /* One tap, one sulk. She gets upset where she is tapped, holds it for a
+     beat so the face is actually read, then sinks behind the lip until only
+     her eyes are over it - and stays there. The listener is bound with
+     `once`, and `hid` is set before anything else, so a double tap, the
+     synthetic click a browser fires after a touch, and a later tap on the
+     eyes that are left cannot start it a second time. */
+  function upset() {
+    const f = el();
+    if (!f || hid) return;
+    hid = true;
+    f.classList.add('on');
+    /* One timeline at a time: the hello would take the same transforms, and
+       the nod the same head, so both step aside for the sulk. */
+    f.classList.remove('hello');
+    clearTimeout(settle);
+    const head = f.querySelector('.foxhead');
+    if (head) head.classList.remove('nod');
+    f.classList.add('upset');
+    clearTimeout(peekTimer);
+    /* Reduced motion: no sulk and no sinking, but the same final state, in
+       the same frame as the tap. */
+    if (still()) { f.classList.add('peeked'); return; }
+    peekTimer = setTimeout(() => f.classList.add('peeked'), 700);
+  }
+
+  /* pointerdown is the one event a mouse, a finger and a pen all send, and it
+     arrives before the click, so the reaction is immediate and there is no
+     second event to deduplicate. passive: the composer is not being touched. */
+  function bindSulk(head) {
+    if (!head || head.dataset.foxSulk) return;
+    head.dataset.foxSulk = '1';
+    head.addEventListener('pointerdown', upset, {once: true, passive: true});
+  }
+
+  /* The hello runs once, when she is met - not on every keystroke and not on a
+     loop. A second call while it is still running is ignored rather than
+     restarted, so a page that remounts itself cannot make her stutter. */
+  function hello() {
+    const f = el();
+    if (!f || still() || hid) return;
+    if (f.classList.contains('hello')) return;
+    f.classList.remove('hello');
+    void f.offsetWidth;            // restart the timeline from frame zero
+    f.classList.add('hello');
+    clearTimeout(settle);
+    settle = setTimeout(() => f.classList.remove('hello'), HELLO_MS);
+  }
+
+  function mount() {
+    const f = el();
+    if (!f) return;
+    bindHead(f.querySelector('.foxhead'));
+    bindSulk(f.querySelector('.foxhead'));
+    clearTimeout(timer);
+    if (still()) { f.classList.add('on'); return; }  // present, never moving
+    /* After the boot card, not during it: she should be found, not waiting. */
+    timer = setTimeout(() => { f.classList.add('on'); hello(); }, 900);
+  }
+
+  function nod() {
+    const f = el();
+    /* No nods from behind the box: the head is under the lip, and the only
+       part of her still on show is the eyes. */
+    if (!f || still() || hid) return;
+    f.classList.add('on');
+    const head = f.querySelector('.foxhead');
+    if (!head) return;
+    bindHead(head);
+    head.classList.remove('nod');
+    void head.offsetWidth;          // two messages in a row nod twice
+    head.classList.add('nod');
+  }
+
+  return {mount, nod, hello, upset};
+})();
+
+async function localChatReply(text) {
+  try {
+    await LocalTutor.load(text);
+    return LocalTutor.reply(text);
+  } catch (e) {
+    return 'I am here — ask me for a word, a sentence, or a grammar point.\n' +
+      'من اینجام؛ معنی یک واژه یا یک نکتهٔ گرامری را بپرس.';
+  }
+}
+
+/* One stable install id, so an account-less install still has a server-side
+   token bucket of its own instead of sharing the machine's address. */
+async function send(text) {
+  // the opening prompt has done its job once the learner says anything
+  const starters = document.getElementById('starters');
+  if (starters) starters.remove();
+  text = (text || '').trim();
+  if (!text) return;
+  // Commands run before the `busy` guard: typing a section name while a
+  // reply is still loading must still work, not be silently dropped.
+  // Every command clears the composer — the typed word was a command, not a
+  // message waiting to be sent.
+  if (isClearCommand(text)) {
+    input.value = '';
+    add(text, 'user');
+    clearChat();
+    return;
+  }
+  // "analyze this sentence …" / «نقش دستوری کلمات چیه؟» — the bundled tagger
+  // answers it on the device. Runs before the section commands, because both
+  // match words like "grammar".
+  if (await matchAnalyseCommand(text)) { input.value = ''; return; }
+  // A request that asked for a sentence without giving one ("check my
+  // grammar") gets the next sentence typed, before the sections and the tutor
+  // can claim it. This is the context half of the analyser.
+  if (await takePendingSentence(text)) { input.value = ''; return; }
+  // "listening", "open grammar section", "بخش واژگان" → open the topbar panel
+  const section = matchSectionCommand(text);
+  if (section) {
+    input.value = '';
+    openSection(section[0], section[1], text);
+    return;
+  }
+  // "save apple to review" / "open my review list" — also not chat messages.
+  // matchReviewCommand does the work itself and returns true when it handled it.
+  if (await matchReviewCommand(text)) { input.value = ''; return; }
+  // Remember a plain sentence, so "check the sentence I just sent" has a
+  // referent at the moment it is asked.
+  if (looksLikeSentence(text)) lastTyped = text;
+  if (busy) return;                      // real message, but one is in flight
+  /* Online, the server owns the allowance and this check would duplicate it;
+     offline (the APK), this page is the only counter there is. */
+  const metered = !!(window.Cloud && Cloud.enabled);
+  if (!metered && Seed.spent()) { Seed.block(); return; }
+  busy = true;
+  sendbtn.disabled = true;
+  lastUserText = text;
+  add(text, 'user');
+  ChatFox.nod();
+  input.value = '';
+  history.push(text);
+  historyAt = history.length;
+  if (!metered) Seed.add(1);   // offline only: the server counts the rest
+  showTyping();
+  try {
+    let r = null;
+    let data = null;
+    try {
+      const ctrl = ('AbortController' in window) ? new AbortController() : null;
+      const timer = ctrl ? setTimeout(() => { try { ctrl.abort(); } catch (e) {} }, 15000) : 0;
+      try {
+        r = await fetch('/api/chat?message=' + encodeURIComponent(text),
+                        {headers: deviceHeaders(), signal: ctrl ? ctrl.signal : undefined});
+      } finally {
+        if (timer) clearTimeout(timer);
+      }
+      const raw = await r.text();
+      try { data = JSON.parse(raw); } catch (e) { data = null; }
+    } catch (netErr) {
+      /* No server answer at all: the device tutor handles this message. */
+      r = null; data = null;
+    }
+    hideTyping();
+    if (!r) {
+      add(Kids.says(text, await localChatReply(text)), 'bot');
+    } else {
+      /* The server owns the count. A refused request cost nothing, and the
+         number on the rail is whatever it just returned. */
+      if (data && data.chat) Seed.sync(data.chat);
+      if (!r.ok) {
+        if (data && data.error && data.error.code === 'chat_quota_exhausted') {
+          add('🌙 Your free Chat tokens for today are finished — 5 of 5. / ' +
+              'سهمیهٔ امروز چت رایگان (۵ پیام) تمام شد.\n' +
+              `The next ${SEED_GOAL} arrive in ${Seed.msText()} (00:00 GMT+3:30).\n` +
+              'برای گفتگوی بیشتر، روی «+» کنار شمار توکن بزن تا بازارچه باز شود. / ' +
+              'پریمیوم روزی ۲۵ پیام می‌دهد.', 'bot');
+          if (typeof Premium !== 'undefined') Premium.open('chat');
+          busy = false;
+          sendbtn.disabled = false;
+          if (!String(input.value || '').trim()) input.value = text;
+          input.focus();
+          return;
+        }
+        /* A broken or non-JSON server error still has a local answer; a clean
+           4xx business error keeps the server's own message. */
+        if (r.status >= 500 || !data) {
+          add(Kids.says(text, await localChatReply(text)), 'bot');
+        } else {
+          add('⚠️ The tutor could not answer that just now. / ' +
+              'همین حالا پاسخ نداد. Try once more.', 'bot', {err: true});
+        }
+        busy = false;
+        sendbtn.disabled = false;
+        /* The market opens over the chat, and buying can take the user away
+           to payment and back. The typed words stay in the box, untouched,
+           so nothing is lost to a market trip. */
+        if (r.status < 500 && data && !String(input.value || '').trim()) input.value = text;
+        input.focus();
+        return;
+      }
+      if (!data || typeof data.reply !== 'string' || !data.reply.trim()) {
+        add(Kids.says(text, await localChatReply(text)), 'bot');
+      } else {
+        try { if (typeof Premium !== 'undefined' && Premium.clearDraft) Premium.clearDraft(); } catch (e) {}
+        /* The kids layer wraps the same reply: the knowledge base is untouched,
+           and an adult's reply is passed through exactly as it arrived. */
+        add(Kids.says(text, data.reply), 'bot');
+        // finishing a practice unlocks that topic's exam — refresh the panel so
+        // the 🎓 button stops showing the lock
+        if (/exam is now open|آزمون باز شد/i.test(data.reply) &&
+            document.getElementById('gpanel').classList.contains('open') &&
+            typeof window.loadGrammar === 'function') {
+          window.loadGrammar();
+        }
+      }
+    }
+  } catch (e) {
+    hideTyping();
+    add(Kids.says(text, await localChatReply(text)), 'bot');
+  }
+  busy = false;
+  sendbtn.disabled = false;
+  input.focus();
+}
+
+document.getElementById('composer').addEventListener('submit', e => {
+  e.preventDefault();
+  send(input.value);
+});
+
+/* ---------- spelling and context, under the words you type ----------------
+   Two layers, both on the device, neither of them a cloud model.
+
+   1. Spelling. nspell (spell/nspell.js) reading the SCOWL en_US dictionary
+      (spell.json). It applies the affix rules, so "studies" and "walked" are
+      words and "recieve" is not, and it ranks three suggestions out of the
+      whole list by edit distance.
+
+   2. Context. No dictionary can see the mistake in "I will meat you
+      tomorrow": both spellings are words. So the app's own correction rules
+      (corrections.json - the same ones the tutor quotes) run over the box,
+      plus the confusions that are always one word or the other:
+      your/you're, its/it's, then/than, much/many. Each carries its reason, so
+      a tap explains rather than just overrules.
+
+   Nothing is replaced while typing. A word is underlined, a tap on it opens
+   the suggestions and the learner chooses - the point of the app is to see
+   the correction, not to have it happen behind the cursor.
+
+   Names, addresses, e-mails, ALL-CAPS abbreviations, numbers, any word with
+   Persian in it and Fluentify's own taught words are never flagged, and
+   neither is anything the learner added to their own words. */
+const Spell = (() => {
+  const PERSONAL = 'fluentify.spell.words';
+  const box = document.getElementById('input');
+  const mirror = document.getElementById('spellmirror');
+  if (!box || !mirror) return {init() {}, refresh() {}, close() {}};
+
+  let engine = null, loading = null, ready = false;
+  const personal = new Set();
+  const ignored = new Set();          // Ignore: this session only
+  const extra = new Set();            // Fluentify's own taught words
+  let findings = [];
+  let pop = null, openAt = -1, timer = 0;
+  let pressAt = 0, pressX = 0, pressY = 0, pressed = false;
+
+  try {
+    JSON.parse(localStorage.getItem(PERSONAL) || '[]')
+      .forEach((w) => personal.add(String(w).toLowerCase()));
+  } catch (e) { /* storage blocked: no personal words, everything else works */ }
+
+  const lower = (w) => w.toLowerCase().replace(/^['’]+|['’]+$/g, '');
+
+  /* ---------- layer 2: the mistakes a dictionary cannot see ---------- */
+  const CONFUSIONS = [
+    /* `at` is the capture that is actually wrong: the rule has to see the words
+       around it to know, and the line goes under the one word that changes. */
+    { label: 'meat / meet', at: 2,
+      re: /\b(will|would|shall|can|could|may|might|must|to|gonna)\s+(meat)\b/gi,
+      fix: () => 'meet',
+      why: '“meat” is the food; “meet” is to see someone.' },
+    { label: 'meat / meet', at: 1,
+      re: /\b(meat)\s+(you|me|him|her|them|us)\b/gi,
+      fix: () => 'meet',
+      why: '“meat” is the food; “meet” is to see someone.' },
+    { label: 'your / you’re',
+      re: /\byour\s+([a-z]+ing)\b/gi,
+      fix: (m) => 'you’re ' + m[1],
+      why: '“you’re” is “you are”; “your” needs a thing after it.' },
+    { label: 'its / it’s',
+      re: /\bits\s+(a|an|the|not|going|very|so|really|too|been|time|okay|better)\b/gi,
+      fix: (m) => 'it’s ' + m[1],
+      why: '“it’s” is “it is”; “its” is the possessive.' },
+    { label: 'its / it’s',
+      re: /\bit’s\s+(name|color|colour|price|size|owner|own)\b/gi,
+      fix: (m) => 'its ' + m[1],
+      why: '“its” is the possessive; “it’s” is “it is”.' },
+    { label: 'there / their / they’re',
+      re: /\bthere\s+(book|books|car|house|name|friend|friends|dog|parents|phone|teacher|idea)\b/gi,
+      fix: (m) => 'their ' + m[1],
+      why: '“their” belongs to them; “there” is a place.' },
+    { label: 'there / their / they’re',
+      re: /\btheir\s+(is|are|was|were|going|coming|doing|looking)\b/gi,
+      fix: (m) => (/^(going|coming|doing|looking)$/i.test(m[1])
+        ? 'they’re ' + m[1] : (/^is$/i.test(m[1]) ? 'there is' : 'there ' + m[1])),
+      why: '“they’re” is “they are”; “there” points at a place; “their” belongs to them.' },
+    { label: 'then / than',
+      re: /\b(more|less|better|worse|bigger|smaller|faster|slower|older|younger|easier|harder|cheaper|taller|shorter|higher|lower|rather|fewer|greater)\s+then\b/gi,
+      fix: (m) => m[1] + ' than',
+      why: 'Comparing takes “than”: bigger than, not bigger then.' },
+    { label: 'to / too',
+      re: /\bto\s+(much|many|late|early|big|small|hot|cold|expensive|difficult|easy|tired|busy|good|fast|slow|young|old)\b/gi,
+      fix: (m) => 'too ' + m[1],
+      why: '“too” means excessively; “to” points somewhere.' },
+    { label: 'to / too',
+      re: /\btoo\s+(go|come|eat|see|do|make|be|have|say|take|get|give|know|think|work|study|play|read|write|speak|learn|buy|find)\b/gi,
+      fix: (m) => 'to ' + m[1],
+      why: 'Before a verb it is “to”: to go, to see.' },
+    { label: 'loose / lose',
+      re: /\b(don’t|don't|didn’t|didn't|will|would|can|could|might|never|not|to)\s+loose\b/gi,
+      fix: (m) => m[1] + ' lose',
+      why: '“lose” is to no longer have it; “loose” is not tight.' },
+    { label: 'of / have',
+      re: /\b(should|could|would|must|might)\s+of\b/gi,
+      fix: (m) => m[1] + ' have',
+      why: 'The perfect is “should have”, never “should of”.' },
+    { label: 'advice / advise',
+      re: /\b(please|to|will|can|could|should|would|must)\s+advice\b/gi,
+      fix: (m) => m[1] + ' advise',
+      why: '“advise” is the verb; “advice” is the thing.' },
+    { label: 'effect / affect',
+      re: /\b(has|have|had|an|a|the|no|big|huge|side|bad|good)\s+affect\b/gi,
+      fix: (m) => m[1] + ' effect',
+      why: '“effect” is the noun; “affect” is the verb.' },
+    { label: 'weather / whether',
+      re: /\bweather\s+(or|to|it|they|he|she|we|you)\b/gi,
+      fix: (m) => 'whether ' + m[1],
+      why: '“whether” offers two possibilities; “weather” is rain and sun.' },
+    { label: 'quiet / quite',
+      re: /\bquiet\s+(good|nice|big|small|difficult|easy|hot|cold|expensive|late|early|a lot|well)\b/gi,
+      fix: (m) => 'quite ' + m[1],
+      why: '“quite” means fairly; “quiet” means little noise.' },
+    { label: 'desert / dessert',
+      re: /\b(want|wants|wanted|order|ordered|eat|ate|have|had|make|made|for|some|the)\s+desert\b/gi,
+      fix: (m) => m[1] + ' dessert',
+      why: 'The sweet course is “dessert” — two s’s, stress on the end.' },
+    { label: 'much / many',
+      re: /\bmuch\s+(people|books|cars|friends|things|words|students|children|days|years|times|questions)\b/gi,
+      fix: (m) => 'many ' + m[1],
+      why: 'Countable things take “many”.' },
+    { label: 'much / many',
+      re: /\bmany\s+(water|money|time|information|homework|food|bread|work|advice|traffic)\b/gi,
+      fix: (m) => 'much ' + m[1],
+      why: 'Uncountable things take “much”.' },
+    { label: 'past / passed',
+      re: /\b(in|the)\s+passed\b/gi,
+      fix: (m) => m[1] + ' past',
+      why: '“past” is the time before now; “passed” is went by.' },
+    { label: 'live / leave',
+      re: /\b(live|lives|living)\s+(me|him|her|them|us|it)\b/gi,
+      fix: (m) => (m[1].length === 4 ? 'leave' : m[1].slice(0, -1)) + ' ' + m[2],
+      why: '“leave” is to go away; “live” is where you stay.' },
+  ];
+
+  /* The `d` flag is what makes a capture's offsets readable, so a rule can
+     underline one word out of the phrase it had to read. Where the engine is
+     too old for it the rules still run and the phrase is underlined instead. */
+  try { new RegExp('a', 'd'); } catch (e) { /* no indices on this engine */ }
+  try {
+    CONFUSIONS.forEach((r) => { r.re = new RegExp(r.re.source, r.re.flags + 'd'); });
+  } catch (e) { /* keep the plain patterns */ }
+
+  const RULES = CONFUSIONS.slice();
+
+  /* The tutor's own rules, the ones in corrections.json. Only the ones whose
+     fix is a plain text substitution: the rest need a part of speech or a
+     re-ordering, and a half-applied version of those would be worse than no
+     underline at all. */
+  function fromCorrections(doc) {
+    const out = [];
+    ((doc && doc.rules) || []).forEach((r) => {
+      const fix = r.fix || '';
+      if (!fix || /\{(pp|base|sg|th|ing|past)\}/.test(fix) || /reorder/i.test(fix)) return;
+      let re;
+      try { re = new RegExp(r.pattern, 'gid'); } catch (e) {
+        try { re = new RegExp(r.pattern, 'gi'); } catch (e2) { return; }
+      }
+      out.push({
+        re, label: r.label, why: r.why,
+        fix: (m) => fix.replace(/\{(\d+)\}/g,
+          (_, n) => (m[Number(n)] == null ? '' : m[Number(n)])).trim(),
+      });
+    });
+    return out;
+  }
+
+  /* ---------- the dictionary ---------- */
+  function load() {
+    if (loading || ready) return loading;
+    if (typeof window.NSpell !== 'function') return Promise.resolve(false);
+    loading = loadJSON('spell').then((doc) => {
+      /* Strings, not buffers: nspell decodes either, and the page has no
+         Buffer. */
+      engine = window.NSpell(doc.aff, doc.dic);
+      (doc.extra || []).forEach((w) => {
+        extra.add(w);
+        try { engine.add(w); } catch (e) { /* a bad entry is not the end */ }
+      });
+      personal.forEach((w) => { try { engine.add(w); } catch (e) {} });
+      ready = true;
+      refresh();
+      return true;
+    }).catch(() => { loading = null; return false; });
+    /* the rules travel separately: the box can be checked for the contextual
+       mistakes before the 971 KB dictionary has finished arriving */
+    loadJSON('corrections').then((doc) => {
+      RULES.push(...fromCorrections(doc));
+      refresh();
+    }).catch(() => {});
+    return loading;
+  }
+
+  function known(word) {
+    if (!engine) return true;                 // never underline what cannot be checked
+    const w = lower(word).replace(/’/g, "'");
+    if (!w) return true;
+    if (extra.has(w) || personal.has(w) || ignored.has(w)) return true;
+    if (engine.correct(w)) return true;
+    const bare = w.replace(/['’]s$/, '').replace(/n['’]t$/, '');
+    if (bare !== w && engine.correct(bare)) return true;
+    return false;
+  }
+
+  function suggest(word) {
+    if (!engine) return [];
+    const w = lower(word).replace(/’/g, "'");
+    return (engine.suggest(w) || [])
+      .filter((s) => /^[a-z][a-z'’-]*$/.test(s)).slice(0, 3);
+  }
+
+  function spans(text, re) {
+    const out = [];
+    let m;
+    re.lastIndex = 0;
+    while ((m = re.exec(text))) out.push([m.index, m.index + m[0].length]);
+    return out;
+  }
+
+  const URLS = /\b(?:https?:\/\/|www\.)\S+|\b[\w.+-]+@[\w-]+\.[\w.]+\b|\[fox:[a-z-]+\]/gi;
+
+  /* Is this word one to leave alone? Names, addresses, abbreviations, numbers
+     and anything with Persian in it are not mistakes. */
+  function skip(text, start, end, word, masked) {
+    if (masked.some(([a, b]) => start < b && end > a)) return true;
+    if (/\d/.test(word)) return true;
+    if (word.length < 2) return true;
+    if (word === word.toUpperCase()) return true;      // USA, OK, lol
+    if (/[a-z][A-Z]/.test(word)) return true;          // iPhone
+    const before = text.slice(Math.max(0, start - 1), start);
+    const after = text.slice(end, end + 1);
+    if (before === '#' || before === '@' || before === '[') return true;
+    if (after === '@') return true;
+    if (word[0] !== word[0].toLowerCase()) {
+      /* A capital in the middle of a sentence is a name (Ali, Tehran). At the
+         start of one it may just be a word, so that one is checked in lower
+         case - and capitalised again when a suggestion is applied. */
+      const head = text.slice(0, start).replace(/\s+$/, '');
+      const fresh = !head || /[.!?:\n\r]$/.test(head) || /[.!?]["')\]]$/.test(head);
+      if (!fresh) return true;
+    }
+    return false;
+  }
+
+  function check(text) {
+    const out = [];
+    const claimed = [];
+    RULES.forEach((rule) => {
+      rule.re.lastIndex = 0;
+      let m;
+      while ((m = rule.re.exec(text))) {
+        if (!m[0]) { rule.re.lastIndex += 1; continue; }
+        let start = m.index, end = start + m[0].length;
+        let word = m[0];
+        if (rule.at) {
+          /* The wrong word, not the whole phrase the rule had to read. The
+             `d` flag gives its offsets; without it (an older engine) the
+             phrase is underlined rather than nothing. */
+          const at = rule.at;
+          const where = m.indices && m.indices[at];
+          if (where) {
+            start = where[0];
+            end = where[1];
+            word = m[at];
+          } else {
+            const off = m[0].indexOf(m[at]);
+            if (off >= 0) { start = m.index + off; end = start + m[at].length; word = m[at]; }
+          }
+        }
+        let fix;
+        try { fix = rule.fix(m); } catch (e) { fix = ''; }
+        if (!fix || fix === word) continue;
+        if (claimed.some(([a, b]) => start < b && end > a)) continue;
+        claimed.push([start, end]);
+        out.push({ start, end, word, kind: 'context',
+                   suggestions: [fix], label: rule.label, why: rule.why || '' });
+        if (out.length > 20) break;
+      }
+    });
+
+    const masked = spans(text, URLS);
+    const words = /[A-Za-z][A-Za-z'’-]*/g;
+    let m;
+    while ((m = words.exec(text))) {
+      const word = m[0], start = m.index, end = start + word.length;
+      if (claimed.some(([a, b]) => start < b && end > a)) continue;
+      if (skip(text, start, end, word, masked)) continue;
+      if (known(word)) continue;
+      out.push({ start, end, word, kind: 'spell',
+                 suggestions: suggest(word), label: 'Spelling', why: '' });
+    }
+    out.sort((a, b) => a.start - b.start);
+    return out;
+  }
+
+  /* ---------- drawing the lines ---------- */
+  function paint() {
+    const text = box.value || '';
+    mirror.replaceChildren();
+    let at = 0;
+    findings.forEach((f) => {
+      if (f.start < at) return;
+      if (f.start > at) mirror.appendChild(document.createTextNode(text.slice(at, f.start)));
+      const span = document.createElement('span');
+      span.className = f.kind === 'context' ? 'miss ctxt' : 'miss';
+      span.dataset.start = String(f.start);
+      span.textContent = text.slice(f.start, f.end);
+      mirror.appendChild(span);
+      at = f.end;
+    });
+    if (at < text.length) mirror.appendChild(document.createTextNode(text.slice(at)));
+  }
+
+  function syncMirror() {
+    const cs = getComputedStyle(box);
+    ['font-family', 'font-size', 'font-weight', 'font-style', 'font-variant',
+     'letter-spacing', 'line-height', 'padding-top', 'padding-right',
+     'padding-bottom', 'padding-left', 'text-indent', 'word-spacing',
+     'word-break', 'white-space', 'direction', 'text-align', 'tab-size']
+      .forEach((p) => { mirror.style.setProperty(p, cs.getPropertyValue(p)); });
+    syncScroll();
+  }
+
+  function syncScroll() {
+    mirror.style.transform = 'translateY(' + (-box.scrollTop) + 'px)';
+  }
+
+  function refresh() {
+    if (!ready) { load(); return; }
+    findings = check(box.value || '');
+    paint();
+    if (openAt >= 0 && !findings.some((f) => f.start === openAt)) close();
+  }
+
+  function schedule() {
+    clearTimeout(timer);
+    timer = setTimeout(refresh, 140);
+  }
+
+  /* ---------- the card ---------- */
+  function close() {
+    if (pop) pop.remove();
+    pop = null;
+    openAt = -1;
+  }
+
+  function apply(f, text) {
+    const value = box.value || '';
+    const capital = /^[A-Z]/.test(f.word) && text === text.toLowerCase();
+    const insert = capital ? text.charAt(0).toUpperCase() + text.slice(1) : text;
+    box.value = value.slice(0, f.start) + insert + value.slice(f.end);
+    const caret = f.start + insert.length;
+    try { box.focus(); box.setSelectionRange(caret, caret); } catch (e) {}
+    close();
+    box.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+
+  function open(f) {
+    close();
+    openAt = f.start;
+    const span = mirror.querySelector('[data-start="' + f.start + '"]');
+    const r = span ? span.getBoundingClientRect() : box.getBoundingClientRect();
+
+    const card = document.createElement('div');
+    card.className = 'spellpop';
+    card.setAttribute('role', 'dialog');
+    card.setAttribute('aria-label', 'Suggestions for ' + f.word);
+
+    const head = document.createElement('div');
+    head.className = 'spellhead';
+    const word = document.createElement('b');
+    word.textContent = f.word;
+    const kind = document.createElement('span');
+    kind.textContent = f.kind === 'context' ? (f.label || 'Context') : 'Spelling';
+    head.append(word, kind);
+    card.appendChild(head);
+
+    if (f.suggestions.length) {
+      const list = document.createElement('div');
+      list.className = 'spelllist';
+      f.suggestions.slice(0, 3).forEach((s) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.textContent = s;
+        b.onclick = () => apply(f, s);
+        list.appendChild(b);
+      });
+      card.appendChild(list);
+    } else {
+      const none = document.createElement('div');
+      none.className = 'spellnone';
+      none.textContent = 'No suggestion — add it if it is a word you use.';
+      card.appendChild(none);
+    }
+
+    if (f.why) {
+      const why = document.createElement('div');
+      why.className = 'spellwhy';
+      why.textContent = f.why;
+      card.appendChild(why);
+    }
+
+    const acts = document.createElement('div');
+    acts.className = 'spellacts';
+    const skipBtn = document.createElement('button');
+    skipBtn.type = 'button';
+    skipBtn.textContent = 'Ignore — نادیده بگیر';
+    skipBtn.onclick = () => { ignored.add(lower(f.word)); close(); refresh(); };
+    const addBtn = document.createElement('button');
+    addBtn.type = 'button';
+    addBtn.textContent = 'Add to my words — افزودن';
+    addBtn.onclick = () => {
+      personal.add(lower(f.word));
+      try { localStorage.setItem(PERSONAL, JSON.stringify([...personal])); }
+      catch (e) { /* private mode: the word lasts the session */ }
+      if (engine) { try { engine.add(lower(f.word)); } catch (e) {} }
+      close();
+      refresh();
+    };
+    acts.append(skipBtn, addBtn);
+    card.appendChild(acts);
+
+    document.body.appendChild(card);
+    const cw = card.offsetWidth, ch = card.offsetHeight;
+    const left = Math.min(Math.max(8, r.left), window.innerWidth - cw - 8);
+    let top = r.top - ch - 8;
+    if (top < 8) top = Math.min(r.bottom + 8, window.innerHeight - ch - 8);
+    card.style.left = Math.round(left) + 'px';
+    card.style.top = Math.round(Math.max(8, top)) + 'px';
+    pop = card;
+  }
+
+  /* ---------- when it opens ---------- */
+  function tap(ev) {
+    const caret = box.selectionStart;
+    const hit = findings.find((f) => caret >= f.start && caret <= f.end);
+    if (hit) open(hit);
+    else close();
+  }
+
+  function init() {
+    syncMirror();
+    box.addEventListener('input', schedule);
+    box.addEventListener('keyup', schedule);
+    box.addEventListener('paste', schedule);
+    box.addEventListener('cut', schedule);
+    box.addEventListener('focus', schedule);
+    box.addEventListener('scroll', syncScroll, { passive: true });
+    window.addEventListener('resize', () => { syncMirror(); });
+
+    /* A short tap on a word, not a long press: a hold is how text gets
+       selected on a phone, and the native handles must have it. */
+    box.addEventListener('pointerdown', (ev) => {
+      pressed = true; pressAt = Date.now();
+      pressX = ev.clientX; pressY = ev.clientY;
+    });
+    box.addEventListener('pointerup', (ev) => {
+      if (!pressed) return;
+      pressed = false;
+      if (Date.now() - pressAt > 650) return;
+      if (Math.abs(ev.clientX - pressX) + Math.abs(ev.clientY - pressY) > 12) return;
+      setTimeout(() => tap(ev), 0);
+    });
+    box.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') close(); });
+
+    document.addEventListener('pointerdown', (ev) => {
+      if (pop && !pop.contains(ev.target)) close();
+    }, true);
+    document.addEventListener('keydown', (ev) => {
+      if (pop && ev.key === 'Escape') { ev.stopPropagation(); close(); }
+    }, true);
+    document.getElementById('composer')
+      .addEventListener('submit', () => setTimeout(() => { close(); refresh(); }, 0));
+
+    load();
+  }
+
+  return { init, refresh, close };
+})();
+Spell.init();
+/* ---------- motion seed: the bird fills up with daily usage ---------- */
+/* Twenty-five messages a day: a lesson, a few questions and a correction are
+   what a learner actually reads in one sitting, and a limit set past that is
+   only a number. Both bands read this one constant - the adult rail, the kid
+   rail, the block and the streak. */
+let SEED_GOAL = 5;        // free messages a day; the server sets the real number per account
+/* The day is Iran's day, not UTC's: GMT+3:30, so the session rolls over at
+   00:00 Tehran, which is 20:30 UTC. A learner in Tehran at 23:59 local (20:29
+   UTC) is still in the session they started that morning, and one minute later
+   they get a fresh twenty-five - whatever the UTC date says. Iran has had no daylight
+   saving since 2022, so the offset is a constant rather than a rule set. */
+const SEED_TZ_MIN = 210;                  // +03:30
+const Seed = {
+  state: { day: '', count: 0, streak: 0, best: 0 },
+  warned: false,                 // only explain the limit once per session
+  /* The session day is the calendar date in Tehran, so the roll is midnight
+     there - the same instant msLeft() counts down to. */
+  key(d = new Date()) {
+    const local = new Date(d.getTime() + SEED_TZ_MIN * 60 * 1000);
+    return local.getUTCFullYear() + '-' +
+           String(local.getUTCMonth() + 1).padStart(2, '0') + '-' +
+           String(local.getUTCDate()).padStart(2, '0');
+  },
+  /* when the current session ends: the next midnight in Tehran */
+  msLeft() {
+    const local = new Date(Date.now() + SEED_TZ_MIN * 60 * 1000);
+    return Date.UTC(local.getUTCFullYear(), local.getUTCMonth(),
+                    local.getUTCDate() + 1, 0, 0, 0, 0) - local.getTime();
+  },
+  /* Minutes left, and never "0h 00m" while the reset is still ahead: flooring
+     to zero for the last minute reads as "this should be open already". */
+  msText() {
+    const ms = this.msLeft();
+    if (ms < 60000) return 'under a minute';
+    const mins = Math.floor(ms / 60000);
+    const h = Math.floor(mins / 60), m = mins % 60;
+    return h ? `${h}h ${String(m).padStart(2, '0')}m` : `${m}m`;
+  },
+  /* The countdown is a clock, not a snapshot. It used to be written only when
+     a message was sent, so a screen read on the next morning still counted the
+     hours from when the note first appeared - and, worse, the only thing that
+     ever re-read the day was a send, which a locked composer cannot do, so the
+     app never unlocked itself at midnight. This is that tick. */
+  tick() {
+    /* A backgrounded page has no reader to update. The visibility listener
+       below runs the same tick the moment the app comes back. */
+    if (document.hidden) return;
+    if (this.rollDay()) { this.paint(); return; }
+    this.noteText();
+  },
+  load() {
+    try {
+      const raw = localStorage.getItem('fluentify.seed');
+      if (raw) this.state = Object.assign(this.state, JSON.parse(raw));
+    } catch (e) { /* private mode: keep in memory only */ }
+    this.rollDay();
+    this.paint();
+    // Every half minute, and again the moment a sleeping tab comes back: a
+    // phone that was asleep at midnight must not wake up to yesterday's lock.
+    clearInterval(Seed.timer);
+    Seed.timer = setInterval(() => Seed.tick(), 30000);
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) Seed.tick();
+    });
+  },
+  save() {
+    try { localStorage.setItem('fluentify.seed', JSON.stringify(this.state)); } catch (e) {}
+  },
+  rollDay() {
+    const today = this.key();
+    if (this.state.day === today) return false;
+    if (this.state.day) {
+      // yesterday completed the goal → the streak continues
+      if (this.state.count >= SEED_GOAL) this.state.streak += 1;
+      else this.state.streak = 0;
+      this.state.best = Math.max(this.state.best, this.state.streak);
+    }
+    this.state.day = today;
+    this.state.count = 0;
+    this.warned = false;
+    this.save();
+    return true;
+  },
+  left() { return Math.max(0, SEED_GOAL - this.state.count); },
+  /* The offline build has no server to count for it, so there the page is the
+     gate: refused here, explained once, and the day rolls on the clock below.
+     Online this is never the gate - /api/chat counts and refuses. */
+  spent() {
+    if (this.rollDay()) this.paint();
+    return this.state.count >= SEED_GOAL;
+  },
+  block() {
+    if (this.warned) return;
+    this.warned = true;
+    const kid = typeof Kids !== 'undefined' && Kids.on();
+    if (kid) {
+      add(`🌙 That is all ${SEED_GOAL} messages for today — well done! / ` +
+          `امروز ${SEED_GOAL} پیام تمام شد، آفرین!\n` +
+          `Come back in ${this.msText()} for ${SEED_GOAL} more. / ` +
+          `${this.msText()} دیگر ${SEED_GOAL} پیام تازه می‌رسد.`, 'bot');
+    } else {
+      add(`🌙 You've used all ${SEED_GOAL} messages for today — the seed is full.\n` +
+          `Your next ${SEED_GOAL} messages arrive in ${this.msText()} (00:00 GMT+3:30).`,
+          'bot');
+    }
+    this.paint();
+  },
+  /* The number on this rail is the one the server returned. `quota` carries
+     the allowance (5 free, 25 Premium), the used count and the reset day, so
+     editing localStorage cannot raise the limit or reset the count. */
+  sync(quota) {
+    if (!quota) return;
+    const allowance = Number(quota.allowance);
+    if (allowance > 0) SEED_GOAL = allowance;
+    if (typeof quota.used === 'number') {
+      if (quota.day && quota.day !== this.state.day) this.state.day = quota.day;
+      this.state.count = Math.max(0, Number(quota.used) || 0);
+    }
+    this.save();
+    this.paint();
+  },
+  add(n = 1) {
+    const before = this.state.count;
+    this.state.count += n;
+    if (before < SEED_GOAL && this.state.count >= SEED_GOAL) {
+      this.streak = Math.max(this.streak, 0);
+      this.celebrate();
+    }
+    this.save();
+    this.paint();
+  },
+  celebrate() {
+    const av = document.querySelector('.avatar');
+    if (av) { av.classList.add('bloom'); setTimeout(() => av.classList.remove('bloom'), 1600); }
+    const kid = typeof Kids !== 'undefined' && Kids.on();
+    if (kid) {
+      add(`🌱 ${SEED_GOAL} messages today — the seed is full! / ` +
+          `امروز ${SEED_GOAL} پیام خواندی، دانه پر شد!\n` +
+          `The next ${SEED_GOAL} come in ${this.msText()}. / ` +
+          `پیام‌های بعدی ${this.msText()} دیگر.`, 'bot');
+    } else {
+      add(`🌱 Today's seed is full — ${SEED_GOAL} messages done! You have finished ` +
+          `for today; the next session starts in ${this.msText()} (00:00 GMT+3:30).`,
+          'bot');
+    }
+  },
+  paint() {
+    const pct = Math.min(100, Math.round((this.state.count / SEED_GOAL) * 100));
+    const full = pct >= 100;
+    const av = document.querySelector('.avatar');
+    const mark = av && av.querySelector('img');
+    if (mark) {
+      // the seed ring around the bird grows through the day
+      mark.style.setProperty('--seed', pct + '%');
+      av.classList.toggle('full', full);
+    }
+    const meter = document.getElementById('seedmeter');
+    if (meter) {
+      meter.innerHTML = '';
+      const bar = document.createElement('i');
+      bar.style.width = pct + '%';
+      const t = document.createElement('span');
+      t.textContent = full ? '🌸 ' + this.state.streak + 'd' : this.state.count + '/' + SEED_GOAL;
+      meter.append(bar, t);
+      // the tooltip is written by noteText, with the countdown it reports
+    }
+    this.lockUI(full);
+  },
+  /* The sentence under the rail. Split out of lockUI so the half-minute tick
+     can refresh the countdown without rebuilding the meter - rewriting that
+     would restart the bar's width transition twice a minute. English only:
+     this is chrome about the app's own clock, not something being taught. */
+  noteText() {
+    const card = document.getElementById('tokcard');
+    if (!card) return;
+    const used = Math.min(this.state.count, SEED_GOAL);
+    const left = SEED_GOAL - used;
+    const at = this.msText();
+    /* Warn over the last fifth, where a learner can still do something about
+       it, and say nothing at all before that. A card that announces itself on
+       every message is a card people stop reading. "1 messages left" is the
+       sort of thing that makes a learner stop trusting the rest of the copy.
+       A child reads this too: their sentence says all done, and when more
+       come. Still English only - it is chrome about the app's own clock. */
+    const kid = typeof Kids !== 'undefined' && Kids.on();
+    const lowLeft = left <= 2 && left > 0 && !kid;
+    let tone = '';
+    let html = '';
+    if (used >= SEED_GOAL) {
+      tone = 'full';
+      html = kid
+        ? `All <b>${SEED_GOAL}</b> messages used today. ` +
+          `New ones come in <b>${at}</b> (00:00).`
+        : `Daily limit reached — <b>${SEED_GOAL}/${SEED_GOAL}</b> messages used. ` +
+          `The next ${SEED_GOAL} arrive in <b>${at}</b> (00:00 GMT+3:30).`;
+    } else if (lowLeft) {
+      tone = 'warn';
+      html = `<b>${left}</b> ${left === 1 ? 'message' : 'messages'} left today — ` +
+        `the next ${SEED_GOAL} arrive at midnight (00:00 GMT+3:30).` +
+        `<button type="button" class="prem-open" id="prem-open-low">+ Open market</button>`;
+    } else if (left <= SEED_GOAL * 0.2) {
+      tone = 'warn';
+      html = `<b>${left}</b> ${left === 1 ? 'message' : 'messages'} left today — ` +
+        `the next ${SEED_GOAL} arrive in <b>${at}</b> (00:00 GMT+3:30).`;
+    }
+    if (!html) {
+      card.hidden = true;
+      card._html = '';
+      return;
+    }
+    card.dataset.tone = tone;
+    card.hidden = false;
+    if (card._html !== html) {
+      card._html = html;
+      card.innerHTML = html;
+      const lowBtn = card.querySelector('#prem-open-low');
+      if (lowBtn) lowBtn.addEventListener('click', () => {
+        if (typeof Premium !== 'undefined') Premium.openMarket('lowtoken', 'tokens');
+      });
+    }
+    // The tooltip carries the same clock, so it is refreshed with it.
+    const meter = document.getElementById('seedmeter');
+    if (meter) {
+      meter.title = `Seed ${Math.round((used / SEED_GOAL) * 100)}% · streak ` +
+        `${this.state.streak} session(s) · ${this.state.count}/${SEED_GOAL} ` +
+        `messages · resets in ${at} (00:00 GMT+3:30)`;
+    }
+  },
+  /* Grey out the composer so the block is visible, not just enforced */
+  lockUI(full) {
+    const box = document.getElementById('composer');
+    if (!box) return;
+    box.classList.toggle('locked', full);
+    this.noteText();
+    if (full) {
+      input.disabled = true;
+      sendbtn.disabled = true;
+      document.querySelectorAll('.ftopic, .vbtn, .gmain, .go').forEach((n) => {
+        n.classList.add('locked');
+      });
+    } else {
+      input.disabled = false;
+      sendbtn.disabled = false;
+      document.querySelectorAll('.ftopic.locked, .vbtn.locked, .gmain.locked, .go.locked')
+        .forEach((n) => n.classList.remove('locked'));
+    }
+  },
+};
+
+/* ---------- listening: CEFR A1-C2, spoken aloud ---------- */
+
+/* Speech: on Android use the app's native engine (offline, natural voice);
+   everywhere else fall back to the Web Speech API. */
+const Speech = {
+  playing: null,
+  voice: null,
+  /* General American is the model accent, so a US English voice wins even when
+     the device also ships a British one. The name bonus still decides between
+     two US voices; the language bonus only decides which accent is used. */
+  pickVoice() {
+    if (!('speechSynthesis' in window)) return null;
+    const list = speechSynthesis.getVoices();
+    if (!list.length) return null;
+    const score = (v) => {
+      let s = 0;
+      const n = (v.name || '').toLowerCase();
+      if (/natural|neural|premium|enhanced/.test(n)) s += 100;
+      if (/google/.test(n)) s += 60;
+      if (/(samantha|ava|allison|susan|zira|aria|jenny|michelle|libby|sonia|joanna|matthew|guy|alex)/.test(n)) s += 45;
+      if (v.localService) s += 25;           // offline = instant, no network
+      if (/^en[-_]US/i.test(v.lang)) s += 40;
+      else if (/^en[-_]CA/i.test(v.lang)) s += 10;
+      else if (/^en[-_]GB/i.test(v.lang)) s -= 10;
+      if (/female|woman|woman/.test(n)) s += 8;
+      if (/(compact|eloquence|espeak)/.test(n)) s -= 50;   // robotic engines
+      return s;
+    };
+    const en = list.filter((v) => /^en/i.test(v.lang));
+    const us = en.filter((v) => /^en[-_]US/i.test(v.lang));
+    const pool = us.length ? us : (en.length ? en : list);
+    return pool.slice().sort((a, b) => score(b) - score(a))[0] || null;
+  },
+  /* opts: {rate, boundary, onStart, onBoundary}
+       rate        the utterance's own speed control (0.5 - 1.5). The engine
+                   keeps the voice's pitch, which is the whole point at 0.5.
+       boundary    ask for word events. Android's native engine has none, so a
+                   caller that needs them gets the Web Speech engine where it
+                   exists; a caller that does not (every say-button in the app)
+                   keeps the native voice exactly as before.
+       onBoundary  called with {charIndex, charLength, name} as the voice
+                   actually starts each word. This is the story player's clock:
+                   the timing comes from the engine, never from dividing a
+                   line's length by its word count. */
+  speak(text, onEnd, opts) {
+    const o = opts || {};
+    const rate = o.rate == null ? 0.95 : Math.max(0.5, Math.min(1.5, Number(o.rate) || 1));
+    this.stop();
+    const native = !!window.AndroidTTS && window.AndroidTTS.speak;
+    const boundary = !!o.onBoundary;
+    // Android: the native engine (high-quality offline voices), unless the
+    // caller needs word timings and the page has an engine that reports them
+    if (native && (!('speechSynthesis' in window) || !boundary)) {
+      if (typeof window.AndroidTTS.speakRate === 'function') window.AndroidTTS.speakRate(text, rate);
+      else window.AndroidTTS.speak(text);
+      this.playing = { text, native: true, rate };
+      if (o.onStart) o.onStart();
+      setTimeout(() => { this.playing = null; if (onEnd) onEnd(); this.emit(); },
+                 Math.max(2200, (text.length * 62) / rate));
+      this.emit();
+      return true;
+    }
+    if (!('speechSynthesis' in window)) return false;
+    const u = new SpeechSynthesisUtterance(text);
+    if (!this.voice) this.voice = this.pickVoice();
+    if (this.voice) u.voice = this.voice;
+    u.lang = this.voice ? this.voice.lang : 'en-US';
+    u.rate = rate;
+    u.pitch = o.pitch == null ? 1.0 : o.pitch;
+    u.volume = 1;
+    u.onstart = () => { if (o.onStart) o.onStart(); };
+    u.onboundary = (e) => { if (o.onBoundary) o.onBoundary(e); };
+    u.onend = () => { if (this.playing && this.playing.utter === u) this.playing = null; if (onEnd) onEnd(); this.emit(); };
+    /* An engine can refuse an utterance (no voice for the language, synthesis
+       unavailable, the page not allowed to speak). That is not the end of the
+       text: the story player has to hear about it, so it stops and says so
+       instead of walking silently to the last line. */
+    u.onerror = (e) => {
+      if (this.playing && this.playing.utter === u) this.playing = null;
+      if (onEnd) onEnd({ error: (e && e.error) || 'error' });
+      this.emit();
+    };
+    this.playing = { text, utter: u, rate };
+    try {
+      if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel();
+    } catch (e) { /* nothing to cancel */ }
+    try {
+      speechSynthesis.speak(u);
+      /* Some engines stay paused after a preceding utterance. */
+      if (speechSynthesis.paused && speechSynthesis.resume) speechSynthesis.resume();
+    } catch (err) {
+      /* speak() throws synchronously on a bad utterance, and on some engines
+         when it is already mid-sentence. Unhandled, this.playing stayed set
+         for ever: the bar never appeared, the page believed it was still
+         talking, and the next press of any say-button read as a stop rather
+         than a start. */
+      this.playing = null;
+      this.emit();
+      return false;
+    }
+    this.emit();
+    return true;
+  },
+  /* Pause keeps the utterance and its position; the Web Speech engine buffers
+     it and resumes from the same word. Engines with no pause (the native
+     bridge) answer false and the caller restarts its own line, which is why
+     this returns a boolean rather than pretending. */
+  pause() {
+    if (!this.playing) return false;
+    if (this.playing.utter && 'speechSynthesis' in window && speechSynthesis.pause) {
+      try { speechSynthesis.pause(); this.paused = true; this.emit(); return true; } catch (e) { /* fall through */ }
+    }
+    this.stop();
+    return false;
+  },
+  resume() {
+    if (!this.playing) return false;
+    if (this.paused && 'speechSynthesis' in window && speechSynthesis.resume) {
+      try { speechSynthesis.resume(); this.paused = false; this.emit(); return true; } catch (e) { /* fall through */ }
+    }
+    return false;
+  },
+  stop() {
+    if (this.playing && this.playing.utter && 'speechSynthesis' in window) {
+      try {
+        if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel();
+      } catch (e) { /* nothing to stop */ }
+    }
+    if (window.AndroidTTS && window.AndroidTTS.stop) window.AndroidTTS.stop();
+    this.playing = null;
+    this.paused = false;
+    this.emit();
+  },
+  isPlaying(text) { return !!this.playing && this.playing.text === text; },
+
+  /* Player watches this. Most of the page calls Speech.speak directly, so
+     without a signal the bar would only ever know about the clips it started
+     itself and would sit there blank while a word was being spoken. */
+  onchange: null,
+  emit() { if (this.onchange) this.onchange(this.playing); },
+};
