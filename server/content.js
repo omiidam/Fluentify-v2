@@ -45,6 +45,9 @@ function routeText(key, build) {
 }
 const raw = (name) => fs.readFileSync(path.join(config.ROOT, name), 'utf8');
 
+/* Listening: the Travel topic is the only free topic in limited mode. */
+const FREE_LISTEN_TOPICS = new Set(['travel']);
+
 /* ------------------------------------------------------------ access gate */
 
 function premiumFor(req) {
@@ -99,8 +102,13 @@ function vocabulary(gate) {
     : [{ id: 'all', en: 'All domains', fa: 'همه دامنه‌ها',
          domains: Object.keys(domains).filter((id) => id !== '_groups') }];
   const plan = openPlan(gate, 'vocabulary');
+  /* The free allowance is the first N domains in the whole catalog, not the
+     first N of every group. */
+  let seen = 0;
   return groups.map((group) => {
-    const items = (group.domains || []).filter((id) => domains[id]).map((id, index) => {
+    const items = (group.domains || []).filter((id) => domains[id]).map((id) => {
+      const index = seen;
+      seen += 1;
       const d = domains[id];
       const locked = !plan.all && (plan.none || index >= plan.n);
       const base = {
@@ -177,12 +185,11 @@ function listenRows(gate) {
     conversations: (base.conversations || []).map((row) => ({ ...row })),
   };
   const plan = openPlan(gate, 'listening');
-  const seen = {};
   for (const row of map.conversations) {
     const topic = row.topic || '';
-    const index = seen[topic] || 0;
-    seen[topic] = index + 1;
-    const locked = !plan.all && (plan.none || index >= plan.n);
+    /* Limited listening keeps only the Travel topic open. Every other topic
+       and conversation is Premium for a free account. */
+    const locked = !plan.all && (plan.none || !FREE_LISTEN_TOPICS.has(topic));
     if (locked) row.locked = true;
     else delete row.locked;
   }

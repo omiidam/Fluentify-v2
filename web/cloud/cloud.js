@@ -56,7 +56,10 @@ const Cloud = (() => {
     const raw = read(META, {}) || {};
     return {cursor: Number(raw.cursor) || 0, lastSync: Number(raw.lastSync) || 0,
             pending: Number(raw.pending) || 0, verifiedAt: Number(raw.verifiedAt) || 0,
-            user: raw.user || '', contentVersion: Number(raw.contentVersion) || 0};
+            user: raw.user || '', contentVersion: Number(raw.contentVersion) || 0,
+            bootEtag: raw.bootEtag || '', manifestEtag: raw.manifestEtag || '',
+            bootCheckedAt: Number(raw.bootCheckedAt) || 0,
+            contentCheckedAt: Number(raw.contentCheckedAt) || 0};
   }
   function saveMeta() { write(META, meta); }
   meta = readMeta();
@@ -106,6 +109,14 @@ const Cloud = (() => {
     } finally {
       if (timer) clearTimeout(timer);
     }
+    const etag = res.headers.get('ETag') || '';
+    const wrap = (data, notModified) => opts.meta
+      ? {data, etag, notModified: !!notModified} : data;
+    if (res.status === 304) {
+      setState('online');
+      state.lastOk = Date.now();
+      return wrap(null, true);
+    }
     let payload = null;
     try { payload = await res.json(); } catch (e) { payload = null; }
     if (res.status === 401 && opts.auth !== false && !opts.retried) {
@@ -128,7 +139,7 @@ const Cloud = (() => {
     setState('online');
     state.lastOk = Date.now();
     const data = payload && typeof payload === 'object' && 'data' in payload ? payload.data : payload;
-    return data;
+    return wrap(data, false);
   }
 
   /* ------------------------------------------------------------ session */
@@ -255,28 +266,43 @@ const Cloud = (() => {
     return !!at && Date.now() - at < CFG.graceDays * 86400000;
   }
 
-  async function bootstrap() {
+  async function bootstrap(options) {
     if (!CFG.enabled) return cachedBootstrap();
+    const opts = options || {};
     try {
-      const data = await request('/app/bootstrap', {auth: false});
+      const headers = {};
+      if (!opts.force && meta.bootEtag) headers['If-None-Match'] = meta.bootEtag;
+      const result = await request('/app/bootstrap', {auth: false, headers,
+        allow304: true, meta: true, timeout: 8000});
+      meta.bootCheckedAt = Date.now();
+      if (result.notModified) {
+        if (result.etag) meta.bootEtag = result.etag;
+        saveMeta();
+        if (!opts.quiet) { renderChrome(); applyFeatures(); }
+        paintSync();
+        return cachedBootstrap();
+      }
+      const data = result.data || {};
+      if (result.etag) meta.bootEtag = result.etag;
       boot = Object.assign({}, data, {_fetchedAt: Date.now()});
       write(CACHE, boot);
       if (data.account) {
         profile = Object.assign({}, profile || {}, data.account);
         meta.verifiedAt = Date.now();
         meta.user = data.account.username || meta.user;
-        saveMeta();
       }
+      saveMeta();
       renderChrome();
       applyFeatures();
+      paintSync();
       return boot;
     } catch (e) {
       const cached = cachedBootstrap();
       setState(navigator.onLine ? 'server-unavailable' : 'offline', e.message);
       /* The last good bootstrap still carries the admin's announcements,
          maintenance notice and feature flags. Paint them from the cache. */
-      renderChrome();
-      applyFeatures();
+      if (!opts.quiet) { renderChrome(); applyFeatures(); }
+      paintSync();
       return cached;
     }
   }
@@ -482,22 +508,23 @@ const Cloud = (() => {
       setOutbox(box);
       const pending = Object.entries(box);
       let cursor = meta.cursor || 0;
-      if (pending.length) {
-        const records = [];
-        pending.slice(0, 200).forEach(([key, at]) => {
-          let raw = null;
-          try { raw = localStorage.getItem(key); } catch (e) { raw = null; }
-          records.push({collection: collectionFor(key), id: key, data: {value: raw},
-                        updated_at: new Date(at).toISOString()});
-        });
-        const pushed = await request('/sync/push', {method: 'POST',
-          body: {records, events: []}});
-        cursor = pushed.cursor || cursor;
+      const records = [];
+      pending.slice(0, 200).forEach(([key, at]) => {
+        let raw = null;
+        try { raw = localStorage.getItem(key); } catch (e) { raw = null; }
+        records.push({collection: collectionFor(key), id: key, data: {value: raw},
+                      updated_at: new Date(at).toISOString()});
+      });
+      /* One request replaces the old push + pull pair. It saves a full
+         network round-trip on every sync, which matters on a phone link. */
+      const pulled = await request('/sync', {method: 'POST',
+        body: {since: cursor, records, events: []}});
+      cursor = pulled.cursor || cursor;
+      if (records.length) {
         const left = outbox();
         records.forEach((r) => { if (left[r.id] && left[r.id] === box[r.id]) delete left[r.id]; });
         setOutbox(left);
       }
-      const pulled = await request('/sync/pull?since=' + encodeURIComponent(cursor));
       applying = true;
       try {
         (pulled.records || []).forEach((record) => {
@@ -514,8 +541,10 @@ const Cloud = (() => {
       meta.lastSync = Date.now();
       saveMeta();
       setState('online');
+      paintSync();
       document.dispatchEvent(new CustomEvent('fluentify:synced', {detail: {
-        at: meta.lastSync, cursor: meta.cursor}}));
+        at: meta.lastSync, cursor: meta.cursor, pushed: records.length,
+        pulled: (pulled.records || []).length}}));
       return {cursor: meta.cursor};
     })().finally(() => { syncing = null; });
     return syncing;
@@ -563,9 +592,27 @@ const Cloud = (() => {
     return Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, '0')).join('');
   }
 
-  async function contentCheck() {
+  let contentSessionChecked = false;
+  let lastRemoteCheck = 0;
+
+  async function contentCheck(options) {
     if (!CFG.enabled || !isOnline()) return {updated: false, reason: 'offline'};
-    const manifest = await request('/content/manifest', {auth: false});
+    const opts = options || {};
+    const headers = {};
+    const conditional = contentSessionChecked && !opts.force && meta.manifestEtag;
+    if (conditional) headers['If-None-Match'] = meta.manifestEtag;
+    const result = await request('/content/manifest', {auth: false, headers,
+      allow304: true, meta: true, timeout: 8000});
+    contentSessionChecked = true;
+    meta.contentCheckedAt = Date.now();
+    if (result.notModified) {
+      if (result.etag) meta.manifestEtag = result.etag;
+      saveMeta();
+      paintSync();
+      return {updated: false, files: 0, version: meta.contentVersion, cached: true};
+    }
+    const manifest = result.data || {};
+    if (result.etag) meta.manifestEtag = result.etag;
     const audience = (profile && profile.audience) || 'adult';
     const latest = {};
     (manifest.packages || [])
@@ -576,27 +623,40 @@ const Cloud = (() => {
           latest[file.name] = Object.assign({packageId: pkg.id, version: pkg.version}, file);
       });
     });
-    const downloads = [];
-    for (const name of Object.keys(latest)) {
+    const names = Object.keys(latest);
+    /* Read the local hashes in parallel instead of waiting for one file at
+       a time; an unchanged package is checked in one IDB batch. */
+    const locals = await Promise.all(names.map((name) => idbGet(name).catch(() => null)));
+    const missing = [];
+    names.forEach((name, index) => {
       const remote = latest[name];
-      const local = await idbGet(name).catch(() => null);
-      if (local && local.sha256 === remote.sha256) continue;
-      const res = await fetch(base() + '/content/packages/' + encodeURIComponent(remote.packageId) +
-        '/files/' + encodeURIComponent(name), {credentials: 'include'});
-      if (!res.ok) throw new CloudError('download_failed', 'Content download failed: ' + name, res.status);
-      const text = await res.text();
-      const digest = await sha256(text);
-      if (remote.sha256 && digest !== remote.sha256)
-        throw new CloudError('bad_hash', 'The downloaded content did not match its checksum.');
-      try { JSON.parse(text); } catch (e) {
-        throw new CloudError('bad_content', 'The downloaded content is not valid JSON.');
-      }
-      downloads.push({name, text, sha256: digest || remote.sha256,
-                      packageId: remote.packageId, version: remote.version});
+      const local = locals[index];
+      if (!local || local.sha256 !== remote.sha256) missing.push(remote);
+    });
+    const downloads = [];
+    for (let i = 0; i < missing.length; i += 4) {
+      const batch = missing.slice(i, i + 4);
+      const done = await Promise.all(batch.map(async (remote) => {
+        const name = remote.name;
+        const res = await fetch(base() + '/content/packages/' + encodeURIComponent(remote.packageId) +
+          '/files/' + encodeURIComponent(name), {credentials: 'include'});
+        if (!res.ok) throw new CloudError('download_failed', 'Content download failed: ' + name, res.status);
+        const text = await res.text();
+        const digest = await sha256(text);
+        if (remote.sha256 && digest !== remote.sha256)
+          throw new CloudError('bad_hash', 'The downloaded content did not match its checksum.');
+        try { JSON.parse(text); } catch (e) {
+          throw new CloudError('bad_content', 'The downloaded content is not valid JSON.');
+        }
+        return {name, text, sha256: digest || remote.sha256,
+                packageId: remote.packageId, version: remote.version};
+      }));
+      downloads.push(...done);
     }
     if (downloads.length) await idbPut(downloads);
     meta.contentVersion = Number(manifest.version) || 0;
     saveMeta();
+    paintSync();
     document.dispatchEvent(new CustomEvent('fluentify:content', {detail: {
       version: meta.contentVersion, changed: downloads.length}}));
     return {updated: downloads.length > 0, files: downloads.length,
@@ -611,6 +671,125 @@ const Cloud = (() => {
       if (!row || !row.text) return null;
       return JSON.parse(row.text);
     } catch (e) { return null; }
+  }
+
+  /* ----------------------------------------------------------- sync status
+   * One small status surface shared by the header chip and the Account
+   * panel. It tells the learner what the background sync is doing, and the
+   * button forces an immediate check of content, config and progress. */
+  let manualRunning = false;
+  let syncCardObserver = null;
+
+  function ago(at) {
+    if (!at) return 'never';
+    const diff = Math.max(0, Math.round((Date.now() - at) / 1000));
+    if (diff < 10) return 'just now';
+    if (diff < 60) return diff + 's ago';
+    if (diff < 3600) return Math.round(diff / 60) + 'm ago';
+    return Math.round(diff / 3600) + 'h ago';
+  }
+
+  function syncInfo() {
+    const online = navigator.onLine && state.status !== 'offline';
+    if (!CFG.enabled) return {key: 'local', label: 'Local', short: 'Local'};
+    if (!online) return {key: 'offline', label: 'Offline', short: 'Offline'};
+    if (manualRunning || state.status === 'synchronizing')
+      return {key: 'syncing', label: 'Syncing…', short: 'Syncing…'};
+    if (state.status === 'sync-failed' || state.status === 'server-unavailable')
+      return {key: 'error', label: 'Retry sync', short: 'Retry'};
+    if (!profile) return {key: 'local', label: 'Local mode', short: 'Local'};
+    if (meta.pending > 0) return {key: 'pending',
+      label: 'Synced · ' + meta.pending + ' pending', short: 'Pending'};
+    return {key: 'synced',
+      label: meta.lastSync ? 'Synced ' + ago(meta.lastSync) : 'Online', short: 'Synced'};
+  }
+
+  function paintSync() {
+    const info = syncInfo();
+    const chip = document.getElementById('syncstatus');
+    if (chip) {
+      const label = chip.querySelector('span');
+      if (label) label.textContent = info.short || info.label;
+      chip.dataset.state = info.key;
+      const boot = cachedBootstrap();
+      chip.title = 'Sync now · ' + info.label + ' · content v' + (meta.contentVersion || 0) +
+        ' · config v' + ((boot && boot.config_version) || 0) +
+        (meta.lastSync ? ' · last sync ' + new Date(meta.lastSync).toLocaleTimeString() : '');
+      chip.setAttribute('aria-label', 'Sync now. ' + info.label);
+    }
+    injectPanelSync();
+  }
+
+  function injectPanelSync() {
+    const body = document.getElementById('acbody');
+    if (!body) return;
+    const menu = body.querySelector('.ac-menu');
+    if (!menu) return;
+    let card = body.querySelector('.cloud-sync-card');
+    if (!card) {
+      card = document.createElement('div');
+      card.className = 'ac-block cloud-sync-card';
+      menu.parentNode.insertBefore(card, menu);
+    }
+    const info = syncInfo();
+    const sig = [info.key, info.label, meta.pending, meta.lastSync, meta.contentVersion,
+      meta.cursor, profile ? profile.username || profile.email || 'cloud' : ''].join('|');
+    if (card.dataset.sig === sig) return;
+    card.dataset.sig = sig;
+    const last = meta.lastSync ? new Date(meta.lastSync).toLocaleString('fa-IR') : '—';
+    const who = profile ? (profile.username || profile.email || 'حساب ابری') : 'روی این دستگاه';
+    card.innerHTML = '<div class="ac-blockh"><b>همگام‌سازی ابری</b><small>Cloud sync</small>' +
+      '<span class="cloud-dot" data-state="' + esc(info.key) + '"></span></div>' +
+      '<div class="cloud-sync-row"><span class="cloud-sync-state" data-state="' + esc(info.key) +
+      '">' + esc(info.label) + '</span><span class="cloud-sync-meta">' + esc(who) + '</span></div>' +
+      '<div class="cloud-sync-meta">آخرین همگام‌سازی: ' + esc(last) +
+      ' · نسخهٔ محتوا: ' + esc(meta.contentVersion || '—') + '</div>' +
+      (meta.pending ? '<div class="cloud-sync-meta">' + esc(meta.pending) +
+        (profile ? ' مورد در انتظار ارسال' : ' تغییر ذخیره‌شده') + '</div>' : '') +
+      '<button type="button" class="cloud-sync-btn" data-cloud-sync-now' +
+      (manualRunning ? ' disabled' : '') + '>' +
+      (manualRunning ? 'در حال همگام‌سازی…' : 'همگام‌سازی الان') + '</button>';
+  }
+
+  function watchAccountPanel() {
+    const body = document.getElementById('acbody');
+    if (!body || syncCardObserver) return;
+    syncCardObserver = new MutationObserver(() => injectPanelSync());
+    syncCardObserver.observe(body, {childList: true, subtree: true});
+    injectPanelSync();
+  }
+
+  async function manualSync() {
+    if (manualRunning) return;
+    manualRunning = true;
+    paintSync();
+    try {
+      await bootstrap({quiet: true, force: true});
+      if (profile) {
+        try { await syncNow(); } catch (e) { /* reported by state */ }
+        try { await contentCheck({quiet: true, force: true}); } catch (e) { /* keep old package */ }
+      }
+    } finally {
+      manualRunning = false;
+      paintSync();
+    }
+  }
+
+  async function refreshRemote(force) {
+    if (!CFG.enabled || !isOnline() || document.hidden) return;
+    const now = Date.now();
+    const last = Math.max(meta.bootCheckedAt || 0, lastRemoteCheck || 0);
+    if (!force && now - last < 12000) return;
+    lastRemoteCheck = now;
+    await bootstrap({quiet: true});
+    if (profile) await contentCheck({quiet: true}).catch(() => {});
+    paintSync();
+  }
+
+  let pollTimer = null;
+  function startPoll() {
+    if (pollTimer) return;
+    pollTimer = setInterval(() => { refreshRemote(false).catch(() => {}); }, 20000);
   }
 
   /* Point this run at another server, then load again from it. The address
@@ -642,18 +821,37 @@ const Cloud = (() => {
   }
 
   async function init() {
-    if (!CFG.enabled) { setState('disabled'); return; }
+    if (!CFG.enabled) { setState('disabled'); paintSync(); return; }
     installOutboxHook();
-    window.addEventListener('online', () => { setState('online'); scheduleSync(); });
+    document.addEventListener('fluentify:net', paintSync);
+    document.addEventListener('fluentify:synced', paintSync);
+    document.addEventListener('fluentify:content', paintSync);
+    document.addEventListener('fluentify:cloud-signed-in', () => {
+      scheduleSync();
+      contentCheck().catch(() => {});
+      paintSync();
+    });
+    document.addEventListener('click', (event) => {
+      const target = event.target && event.target.closest
+        ? event.target.closest('[data-cloud-sync-now]') : null;
+      if (target) {
+        event.preventDefault();
+        manualSync();
+      }
+    });
+    window.addEventListener('online', () => { setState('online'); refreshRemote(true); scheduleSync(); });
     window.addEventListener('offline', () => setState('offline'));
     document.addEventListener('visibilitychange', () => {
-      if (!document.hidden) { bootstrap(); scheduleSync(); }
+      if (!document.hidden) { refreshRemote(true); scheduleSync(); }
     });
+    watchAccountPanel();
     await bootstrap();
     /* A session already on this device is restored quietly; failure just
        means the learner signs in when they need an online action. */
     if (!profile) await restore();
     if (profile) { scheduleSync(); contentCheck().catch(() => {}); }
+    startPoll();
+    paintSync();
   }
 
   return {
@@ -665,7 +863,8 @@ const Cloud = (() => {
     request, refresh, login, register, logout, me, signedIn,
     bootstrap, cached: cachedBootstrap, validOffline, feature, applyFeatures,
     update, renderChrome, dueAnnouncements, dismiss, isOnline,
-    restore, syncNow, content: {check: contentCheck, cached: contentCached},
+    restore, syncNow, manualSync, refreshRemote,
+    content: {check: contentCheck, cached: contentCached},
     get meta() { return Object.assign({}, meta); },
     get state() { return Object.assign({}, state); },
     get profile() { return profile; },

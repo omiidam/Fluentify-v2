@@ -5,115 +5,164 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Fluentify Control</title>
 <style>
-  :root{--ink:#1d2438;--muted:#66708a;--paper:#f2eee3;--card:#fffdf7;--line:#ddd4c0;
+  :root{--ink:#1b2336;--muted:#66708a;--paper:#f3f0e7;--card:#fffdf8;--line:#ddd5c2;
         --field:#fff;--accent:#2f5d8a;--accent-2:#3f7d5b;--good:#2f7d5b;--bad:#a5413b;
-        --warn:#9a6b16;--shadow:0 18px 40px -28px rgba(30,35,55,.45);--radius:16px;}
+        --warn:#946313;--soft:#f8f5ec;--radius:14px;}
   @media (prefers-color-scheme: dark){
-    :root{--ink:#e8ecf6;--muted:#a6b0c6;--paper:#0f131c;--card:#171d2a;--line:#2a3346;
+    :root{--ink:#e8ecf6;--muted:#a6b0c6;--paper:#10141d;--card:#171d2a;--line:#2a3346;
           --field:#111722;--accent:#6ea8d8;--accent-2:#6fbf94;--good:#6fbf94;--bad:#e08a84;
-          --warn:#e0b96a;--shadow:0 18px 40px -24px rgba(0,0,0,.8);}
+          --warn:#e0b96a;--soft:#1b2333;}
   }
   *{box-sizing:border-box}
   html,body{min-height:100%}
-  body{margin:0;font:15px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);
-       background:radial-gradient(900px 500px at 8% -10%, rgba(63,125,91,.14), transparent 60%),
-         radial-gradient(900px 500px at 100% 0%, rgba(47,93,138,.12), transparent 55%),
-         var(--paper)}
+  body{margin:0;font:14px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);
+       background:var(--paper)}
+  button,input,select,textarea{font:inherit}
   header{position:sticky;top:0;z-index:30;display:flex;gap:16px;align-items:center;
-         justify-content:space-between;padding:12px 22px;background:var(--card);
+         justify-content:space-between;padding:10px 22px;background:var(--card);
          border-bottom:1px solid var(--line)}
   header .brand{display:flex;align-items:center;gap:10px;min-width:0}
-  header .mark{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;
-         font-weight:800;color:#fff;background:linear-gradient(135deg,var(--accent),var(--accent-2));
-         box-shadow:0 8px 18px -10px rgba(47,93,138,.7)}
-  header b{font-size:16px;letter-spacing:.01em}
-  header small{display:block;color:var(--muted);font-size:11px;letter-spacing:.08em;text-transform:uppercase}
+  header .mark{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;
+         font-weight:800;color:#fff;background:linear-gradient(135deg,var(--accent),var(--accent-2))}
+  header b{font-size:15px;letter-spacing:.01em}
+  header small{display:block;color:var(--muted);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase}
+  header .topmeta{display:flex;align-items:center;gap:10px;margin-left:auto;min-width:0}
+  .livepill{display:inline-flex;align-items:center;gap:6px;padding:3px 9px;border-radius:999px;
+         font-size:11px;font-weight:700;color:var(--good);background:var(--soft);border:1px solid var(--line)}
+  .livepill i{width:7px;height:7px;border-radius:50%;background:currentColor;display:inline-block}
+  .livepill.err{color:var(--bad)}
+  .livepill.loading{color:var(--warn)}
+  .livepill.loading i{animation:pulse 1s infinite}
+  @keyframes pulse{50%{opacity:.35}}
   header .who{display:flex;align-items:center;gap:10px;min-width:0}
   header .who button{white-space:nowrap}
-  main{max-width:1320px;margin:0 auto;padding:22px}
-  #app{display:grid;grid-template-columns:232px minmax(0,1fr);gap:20px;align-items:start}
-  #app nav{position:sticky;top:78px;display:flex;flex-direction:column;gap:4px;padding:10px;
+  main{max-width:1380px;margin:0 auto;padding:20px}
+  #app{display:grid;grid-template-columns:238px minmax(0,1fr);gap:20px;align-items:start}
+  #app nav{position:sticky;top:68px;display:flex;flex-direction:column;gap:3px;padding:8px;
          background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
-         box-shadow:var(--shadow);scrollbar-width:none}
-  #app nav::-webkit-scrollbar{display:none}
-  .navhead{display:flex;align-items:center;gap:9px;padding:6px 8px 12px;margin-bottom:4px;
+         max-height:calc(100vh - 90px);overflow:auto;scrollbar-width:thin}
+  .navhead{display:flex;align-items:center;gap:9px;padding:6px 8px 10px;margin-bottom:2px;
          border-bottom:1px solid var(--line)}
-  .navhead .mark{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;
+  .navhead .mark{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;
          font-weight:800;font-size:13px;color:#fff;background:linear-gradient(135deg,var(--accent),var(--accent-2))}
   .navhead b{font-size:13px}
-  .navhead small{display:block;color:var(--muted);font-size:10px;letter-spacing:.1em;text-transform:uppercase}
-  #app nav button{border:1px solid transparent;background:transparent;padding:9px 11px;
-         border-radius:10px;cursor:pointer;color:var(--ink);text-align:left;font:inherit;
-         display:flex;align-items:center;justify-content:space-between;gap:8px}
-  #app nav button:hover{background:rgba(47,93,138,.08)}
-  #app nav button.on{background:var(--accent);color:#fff;border-color:var(--accent);
-         box-shadow:0 8px 18px -12px rgba(47,93,138,.8)}
+  .navhead small{display:block;color:var(--muted);font-size:9.5px;letter-spacing:.1em;text-transform:uppercase}
+  .navlabel{display:block;padding:10px 9px 4px;font-size:9.5px;font-weight:700;letter-spacing:.1em;
+         text-transform:uppercase;color:var(--muted)}
+  #app nav button{border:1px solid transparent;background:transparent;padding:8px 9px;
+         border-radius:9px;cursor:pointer;color:var(--ink);text-align:left;font:inherit;
+         display:flex;align-items:center;gap:9px;width:100%;transition:background .12s,color .12s}
+  #app nav button::before{content:attr(data-ico);flex:none;width:26px;height:24px;border-radius:7px;
+         display:grid;place-items:center;font-size:9.5px;font-weight:800;letter-spacing:.02em;
+         color:var(--accent);background:var(--soft);border:1px solid var(--line)}
+  #app nav button:hover{background:var(--soft)}
+  #app nav button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+  #app nav button.on::before{background:rgba(255,255,255,.16);color:#fff;border-color:transparent}
   #app nav button:disabled{opacity:.45;cursor:not-allowed}
+  #app nav button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+  #app .content{min-width:0}
+  .pagehead{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:12px}
+  .pagehead h2{margin:0;font-size:20px;letter-spacing:-.01em}
+  .pagehead p{margin:3px 0 0;font-size:12.5px}
   section{display:none;background:var(--card);border:1px solid var(--line);
-         border-radius:var(--radius);padding:20px;box-shadow:var(--shadow);overflow-x:auto}
+         border-radius:var(--radius);padding:18px;overflow-x:auto;transition:opacity .12s}
   section.on{display:block}
+  section.busy{opacity:.62}
   #login:not([hidden]){display:block}
-  #login{max-width:440px;margin:9vh auto;padding:26px}
+  #login{max-width:430px;margin:8vh auto;padding:24px}
   h2{margin:0 0 6px;font-size:19px;letter-spacing:-.01em}
-  h3{margin:22px 0 8px;font-size:14px;letter-spacing:.02em;text-transform:uppercase;color:var(--muted)}
+  h3{margin:20px 0 8px;font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
   p{margin:8px 0}
-  label{display:block;margin:12px 0 5px;font-size:12px;font-weight:600;
-       letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+  label{display:block;margin:12px 0 5px;font-size:11px;font-weight:700;
+       letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
   input,select,textarea{width:100%;padding:9px 11px;border:1px solid var(--line);
        border-radius:9px;background:var(--field);color:var(--ink);font:inherit}
-  input:focus,select:focus,textarea:focus{outline:2px solid rgba(47,93,138,.35);
+  input:focus,select:focus,textarea:focus{outline:2px solid color-mix(in srgb,var(--accent) 40%,transparent);
        outline-offset:1px;border-color:var(--accent)}
   textarea{min-height:240px;font-family:ui-monospace,Menlo,monospace;font-size:12px;line-height:1.5}
-  button.act{border:0;background:var(--accent);color:#fff;padding:9px 15px;border-radius:9px;
-       cursor:pointer;margin-top:12px;font:inherit;font-weight:600;
-       box-shadow:0 8px 18px -12px rgba(47,93,138,.8)}
+  button.act{border:1px solid var(--accent);background:var(--accent);color:#fff;padding:8px 13px;
+       border-radius:9px;cursor:pointer;margin-top:10px;font-weight:600;transition:filter .12s,background .12s}
   button.act:hover{filter:brightness(1.06)}
   button.act:disabled{opacity:.55;cursor:progress}
-  button.ghost{background:var(--field);color:var(--ink);border:1px solid var(--line);box-shadow:none}
-  button.danger{background:var(--bad)}
-  table{width:100%;border-collapse:collapse;margin-top:12px;font-size:13px;min-width:560px}
+  button.ghost{background:var(--field);color:var(--ink);border:1px solid var(--line)}
+  button.ghost:hover{background:var(--soft);filter:none}
+  button.danger{background:var(--bad);border-color:var(--bad)}
+  button.sm{margin-top:0;padding:5px 9px;border-radius:8px;font-size:11.5px;font-weight:600}
+  .pagehead button.act{margin-top:0}
+  .table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:11px;margin-top:10px;background:var(--card)}
+  table{width:100%;border-collapse:collapse;margin:0;font-size:12.5px;min-width:560px}
   th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
-  th{color:var(--muted);font-weight:600;font-size:11px;letter-spacing:.06em;text-transform:uppercase}
-  tbody tr:hover{background:rgba(47,93,138,.05)}
-  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
-  .stat{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:13px}
-  .stat b{display:block;font-size:26px;line-height:1.1;letter-spacing:-.02em}
-  .stat span{font-size:11px;color:var(--muted);letter-spacing:.04em;text-transform:uppercase}
+  th{color:var(--muted);font-weight:700;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;
+     background:var(--soft);white-space:nowrap}
+  tbody tr:last-child td{border-bottom:0}
+  tbody tr:hover{background:color-mix(in srgb,var(--accent) 4%,transparent)}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(148px,1fr));gap:10px}
+  .stat{background:var(--soft);border:1px solid var(--line);border-radius:11px;padding:12px 13px}
+  .stat b{display:block;font-size:24px;line-height:1.15;letter-spacing:-.02em;overflow-wrap:anywhere}
+  .stat span{display:block;margin-top:2px;font-size:10.5px;color:var(--muted);letter-spacing:.05em;text-transform:uppercase}
   .msg{margin:12px 0;padding:10px 12px;border-radius:9px;display:none}
   .msg.on{display:block}
   .msg.err{background:rgba(165,65,59,.12);color:var(--bad);border:1px solid rgba(165,65,59,.25)}
   .msg.ok{background:rgba(47,125,91,.12);color:var(--good);border:1px solid rgba(47,125,91,.25)}
   #msg{position:fixed;right:18px;bottom:18px;z-index:60;max-width:min(440px,calc(100vw - 36px));
-       margin:0;box-shadow:var(--shadow);cursor:pointer}
-  .pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;
-       background:var(--paper);border:1px solid var(--line);white-space:nowrap}
-  .row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+       margin:0;cursor:pointer}
+  .pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:600;
+       background:var(--soft);border:1px solid var(--line);white-space:nowrap}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
   .muted{color:var(--muted);font-size:12px}
-  code{font-family:ui-monospace,Menlo,monospace;font-size:12px;background:var(--paper);
+  .empty{padding:14px;border:1px dashed var(--line);border-radius:11px;margin-top:10px;
+         color:var(--muted);font-size:12.5px;background:var(--soft)}
+  code{font-family:ui-monospace,Menlo,monospace;font-size:12px;background:var(--soft);
        padding:1px 5px;border-radius:5px;border:1px solid var(--line)}
   details{margin-top:10px}
   summary{cursor:pointer;color:var(--muted);font-size:12px}
-  pre{white-space:pre-wrap;word-break:break-word;background:var(--paper);border:1px solid var(--line);
+  pre{white-space:pre-wrap;word-break:break-word;background:var(--soft);border:1px solid var(--line);
       border-radius:9px;padding:10px;font-size:12px;overflow:auto}
+  .syncpanel{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:12px;margin-bottom:14px}
+  .synccard{border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--soft)}
+  .synccard h4{margin:0 0 3px;font-size:13px;letter-spacing:.01em}
+  .synccard p{margin:0;font-size:12px;color:var(--muted)}
+  .syncstate{display:flex;align-items:center;gap:7px;margin-top:9px;font-weight:700;font-size:12.5px;color:var(--good)}
+  .syncstate i{width:8px;height:8px;border-radius:50%;background:currentColor;display:inline-block}
+  .syncmeta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:11px}
+  .syncmetric{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+  .syncmetric span{display:block;font-size:10px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+  .syncmetric b{display:block;margin-top:2px;font-size:14px;overflow-wrap:anywhere}
+  .quickactions{display:flex;flex-wrap:wrap;gap:7px;margin-top:11px}
+  .quickactions button.act{margin-top:0}
+  .checkline{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);margin-top:8px}
+  .checkline b{color:var(--ink)}
   #app[hidden],#login[hidden]{display:none}
-  @media(max-width:900px){
-    #app{grid-template-columns:1fr}
-    #app nav{position:static;flex-direction:row;overflow-x:auto;padding:8px}
-    .navhead{display:none}
-    #app nav button{white-space:nowrap}
-    main{padding:14px}
-    header{padding:10px 14px}
-    .row{grid-template-columns:1fr}
+  @media(max-width:1000px){
+    .syncpanel{grid-template-columns:1fr}
+    #app{grid-template-columns:200px minmax(0,1fr);gap:14px}
   }
-  @media(max-width:680px){.row{grid-template-columns:1fr}}
+  @media(max-width:820px){
+    #app{grid-template-columns:1fr}
+    #app nav{position:static;flex-direction:row;flex-wrap:nowrap;overflow-x:auto;padding:7px;max-height:none}
+    .navhead,.navlabel{display:none}
+    #app nav button{white-space:nowrap;width:auto;padding:7px 9px}
+    #app nav button::before{width:22px;height:21px;font-size:9px}
+    main{padding:12px}
+    header{padding:9px 12px;gap:8px}
+    header .topmeta{gap:6px}
+    header .who #who{display:none}
+    .pagehead{flex-direction:column;gap:8px}
+    .row{grid-template-columns:1fr}
+    section{padding:14px}
+  }
 </style>
 </head>
 <body>
 <header>
   <div class="brand"><span class="mark">F</span><span><b>Fluentify Control</b><small>Admin console</small></span></div>
+  <div class="topmeta">
+    <span id="livestate" class="livepill"><i></i><span>Live</span></span>
+    <span id="updated" class="muted"></span>
+  </div>
   <div class="who">
     <span id="who" class="muted"></span>
-    <button id="signout" class="act ghost" hidden>Sign out</button>
+    <button id="signout" class="act ghost sm" hidden>Sign out</button>
   </div>
 </header>
 
@@ -135,237 +184,246 @@
   </section>
 
   <div id="app" hidden>
-    <nav>
+    <nav aria-label="Admin sections">
       <div class="navhead"><span class="mark">F</span><span><b>Fluentify</b><small>Control</small></span></div>
-      <button data-tab="dashboard" class="on">Overview</button>
-      <button data-tab="users">Accounts</button>
-      <button data-tab="config">Configuration</button>
-      <button data-tab="flags">Features</button>
-      <button data-tab="announce">Announcements</button>
-      <button data-tab="releases">Releases</button>
-      <button data-tab="content">Content</button>
-      <button data-tab="lessons">Lessons</button>
-      <button data-tab="ai">AI</button>
-      <button data-tab="audit">Audit</button>
-      <button data-tab="mfa">Security</button>
-      <button data-tab="copilot">Copilot</button>
+      <span class="navlabel">Overview</span>
+      <button data-tab="dashboard" data-ico="OV" class="on">Overview</button>
+      <span class="navlabel">Learners</span>
+      <button data-tab="users" data-ico="AC">Accounts</button>
+      <span class="navlabel">App sync</span>
+      <button data-tab="config" data-ico="CF">Configuration</button>
+      <button data-tab="flags" data-ico="FL">Features</button>
+      <button data-tab="announce" data-ico="AN">Announcements</button>
+      <button data-tab="releases" data-ico="RL">Releases</button>
+      <button data-tab="content" data-ico="CT">Content</button>
+      <button data-tab="lessons" data-ico="LS">Lessons</button>
+      <span class="navlabel">Controls</span>
+      <button data-tab="ai" data-ico="AI">AI</button>
+      <button data-tab="audit" data-ico="AU">Audit</button>
+      <button data-tab="mfa" data-ico="SC">Security</button>
+      <button data-tab="copilot" data-ico="CP">Copilot</button>
     </nav>
 
-    <section id="tab-dashboard" class="on">
-      <h2>Overview</h2>
-      <div id="stats" class="cards"></div>
-      <h3>Recent administrative activity</h3>
-      <div id="recent"></div>
-    </section>
+    <div class="content">
+      <div class="pagehead">
+        <div><h2 id="pagetitle">Overview</h2><p id="pagesub" class="muted">Live state of the app and the latest admin changes.</p></div>
+        <button id="refresh" class="act ghost" type="button">Refresh</button>
+      </div>
 
-    <section id="tab-users">
-      <h2>Accounts</h2>
-      <div class="row">
-        <input id="userq" placeholder="Search username, email or name">
-        <select id="userstatus">
-          <option value="">Any status</option>
-          <option>active</option><option>suspended</option>
-          <option>disabled</option><option>unverified</option><option>deleted</option>
-        </select>
-      </div>
-      <button class="act" id="usersearch">Search</button>
-      <div id="users"></div>
-      <div id="userdetail"></div>
-    </section>
+      <section id="tab-dashboard" class="on" aria-busy="false">
+        <div id="syncpanel" class="syncpanel"></div>
+        <div id="stats" class="cards"></div>
+        <h3>Recent administrative activity</h3>
+        <div id="recent"></div>
+      </section>
 
-    <section id="tab-config">
-      <h2>Remote configuration</h2>
-      <p class="muted">Published documents are schema-checked. Only the fields below are allowed;
-        HTML, scripts and unknown keys are rejected.</p>
-      <p>Active version: <b id="cfgver">—</b></p>
-      <textarea id="cfgdoc" spellcheck="false"></textarea>
-      <button class="act" id="cfgsave">Publish new version</button>
-      <h3>History</h3>
-      <div id="cfghistory"></div>
-    </section>
+      <section id="tab-users" aria-busy="false">
+        <div class="row">
+          <input id="userq" placeholder="Search username, email or name" aria-label="Search accounts">
+          <select id="userstatus" aria-label="Filter by status">
+            <option value="">Any status</option>
+            <option>active</option><option>suspended</option>
+            <option>disabled</option><option>unverified</option><option>deleted</option>
+          </select>
+        </div>
+        <button class="act" id="usersearch">Search</button>
+        <div id="users"></div>
+        <div id="userdetail"></div>
+      </section>
 
-    <section id="tab-flags">
-      <h2>Feature flags</h2>
-      <div id="flags"></div>
-    </section>
+      <section id="tab-config" aria-busy="false">
+        <p class="muted">Published documents are schema-checked. Only the fields below are allowed;
+          HTML, scripts and unknown keys are rejected.</p>
+        <p>Active version: <b id="cfgver">—</b></p>
+        <textarea id="cfgdoc" spellcheck="false" aria-label="Configuration JSON"></textarea>
+        <button class="act" id="cfgsave">Publish new version</button>
+        <h3>History</h3>
+        <div id="cfghistory"></div>
+      </section>
 
-    <section id="tab-announce">
-      <h2>Announcements</h2>
-      <div class="row">
-        <div><label for="ann_en">Message (English)</label>
-          <input id="ann_en" maxlength="500"></div>
-        <div><label for="ann_fa">Message (Persian)</label>
-          <input id="ann_fa" maxlength="500" dir="rtl"></div>
-      </div>
-      <div class="row">
-        <div><label for="ann_sev">Severity</label>
-          <select id="ann_sev"><option>info</option><option>notice</option>
-          <option>warning</option><option>maintenance</option><option>update</option></select></div>
-        <div><label for="ann_aud">Audience</label>
-          <select id="ann_aud"><option>all</option><option>adult</option><option>kids</option></select></div>
-      </div>
-      <button class="act" id="annadd">Publish announcement</button>
-      <div id="annlist"></div>
-    </section>
+      <section id="tab-flags" aria-busy="false">
+        <div id="flags"></div>
+      </section>
 
-    <section id="tab-releases">
-      <h2>Application releases</h2>
-      <div class="row">
-        <div><label for="rel_platform">Platform</label>
-          <select id="rel_platform"><option>android</option><option>web</option></select></div>
-        <div><label for="rel_channel">Channel</label>
-          <select id="rel_channel"><option>stable</option><option>beta</option>
-          <option>development</option></select></div>
-      </div>
-      <div class="row">
-        <div><label for="rel_version">Version name (1.2.3)</label><input id="rel_version"></div>
-        <div><label for="rel_code">Version code</label><input id="rel_code" type="number"></div>
-      </div>
-      <div class="row">
-        <div><label for="rel_min">Minimum supported version</label><input id="rel_min" value="1.0.0"></div>
-        <div><label for="rel_policy">Update policy</label>
-          <select id="rel_policy"><option>optional</option><option>recommended</option>
-          <option>required</option></select></div>
-      </div>
-      <label for="rel_url">Download URL (https)</label><input id="rel_url">
-      <div class="row">
-        <div><label for="rel_sha">APK SHA-256</label><input id="rel_sha" maxlength="64"></div>
-        <div><label for="rel_size">File size (bytes)</label><input id="rel_size" type="number"></div>
-      </div>
-      <label for="rel_notes">Release notes (English)</label><textarea id="rel_notes" style="min-height:80px"></textarea>
-      <button class="act" id="reladd">Save &amp; publish</button>
-      <div id="releases"></div>
-    </section>
+      <section id="tab-announce" aria-busy="false">
+        <div class="row">
+          <div><label for="ann_en">Message (English)</label>
+            <input id="ann_en" maxlength="500"></div>
+          <div><label for="ann_fa">Message (Persian)</label>
+            <input id="ann_fa" maxlength="500" dir="rtl"></div>
+        </div>
+        <div class="row">
+          <div><label for="ann_sev">Severity</label>
+            <select id="ann_sev"><option>info</option><option>notice</option>
+            <option>warning</option><option>maintenance</option><option>update</option></select></div>
+          <div><label for="ann_aud">Audience</label>
+            <select id="ann_aud"><option>all</option><option>adult</option><option>kids</option></select></div>
+        </div>
+        <button class="act" id="annadd">Publish announcement</button>
+        <div id="annlist"></div>
+      </section>
 
-    <section id="tab-content">
-      <h2>Content packages</h2>
-      <p class="muted">Publishing snapshots verified content files from this build, hashes each one,
-        and makes the package downloadable by compatible clients. Existing packages stay available.</p>
-      <label for="pkg_category">Category</label><input id="pkg_category" value="learning">
-      <label for="pkg_audience">Audience</label>
-      <select id="pkg_audience"><option>all</option><option>adult</option><option>kids</option></select>
-      <button class="act" id="pkgpublish">Publish all learning content</button>
-      <div id="packages"></div>
-    </section>
+      <section id="tab-releases" aria-busy="false">
+        <div class="row">
+          <div><label for="rel_platform">Platform</label>
+            <select id="rel_platform"><option>android</option><option>web</option></select></div>
+          <div><label for="rel_channel">Channel</label>
+            <select id="rel_channel"><option>stable</option><option>beta</option>
+            <option>development</option></select></div>
+        </div>
+        <div class="row">
+          <div><label for="rel_version">Version name (1.2.3)</label><input id="rel_version"></div>
+          <div><label for="rel_code">Version code</label><input id="rel_code" type="number"></div>
+        </div>
+        <div class="row">
+          <div><label for="rel_min">Minimum supported version</label><input id="rel_min" value="1.0.0"></div>
+          <div><label for="rel_policy">Update policy</label>
+            <select id="rel_policy"><option>optional</option><option>recommended</option>
+            <option>required</option></select></div>
+        </div>
+        <label for="rel_url">Download URL (https)</label><input id="rel_url">
+        <div class="row">
+          <div><label for="rel_sha">APK SHA-256</label><input id="rel_sha" maxlength="64"></div>
+          <div><label for="rel_size">File size (bytes)</label><input id="rel_size" type="number"></div>
+        </div>
+        <label for="rel_notes">Release notes (English)</label><textarea id="rel_notes" style="min-height:80px"></textarea>
+        <button class="act" id="reladd">Save &amp; publish</button>
+        <div id="releases"></div>
+      </section>
 
-    <section id="tab-lessons">
-      <h2>Lesson access</h2>
-      <p class="muted">Control what a free account can open in each section. Premium accounts
-        always get every lesson. Choose a section and unlock it for everyone, keep the
-        first two items free, or make the whole section Premium only.</p>
-      <div class="row">
-        <div><label for="lesson_free_n">Free lessons per group</label>
-          <input id="lesson_free_n" type="number" min="0" max="50" value="2"></div>
-      </div>
-      <div id="lesson_sections"></div>
-      <button class="act" id="lessonsave">Save lesson access</button>
-    </section>
+      <section id="tab-content" aria-busy="false">
+        <p class="muted">Publishing snapshots verified content files from this build, hashes each one,
+          and makes the package downloadable by compatible clients. Existing packages stay available.
+          The app picks up a new package on its next sync check.</p>
+        <div class="row">
+          <div><label for="pkg_category">Category</label><input id="pkg_category" value="learning"></div>
+          <div><label for="pkg_audience">Audience</label>
+            <select id="pkg_audience"><option>all</option><option>adult</option><option>kids</option></select></div>
+        </div>
+        <button class="act" id="pkgpublish">Publish all learning content</button>
+        <div id="packages"></div>
+      </section>
 
-    <section id="tab-ai">
-      <h2>AI gateway <span class="pill" id="aistate">—</span></h2>
-      <p class="muted">One gateway serves every learner chat and the admin copilot.
-        The browser and the APK never receive the key.</p>
-      <div class="row">
-        <div><label for="ai_enabled">Gateway</label>
-          <select id="ai_enabled"><option value="1">Enabled</option><option value="0">Disabled</option></select></div>
-        <div><label for="ai_model">Model name</label>
-          <input id="ai_model" placeholder="gpt-4o-mini"></div>
-      </div>
-      <label for="ai_url">API URL</label>
-      <input id="ai_url" placeholder="https://api.openai.com/v1">
-      <p class="muted">Use the base URL (…/v1) or the full …/chat/completions URL.
-        The call is an OpenAI-compatible chat completion.</p>
-      <div class="row">
-        <div><label for="ai_key">API key</label>
-          <input id="ai_key" type="password" autocomplete="off"></div>
-        <div><label for="ai_clearkey">Remove the saved key</label>
-          <select id="ai_clearkey"><option value="0">No</option><option value="1">Yes</option></select></div>
-      </div>
-      <div class="row">
-        <div><label for="ai_temp">Temperature (0–2)</label>
-          <input id="ai_temp" type="number" step="0.1" min="0" max="2" value="0.7"></div>
-        <div><label for="ai_maxtokens">Output tokens</label>
-          <input id="ai_maxtokens" type="number" min="1" max="32000" value="2000"></div>
-      </div>
-      <div class="row">
-        <div><label for="ai_inputtokens">Input tokens</label>
-          <input id="ai_inputtokens" type="number" min="256" max="32000" value="4000"></div>
-      </div>
-      <div class="row">
-        <div><label for="ai_timeout">Timeout (ms)</label>
-          <input id="ai_timeout" type="number" min="1000" max="120000" value="30000"></div>
-        <div><label for="ai_headers">Extra headers (JSON)</label>
-          <textarea id="ai_headers" spellcheck="false" style="min-height:80px">{}</textarea></div>
-      </div>
-      <label for="ai_prompt">System prompt</label>
-      <textarea id="ai_prompt" style="min-height:110px"></textarea>
-      <button class="act" id="aisave">Save gateway</button>
-      <div id="aiinfo" class="muted" style="margin-top:10px"></div>
-      <h3>Test</h3>
-      <div class="row">
-        <input id="aitestmsg" placeholder="Say hello to a learner in one short sentence.">
-        <button class="act ghost" id="aitest">Send test request</button>
-      </div>
-      <div id="aitestout"></div>
-    </section>
+      <section id="tab-lessons" aria-busy="false">
+        <p class="muted">Control what a free account can open in each section. Premium accounts
+          always get every lesson. Vocabulary opens the first N domains in the whole catalog,
+          Grammar opens the first N lessons of each level, Listening opens only the Travel
+          topic, and BBC opens the first N episodes. Choose a section to open it for everyone,
+          keep its limited free set, or make the whole section Premium only.</p>
+        <div class="row">
+          <div><label for="lesson_free_n">Free items (N)</label>
+            <input id="lesson_free_n" type="number" min="0" max="50" value="2">
+            <small class="muted">Vocabulary: first N domains · Grammar: first N lessons per level · Listening: Travel topic only · BBC: first N episodes</small></div>
+        </div>
+        <div id="lesson_sections"></div>
+        <button class="act" id="lessonsave">Save lesson access</button>
+      </section>
 
-    <section id="tab-audit">
-      <h2>Audit log</h2>
-      <button class="act ghost" id="auditrefresh">Refresh</button>
-      <div id="audit"></div>
-    </section>
+      <section id="tab-ai" aria-busy="false">
+        <h2>AI gateway <span class="pill" id="aistate">—</span></h2>
+        <p class="muted">One gateway serves every learner chat and the admin copilot.
+          The browser and the APK never receive the key.</p>
+        <div class="row">
+          <div><label for="ai_enabled">Gateway</label>
+            <select id="ai_enabled"><option value="1">Enabled</option><option value="0">Disabled</option></select></div>
+          <div><label for="ai_model">Model name</label>
+            <input id="ai_model" placeholder="gpt-4o-mini"></div>
+        </div>
+        <label for="ai_url">API URL</label>
+        <input id="ai_url" placeholder="https://api.openai.com/v1">
+        <p class="muted">Use the base URL (…/v1) or the full …/chat/completions URL.
+          The call is an OpenAI-compatible chat completion.</p>
+        <div class="row">
+          <div><label for="ai_key">API key</label>
+            <input id="ai_key" type="password" autocomplete="off"></div>
+          <div><label for="ai_clearkey">Remove the saved key</label>
+            <select id="ai_clearkey"><option value="0">No</option><option value="1">Yes</option></select></div>
+        </div>
+        <div class="row">
+          <div><label for="ai_temp">Temperature (0–2)</label>
+            <input id="ai_temp" type="number" step="0.1" min="0" max="2" value="0.7"></div>
+          <div><label for="ai_maxtokens">Output tokens</label>
+            <input id="ai_maxtokens" type="number" min="1" max="32000" value="2000"></div>
+        </div>
+        <div class="row">
+          <div><label for="ai_inputtokens">Input tokens</label>
+            <input id="ai_inputtokens" type="number" min="256" max="32000" value="4000"></div>
+        </div>
+        <div class="row">
+          <div><label for="ai_timeout">Timeout (ms)</label>
+            <input id="ai_timeout" type="number" min="1000" max="120000" value="30000"></div>
+          <div><label for="ai_headers">Extra headers (JSON)</label>
+            <textarea id="ai_headers" spellcheck="false" style="min-height:80px">{}</textarea></div>
+        </div>
+        <label for="ai_prompt">System prompt</label>
+        <textarea id="ai_prompt" style="min-height:110px"></textarea>
+        <button class="act" id="aisave">Save gateway</button>
+        <div id="aiinfo" class="muted" style="margin-top:10px"></div>
+        <h3>Test</h3>
+        <div class="row">
+          <input id="aitestmsg" placeholder="Say hello to a learner in one short sentence.">
+          <button class="act ghost" id="aitest">Send test request</button>
+        </div>
+        <div id="aitestout"></div>
+      </section>
 
-    <section id="tab-mfa">
-      <h2>Two-factor authentication</h2>
-      <p class="muted">Required for privileged accounts in production. Enrol with any TOTP app.</p>
-      <button class="act" id="mfaenrol">Generate a new secret</button>
-      <div id="mfaout"></div>
-    </section>
+      <section id="tab-audit" aria-busy="false">
+        <button class="act ghost" id="auditrefresh">Refresh</button>
+        <div id="audit"></div>
+      </section>
 
-    <section id="tab-copilot">
-      <h2>Admin Copilot <span class="pill">read-only</span></h2>
-      <p class="muted">Answers use live backend reports. Verified facts are separated from
-        interpretation; the copilot cannot execute a change.</p>
-      <div id="copilotstatus" class="muted"></div>
-      <div class="row">
-        <input id="copilotq" maxlength="2000" placeholder="Ask about accounts, subscriptions, security, payments, releases…">
-        <button class="act" id="copilotask">Ask</button>
-      </div>
-      <p class="muted">Try:</p>
-      <div id="copilotsuggest"></div>
-      <div id="copilotout"></div>
+      <section id="tab-mfa" aria-busy="false">
+        <h2>Two-factor authentication</h2>
+        <p class="muted">Required for privileged accounts in production. Enrol with any TOTP app.</p>
+        <button class="act" id="mfaenrol">Generate a new secret</button>
+        <div id="mfaout"></div>
+      </section>
 
-      <h3>Live report</h3>
-      <button class="act ghost" id="copilotreports">Generate live report</button>
-      <div id="copilotreportsout"></div>
+      <section id="tab-copilot" aria-busy="false">
+        <h2>Admin Copilot <span class="pill">read-only</span></h2>
+        <p class="muted">Answers use live backend reports. Verified facts are separated from
+          interpretation; the copilot cannot execute a change.</p>
+        <div id="copilotstatus" class="muted"></div>
+        <div class="row">
+          <input id="copilotq" maxlength="2000" placeholder="Ask about accounts, subscriptions, security, payments, releases…">
+          <button class="act" id="copilotask">Ask</button>
+        </div>
+        <p class="muted">Try:</p>
+        <div id="copilotsuggest"></div>
+        <div id="copilotout"></div>
 
-      <h3>Security alerts</h3>
-      <button class="act ghost" id="copilotdetect">Run detection</button>
-      <div id="copilotalerts"></div>
+        <h3>Live report</h3>
+        <button class="act ghost" id="copilotreports">Generate live report</button>
+        <div id="copilotreportsout"></div>
 
-      <h3>AI usage</h3>
-      <div id="copilotusage"></div>
+        <h3>Security alerts</h3>
+        <button class="act ghost" id="copilotdetect">Run detection</button>
+        <div id="copilotalerts"></div>
 
-      <h3>Prepared actions</h3>
-      <p class="muted">Prepare → preview → confirm. The confirmation token is shown once and
-        expires in ten minutes; the same administrator must confirm.</p>
-      <div class="row">
-        <div><label for="actkind">Action</label>
-          <select id="actkind">
-            <option value="account_suspension">Suspend / reactivate account</option>
-            <option value="session_revocation">Revoke sessions</option>
-            <option value="subscription_change">Change subscription</option>
-            <option value="feature_flag_change">Change feature flag</option>
-            <option value="configuration_update">Publish configuration</option>
-            <option value="maintenance_operation">Maintenance mode</option>
-          </select></div>
-        <div><label for="actpayload">Payload (JSON)</label>
-          <textarea id="actpayload" spellcheck="false" style="min-height:120px">{}</textarea></div>
-      </div>
-      <button class="act" id="actprepare">Prepare action</button>
-      <div id="actpreview"></div>
-      <div id="copilotactions"></div>
-    </section>
+        <h3>AI usage</h3>
+        <div id="copilotusage"></div>
+
+        <h3>Prepared actions</h3>
+        <p class="muted">Prepare → preview → confirm. The confirmation token is shown once and
+          expires in ten minutes; the same administrator must confirm.</p>
+        <div class="row">
+          <div><label for="actkind">Action</label>
+            <select id="actkind">
+              <option value="account_suspension">Suspend / reactivate account</option>
+              <option value="session_revocation">Revoke sessions</option>
+              <option value="subscription_change">Change subscription</option>
+              <option value="feature_flag_change">Change feature flag</option>
+              <option value="configuration_update">Publish configuration</option>
+              <option value="maintenance_operation">Maintenance mode</option>
+            </select></div>
+          <div><label for="actpayload">Payload (JSON)</label>
+            <textarea id="actpayload" spellcheck="false" style="min-height:120px">{}</textarea></div>
+        </div>
+        <button class="act" id="actprepare">Prepare action</button>
+        <div id="actpreview"></div>
+        <div id="copilotactions"></div>
+      </section>
+    </div>
   </div>
 </main>
 
@@ -377,6 +435,28 @@
     (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   let admin = null;
   let active = "dashboard";
+  let forceLoad = false;
+
+  const TAB_INFO = {
+    dashboard: ["Overview", "Live sync state of the app and the latest admin changes."],
+    users: ["Accounts", "Search learners, review sessions and change account status."],
+    config: ["Remote configuration", "Publish the settings and feature document the app reads on sync."],
+    flags: ["Feature flags", "Turn features on or off and control who can use them."],
+    announce: ["Announcements", "Messages the app shows to learners on its next refresh."],
+    releases: ["Application releases", "Version policy and download links for the app."],
+    content: ["Content packages", "Publish a verified content snapshot for the app to download."],
+    lessons: ["Lesson access", "Choose what a free account can open in each section."],
+    ai: ["AI gateway", "Connection settings for learner chat and the admin copilot."],
+    audit: ["Audit log", "Every administrative change, newest first."],
+    mfa: ["Security", "Two-factor authentication for this administrator."],
+    copilot: ["Admin Copilot", "Read-only reports, alerts and prepared actions."],
+  };
+
+  /* GET responses are short-lived in memory. Switching tabs and polling do
+     not hit the network again for the same data. Writes clear the cache. */
+  const cache = new Map();
+  const inflight = new Map();
+  const CACHE_MS = 10000;
 
   function msg(text, ok) {
     const box = $("msg");
@@ -387,22 +467,62 @@
     if (ok) setTimeout(() => { if (box.textContent === text) box.className = "msg"; }, 4000);
   }
 
-  async function api(path, options = {}) {
-    const res = await fetch("/api/v1/admin" + path, {
-      method: options.method || "GET",
-      credentials: "same-origin",
-      headers: Object.assign({"Content-Type": "application/json"},
-        options.headers || {}),
-      body: options.body ? JSON.stringify(options.body) : undefined,
-    });
-    let payload = null;
-    try { payload = await res.json(); } catch (e) { payload = null; }
-    if (!res.ok) {
-      if (res.status === 401) showLogin();
-      const text = payload && payload.error ? payload.error.message : "Request failed (" + res.status + ")";
-      throw new Error(text);
+  function setLive(text, state) {
+    const el = $("livestate");
+    if (!el) return;
+    el.className = "livepill" + (state ? " " + state : "");
+    const span = el.querySelector("span");
+    if (span) span.textContent = text;
+  }
+
+  function stamp() {
+    const el = $("updated");
+    if (el) el.textContent = "Updated " + new Date().toLocaleTimeString();
+  }
+
+  function busyButton(button, on, text) {
+    if (!button) return;
+    if (on) {
+      button.dataset.label = button.textContent;
+      button.textContent = text || "Working…";
+      button.disabled = true;
+    } else {
+      if (button.dataset.label) button.textContent = button.dataset.label;
+      button.disabled = false;
     }
-    return payload ? payload.data : null;
+  }
+
+  async function api(path, options = {}) {
+    const method = (options.method || "GET").toUpperCase();
+    const key = method + " " + path;
+    const force = options.force === undefined ? forceLoad : options.force;
+    if (method === "GET" && !force) {
+      const hit = cache.get(key);
+      if (hit && Date.now() - hit.at < CACHE_MS) return hit.data;
+    }
+    if (inflight.has(key)) return inflight.get(key);
+    const run = (async () => {
+      const res = await fetch("/api/v1/admin" + path, {
+        method,
+        credentials: "same-origin",
+        headers: Object.assign({"Content-Type": "application/json"},
+          options.headers || {}),
+        body: options.body ? JSON.stringify(options.body) : undefined,
+      });
+      let payload = null;
+      try { payload = await res.json(); } catch (e) { payload = null; }
+      if (!res.ok) {
+        if (res.status === 401) showLogin();
+        const text = payload && payload.error ? payload.error.message : "Request failed (" + res.status + ")";
+        throw new Error(text);
+      }
+      const data = payload ? payload.data : null;
+      if (method === "GET") cache.set(key, {at: Date.now(), data});
+      else cache.clear();
+      return data;
+    })();
+    inflight.set(key, run);
+    try { return await run; } finally { inflight.delete(key); }
   }
 
   function guards(actions) {
@@ -415,14 +535,18 @@
 
   async function signIn(event) {
     event.preventDefault();
+    const button = event.submitter || $("loginform").querySelector("button[type=submit]");
+    busyButton(button, true, "Signing in…");
     try {
       const data = await api("/login", {method: "POST", body: {
         email: $("email").value, password: $("password").value,
         code: $("code").value, user_agent: navigator.userAgent,
       }});
       admin = data.admin;
+      cache.clear();
       afterLogin();
     } catch (err) { msg(err.message); }
+    finally { busyButton(button, false); }
   }
 
   function afterLogin() {
@@ -433,19 +557,22 @@
     document.querySelectorAll("[data-perm]").forEach((el) => {
       el.disabled = !admin.permissions.includes(el.dataset.perm);
     });
-    show(active);
+    show(active, true);
   }
 
   function showLogin() {
     stopDashboardPoll();
+    cache.clear();
     $("app").hidden = true;
     $("login").hidden = false;
     $("who").textContent = "";
     $("signout").hidden = true;
+    setLive("Signed out", "");
+    $("updated").textContent = "";
   }
 
   async function resume() {
-    try { const data = await api("/me"); admin = data.admin; afterLogin(); }
+    try { const data = await api("/me", {force: true}); admin = data.admin; afterLogin(); }
     catch (e) { showLogin(); }
   }
 
@@ -462,68 +589,147 @@
     stopDashboardPoll();
     dashTimer = setInterval(() => {
       if (document.hidden || active !== "dashboard") return;
-      loadDashboard().catch(() => {});
+      loadDashboard(true).catch(() => {});
     }, 10000);
   }
   document.addEventListener("visibilitychange", () => {
-    if (!document.hidden && active === "dashboard") loadDashboard().catch(() => {});
+    if (!document.hidden) refreshActive();
   });
-  window.addEventListener("focus", () => {
-    if (active === "dashboard") loadDashboard().catch(() => {});
-  });
+  window.addEventListener("focus", refreshActive);
+  function refreshActive() {
+    if (!admin || document.hidden) return;
+    if (active === "dashboard") loadDashboard(true).catch(() => {});
+    else show(active, true);
+  }
 
-  function show(tab) {
+  /* ------------------------------------------------------------ loaders */
+  const LOADERS = {};
+
+  function firstPaint(tab) {
+    const map = {
+      dashboard: "stats", users: "users", config: "cfghistory", flags: "flags",
+      announce: "annlist", releases: "releases", content: "packages",
+      lessons: "lesson_sections", audit: "audit", ai: "aiinfo", copilot: "copilotstatus",
+    };
+    const id = map[tab];
+    const box = id ? $(id) : null;
+    if (box && !box.innerHTML.trim() && !box.textContent.trim()) {
+      box.innerHTML = '<div class="empty">Loading…</div>';
+    }
+  }
+
+  function show(tab, force) {
+    if (!admin) return;
+    if (!TAB_INFO[tab]) tab = "dashboard";
     active = tab;
     if (location.hash !== "#" + tab) location.hash = tab;
-    document.querySelectorAll("nav button").forEach((b) =>
+    document.querySelectorAll("nav button[data-tab]").forEach((b) =>
       b.classList.toggle("on", b.dataset.tab === tab));
-    document.querySelectorAll("section").forEach((s) =>
+    document.querySelectorAll("#app section").forEach((s) =>
       s.classList.toggle("on", s.id === "tab-" + tab));
-    const loaders = {dashboard: loadDashboard, users: loadUsers, config: loadConfig,
-      flags: loadFlags, announce: loadAnnouncements, releases: loadReleases,
-      content: loadPackages, lessons: loadLessons, ai: loadAi, audit: loadAudit,
-      copilot: loadCopilot};
+    const info = TAB_INFO[tab];
+    $("pagetitle").textContent = info[0];
+    $("pagesub").textContent = info[1];
     if (tab === "dashboard") startDashboardPoll(); else stopDashboardPoll();
-    if (loaders[tab]) loaders[tab]().catch((e) => msg(e.message));
+    const loader = LOADERS[tab];
+    if (!loader) return;
+    const section = $("tab-" + tab);
+    const forceThis = !!force;
+    forceLoad = forceThis;
+    if (section) section.classList.add("busy");
+    setLive("Loading…", "loading");
+    firstPaint(tab);
+    Promise.resolve().then(() => loader(forceThis)).then(() => {
+      stamp();
+      setLive("Live", "");
+    }).catch((e) => {
+      setLive("Error", "err");
+      msg(e.message);
+    }).finally(() => {
+      forceLoad = false;
+      if (section) section.classList.remove("busy");
+      busyButton($("refresh"), false);
+    });
   }
 
   function table(columns, rows) {
-    if (!rows.length) return '<p class="muted">Nothing here yet.</p>';
-    return "<table><thead><tr>" + columns.map((c) => "<th>" + esc(c) + "</th>").join("") +
+    if (!rows.length) return '<div class="empty">Nothing here yet.</div>';
+    return '<div class="table-wrap"><table><thead><tr>' +
+      columns.map((c) => "<th>" + esc(c) + "</th>").join("") +
       "</tr></thead><tbody>" + rows.map((r) => "<tr>" + r.map((c) => "<td>" + c + "</td>").join("") +
-      "</tr>").join("") + "</tbody></table>";
+      "</tr>").join("") + "</tbody></table></div>";
   }
 
-  async function loadDashboard() {
-    const d = await api("/dashboard");
-    $("stats").innerHTML = [
-      ["Accounts", d.users.total], ["Active", d.users.active],
-      ["Suspended", d.users.suspended], ["New in 7 days", d.users.recent_7d],
-      ["Open sessions", d.sessions_open], ["Config version", d.config_version],
-      ["Content version", d.content_version], ["Announcements", d.announcements_active],
-      ["Features on", d.features_enabled], ["Database", d.health.database],
-    ].map(([label, value]) => '<div class="stat"><b>' + esc(value) +
-      '</b><span>' + esc(label) + "</span></div>").join("");
-    $("recent").innerHTML = table(["When", "Actor", "Action", "Target"],
-      d.recent_audit.map((a) => [esc(a.created_at), esc(a.actor_email || "—"),
-        esc(a.action), esc(a.target || "—")]));
+  let dashBusy = false;
+  async function loadDashboard(force) {
+    if (dashBusy) return;
+    if (force && active !== "dashboard") return;
+    dashBusy = true;
+    try {
+      const d = await api("/dashboard", {force: !!force});
+      const s = d.sync || {};
+      const latest = s.latest_package;
+      $("syncpanel").innerHTML =
+        '<div class="synccard">' +
+          '<h4>App sync</h4>' +
+          '<p>Admin changes reach the app on its next background sync.</p>' +
+          '<div class="syncstate"><i></i> Live · app checks every ' + esc(s.poll_seconds || 20) + ' seconds</div>' +
+          '<div class="syncmeta">' +
+            '<div class="syncmetric"><span>Config version</span><b>v' + esc(s.config_version || d.config_version || 1) + '</b></div>' +
+            '<div class="syncmetric"><span>Content version</span><b>v' + esc(s.content_version ?? d.content_version ?? 0) + '</b></div>' +
+            '<div class="syncmetric"><span>Published packages</span><b>' + esc(s.packages || 0) + '</b></div>' +
+            '<div class="syncmetric"><span>Synced accounts</span><b>' + esc(s.synced_accounts || 0) + '</b></div>' +
+            '<div class="syncmetric"><span>Stored records</span><b>' + esc(s.records || 0) + '</b></div>' +
+            '<div class="syncmetric"><span>Last package</span><b>' +
+              (latest ? "v" + esc(latest.version) + " · " + esc(latest.category) : "None yet") + '</b></div>' +
+          '</div>' +
+          '<div class="quickactions">' +
+            '<button class="act ghost sm" type="button" data-goto="content">Publish content</button>' +
+            '<button class="act ghost sm" type="button" data-goto="config">Open config</button>' +
+            '<button class="act ghost sm" type="button" data-goto="announce">New announcement</button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="synccard">' +
+          '<h4>What the app reads</h4>' +
+          '<p>These values are sent by the bootstrap and content manifest endpoints.</p>' +
+          '<div class="checkline"><b>' + esc(s.announcements ?? d.announcements_active) + '</b> active announcements</div>' +
+          '<div class="checkline"><b>' + esc(s.features ?? d.features_enabled) + '</b> features enabled</div>' +
+          '<div class="checkline"><b>' + esc(d.users.total) + '</b> accounts · <b>' + esc(d.users.active) + '</b> active</div>' +
+          '<div class="checkline"><b>' + esc(d.sessions_open) + '</b> open sessions</div>' +
+          '<div class="checkline">Database: <b>' + esc(d.health.database) + '</b></div>' +
+          (s.last_record_at ? '<p class="muted" style="margin-top:9px">Last learner sync: ' + esc(s.last_record_at.slice(0, 19).replace("T", " ")) + '</p>' : '') +
+        '</div>';
+      $("stats").innerHTML = [
+        ["Accounts", d.users.total], ["Active", d.users.active],
+        ["Suspended", d.users.suspended], ["New in 7 days", d.users.recent_7d],
+        ["Open sessions", d.sessions_open], ["Config version", d.config_version],
+        ["Content version", d.content_version], ["Announcements", d.announcements_active],
+        ["Features on", d.features_enabled], ["Database", d.health.database],
+      ].map(([label, value]) => '<div class="stat"><b>' + esc(value) +
+        '</b><span>' + esc(label) + "</span></div>").join("");
+      $("recent").innerHTML = table(["When", "Actor", "Action", "Target"],
+        d.recent_audit.map((a) => [esc(a.created_at), esc(a.actor_email || "—"),
+          esc(a.action), esc(a.target || "—")]));
+    } finally { dashBusy = false; }
   }
+  LOADERS.dashboard = loadDashboard;
 
-  async function loadUsers() {
+  async function loadUsers(force) {
     const q = encodeURIComponent($("userq").value.trim());
     const status = encodeURIComponent($("userstatus").value);
-    const d = await api("/users?limit=50&q=" + q + "&status=" + status);
+    const d = await api("/users?limit=50&q=" + q + "&status=" + status, {force: !!force});
     $("users").innerHTML = "<p class='muted'>" + d.total + " account(s)</p>" +
       table(["Username", "Name", "Audience", "Status", "Created", ""],
         d.users.map((u) => [esc(u.username), esc(u.name), esc(u.audience),
           '<span class="pill">' + esc(u.status) + "</span>", esc(u.created_at.slice(0, 10)),
-          '<button class="act ghost" data-user="' + esc(u.id) + '">Open</button>']));
+          '<button class="act ghost sm" data-user="' + esc(u.id) + '">Open</button>']));
     document.querySelectorAll("[data-user]").forEach((b) =>
       b.addEventListener("click", () => openUser(b.dataset.user)));
   }
+  LOADERS.users = loadUsers;
 
   async function openUser(id) {
-    const d = await api("/users/" + encodeURIComponent(id));
+    const d = await api("/users/" + encodeURIComponent(id), {force: true});
     const u = d.user;
     const sub = u.subscription || {};
     const canManage = admin.permissions.includes("users.manage");
@@ -534,119 +740,157 @@
       esc(u.status) + " · plan " + esc(sub.plan || "free") + " / " + esc(sub.status || "none") + "</p>" +
       table(["Device", "Platform", "Last seen"], u.sessions.map((s) =>
         [esc(s.device_label || "unnamed"), esc(s.platform || "—"), esc(s.last_seen_at)])) +
-      (canManage ? '<button class="act" data-status="active">Reactivate</button> ' +
-        '<button class="act danger" data-status="suspended">Suspend</button> ' +
-        '<button class="act danger" data-status="disabled">Disable</button> ' : "") +
-      (canSessions ? '<button class="act ghost" id="revoke">Revoke sessions</button>' : "");
+      (canManage ? '<button class="act sm" data-status="active">Reactivate</button> ' +
+        '<button class="act danger sm" data-status="suspended">Suspend</button> ' +
+        '<button class="act danger sm" data-status="disabled">Disable</button> ' : "") +
+      (canSessions ? '<button class="act ghost sm" id="revoke">Revoke sessions</button>' : "");
     document.querySelectorAll("[data-status]").forEach((b) =>
       b.addEventListener("click", async () => {
         if (b.dataset.status !== "active"
             && !confirm("Change this account to " + b.dataset.status + "?")) return;
+        busyButton(b, true, "Saving…");
         try {
           await api("/users/" + encodeURIComponent(id), {method: "PATCH",
             body: {status: b.dataset.status}});
           msg("Account status updated.", true);
-          openUser(id);
-        } catch (e) { msg(e.message); }
+          await openUser(id);
+          if (active === "users") loadUsers(true).catch(() => {});
+        } catch (e) { msg(e.message); busyButton(b, false); }
       }));
     const revoke = $("revoke");
     if (revoke) revoke.addEventListener("click", async () => {
       if (!confirm("Revoke every session for this account?")) return;
+      busyButton(revoke, true, "Revoking…");
       try { await api("/users/" + encodeURIComponent(id) + "/sessions", {method: "DELETE"});
-        msg("Sessions revoked.", true); openUser(id); } catch (e) { msg(e.message); }
+        msg("Sessions revoked.", true); await openUser(id); } catch (e) { msg(e.message); busyButton(revoke, false); }
     });
   }
 
-  $("usersearch").addEventListener("click", () => loadUsers().catch((e) => msg(e.message)));
+  $("usersearch").addEventListener("click", () => loadUsers(true).catch((e) => msg(e.message)));
+  let userTimer = null;
+  $("userq").addEventListener("input", () => {
+    clearTimeout(userTimer);
+    userTimer = setTimeout(() => {
+      if (active === "users") loadUsers(true).catch((e) => msg(e.message));
+    }, 350);
+  });
+  $("userstatus").addEventListener("change", () => {
+    if (active === "users") loadUsers(true).catch((e) => msg(e.message));
+  });
   $("userq").addEventListener("keydown", (e) => {
-    if (e.key === "Enter") { e.preventDefault(); loadUsers().catch((err) => msg(err.message)); }
+    if (e.key === "Enter") {
+      e.preventDefault();
+      clearTimeout(userTimer);
+      loadUsers(true).catch((err) => msg(err.message));
+    }
   });
 
-  async function loadConfig() {
-    const d = await api("/app/config");
+  async function loadConfig(force) {
+    const d = await api("/app/config", {force: !!force});
     $("cfgver").textContent = d.version;
     $("cfgdoc").value = JSON.stringify(d.document, null, 2);
     $("cfghistory").innerHTML = table(["Version", "Status", "Published", "Notes", ""],
       d.history.map((c) => [esc(c.version), esc(c.status), esc((c.published_at || "").slice(0, 16)),
         esc(c.notes || "—"), c.active ? "<b>active</b>" :
-        '<button class="act ghost" data-rollback="' + esc(c.version) + '">Restore</button>']));
+        '<button class="act ghost sm" data-rollback="' + esc(c.version) + '">Restore</button>']));
     document.querySelectorAll("[data-rollback]").forEach((b) =>
       b.addEventListener("click", async () => {
+        busyButton(b, true, "Restoring…");
         try { await api("/app/config/rollback", {method: "POST",
           body: {version: Number(b.dataset.rollback)}});
-          msg("Configuration restored.", true); loadConfig(); } catch (e) { msg(e.message); }
+          msg("Configuration restored. The app picks it up on its next sync.", true);
+          await loadConfig(true); } catch (e) { msg(e.message); busyButton(b, false); }
       }));
   }
+  LOADERS.config = loadConfig;
 
   $("cfgsave").addEventListener("click", async () => {
     let document;
     try { document = JSON.parse($("cfgdoc").value); }
     catch (e) { msg("That is not valid JSON: " + e.message); return; }
+    const btn = $("cfgsave");
+    busyButton(btn, true, "Publishing…");
     try {
       await api("/app/config", {method: "PUT", body: {document,
         notes: "Published from the control panel"}});
-      msg("Configuration published.", true); loadConfig();
+      msg("Configuration published. The app receives it on its next sync.", true);
+      await loadConfig(true);
     } catch (e) { msg(e.message); }
+    finally { busyButton(btn, false); }
   });
 
-  async function loadFlags() {
-    const d = await api("/features");
+  async function loadFlags(force) {
+    const d = await api("/features", {force: !!force});
     $("flags").innerHTML = table(["Feature", "Description", "Enabled", "Audiences", "Platforms", "Rollout", "Paid only", ""],
       d.features.map((f) => [esc(f.key), esc(f.description),
         f.enabled ? "yes" : "no", esc(f.audiences.join(", ")), esc(f.platforms.join(", ")),
         esc(f.rollout_percent) + "%", f.subscription_required ? "yes" : "no",
-        ' <button class="act ghost" data-flag="' + esc(f.key) + '" data-on="' +
+        ' <button class="act ghost sm" data-flag="' + esc(f.key) + '" data-on="' +
         (f.enabled ? "0" : "1") + '">' + (f.enabled ? "Disable" : "Enable") + "</button>" +
-        ' <button class="act ghost" data-paid="' + esc(f.key) + '" data-paidval="' +
+        ' <button class="act ghost sm" data-paid="' + esc(f.key) + '" data-paidval="' +
         (f.subscription_required ? "0" : "1") + '">' + (f.subscription_required ? "Unrestrict" : "Restrict to paid") + "</button>"]));
     document.querySelectorAll("[data-flag]").forEach((b) =>
       b.addEventListener("click", async () => {
+        busyButton(b, true);
         try { await api("/features/" + encodeURIComponent(b.dataset.flag),
           {method: "PUT", body: {enabled: b.dataset.on === "1"}});
-          msg("Feature updated.", true); loadFlags(); } catch (e) { msg(e.message); }
+          msg("Feature updated.", true); await loadFlags(true); } catch (e) { msg(e.message); busyButton(b, false); }
       }));
     document.querySelectorAll("[data-paid]").forEach((b) =>
       b.addEventListener("click", async () => {
+        busyButton(b, true);
         try { await api("/features/" + encodeURIComponent(b.dataset.paid),
           {method: "PUT", body: {subscription_required: b.dataset.paidval === "1"}});
-          msg("Feature updated.", true); loadFlags(); } catch (e) { msg(e.message); }
+          msg("Feature updated.", true); await loadFlags(true); } catch (e) { msg(e.message); busyButton(b, false); }
       }));
   }
+  LOADERS.flags = loadFlags;
 
-  async function loadAnnouncements() {
-    const d = await api("/announcements");
+  async function loadAnnouncements(force) {
+    const d = await api("/announcements", {force: !!force});
     $("annlist").innerHTML = table(["Message", "Severity", "Audience", "Active", ""],
       d.announcements.map((a) => [esc(a.message_en), esc(a.severity), esc(a.audience),
-        a.active ? "yes" : "no", '<button class="act ghost" data-ann="' + esc(a.id) +
+        a.active ? "yes" : "no", '<button class="act ghost sm" data-ann="' + esc(a.id) +
         '" data-active="' + (a.active ? "0" : "1") + '">' + (a.active ? "Hide" : "Show") + "</button>"]));
     document.querySelectorAll("[data-ann]").forEach((b) =>
       b.addEventListener("click", async () => {
+        busyButton(b, true);
         try { await api("/announcements/" + encodeURIComponent(b.dataset.ann),
           {method: "PATCH", body: {active: b.dataset.active === "1"}});
-          msg("Announcement updated.", true); loadAnnouncements(); } catch (e) { msg(e.message); }
+          msg("Announcement updated.", true); await loadAnnouncements(true); } catch (e) { msg(e.message); busyButton(b, false); }
       }));
   }
+  LOADERS.announce = loadAnnouncements;
 
   $("annadd").addEventListener("click", async () => {
+    const text = ($("ann_en").value || "").trim();
+    if (!text) { msg("Write an English message first."); $("ann_en").focus(); return; }
+    const btn = $("annadd");
+    busyButton(btn, true, "Publishing…");
     try {
       await api("/announcements", {method: "POST", body: {
         message_en: $("ann_en").value, message_fa: $("ann_fa").value,
         severity: $("ann_sev").value, audience: $("ann_aud").value,
       }});
-      msg("Announcement published.", true); $("ann_en").value = ""; $("ann_fa").value = "";
-      loadAnnouncements();
+      msg("Announcement published. The app shows it on its next refresh.", true);
+      $("ann_en").value = ""; $("ann_fa").value = "";
+      await loadAnnouncements(true);
     } catch (e) { msg(e.message); }
+    finally { busyButton(btn, false); }
   });
 
-  async function loadReleases() {
-    const d = await api("/releases");
+  async function loadReleases(force) {
+    const d = await api("/releases", {force: !!force});
     $("releases").innerHTML = table(["Platform", "Channel", "Version", "Policy", "Status", "Published", "Download"],
       d.releases.map((r) => [esc(r.platform), esc(r.channel), esc(r.version_name),
         esc(r.update_policy), esc(r.status), esc((r.released_at || "").slice(0, 16)),
         r.download_url ? "yes" : "—"]));
   }
+  LOADERS.releases = loadReleases;
 
   $("reladd").addEventListener("click", async () => {
+    const btn = $("reladd");
+    busyButton(btn, true, "Publishing…");
     try {
       await api("/releases", {method: "POST", body: {
         platform: $("rel_platform").value, channel: $("rel_channel").value,
@@ -656,39 +900,43 @@
         file_size: Number($("rel_size").value) || null,
         notes_en: $("rel_notes").value, publish: true,
       }});
-      msg("Release published.", true); loadReleases();
+      msg("Release published.", true);
+      await loadReleases(true);
     } catch (e) { msg(e.message); }
+    finally { busyButton(btn, false); }
   });
 
-  async function loadPackages() {
-    const d = await api("/content/packages");
+  async function loadPackages(force) {
+    const d = await api("/content/packages", {force: !!force});
     $("packages").innerHTML = table(["Category", "Version", "Audience", "Files", "Size", "Status", "Published", "SHA-256"],
       d.packages.map((p) => [esc(p.category), esc(p.version), esc(p.audience),
         esc(p.files_count || 0), esc(Math.round(p.size / 1024)) + " KB", esc(p.status),
         esc((p.published_at || "").slice(0, 16)), esc(p.sha256.slice(0, 16)) + "…"]));
   }
+  LOADERS.content = loadPackages;
 
   $("pkgpublish").addEventListener("click", async () => {
     const button = $("pkgpublish");
-    button.disabled = true;
+    busyButton(button, true, "Publishing content…");
     try {
       const d = await api("/content/packages", {method: "POST", body: {
         category: $("pkg_category").value, audience: $("pkg_audience").value,
       }});
       msg("Content package published: " + d.files + " files, " +
         Math.round(d.size / 1024) + " KB. The app downloads it on its next sync.", true);
-      loadPackages();
+      await loadPackages(true);
     } catch (e) { msg(e.message); }
-    finally { button.disabled = false; }
+    finally { busyButton(button, false); }
   });
 
-  async function loadAudit() {
-    const d = await api("/audit-logs?limit=100");
+  async function loadAudit(force) {
+    const d = await api("/audit-logs?limit=100", {force: !!force});
     $("audit").innerHTML = table(["When", "Actor", "Action", "Target", "Details"],
       d.logs.map((l) => [esc(l.created_at), esc(l.actor_email || "—"), esc(l.action),
         esc(l.target || "—"), esc(JSON.stringify(l.meta).slice(0, 120))]));
   }
-  $("auditrefresh").addEventListener("click", () => loadAudit().catch((e) => msg(e.message)));
+  LOADERS.audit = loadAudit;
+  $("auditrefresh").addEventListener("click", () => loadAudit(true).catch((e) => msg(e.message)));
 
   /* ------------------------------------------------------------ copilot */
   async function aiApi(path, options = {}) {
@@ -739,13 +987,16 @@
     } catch (e) { box.innerHTML = '<div class="msg on err" style="display:block">' + esc(e.message) + "</div>"; }
   }
 
-  async function loadCopilot() {
+  let copilotAt = 0;
+  async function loadCopilot(force) {
     $("copilotsuggest").innerHTML = copilotQuestions.map((q, i) =>
-      '<button class="act ghost" data-ask="' + i + '">' + esc(q) + "</button>").join(" ");
+      '<button class="act ghost sm" data-ask="' + i + '">' + esc(q) + "</button>").join(" ");
     document.querySelectorAll("[data-ask]").forEach((b) => b.addEventListener("click", () => {
       $("copilotq").value = copilotQuestions[Number(b.dataset.ask)];
       askCopilot($("copilotq").value);
     }));
+    if (!force && Date.now() - copilotAt < 20000) return;
+    copilotAt = Date.now();
     try {
       const health = await aiApi("/admin/health");
       $("copilotstatus").textContent = "Provider: " + health.provider + " / " + health.model +
@@ -755,6 +1006,7 @@
     await Promise.all([loadCopilotReports(), loadCopilotAlerts(), loadCopilotUsage(),
       loadCopilotActions()]);
   }
+  LOADERS.copilot = loadCopilot;
 
   async function loadCopilotReports() {
     try {
@@ -778,12 +1030,13 @@
       $("copilotalerts").innerHTML = table(["When", "Category", "Severity", "Risk", "Evidence", ""],
         (d.alerts || []).map((a) => [esc((a.created_at || "").slice(0, 16)), esc(a.category),
           esc(a.severity), esc(a.risk), esc(JSON.stringify(a.evidence)).slice(0, 120),
-          '<button class="act ghost" data-alert="' + esc(a.id) + '" data-status="resolved">Resolve</button>']));
+          '<button class="act ghost sm" data-alert="' + esc(a.id) + '" data-status="resolved">Resolve</button>']));
       document.querySelectorAll("[data-alert]").forEach((b) =>
         b.addEventListener("click", async () => {
+          busyButton(b, true);
           try { await aiApi("/admin/alerts/" + encodeURIComponent(b.dataset.alert),
             {method: "PATCH", body: {status: b.dataset.status}});
-            loadCopilotAlerts(); } catch (e) { msg(e.message); }
+            loadCopilotAlerts(); } catch (e) { msg(e.message); busyButton(b, false); }
         }));
     } catch (e) { $("copilotalerts").innerHTML = '<p class="muted">' + esc(e.message) + "</p>"; }
   }
@@ -808,7 +1061,7 @@
       $("copilotactions").innerHTML = table(["When", "Action", "Preview", "Status", ""],
         (d.actions || []).map((a) => [esc((a.created_at || "").slice(0, 16)), esc(a.action),
           esc(a.preview), esc(a.status), a.status === "prepared" ?
-          '<button class="act ghost" data-cancel="' + esc(a.id) + '">Pending confirm</button>' : ""]));
+          '<button class="act ghost sm" data-cancel="' + esc(a.id) + '">Pending confirm</button>' : ""]));
     } catch (e) { $("copilotactions").innerHTML = '<p class="muted">' + esc(e.message) + "</p>"; }
   }
 
@@ -821,9 +1074,12 @@
   });
   $("copilotreports").addEventListener("click", loadCopilotReports);
   $("copilotdetect").addEventListener("click", async () => {
+    const btn = $("copilotdetect");
+    busyButton(btn, true, "Running detection…");
     try { const d = await aiApi("/admin/detect", {method: "POST"});
       msg((d.new_alerts || 0) + " new alert(s).", true); loadCopilotAlerts();
     } catch (e) { msg(e.message); }
+    finally { busyButton(btn, false); }
   });
   $("actprepare").addEventListener("click", async () => {
     let payload;
@@ -834,24 +1090,26 @@
         body: {action: $("actkind").value, payload}});
       $("actpreview").innerHTML = '<div class="msg on ok" style="display:block"><b>Preview:</b> ' +
         esc(d.preview) + '<p class="muted">Nothing has happened yet. Confirm within ten minutes.</p>' +
-        '<button class="act danger" id="actconfirm">Confirm and execute</button></div>';
+        '<button class="act danger sm" id="actconfirm">Confirm and execute</button></div>';
       $("actconfirm").addEventListener("click", async () => {
+        const button = $("actconfirm");
+        busyButton(button, true, "Executing…");
         try {
           const r = await aiApi("/admin/actions/" + encodeURIComponent(d.id) + "/confirm",
             {method: "POST", body: {token: d.confirmation_token}});
           msg("Action executed: " + r.action, true);
           $("actpreview").innerHTML = '<p class="muted">Executed. The audit log has the record.</p>';
           loadCopilotActions();
-        } catch (e) { msg(e.message); }
+        } catch (e) { msg(e.message); busyButton(button, false); }
       });
     } catch (e) { msg(e.message); }
   });
 
   /* --------------------------------------------------------- lesson access */
-  async function loadLessons() {
-    const d = await api("/lessons");
+  async function loadLessons(force) {
+    const d = await api("/lessons", {force: !!force});
     $("lesson_free_n").value = d.free_open_per_group;
-    const modeLabel = {limited: "First N free", open: "Open to everyone", premium: "Premium only"};
+    const modeLabel = {limited: "Limited free", open: "Open to everyone", premium: "Premium only"};
     $("lesson_sections").innerHTML = table(["Section", "Free access"],
       d.keys.map((key) => [esc(d.labels[key] || key),
         '<select data-lesson-section="' + esc(key) + '">' +
@@ -859,25 +1117,29 @@
           (d.sections[key] === m ? " selected" : "") + ">" +
           esc(modeLabel[m] || m) + "</option>").join("") + "</select>"]));
   }
+  LOADERS.lessons = loadLessons;
 
   $("lessonsave").addEventListener("click", async () => {
     const sections = {};
     document.querySelectorAll("[data-lesson-section]").forEach((select) => {
       sections[select.dataset.lessonSection] = select.value;
     });
+    const btn = $("lessonsave");
+    busyButton(btn, true, "Saving…");
     try {
       await api("/lessons", {method: "PUT", body: {
         sections,
         free_open_per_group: Number($("lesson_free_n").value),
       }});
-      msg("Lesson access saved.", true);
-      loadLessons();
+      msg("Lesson access saved. The app receives it on its next sync.", true);
+      await loadLessons(true);
     } catch (e) { msg(e.message); }
+    finally { busyButton(btn, false); }
   });
 
   /* ------------------------------------------------------------ AI gateway */
-  async function loadAi() {
-    const d = await api("/ai");
+  async function loadAi(force) {
+    const d = await api("/ai", {force: !!force});
     const cfg = d.ai;
     $("ai_enabled").value = cfg.enabled ? "1" : "0";
     $("ai_url").value = cfg.base_url || "";
@@ -898,8 +1160,11 @@
       (cfg.updated_at ? " · updated " + esc(cfg.updated_at.slice(0, 16)) : "") +
       "<br>Every learner chat and the admin copilot use this gateway. The key stays on the server.";
   }
+  LOADERS.ai = loadAi;
 
   $("aisave").addEventListener("click", async () => {
+    const btn = $("aisave");
+    busyButton(btn, true, "Saving…");
     try {
       await api("/ai", {method: "PUT", body: {
         enabled: $("ai_enabled").value === "1",
@@ -916,29 +1181,35 @@
       }});
       $("ai_key").value = "";
       msg("AI gateway saved.", true);
-      loadAi();
+      await loadAi(true);
     } catch (e) { msg(e.message); }
+    finally { busyButton(btn, false); }
   });
 
   $("aitest").addEventListener("click", async () => {
     const box = $("aitestout");
+    const btn = $("aitest");
     box.innerHTML = '<p class="muted">Calling the gateway…</p>';
+    busyButton(btn, true, "Sending…");
     try {
       const d = await api("/ai/test", {method: "POST", body: {message: $("aitestmsg").value.trim()}});
       box.innerHTML = '<div class="msg on ok" style="display:block">' + esc(d.reply) +
         '<p class="muted">' + esc(d.model) + " · " + esc(d.ms) + " ms</p></div>";
     } catch (e) {
       box.innerHTML = '<div class="msg on err" style="display:block">' + esc(e.message) + "</div>";
-    }
+    } finally { busyButton(btn, false); }
   });
 
   $("mfaenrol").addEventListener("click", async () => {
+    const btn = $("mfaenrol");
+    busyButton(btn, true, "Generating…");
     try {
       const d = await api("/mfa/enrol", {method: "POST"});
       $("mfaout").innerHTML = '<p>Add this secret to your authenticator app, then sign in with its code:</p>' +
         '<p><code>' + esc(d.secret) + "</code></p><p class='muted'>" + esc(d.uri) + "</p>";
       admin.mfa_enabled = true;
     } catch (e) { msg(e.message); }
+    finally { busyButton(btn, false); }
   });
 
   $("signout").addEventListener("click", async () => {
@@ -946,13 +1217,27 @@
     showLogin();
   });
 
+  $("refresh").addEventListener("click", () => {
+    if (!admin) return;
+    cache.clear();
+    const btn = $("refresh");
+    busyButton(btn, true, "Refreshing…");
+    if (active === "copilot") copilotAt = 0;
+    show(active, true);
+  });
+
+  document.addEventListener("click", (event) => {
+    const target = event.target && event.target.closest ? event.target.closest("[data-goto]") : null;
+    if (target) show(target.dataset.goto);
+  });
+
   $("loginform").addEventListener("submit", signIn);
   window.addEventListener("hashchange", () => {
     const tab = (location.hash || "").replace(/^#/, "");
-    if (tab && tab !== active && document.getElementById("tab-" + tab)) show(tab);
+    if (tab && tab !== active && TAB_INFO[tab]) show(tab);
   });
   const initialTab = (location.hash || "").replace(/^#/, "");
-  if (initialTab && document.getElementById("tab-" + initialTab)) active = initialTab;
+  if (initialTab && TAB_INFO[initialTab]) active = initialTab;
   resume();
 })();
 </script>

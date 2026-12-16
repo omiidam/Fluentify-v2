@@ -32,6 +32,7 @@ The default learner, the default admin and the hardcoded sign-in key are in
 | `server/api.js` | Accounts, sessions, bootstrap, sync, admin API |
 | `server/content.js` | The content routes the page reads (`/api/vocabulary` and the rest) |
 | `server/tutor.js` | The chat panel's small JavaScript tutor |
+| `server/dictionary.js` | The chat's full local dictionary from `lexicon/` |
 | `server/ai.js` | The one AI gateway: URL, model, key and fallback |
 | `server/views/page.html` | The learner page template (same design and markup) |
 | `server/views/admin.html` | The admin control panel |
@@ -47,8 +48,8 @@ no network. Only `/api/` calls go to the server. If the server is off, the page
 still opens and a red bar says there is no connection.
 
 `scripts/build-www.js` renders the page into `www/` and copies `fonts/`,
-`brand/`, `kids/`, `nlp/` and `spell/`. There is no CDN: fonts are local files,
-and the webapp serves the same files at `/fonts/`.
+`brand/`, `kids/`, `lexicon/`, `nlp/` and `spell/`. There is no CDN: fonts are
+local files, and the webapp serves the same files at `/fonts/`.
 
 ```bash
 npm run dev                 # keep this running
@@ -99,6 +100,27 @@ Set:
 **Save gateway** stores it in SQLite. **Send test request** calls it once and
 shows the answer and the time. If the gateway is off, slow or failing, the chat
 falls back to the local tutor, so learners never see an error.
+
+## Chat dictionary
+
+Open the Chat section. The local tutor reads `lexicon/` (739 shards, 70,392
+headwords, 111,588 senses), so it works with the AI gateway off and in the
+offline Android app. It answers:
+
+- `define apple` or `what does serendipity mean` — pronunciation, word class,
+  senses, Persian meaning and examples
+- `synonyms for happy` and `opposite of hot`
+- `past tense of go`, `plural of child` and `forms of go`
+- `examples with achieve`
+- `all the meanings of book`
+- `what does bank mean in river bank` — picks the sense for that sentence
+- `how do I say سفر` and `معنی apple`
+- a misspelled word gives a close headword suggestion (`serendpity` →
+  `serendipity`)
+
+The server reads shards from disk. The page fetches only the shards a message
+needs from `/lexicon/`, so the 18 MB dictionary is never loaded at once. The
+same files are packed into the APK for the offline chat.
 
 ## The app cannot find the server
 

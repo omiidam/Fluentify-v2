@@ -3,7 +3,11 @@
 /* Lesson access policy, shared by the admin API, entitlement responses and the
    content routes. A section is one of:
      open    - every lesson is free
-     limited - the first free_open_per_group items are free
+     limited - the section's free set is open:
+                 Vocabulary: the first N domains in the whole catalog
+                 Grammar: the first N lessons of each level
+                 Listening: the Travel topic only
+                 BBC: the first N episodes
      premium - every lesson is locked for free accounts
    Premium accounts always get everything. */
 
@@ -21,7 +25,7 @@ const DEFAULTS = {
   vocabulary: 'limited',
   grammar: 'limited',
   listening: 'limited',
-  bbc: 'limited',
+  bbc: 'premium',
 };
 
 function lessonAccess() {

@@ -33,6 +33,27 @@ class ApiError extends Error {
 }
 
 const ok = (res, data, status = 200) => res.status(status).json({ ok: true, data });
+const etagFor = (text) => '"' + crypto.createHash('sha1').update(text).digest('base64url') + '"';
+function ifNoneMatch(req, tag) {
+  const raw = String(req.headers['if-none-match'] || '');
+  return raw.split(',').map((s) => s.trim()).some((t) => t === tag || t === 'W/' + tag);
+}
+/* Public read-mostly endpoints (bootstrap and content manifest) support a
+   cheap 304 answer. The app checks them in the background, so an unchanged
+   admin state costs a few hundred bytes instead of the full JSON document. */
+function okMaybe304(req, res, data) {
+  const text = JSON.stringify({ ok: true, data });
+  /* server_time changes on every call; keep it out of the validator so an
+     unchanged app state really returns 304. */
+  const stable = data && typeof data === 'object' && 'server_time' in data
+    ? Object.assign({}, data, { server_time: '' }) : data;
+  const tag = etagFor(JSON.stringify({ ok: true, data: stable }));
+  res.set('ETag', tag);
+  res.set('Cache-Control', 'private, no-cache');
+  if (ifNoneMatch(req, tag)) return res.status(304).end();
+  res.type('application/json; charset=utf-8');
+  return res.send(text);
+}
 const clientIp = (req) => (req.headers['x-forwarded-for'] || req.socket.remoteAddress || '')
   .toString().split(',')[0].trim();
 const bearer = (req) => {
@@ -353,7 +374,7 @@ router.get('/app/bootstrap', (req, res) => {
     store_url: release.download_url || '',
   } : document.application;
   const contentVersion = db.prepare("SELECT MAX(version) AS v FROM content_packages WHERE status = 'published'").get();
-  return ok(res, {
+  return okMaybe304(req, res, {
     schema_version: 1,
     config_version: version,
     server_time: auth.iso(),
@@ -404,9 +425,9 @@ router.get('/app/releases', (req, res) => {
 
 /* -------------------------------------------------------------- content */
 router.get('/content/manifest', (req, res) => {
-  const rows = db.prepare("SELECT * FROM content_packages WHERE status = 'published'").all();
+  const rows = db.prepare("SELECT * FROM content_packages WHERE status = 'published' ORDER BY version DESC").all();
   const version = rows.reduce((max, row) => Math.max(max, row.version), 0);
-  return ok(res, {
+  return okMaybe304(req, res, {
     version,
     packages: rows.map((row) => ({
       id: row.id, version: row.version, category: row.category,
@@ -441,6 +462,52 @@ function path_join_safe(base, name) {
 }
 
 /* ----------------------------------------------------------------- sync */
+/* One round-trip sync: push the dirty records and return the records this
+   device has not seen yet. The older /sync/push and /sync/pull routes stay
+   available for older clients. */
+router.post('/sync', (req, res) => {
+  const user = requireUser(req);
+  const body = req.body || {};
+  const records = Array.isArray(body.records) ? body.records.slice(0, 500) : [];
+  const since = Math.max(0, Number(body.since) || 0);
+  const upsert = db.prepare(`INSERT INTO sync_records
+    (user_id, collection, record_id, data, client_updated_at, updated_at, revision, deleted)
+    VALUES (?,?,?,?,?,?,?,?)
+    ON CONFLICT(user_id, collection, record_id) DO UPDATE SET
+    data = excluded.data, client_updated_at = excluded.client_updated_at,
+    updated_at = excluded.updated_at, revision = excluded.revision, deleted = excluded.deleted`);
+  const push = db.transaction((list) => {
+    let cursor = db.prepare('SELECT COALESCE(MAX(revision), 0) AS v FROM sync_records WHERE user_id = ?')
+      .get(user.id).v;
+    for (const record of list) {
+      if (!record || !record.id) continue;
+      cursor += 1;
+      upsert.run(user.id, String(record.collection || 'settings'), String(record.id).slice(0, 200),
+        JSON.stringify(record.data === undefined ? null : record.data),
+        String(record.updated_at || auth.iso()), auth.iso(), cursor,
+        record.deleted ? 1 : 0);
+    }
+    return cursor;
+  });
+  if (records.length) push(records);
+  /* Pull from the caller's own cursor, not from the highest revision in the
+     table. The old push + pull pair could skip another device's newer rows
+     when this device had pending writes. Own rows come back too and are
+     applied again, which is harmless and keeps the cursor in one place. */
+  const rows = db.prepare(`SELECT * FROM sync_records WHERE user_id = ? AND revision > ?
+    ORDER BY revision ASC LIMIT 500`).all(user.id, since);
+  const cursor = rows.length ? rows[rows.length - 1].revision : since;
+  return ok(res, {
+    cursor,
+    accepted: records.length,
+    records: rows.map((row) => ({
+      id: row.record_id, collection: row.collection,
+      data: row.data ? JSON.parse(row.data) : null,
+      deleted: !!row.deleted, updated_at: row.updated_at, revision: row.revision,
+    })),
+  });
+});
+
 router.post('/sync/push', (req, res) => {
   const user = requireUser(req);
   const records = Array.isArray((req.body || {}).records) ? req.body.records.slice(0, 500) : [];
@@ -543,6 +610,12 @@ router.get('/admin/dashboard', (req, res) => {
   requireAdmin(req);
   const count = (sql, ...args) => db.prepare(sql).get(...args).n;
   const weekAgo = new Date(Date.now() - 7 * 86400000).toISOString();
+  const active = activeConfig();
+  const packages = db.prepare("SELECT COUNT(*) AS n, COALESCE(MAX(version), 0) AS max_version,\n    MAX(published_at) AS last_at FROM content_packages WHERE status = 'published'").get();
+  const latestPackage = db.prepare("SELECT id, version, category, audience, published_at\n    FROM content_packages WHERE status = 'published' ORDER BY version DESC, published_at DESC LIMIT 1").get() || null;
+  const sync = db.prepare('SELECT COUNT(*) AS records, COUNT(DISTINCT user_id) AS accounts,\n    MAX(updated_at) AS last_at FROM sync_records').get();
+  const announcements = count('SELECT COUNT(*) AS n FROM announcements WHERE active = 1');
+  const features = count('SELECT COUNT(*) AS n FROM feature_flags WHERE enabled = 1');
   return ok(res, {
     users: {
       total: count('SELECT COUNT(*) AS n FROM users'),
@@ -551,10 +624,23 @@ router.get('/admin/dashboard', (req, res) => {
       recent_7d: count('SELECT COUNT(*) AS n FROM users WHERE created_at >= ?', weekAgo),
     },
     sessions_open: count('SELECT COUNT(*) AS n FROM sessions WHERE revoked_at IS NULL AND expires_at > ?', auth.iso()),
-    config_version: activeConfig().version,
-    content_version: db.prepare("SELECT COALESCE(MAX(version), 0) AS v FROM content_packages WHERE status = 'published'").get().v,
-    announcements_active: count('SELECT COUNT(*) AS n FROM announcements WHERE active = 1'),
-    features_enabled: count('SELECT COUNT(*) AS n FROM feature_flags WHERE enabled = 1'),
+    config_version: active.version,
+    content_version: packages.max_version,
+    announcements_active: announcements,
+    features_enabled: features,
+    sync: {
+      config_version: active.version,
+      content_version: packages.max_version,
+      packages: packages.n,
+      latest_package: latestPackage,
+      packages_published_at: packages.last_at || null,
+      announcements,
+      features,
+      records: sync.records,
+      synced_accounts: sync.accounts,
+      last_record_at: sync.last_at || null,
+      poll_seconds: 20,
+    },
     health: { database: 'ok', schema: 1 },
     recent_audit: db.prepare('SELECT * FROM audit_logs ORDER BY id DESC LIMIT 8').all()
       .map((row) => ({ ...row, meta: JSON.parse(row.meta || '{}') })),

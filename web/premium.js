@@ -1,7 +1,8 @@
 /* Fluentify Premium و بازارچه، در صفحه.
  * سرور مرجع است. این ماژول قفل‌ها، شمار توکن، دکمهٔ «+» و بازارچه را می‌کشد.
  * هیچ‌وقت قفل باز نمی‌کند و توکن نمی‌دهد.
- * رایگان: دو بخش اول از هر گروه. گفتگو: روزی ۵ برای رایگان، ۲۵ برای پریمیوم.
+ * رایگان: دو دامنهٔ اول واژگان، دو درس اول هر سطح گرامر، فقط موضوع سفر در شنیدن.
+ * گفتگو: روزی ۵ برای رایگان، ۲۵ برای پریمیوم.
  * بازارچه داخل تنظیمات است و همهٔ متن آن فارسی است. اول دو بلوک دیده می‌شود:
  * خرید اشتراک و خرید توکن. کاربر پریمیوم فقط بلوک خرید توکن را می‌بیند.
  */
@@ -23,6 +24,8 @@ const Premium = (() => {
     const m={30:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.2"/><path d="M12 8.2V12l2.6 1.7"/></svg>',90:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="15" rx="2.6"/><path d="M3.5 10h17M8 3.5v4M16 3.5v4"/><path d="M7.5 14.5h3M13.5 14.5h3"/></svg>',180:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="15" rx="2.6"/><path d="M3.5 10h17M8 3.5v4M16 3.5v4"/><path d="M7 14.5h10M7 17.5h6"/></svg>',365:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="15" rx="2.6"/><path d="M3.5 10h17M8 3.5v4M16 3.5v4"/><path d="M7 14.5l2.2 2L14 12.5M17 14.5l-1.8 2"/></svg>'};
     return m[days]||'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="9" r="5"/><path d="M12 6.2v2.8l1.9 1.2"/><path d="M8.8 13.5 7 20l5-2.6L17 20l-1.8-6.5"/></svg>';
   }
+  const PREMIUM_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="9" r="5"/><path d="M12 6.2v2.8l1.9 1.2"/><path d="M8.8 13.5 7 20l5-2.6L17 20l-1.8-6.5"/><path d="M9.8 19.6a2.2 2.2 0 0 0 4.4 0"/></svg>';
+  const TOKEN_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="9" r="5.2"/><circle cx="15" cy="9" r="5.2"/><path d="M9 6.2h.01M15 6.2h.01M6.8 9h.01M13.2 9h.01"/></svg>';
   const mktIcon=(svg,big)=>'<span class="mkt-ico'+(big?' big':'')+'" aria-hidden="true">'+svg+'</span>';
   const PACK_FA_PRICE = {
     25:'۲۰ هزار تومان',
@@ -44,7 +47,7 @@ const Premium = (() => {
 
   function readCache(){try{const r=localStorage.getItem(KEY);return r?JSON.parse(r):null}catch(e){return null}}
   function writeCache(v){try{localStorage.setItem(KEY,JSON.stringify(v))}catch(e){}}
-  function freeShape(){return{tier:'free',premium:false,developer:false,sections:{vocabulary:'limited',grammar:'limited',listening:'limited',bbc:'limited'},free_open_per_group:2,chat:{allowance:5,daily_allowance:5,bought:0,used:0,remaining:5,daily_remaining:5,exhausted:false},market:{token_packs:[{tokens:25,price_toman:20000},{tokens:50,price_toman:38000},{tokens:100,price_toman:75000},{tokens:500,price_toman:350000},{tokens:1000,price_toman:670000}],subscriptions:[{days:30,months:1,price_toman:250000},{days:90,months:3,price_toman:730000},{days:180,months:6,price_toman:1400000},{days:365,months:12,price_toman:2400000}],subscription:{price_toman:250000,days:30},payment_open:false,payment_provider:'zibal'}}}
+  function freeShape(){return{tier:'free',premium:false,developer:false,sections:{vocabulary:'limited',grammar:'limited',listening:'limited',bbc:'premium'},free_open_per_group:2,chat:{allowance:5,daily_allowance:5,bought:0,used:0,remaining:5,daily_remaining:5,exhausted:false},market:{token_packs:[{tokens:25,price_toman:20000},{tokens:50,price_toman:38000},{tokens:100,price_toman:75000},{tokens:500,price_toman:350000},{tokens:1000,price_toman:670000}],subscriptions:[{days:30,months:1,price_toman:250000},{days:90,months:3,price_toman:730000},{days:180,months:6,price_toman:1400000},{days:365,months:12,price_toman:2400000}],subscription:{price_toman:250000,days:30},payment_open:false,payment_provider:'zibal'}}}
   async function fetchEntitlement(){
     try{if(window.Cloud&&Cloud.enabled&&Cloud.request){const d=await Cloud.request('/me/entitlement',{});if(d&&d.entitlement)return d.entitlement}}catch(e){}
     try{const r=await fetch(API,{credentials:'include',headers:{'Accept':'application/json'}});if(!r.ok)return null;const d=await r.json();return(d&&d.data&&d.data.entitlement)||null}catch(e){return null}
@@ -53,6 +56,7 @@ const Premium = (() => {
   function isPremium(){const t=tierOf(ent);return !!(ent&&(ent.premium||t==='premium'||t==='developer'))}
   function isKids(){return document.body&&document.body.classList.contains('kids')}
   function faNum(n){return String(n).replace(/[0-9]/g,d=>'۰۱۲۳۴۵۶۷۸۹'[+d])}
+  function faMoney(n){const s=Math.round(Number(n)||0).toLocaleString('en-US');return faNum(s).replace(/,/g,'٬')+' تومان'}
   /* The chat draft survives a trip to the market (and a payment round
      trip): kept in session storage, restored into the box, never sent. */
   const DRAFT_KEY='fluentify.chatdraft.v1';
@@ -177,7 +181,7 @@ paintChat();paintVocabLocks();paintGrammarLocks();const r=document.getElementByI
     if(fresh){apply(fresh,false);return ent}
     const c=readCache();
     if(c&&c.entitlement){const e=c.entitlement;const until=e.expires_at?Date.parse(e.expires_at):0;if(!e.premium||!until||until>Date.now()){apply(e,true);return ent}}
-    apply(freeShape(),false);return ent;
+    apply(freeShape(),false);return ent
   }
 
   function packs(){const m=(ent&&ent.market)||{};const list=m.token_packs||freeShape().market.token_packs;return list.slice().sort((a,b)=>a.tokens-b.tokens)}
@@ -190,8 +194,15 @@ paintChat();paintVocabLocks();paintGrammarLocks();const r=document.getElementByI
     const daily=chat.daily_allowance!=null?chat.daily_allowance:(isPremium()?25:5);
     const bought=chat.bought||0;
     const left=chat.remaining!=null?chat.remaining:daily;
-    let h='<div class="prem-bal"><span>توکن امروز: '+faNum(daily)+'</span><span>توکن خریده‌شده: '+faNum(bought)+'</span><span>ماندهٔ اکنون: '+faNum(left)+'</span></div>';
-    if(!isPremium()&&chat.reset_at){const d=new Date(chat.reset_at);if(!isNaN(d)){const hh=String(d.getHours()).padStart(2,'0');const mm=String(d.getMinutes()).padStart(2,'0');h+='<p class="prem-return" dir="rtl" lang="fa">توکن رایگان در <b>'+faNum(hh+':'+mm)+'</b> برمی‌گردد.</p>'}}
+    let h='<section class="mkt-wallet" aria-label="کیف توکن">';
+    h+='<div class="mkt-wallet-head"><span class="mkt-wallet-kicker">کیف توکن</span><b>'+faNum(left)+'</b><small>توکن آماده برای گفتگو</small></div>';
+    h+='<div class="mkt-wallet-grid">';
+    h+='<div class="mkt-wallet-cell"><span>توکن امروز</span><b>'+faNum(daily)+'</b></div>';
+    h+='<div class="mkt-wallet-cell"><span>توکن خریده‌شده</span><b>'+faNum(bought)+'</b></div>';
+    h+='<div class="mkt-wallet-cell"><span>ماندهٔ اکنون</span><b>'+faNum(left)+'</b></div>';
+    h+='</div>';
+    if(!isPremium()&&chat.reset_at){const d=new Date(chat.reset_at);if(!isNaN(d)){const hh=String(d.getHours()).padStart(2,'0');const mm=String(d.getMinutes()).padStart(2,'0');h+='<p class="mkt-wallet-note">توکن رایگان در <b>'+faNum(hh+':'+mm)+'</b> برمی‌گردد.</p>'}}
+    h+='</section>';
     return h;
   }
 
@@ -201,9 +212,10 @@ paintChat();paintVocabLocks();paintGrammarLocks();const r=document.getElementByI
     let h='<div class="mkt-home" dir="rtl" lang="fa">';
     h+=balanceChips();
     if(!isPremium()){
-      h+='<button type="button" class="mkt-block" data-mkt-view="subscription">'+mktIcon('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="9" r="5"/><path d="M12 6.2v2.8l1.9 1.2"/><path d="M8.8 13.5 7 20l5-2.6L17 20l-1.8-6.5"/><path d="M9.8 19.6a2.2 2.2 0 0 0 4.4 0"/></svg>',true)+'<span class="mkt-blockt"><b>خرید اشتراک</b><small>همهٔ بخش‌های واژگان و همهٔ درس‌های گرامر باز می‌شوند. گفتگو روزی ۲۵ توکن می‌شود.</small></span><span class="mkt-chev" aria-hidden="true">‹</span></button>';
+      h+='<button type="button" class="mkt-block mkt-block-premium" data-mkt-view="subscription">'+mktIcon(PREMIUM_SVG,true)+'<span class="mkt-blockt"><span class="mkt-eyebrow">اشتراک ویژه</span><b>اشتراک Premium</b><small>همهٔ واژگان، همهٔ درس‌های گرامر و همهٔ موضوع‌های شنیدن باز می‌شوند. گفتگو روزی ۲۵ توکن می‌شود.</small><span class="mkt-feats"><span>دسترسی کامل</span><span>۲۵ توکن روزانه</span><span>بدون قفل</span></span></span><span class="mkt-chev" aria-hidden="true">‹</span></button>';
     }
-    h+='<button type="button" class="mkt-block" data-mkt-view="tokens">'+mktIcon('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="9" r="5.2"/><circle cx="15" cy="9" r="5.2"/><path d="M9 6.2h.01M15 6.2h.01M6.8 9h.01M13.2 9h.01"/></svg>',true)+'<span class="mkt-blockt"><b>خرید توکن</b><small>توکن بیشتر برای گفتگو. توکن‌های خریده‌شده هیچ‌وقت تمام نمی‌شوند.</small></span><span class="mkt-chev" aria-hidden="true">‹</span></button>';
+    h+='<button type="button" class="mkt-block mkt-block-tokens" data-mkt-view="tokens">'+mktIcon(TOKEN_SVG,true)+'<span class="mkt-blockt"><span class="mkt-eyebrow">شارژ گفتگو</span><b>خرید توکن</b><small>توکن بیشتر برای گفتگو. توکن‌های خریده‌شده هیچ‌وقت تمام نمی‌شوند.</small><span class="mkt-feats"><span>شروع از ۲۰ هزار تومان</span><span>بدون تاریخ انقضا</span></span></span><span class="mkt-chev" aria-hidden="true">‹</span></button>';
+    h+='<p class="mkt-trust">پرداخت امن • فعال‌سازی خودکار پس از پرداخت</p>';
     h+='</div>';
     return h;
   }
@@ -211,17 +223,30 @@ paintChat();paintVocabLocks();paintGrammarLocks();const r=document.getElementByI
   function subscriptionMarkup(){
     const m=(ent&&ent.market)||{};
     const list=(m.subscriptions&&m.subscriptions.length?m.subscriptions:freeShape().market.subscriptions).slice().sort((a,b)=>a.days-b.days);
-    let bestSub=365,bp=Infinity;
+    let bestSub=list.length?list[0].days:365,bp=Infinity;
     list.forEach(p=>{const per=p.price_toman/(p.days||30);if(per<bp){bp=per;bestSub=p.days}});
+    const monthly=list.find(p=>p.days===30);
+    const monthlyPrice=monthly?monthly.price_toman:250000;
     let h='<div class="mkt-page" dir="rtl" lang="fa">';
-    h+='<div class="mkt-sub-head">'+mktIcon('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="9" r="5"/><path d="M12 6.2v2.8l1.9 1.2"/><path d="M8.8 13.5 7 20l5-2.6L17 20l-1.8-6.5"/><path d="M9.8 19.6a2.2 2.2 0 0 0 4.4 0"/></svg>',true)+'<div class="mkt-sub-headt"><b>اشتراک</b><small>اشتراک همهٔ بخش‌های واژگان و درس‌های گرامر را باز می‌کند و گفتگو را روزی ۲۵ توکن می‌کند.</small></div></div>';
-    h+='<div class="mkt-list">';
+    h+='<div class="mkt-hero mkt-hero-premium">'+mktIcon(PREMIUM_SVG,true)+'<div class="mkt-hero-copy"><span class="mkt-eyebrow">اشتراک ویژه</span><b>Premium</b><small>همهٔ بخش‌های واژگان، گرامر و شنیدن را باز کن و هر روز ۲۵ توکن گفتگو بگیر.</small></div></div>';
+    h+='<ul class="mkt-perks"><li>همهٔ دامنه‌های واژگان و همهٔ درس‌های گرامر</li><li>همهٔ موضوع‌های شنیدن و BBC Learning English</li><li>۲۵ توکن گفتگو در هر روز</li></ul>';
+    h+='<div class="mkt-section-title"><b>طول اشتراک</b><small>هر چه بلندتر، ماهانه ارزان‌تر</small></div>';
+    h+='<div class="mkt-grid mkt-grid-sub">';
     list.forEach(p=>{
       const label=SUB_FA_LABEL[p.days]||faNum(p.months||1)+' ماهه';
-      const price=SUB_FA_PRICE[p.days]||faNum(p.price_toman)+' تومان';
-      h+='<button type="button" class="mkt-row" data-kind="subscription" data-days="'+p.days+'">'+mktIcon(subIcon(p.days))+'<span><span class="mkt-t">اشتراک '+label+(p.days===bestSub?'<span class="mkt-best">به صرفه ترین</span>':'')+'</span></span><span class="mkt-p"><b>'+price+'</b></span></button>';
+      const price=SUB_FA_PRICE[p.days]||faMoney(p.price_toman);
+      const per=Math.round(p.price_toman/(p.days/30));
+      const save=monthlyPrice>0?Math.round((1-(per/monthlyPrice))*100):0;
+      const best=p.days===bestSub;
+      h+='<button type="button" class="mkt-plan'+(best?' is-best':'')+'" data-kind="subscription" data-days="'+p.days+'">';
+      h+='<span class="mkt-plan-top">'+mktIcon(subIcon(p.days))+'<span class="mkt-plan-name"><b>اشتراک '+label+'</b><small>'+faNum(p.months||Math.round(p.days/30))+' ماه</small></span>'+(best?'<span class="mkt-best">به صرفه‌ترین</span>':'')+'</span>';
+      h+='<span class="mkt-plan-price"><b>'+price+'</b><small>ماهی '+faMoney(per)+'</small></span>';
+      if(save>0)h+='<span class="mkt-save">'+faNum(save)+'٪ صرفه‌جویی نسبت به ماهانه</span>';
+      h+='<span class="mkt-plan-cta">انتخاب و پرداخت <span aria-hidden="true">←</span></span>';
+      h+='</button>';
     });
     h+='</div>';
+    h+='<p class="mkt-note">پس از پرداخت، اشتراک خودکار فعال می‌شود. اگر پرداخت آنلاین روی این سرور فعال نباشد، سفارش ثبت می‌شود و مبلغی کم نمی‌شود.</p>';
     h+='</div>';
     return h;
   }
@@ -229,12 +254,24 @@ paintChat();paintVocabLocks();paintGrammarLocks();const r=document.getElementByI
   function tokensMarkup(){
     let h='<div class="mkt-page" dir="rtl" lang="fa">';
     h+=balanceChips();
-    h+='<div class="mkt-list">';
+    h+='<div class="mkt-hero mkt-hero-tokens">'+mktIcon(TOKEN_SVG,true)+'<div class="mkt-hero-copy"><span class="mkt-eyebrow">شارژ گفتگو</span><b>خرید توکن</b><small>توکن‌های خریده‌شده هیچ‌وقت تمام نمی‌شوند و به توکن‌های روزانه اضافه می‌شوند.</small></div></div>';
+    h+='<div class="mkt-section-title"><b>بسته‌های توکن</b><small>قیمت هر توکن با بسته‌های بزرگ‌تر کمتر می‌شود</small></div>';
+    h+='<div class="mkt-grid mkt-grid-pack">';
     const best=bestTokens();
     packs().forEach(p=>{
-      h+='<button type="button" class="mkt-row" data-kind="token_pack" data-tokens="'+p.tokens+'">'+mktIcon(tokenIcon(p.tokens))+'<span><span class="mkt-t">'+faNum(p.tokens)+' توکن'+(p.tokens===best?'<span class="mkt-best">به صرفه ترین</span>':'')+'</span></span><span class="mkt-p"><b>'+(PACK_FA_PRICE[p.tokens]||faNum(p.price_toman)+' تومان')+'</b></span></button>';
+      const bestPack=p.tokens===best;
+      const per=Math.round(p.price_toman/p.tokens);
+      const price=PACK_FA_PRICE[p.tokens]||faMoney(p.price_toman);
+      h+='<button type="button" class="mkt-pack'+(bestPack?' is-best':'')+'" data-kind="token_pack" data-tokens="'+p.tokens+'">';
+      h+='<span class="mkt-pack-top">'+mktIcon(tokenIcon(p.tokens))+(bestPack?'<span class="mkt-best">به صرفه‌ترین</span>':'')+'</span>';
+      h+='<span class="mkt-pack-amount"><b>'+faNum(p.tokens)+'</b><small>توکن</small></span>';
+      h+='<span class="mkt-pack-price"><b>'+price+'</b><small>هر توکن '+faMoney(per)+'</small></span>';
+      h+='<span class="mkt-plan-cta">خرید <span aria-hidden="true">←</span></span>';
+      h+='</button>';
     });
-    h+='</div></div>';
+    h+='</div>';
+    h+='<p class="mkt-note">توکن‌ها فقط برای گفتگو هستند. توکن‌های روزانه در نیمه‌شب به وقت تهران تازه می‌شوند.</p>';
+    h+='</div>';
     return h;
   }
 
@@ -248,11 +285,12 @@ paintChat();paintVocabLocks();paintGrammarLocks();const r=document.getElementByI
     root.querySelectorAll('[data-mkt-view]').forEach(btn=>{
       btn.addEventListener('click',()=>goStore(btn.dataset.mktView));
     });
-    root.querySelectorAll('.mkt-row').forEach(btn=>{
+    root.querySelectorAll('[data-kind]').forEach(btn=>{
       btn.addEventListener('click',()=>buy(btn.dataset.kind,btn.dataset.tokens?Number(btn.dataset.tokens):0,btn,root,btn.dataset.days?Number(btn.dataset.days):0));
     });
     const back=document.createElement('button');
     back.type='button';back.className='mkt-back';back.textContent='بازگشت به بازارچه';
+    back.setAttribute('aria-label','بازگشت به بازارچه');
     back.addEventListener('click',()=>goStore('root'));
     root.prepend(back);
     if(v==='root')back.hidden=true;
@@ -285,16 +323,17 @@ paintChat();paintVocabLocks();paintGrammarLocks();const r=document.getElementByI
 
   async function buy(kind,tokens,btn,root,days){
     if(!root)return;
+    const host=root.querySelector('.mkt-page')||root;
     let line=root.querySelector('[data-role="status"]');
     if(!line){
       line=document.createElement('p');
       line.className='prem-note-line';line.dataset.role='status';
       line.setAttribute('role','status');
-      root.appendChild(line);
+      host.appendChild(line);
     }
     const signed=typeof Cloud!=='undefined'&&Cloud.enabled&&Cloud.signedIn&&Cloud.signedIn();
     if(!signed){
-      line.dataset.tone='';line.textContent='اول وارد حساب شو، بعد دوباره انتخاب کن.';
+      line.dataset.tone='err';line.textContent='اول وارد حساب شو، بعد دوباره انتخاب کن.';
       return;
     }
     if(btn)btn.setAttribute('aria-disabled','true');
@@ -302,7 +341,6 @@ paintChat();paintVocabLocks();paintGrammarLocks();const r=document.getElementByI
     try{
       const body=kind==='subscription'?{kind:'subscription',subscription_days:days||30}:{kind:'token_pack',tokens:tokens};
       const data=await Cloud.request('/me/market/order',{method:'POST',body:body});
-      const o=data&&data.order;
       const payUrl=data&&data.pay_url;
       if(payUrl){
         line.dataset.tone='ok';
@@ -316,7 +354,10 @@ paintChat();paintVocabLocks();paintGrammarLocks();const r=document.getElementByI
       line.textContent='سفارش ثبت شد، ولی پرداخت آنلاین روی این سرور هنوز فعال نیست. هیچ مبلغی کم نشد و چیزی اضافه نمی‌شود.';
       load();
     }catch(e){
-      line.dataset.tone='';line.textContent='سفارش ذخیره نشد. وقتی به اینترنت وصل شدی، دوباره تلاش کن.';
+      line.dataset.tone='err';
+      if(e&&e.code==='not_configured')line.textContent='پرداخت آنلاین روی این سرور فعال نیست. سفارش ثبت شد و مبلغی کم نشد.';
+      else if(e&&e.code==='network')line.textContent='به سرور وصل نشد. وقتی اینترنت وصل شد، دوباره تلاش کن.';
+      else line.textContent='سفارش ذخیره نشد. کمی بعد دوباره تلاش کن.';
     }finally{if(btn)btn.removeAttribute('aria-disabled')}
   }
 
@@ -336,7 +377,7 @@ paintChat();paintVocabLocks();paintGrammarLocks();const r=document.getElementByI
     }).observe(ac,{childList:true,subtree:true});
     await load();
     paintPlus();paintVocabLocks();paintGrammarLocks();
-    const reloadPanels=()=>{try{if(window.Grammar&&Grammar.load)Grammar.load()}catch(e){}try{if(window.AdultsUI&&AdultsUI.vocab&&AdultsUI.vocab.reload)AdultsUI.vocab.reload()}catch(e){}};
+    const reloadPanels=()=>{try{if(typeof clearLessonCaches==='function')clearLessonCaches()}catch(e){}try{if(window.Grammar&&Grammar.load)Grammar.load()}catch(e){}try{if(window.AdultsUI&&AdultsUI.vocab&&AdultsUI.vocab.reload)AdultsUI.vocab.reload()}catch(e){}};
     document.addEventListener('fluentify:cloud-signed-in',()=>{load();reloadPanels()});
     document.addEventListener('fluentify:cloud-signed-out',()=>{reloadPanels()});
     document.addEventListener('fluentify:cloud-signed-out',()=>{apply(freeShape(),false);paintVocabLocks();paintGrammarLocks()});

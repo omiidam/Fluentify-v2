@@ -9,6 +9,7 @@ const path = require('path');
 const Database = require('better-sqlite3');
 const config = require('./config');
 const auth = require('./auth');
+const webhooks = require('./webhooks');
 
 fs.mkdirSync(path.dirname(config.DB_PATH), { recursive: true });
 const db = new Database(config.DB_PATH);
@@ -294,10 +295,14 @@ function seed() {
 }
 
 function audit(actorId, actorEmail, action, target = '', meta = {}, ip = '') {
-  db.prepare(`INSERT INTO audit_logs(actor_id, actor_email, action, target, meta, ip)
+  const info = db.prepare(`INSERT INTO audit_logs(actor_id, actor_email, action, target, meta, ip)
     VALUES (?,?,?,?,?,?)`).run(actorId || null, actorEmail || null, action,
     String(target || '').slice(0, 200), JSON.stringify(meta || {}).slice(0, 4000),
     String(ip || '').slice(0, 64));
+  webhooks.publishAudit({
+    action, actorId, actorEmail, target, meta, createdAt: auth.iso(),
+  });
+  return info;
 }
 
 function activeConfig() {

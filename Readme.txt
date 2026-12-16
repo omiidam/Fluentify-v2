@@ -110,6 +110,20 @@ Click "Save gateway", then "Send test request" to try it.
 If the gateway is disabled, slow or failing, the chat uses the local tutor.
 Learners still get an answer and never see an error.
 
+Chat dictionary (local, no gateway needed)
+------------------------------------------
+The Chat section reads lexicon/ directly, both on the server and in the
+offline app. Ask:
+- define apple          (pronunciation, meanings, Persian, example)
+- what does book mean
+- synonyms for happy / opposite of hot
+- past tense of go / plural of child / forms of go
+- examples with achieve / all the meanings of book
+- what does bank mean in river bank
+- how do I say سفر / معنی apple
+It also suggests a close word when the spelling is wrong.
+
+
 The app cannot find the server
 ------------------------------
 The app does not need the server to open. It needs it for sign-in, sync and

@@ -32,15 +32,16 @@ if (!/^https?:\/\//.test(server)) {
 }
 
 /* Every folder the page opens with a relative path, so it can be read from
-   the APK instead of over the network. lexicon/ and the JSON content are read
-   by the server only, so they stay out of the package.
+   the APK instead of over the network. lexicon/ is included so the offline
+   chat keeps its full dictionary. The other JSON content is read by the
+   server only, so it stays out of the package.
 
    Copy rules are per-folder runtime files only. Development/source files
    (nlp/src, build scripts, lockfiles, license/readme texts that the page
    never requests) stay out of the APK; brand/fox-source.png is the design
    source the other fox pictures were cut from and is never requested at
    runtime (page.html mentions it only in a comment). */
-const LOCAL_DIRS = ['fonts', 'brand', 'kids'];
+const LOCAL_DIRS = ['fonts', 'brand', 'kids', 'lexicon'];
 const SPELL_FILES = ['nspell.js', 'en_US.aff', 'en_US.dic', 'COPYING-en_US'];
 const NLP_FILES = ['fluentify-nlp.js', 'THIRD-PARTY-NOTICES.md'];
 

@@ -6,6 +6,7 @@
 
 const path = require('path');
 const zlib = require('zlib');
+const crypto = require('crypto');
 const express = require('express');
 const cookieParser = require('cookie-parser');
 const config = require('./config');
@@ -34,6 +35,10 @@ if (process.env.FLUENTIFY_LOG === '1') {
    the public page and the /api/* content routes are. The Vary header says
    the answer depends on Accept-Encoding. */
 const COMPRESSIBLE = /^(text\/|application\/(json|javascript|x-javascript)|image\/svg)/i;
+/* The page and admin shell are large and do not change between requests.
+   Keep their compressed body, keyed by ETag and encoding, so a returning
+   browser gets the cached bytes instead of running Brotli again. */
+const compressedCache = new Map();
 function compress(req, res, next) {
   if (req.method === 'HEAD' || req.method === 'OPTIONS') return next();
   /* User-specific responses under /api/v1 stay uncompressed and uncached. */
@@ -54,13 +59,20 @@ function compress(req, res, next) {
     }
     res.set('Vary', 'Accept-Encoding');
     const raw = Buffer.isBuffer(body) ? body : Buffer.from(String(body));
+    const encoding = wantsBrotli ? 'br' : 'gzip';
+    const tag = res.getHeader('ETag');
+    const cacheKey = tag ? String(tag) + '|' + encoding : '';
+    if (cacheKey && compressedCache.has(cacheKey)) {
+      res.set('Content-Encoding', encoding);
+      return origSend(compressedCache.get(cacheKey));
+    }
     try {
-      if (wantsBrotli) {
-        res.set('Content-Encoding', 'br');
-        return origSend(zlib.brotliCompressSync(raw, { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 5 } }));
-      }
-      res.set('Content-Encoding', 'gzip');
-      return origSend(zlib.gzipSync(raw, { level: 6 }));
+      const out = wantsBrotli
+        ? zlib.brotliCompressSync(raw, { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 5 } })
+        : zlib.gzipSync(raw, { level: 6 });
+      res.set('Content-Encoding', encoding);
+      if (cacheKey && compressedCache.size < 24) compressedCache.set(cacheKey, out);
+      return origSend(out);
     } catch (e) {
       res.removeHeader('Content-Encoding');
       return origSend(body);
@@ -76,12 +88,13 @@ function compress(req, res, next) {
 }
 app.use(compress);
 
-/* The same asset folders the Python server exposed. Long cache for brand
-   pictures; everything else revalidates with ETag/304 (Express static
-   sends both) instead of downloading again. */
-for (const dir of ['fonts', 'nlp', 'spell', 'kids', 'brand']) {
+/* The same asset folders the Python server exposed, plus lexicon/ for the
+   chat dictionary shards. Long cache for brand pictures and dictionary
+   shards; everything else revalidates with ETag/304 (Express static sends
+   both) instead of downloading again. */
+for (const dir of ['fonts', 'nlp', 'spell', 'kids', 'brand', 'lexicon']) {
   app.use(`/${dir}`, express.static(path.join(config.ROOT, dir), {
-    maxAge: dir === 'brand' ? '7d' : 0,
+    maxAge: dir === 'brand' || dir === 'lexicon' ? '7d' : 0,
     etag: true,
     lastModified: true,
   }));
@@ -97,7 +110,8 @@ app.use((req, res, next) => {
     res.set('Access-Control-Allow-Origin', origin);
     res.set('Vary', 'Origin');
     res.set('Access-Control-Allow-Credentials', 'true');
-    res.set('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-Fluentify-Platform, X-Fluentify-Version, X-Fluentify-Client');
+    res.set('Access-Control-Allow-Headers', 'Content-Type, Authorization, If-None-Match, X-Fluentify-Platform, X-Fluentify-Version, X-Fluentify-Client');
+    res.set('Access-Control-Expose-Headers', 'ETag');
     res.set('Access-Control-Allow-Methods', 'GET, POST, PATCH, PUT, DELETE, OPTIONS');
     if (req.method === 'OPTIONS') return res.sendStatus(204);
   }
@@ -121,8 +135,20 @@ app.get('/login', (req, res) => {
   res.type('html').sendFile(path.join(__dirname, 'views', 'login.html'));
 });
 
+function etagOf(text) {
+  return '"' + crypto.createHash('sha1').update(text).digest('base64url') + '"';
+}
+function ifNoneMatch(req, tag) {
+  return String(req.headers['if-none-match'] || '').split(',')
+    .map((s) => s.trim()).some((t) => t === tag || t === 'W/' + tag);
+}
+const pageTags = new Map();
 app.get('/admin', (req, res) => {
-  res.set('Cache-Control', 'no-store').type('html').send(page.adminTemplate);
+  const html = page.adminTemplate;
+  const tag = etagOf(html);
+  res.set('ETag', tag).set('Cache-Control', 'private, no-cache');
+  if (ifNoneMatch(req, tag)) return res.status(304).end();
+  res.type('html').send(html);
 });
 
 app.get('/favicon.ico', (req, res) => {
@@ -133,7 +159,13 @@ app.get('/', (req, res) => {
   const ua = String(req.headers['user-agent'] || '');
   const platform = /Android/i.test(ua) && /wv|Version\/4\.0/i.test(ua) ? 'android' : 'web';
   const apiBase = String(process.env.FLUENTIFY_API_BASE || '').replace(/\/+$/, '');
-  res.set('Cache-Control', 'no-store').type('html').send(page.renderPage(platform, apiBase));
+  const html = page.renderPage(platform, apiBase);
+  const key = platform + '|' + apiBase;
+  let tag = pageTags.get(key);
+  if (!tag) { tag = etagOf(html); pageTags.set(key, tag); }
+  res.set('ETag', tag).set('Cache-Control', 'private, no-cache');
+  if (ifNoneMatch(req, tag)) return res.status(304).end();
+  res.type('html').send(html);
 });
 
 app.use((req, res) => res.status(404).json({ ok: false, error: { code: 'not_found', message: 'No such route.' } }));

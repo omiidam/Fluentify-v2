@@ -253,7 +253,7 @@
      most expensive paint, and the part of the card the eye reads last. Like
      the sweep below, it is added one frame after the card has painted. */
   html.boot-lit .boot-in {
-    box-shadow: var(--boot-card-shadow);
+    box-shadow:none;
   }
   /* A lit top edge: a sheet picks up the light along its first centimetre, and
      without it the glass reads as a flat tint. */
@@ -318,7 +318,7 @@
        this one waited for body.kids, which the app adds after the boot has
        painted - one frame of the wrong animal. */
     content: url("brand/kids-fox.png");
-    filter: drop-shadow(0 10px 16px rgba(74, 58, 30, .22));
+    filter:none;
   }
 
   /* Every line in the brand block is centred on the card's axis: the
@@ -519,7 +519,7 @@
     position: absolute; inset: -3% -2.5% -4%; border-radius: 10px 10px 14px 14px;
     background: var(--bm-cover);
     border: 1px solid var(--bm-cover-line);
-    box-shadow: inset 0 0 30px var(--bm-cover-shade);
+    box-shadow:none;
     transform: translateZ(-14px);
   }
   .bm-stack {
@@ -749,7 +749,7 @@
   .bm-gram em { font-style: normal; color: var(--bm-tile-gold); }
   .bm-hp {
     right: calc(50% - 470px); top: 50%; width: 84px; animation-delay: -1s;
-    filter: drop-shadow(0 14px 18px var(--bm-glass-shadow));
+    filter:none;
   }
   .bm-globe {
     left: calc(50% - 470px); top: 46%; width: 92px; height: 92px; border-radius: 50%;

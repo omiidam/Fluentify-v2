@@ -381,9 +381,7 @@ body.hplan-open #hpanel { overflow: hidden; }
       color-mix(in srgb, var(--surf-2) 86%, transparent));
   -webkit-backdrop-filter: blur(22px) saturate(1.2);
   backdrop-filter: blur(22px) saturate(1.2);
-  box-shadow:
-    0 44px 96px -44px color-mix(in srgb, var(--mask) 62%, transparent),
-    inset 0 1px 0 var(--glint);
+  box-shadow:none;
   opacity: 0; transform: translateY(20px) scale(.962);
   transition: opacity .3s var(--motion-ease), transform .36s var(--motion-ease);
   outline: none;

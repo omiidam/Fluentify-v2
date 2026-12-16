@@ -2,13 +2,15 @@
 
 /* A small JavaScript tutor for the chat panel.
    It reads the same glossary, phrase banks and grammar topics the panels do,
-   so the answer and the lesson cannot disagree. It is not the Python chatbot's
-   full engine: the migration keeps the conversation usable and offline, not
-   every branch of the original 4,000-line responder. */
+   so the answer and the lesson cannot disagree. Behind the taught glossary it
+   reads server/dictionary.js, the full 70,392-headword lexicon, so a learner
+   can define a word, see its senses, forms, synonyms, opposites and examples
+   even when the AI gateway is off. */
 
 const fs = require('fs');
 const path = require('path');
 const config = require('./config');
+const dictionary = require('./dictionary');
 
 const read = (name) => JSON.parse(fs.readFileSync(path.join(config.ROOT, name), 'utf8'));
 const norm = (text) => String(text || '').toLowerCase().replace(/[^a-z\u0600-\u06ff\s']/g, ' ').replace(/\s+/g, ' ').trim();
@@ -33,6 +35,12 @@ for (const [domainId, domain] of Object.entries(glossary)) {
   }
 }
 
+function glossaryTarget(target) {
+  const key = norm(target);
+  if (!key) return null;
+  return enIndex.get(key) || faIndex.get(key) || null;
+}
+
 function meaning(text) {
   const words = text.split(' ');
   for (let size = Math.min(3, words.length); size >= 1; size -= 1) {
@@ -55,6 +63,21 @@ function persianMeaning(text) {
   return null;
 }
 
+function groupName(found) {
+  return found.domain && found.domain.list_label && found.domain.list_label.en
+    ? found.domain.list_label.en : 'Vocabulary';
+}
+
+function glossaryReply(found, asked) {
+  const askedFa = dictionary.detectLang(asked) === 'fa' &&
+    norm(asked) === norm(found.fa);
+  if (askedFa) {
+    return `"${found.fa}" is "${found.en}".\nExample: ${exampleFor(found.en)}`;
+  }
+  return `${found.en} — ${found.fa}\nExample: ${exampleFor(found.en)}\n` +
+    `It belongs to the "${groupName(found)}" word group.`;
+}
+
 function grammarAnswer(text) {
   for (const topic of Object.values(grammar)) {
     const names = [topic.title.en, ...(topic.keywords?.en || [])].map(norm);
@@ -70,17 +93,54 @@ function grammarAnswer(text) {
   return null;
 }
 
+/* A lookup question: definition, translation, or "how do I say X".
+   The dictionary answers first for one English word in a definition ask; the
+   taught glossary keeps every other lookup exactly as it was. */
+function lookupReply(raw, text, lang) {
+  const target = dictionary.extractLookupTarget(raw, lang);
+  if (!target || dictionary.isLookupStopword(target)) return null;
+  const targetFa = dictionary.detectLang(target) === 'fa';
+  const single = !/\s/.test(target.trim());
+  const asksDefinition = dictionary.isDefinitionAsk(raw) || raw.includes('معنی');
+
+  if (asksDefinition && single && !targetFa) {
+    const found = dictionary.find(target);
+    if (found && (found.entry.s || []).length) {
+      return dictionary.formatEntry(found.head, found.entry, target, lang);
+    }
+  }
+
+  const taught = glossaryTarget(target);
+  if (taught) return glossaryReply(taught, target);
+
+  const found = dictionary.lookupReply(target, lang);
+  if (found) return found;
+  return null;
+}
+
 function reply(message) {
-  const text = norm(message);
+  const raw = String(message == null ? '' : message).trim();
+  const text = norm(raw);
   if (!text) return 'Ask me for a word, a sentence, or a grammar point.';
+  const lang = dictionary.detectLang(raw);
 
   if (/^(hi|hello|hey|salam|سلام)\b/.test(text)) {
     return 'Hello. Ask me "meaning of trip", "how do I say سفر", or "simple present".';
   }
   if (/^(help|what can you do|commands)\b/.test(text)) {
-    return 'I can give a word\'s Persian meaning, find the English for a Persian word, ' +
-      'explain a grammar topic, and share a practical phrase. Try "meaning of apple".';
+    return 'I can give a word\'s Persian meaning, define an English word, show its synonyms, ' +
+      'opposites, forms and examples, find the English for a Persian word, ' +
+      'explain a grammar topic, and share a practical phrase. Try "define apple".';
   }
+
+  /* Dictionary-only asks: examples, all meanings, a word's forms, synonyms and
+     opposites, and a word read in the learner's sentence. These run before
+     the grammar matcher so "past tense of seek" is a lookup, not a lesson. */
+  const lexReply = dictionary.handleLexicon(raw, lang);
+  if (lexReply) return lexReply;
+
+  const lookup = lookupReply(raw, text, lang);
+  if (lookup) return lookup;
 
   const grammarReply = /grammar|tense|rule|present|past|future|article|preposition|verb|noun|adjective/.test(text)
     ? grammarAnswer(text) : null;
@@ -95,10 +155,8 @@ function reply(message) {
 
   const found = meaning(text);
   if (found) {
-    const group = found.domain && found.domain.list_label && found.domain.list_label.en
-      ? found.domain.list_label.en : 'Vocabulary';
     return `${found.en} — ${found.fa}\nExample: ${exampleFor(found.en)}\n` +
-      `It belongs to the "${group}" word group.`;
+      `It belongs to the "${groupName(found)}" word group.`;
   }
 
   for (const topic of Object.values(phrases)) {
@@ -108,6 +166,14 @@ function reply(message) {
       return line ? `${topic.title.en}: ${line.en}\n${line.fa}` :
         `${topic.title.en} is in the Phrases panel.`;
     }
+  }
+
+  /* A bare single word that is not in the taught glossary: let the full
+     dictionary answer, including inflected forms and a close-word suggestion. */
+  const bare = raw.replace(/^[\s.?!؟،,;:"'«»()[\]]+|[\s.?!؟،,;:"'«»()[\]]+$/g, '').trim();
+  if (bare && !/\s/.test(bare) && /[A-Za-z]/.test(bare)) {
+    const found = dictionary.lookupReply(bare, lang);
+    if (found) return found;
   }
 
   return 'I do not have that one yet. Try a single word, "meaning of <word>", ' +
