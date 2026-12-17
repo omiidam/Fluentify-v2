@@ -2806,7 +2806,10 @@
     border-radius: 999px; overflow: hidden;
     transition: .15s; white-space: nowrap;
   }
-  .gbtn:hover { background: var(--ice2); transform: translateY(-1px); }
+  .gbtn:hover { background: var(--ice2); }
+  @media (hover: hover) {
+    .gbtn:hover { transform: translateY(-1px); }
+  }
   .gmain {
     background: none; border: none; cursor: pointer;
     display: inline-flex; align-items: baseline; gap: 4px;
@@ -6382,7 +6385,9 @@
     border: 1px solid transparent; background: var(--bk-accent); color: var(--on-fill);
     transition: transform .18s ease;
   }
-  #gpanel .gstart:hover { transform: translateY(-1px); filter: brightness(1.04); }
+  @media (hover: hover) {
+    #gpanel .gstart:hover { transform: translateY(-1px); filter: brightness(1.04); }
+  }
   #gpanel .gstart:focus-visible { outline: 2px solid var(--bk-accent); outline-offset: 2px; }
   #gpanel .gstart.ghost {
     background: var(--surf-1); color: var(--bk-accent);
