@@ -616,13 +616,18 @@ router.get('/admin/dashboard', (req, res) => {
   const sync = db.prepare('SELECT COUNT(*) AS records, COUNT(DISTINCT user_id) AS accounts,\n    MAX(updated_at) AS last_at FROM sync_records').get();
   const announcements = count('SELECT COUNT(*) AS n FROM announcements WHERE active = 1');
   const features = count('SELECT COUNT(*) AS n FROM feature_flags WHERE enabled = 1');
+  const recentUsers = db.prepare('SELECT * FROM users ORDER BY created_at DESC LIMIT 5')
+    .all().map(auth.publicUser);
   return ok(res, {
     users: {
       total: count('SELECT COUNT(*) AS n FROM users'),
       active: count("SELECT COUNT(*) AS n FROM users WHERE status = 'active'"),
       suspended: count("SELECT COUNT(*) AS n FROM users WHERE status = 'suspended'"),
+      premium: count("SELECT COUNT(*) AS n FROM subscriptions WHERE plan != 'free' AND status IN ('active','trialing')"),
       recent_7d: count('SELECT COUNT(*) AS n FROM users WHERE created_at >= ?', weekAgo),
     },
+    admins_total: count('SELECT COUNT(*) AS n FROM admins'),
+    recent_users: recentUsers,
     sessions_open: count('SELECT COUNT(*) AS n FROM sessions WHERE revoked_at IS NULL AND expires_at > ?', auth.iso()),
     config_version: active.version,
     content_version: packages.max_version,

@@ -14915,6 +14915,31 @@
      Adult only: body.kids draws its own home page. */
   #dpanel { --desk: var(--gold-ink); --desk-wash: var(--gold-soft); }
 
+  /* Today opens with its own Persian heading and instructions. */
+  body:not(.kids) #dpanel .dintro {
+    direction: rtl; text-align: right; margin: 2px 0 14px;
+    padding-bottom: 12px; border-bottom: 1px solid var(--line);
+  }
+  body:not(.kids) #dpanel .dintro h3 {
+    font-family: var(--font-fa); font-size: 20px; line-height: 1.5;
+    margin: 0 0 4px; padding: 0; border: 0; color: var(--ink);
+  }
+  body:not(.kids) #dpanel .dintro p {
+    margin: 0; font-size: 12px; line-height: 1.9; color: var(--ink-3);
+    font-family: var(--font-fa);
+  }
+  body:not(.kids) #dpanel .dlabel,
+  body:not(.kids) #dpanel .dfacts span,
+  body:not(.kids) #dpanel .dkind {
+    letter-spacing: 0; text-transform: none;
+  }
+  body:not(.kids) #dpanel .dkind {
+    font-family: var(--font-fa); font-size: 13px; line-height: 1.5;
+  }
+  body:not(.kids) #dpanel .dkind small { font-family: var(--font-body); font-size: 10px; }
+  body:not(.kids) #dpanel .dlabel { font-family: var(--font-fa); font-size: 11px; }
+  body:not(.kids) #dpanel .dfacts span { font-family: var(--font-fa); font-size: 10.5px; }
+  body:not(.kids) #dpanel .ddate { font-family: var(--font-fa); letter-spacing: 0; }
   body:not(.kids) #dpanel .dhead { margin-bottom: 13px; }
   /* three numbers across one row, each number over its label: the strip stays
      one line high instead of three, and the cards start higher up the panel */
@@ -15584,7 +15609,7 @@
   }
 
   /* ---- buttons: filled with the warm end, outlined with the cool end ------ */
-  :root:not([data-theme="dark"]) body:not(.kids) .hbtn:not(.on):not([aria-expanded="true"]) {
+  :root:not([data-theme="dark"]) body:not(.kids) .hbtn:not(.on):not(.primary):not([aria-expanded="true"]) {
     background: linear-gradient(150deg, rgba(238, 249, 194, .94), rgba(255, 234, 168, .9));
     border-color: rgba(196, 142, 20, .28);
   }
@@ -15877,11 +15902,14 @@
   :root:not([data-theme="dark"]) header {
     background: linear-gradient(180deg, var(--surf-1) 0%, var(--surf-2) 100%) !important;
   }
-  :root:not([data-theme="dark"]) .messageBox,
-  :root:not([data-theme="dark"]) .hbtn {
+  :root:not([data-theme="dark"]) .messageBox {
+    background: var(--surf-1) !important;
+  }
+  /* Keep the pale toolbar fill off active and primary buttons: those carry
+     cream text and must keep their dark fill in the light theme. */
+  :root:not([data-theme="dark"]) .hbtn:not(.on):not(.primary):not([aria-expanded="true"]) {
     background: var(--surf-1) !important;
   }
   .tokcard { background: var(--surf-1) !important; }
   .authcard { background: var(--surf-2) !important; }
-  .hplan-card, .hplan-glass { background: var(--surf-1) !important; }
   .hsig-path { background: color-mix(in srgb, var(--user2) 82%, #000) !important; }

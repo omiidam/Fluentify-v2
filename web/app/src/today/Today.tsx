@@ -23,6 +23,23 @@ const KIND_FA: Record<Kind, string> = {
   conversations: 'مکالمه امروز',
 };
 
+function faDate(key: string, fallback: string): string {
+  const parts = String(key || '').split('-').map(Number);
+  const y = parts[0];
+  const m = parts[1];
+  const d = parts[2];
+  if (y === undefined || m === undefined || d === undefined
+      || !Number.isFinite(y) || !Number.isFinite(m) || !Number.isFinite(d)) return fallback;
+  try {
+    const at = new Date(y, m - 1, d);
+    return new Intl.DateTimeFormat('fa-IR', {
+      weekday: 'long', day: 'numeric', month: 'long', year: 'numeric',
+    }).format(at);
+  } catch (e) {
+    return fallback;
+  }
+}
+
 const svg = (paths: ReactNode) => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.7}
        strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths}</svg>
@@ -56,7 +73,7 @@ function Examples({ rows }: { rows?: Example[] }) {
   if (!rows || !rows.length) return null;
   return (
     <>
-      <div className="dlabel">Examples — <bdi className="fa" lang="fa" dir="rtl">مثال‌ها</bdi></div>
+      <div className="dlabel" dir="rtl" lang="fa">مثال‌ها</div>
       <div className="dex">
         {rows.map((ex, i) => (
           <div className="exrow" key={i}>
@@ -80,7 +97,7 @@ function WordBody({ entry }: { entry: Entry }) {
     <>
       {def.en || def.fa ? (
         <>
-          <div className="dlabel">Meaning — <bdi className="fa" lang="fa" dir="rtl">معنی</bdi></div>
+          <div className="dlabel" dir="rtl" lang="fa">معنی</div>
           <div className="dline">{def.en}</div>
           <Fa text={def.fa} className="dline fa" />
         </>
@@ -88,8 +105,8 @@ function WordBody({ entry }: { entry: Entry }) {
       <Examples rows={entry.examples} />
       {syn.length || ant.length ? (
         <div className="dchips">
-          {syn.length ? <span className="dchip"><b>Syn</b> {syn.join(' · ')}</span> : null}
-          {ant.length ? <span className="dchip"><b>Ant</b> {ant.join(' · ')}</span> : null}
+          {syn.length ? <span className="dchip"><b dir="rtl" lang="fa">مترادف</b> {syn.join(' · ')}</span> : null}
+          {ant.length ? <span className="dchip"><b dir="rtl" lang="fa">متضاد</b> {ant.join(' · ')}</span> : null}
         </div>
       ) : null}
     </>
@@ -99,8 +116,8 @@ function WordBody({ entry }: { entry: Entry }) {
 function ExpressionBody({ entry }: { entry: Entry }) {
   const alt: Line = entry.alt || {};
   const blocks: { label: ReactNode; body: Line }[] = [
-    { label: <>Means — <bdi className="fa" lang="fa" dir="rtl">یعنی</bdi></>, body: entry.use || {} },
-    { label: <>When — <bdi className="fa" lang="fa" dir="rtl">کجا به کار می‌رود</bdi></>, body: entry.when || {} },
+    { label: <span dir="rtl" lang="fa">یعنی</span>, body: entry.use || {} },
+    { label: <span dir="rtl" lang="fa">کجا به کار می‌رود</span>, body: entry.when || {} },
   ];
   return (
     <>
@@ -114,7 +131,7 @@ function ExpressionBody({ entry }: { entry: Entry }) {
       <Examples rows={entry.examples} />
       {alt.en ? (
         <>
-          <div className="dlabel">Also say — <bdi className="fa" lang="fa" dir="rtl">این هم می‌شود</bdi></div>
+          <div className="dlabel" dir="rtl" lang="fa">این هم می‌شود</div>
           <div className="drow">
             <div className="grow">
               <div className="dline">“{alt.en}”</div>
@@ -199,9 +216,9 @@ function Card({ kind, entry, done }: { kind: Kind; entry: Entry | null; done: bo
       <div className="dcard" data-kind={kind}>
         <div className="dtop">
           <span className="dico">{ICON[kind]}</span>
-          <span className="dkind">{KIND_EN[kind]}<small dir="rtl" lang="fa">{KIND_FA[kind]}</small></span>
+          <span className="dkind" dir="rtl" lang="fa">{KIND_FA[kind]}<small dir="ltr" lang="en">{KIND_EN[kind]}</small></span>
         </div>
-        <div className="dnone">This item is missing from the catalog. / این مورد در کاتالوگ نیست.</div>
+        <div className="dnone" dir="rtl" lang="fa">این مورد در کاتالوگ نیست.</div>
       </div>
     );
   }
@@ -213,15 +230,15 @@ function Card({ kind, entry, done }: { kind: Kind; entry: Entry | null; done: bo
          data-kind={kind}>
       <div className="dtop">
         <span className="dico">{ICON[kind]}</span>
-        <span className="dkind">{KIND_EN[kind]}<small dir="rtl" lang="fa">{KIND_FA[kind]}</small></span>
+        <span className="dkind" dir="rtl" lang="fa">{KIND_FA[kind]}<small dir="ltr" lang="en">{KIND_EN[kind]}</small></span>
         <span className="spacer" />
         {kind === 'expressions' && entry.register ? <span className="dreg">{entry.register}</span> : null}
         {entry.level ? <span className="dlvl">{entry.level}</span> : null}
         <button type="button" className={'dtick' + (done ? ' on' : '')} data-done={entry.id}
-                aria-pressed={done ? 'true' : 'false'} title="Mark as done — انجام دادم"
-                aria-label="Mark as done" onClick={() => { toggleDone(entry.id); }}>✓</button>
+                aria-pressed={done ? 'true' : 'false'} title="انجام شد"
+                aria-label="علامت انجام‌شده" onClick={() => { toggleDone(entry.id); }}>✓</button>
         <button type="button" className="dmore" data-more="1" aria-expanded={open ? 'true' : 'false'}
-                title="More — بیشتر" aria-label="Show more"
+                title="بیشتر" aria-label="نمایش بیشتر"
                 onClick={() => { setOpen(!open); }}>{CHEVRON}</button>
       </div>
       <Lead kind={kind} entry={entry} />
@@ -229,12 +246,10 @@ function Card({ kind, entry, done }: { kind: Kind; entry: Entry | null; done: bo
         {body}
         {kind === 'conversations' ? (
           <div className="dtools">
-            <button type="button" className="dbtn" data-persian="1"
+            <button type="button" className="dbtn" data-persian="1" dir="rtl" lang="fa"
                     aria-pressed={persian ? 'true' : 'false'}
                     onClick={() => { setPersian(!persian); }}>
-              {persian
-                ? <>Persian: on · <bdi className="fa" lang="fa" dir="rtl">فارسی: روشن</bdi></>
-                : <>Persian: off · <bdi className="fa" lang="fa" dir="rtl">فارسی: خاموش</bdi></>}
+              {persian ? 'ترجمهٔ فارسی: روشن' : 'ترجمهٔ فارسی: خاموش'}
             </button>
           </div>
         ) : null}
@@ -244,17 +259,17 @@ function Card({ kind, entry, done }: { kind: Kind; entry: Entry | null; done: bo
 }
 
 function Facts({ snap }: { snap: Snapshot }) {
-  const rows: [string, string, string][] = [
-    [snap.done + ' / 3', 'met today', 'امروز'],
-    [String(snap.streak), 'days in a row', 'پشت سر هم'],
-    [String(snap.left), 'still to meet', 'باقی‌مانده'],
+  const rows: [string, string][] = [
+    [snap.done + ' / 3', 'انجام‌شده امروز'],
+    [String(snap.streak), 'روز پشت سر هم'],
+    [String(snap.left), 'باقی‌مانده امروز'],
   ];
   return (
     <div className="dfacts">
-      {rows.map(([n, en, fa]) => (
-        <div key={en}>
+      {rows.map(([n, fa]) => (
+        <div key={fa}>
           <b>{n}</b>
-          <span>{en} · <span className="fa" dir="rtl" lang="fa">{fa}</span></span>
+          <span dir="rtl" lang="fa">{fa}</span>
         </div>
       ))}
     </div>
@@ -266,12 +281,16 @@ export function Today() {
   const pct = Math.round((snap.done / 3) * 100);
   return (
     <>
+      <header className="dintro" dir="rtl" lang="fa">
+        <h3>انگلیسی امروز</h3>
+        <p>هر روز یک لغت، یک عبارت و یک مکالمه کوتاه. کارت‌ها را باز کن، معنی و مثال‌ها را بخوان و با ✓ هر مورد را انجام‌شده علامت بزن.</p>
+      </header>
       <div className="dhead">
         <Facts snap={snap} />
       </div>
       <div className="dbar">
-        <span className="ddate" id="ddate">{snap.label}</span>
-        <div className="dtrack" role="progressbar" aria-label="Today's progress"
+        <span className="ddate" id="ddate">{faDate(snap.key, snap.label)}</span>
+        <div className="dtrack" role="progressbar" aria-label="پیشرفت امروز"
              aria-valuemin={0} aria-valuemax={3} aria-valuenow={snap.done} id="dtrack">
           <i id="dfill" style={{ width: pct + '%' }} />
         </div>
@@ -279,11 +298,10 @@ export function Today() {
       <div className="dcards" id="dcards">
         {!snap.ready ? (
           <div className="dcard">
-            <div className="dnone">
+            <div className="dnone" dir="rtl" lang="fa">
               {snap.failed
-                ? <>Today&rsquo;s English could not be loaded. Check the connection and open this panel again.<br />
-                  <bdi className="fa" lang="fa" dir="rtl">درس امروز بارگذاری نشد — یک بار دیگر این بخش را باز کن.</bdi></>
-                : <>Reading today&rsquo;s set…</>}
+                ? 'درس امروز بارگذاری نشد — اتصال را بررسی کن و یک بار دیگر این بخش را باز کن.'
+                : 'در حال خواندن درس امروز…'}
             </div>
           </div>
         ) : (

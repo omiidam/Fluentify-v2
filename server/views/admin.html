@@ -1,32 +1,47 @@
 <!doctype html>
-<html lang="en">
+<html lang="fa" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Fluentify Control</title>
+<title>کنترل Fluentify — پنل مدیریت</title>
 <style>
+  @font-face{
+    font-family:Vazirmatn;
+    src:url("/fonts/vazirmatn.woff2") format("woff2");
+    font-display:swap;
+    font-weight:100 900;
+  }
   :root{--ink:#1b2336;--muted:#66708a;--paper:#f3f0e7;--card:#fffdf8;--line:#ddd5c2;
         --field:#fff;--accent:#2f5d8a;--accent-2:#3f7d5b;--good:#2f7d5b;--bad:#a5413b;
         --warn:#946313;--soft:#f8f5ec;--radius:14px;}
+  :root[data-theme="dark"]{--ink:#e8ecf6;--muted:#a6b0c6;--paper:#10141d;--card:#171d2a;--line:#2a3346;
+        --field:#111722;--accent:#6ea8d8;--accent-2:#6fbf94;--good:#6fbf94;--bad:#e08a84;
+        --warn:#e0b96a;--soft:#1b2333;}
+  :root[data-theme="light"]{--ink:#1b2336;--muted:#66708a;--paper:#f3f0e7;--card:#fffdf8;--line:#ddd5c2;
+        --field:#fff;--accent:#2f5d8a;--accent-2:#3f7d5b;--good:#2f7d5b;--bad:#a5413b;
+        --warn:#946313;--soft:#f8f5ec;}
   @media (prefers-color-scheme: dark){
-    :root{--ink:#e8ecf6;--muted:#a6b0c6;--paper:#10141d;--card:#171d2a;--line:#2a3346;
+    :root:not([data-theme]){--ink:#e8ecf6;--muted:#a6b0c6;--paper:#10141d;--card:#171d2a;--line:#2a3346;
           --field:#111722;--accent:#6ea8d8;--accent-2:#6fbf94;--good:#6fbf94;--bad:#e08a84;
           --warn:#e0b96a;--soft:#1b2333;}
   }
   *{box-sizing:border-box}
   html,body{min-height:100%}
-  body{margin:0;font:14px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);
-       background:var(--paper)}
+  body{margin:0;font:14px/1.75 Vazirmatn,Tahoma,system-ui,-apple-system,"Segoe UI",sans-serif;
+       color:var(--ink);background:var(--paper)}
   button,input,select,textarea{font:inherit}
-  header{position:sticky;top:0;z-index:30;display:flex;gap:16px;align-items:center;
+  header{position:sticky;top:0;z-index:30;display:flex;gap:12px;align-items:center;flex-wrap:wrap;
          justify-content:space-between;padding:10px 22px;background:var(--card);
          border-bottom:1px solid var(--line)}
   header .brand{display:flex;align-items:center;gap:10px;min-width:0}
   header .mark{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;
          font-weight:800;color:#fff;background:linear-gradient(135deg,var(--accent),var(--accent-2))}
-  header b{font-size:15px;letter-spacing:.01em}
-  header small{display:block;color:var(--muted);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase}
-  header .topmeta{display:flex;align-items:center;gap:10px;margin-left:auto;min-width:0}
+  header b{font-size:15px}
+  header small{display:block;color:var(--muted);font-size:11px}
+  header .topmeta{display:flex;align-items:center;gap:8px;min-width:0}
+  .topsearch{display:flex;align-items:center;gap:6px;flex:1 1 240px;max-width:420px;min-width:0}
+  .topsearch input{min-width:0;padding:7px 10px}
+  .topsearch button{margin-top:0;white-space:nowrap}
   .livepill{display:inline-flex;align-items:center;gap:6px;padding:3px 9px;border-radius:999px;
          font-size:11px;font-weight:700;color:var(--good);background:var(--soft);border:1px solid var(--line)}
   .livepill i{width:7px;height:7px;border-radius:50%;background:currentColor;display:inline-block}
@@ -34,7 +49,7 @@
   .livepill.loading{color:var(--warn)}
   .livepill.loading i{animation:pulse 1s infinite}
   @keyframes pulse{50%{opacity:.35}}
-  header .who{display:flex;align-items:center;gap:10px;min-width:0}
+  header .who{display:flex;align-items:center;gap:8px;min-width:0}
   header .who button{white-space:nowrap}
   main{max-width:1380px;margin:0 auto;padding:20px}
   #app{display:grid;grid-template-columns:238px minmax(0,1fr);gap:20px;align-items:start}
@@ -46,11 +61,10 @@
   .navhead .mark{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;
          font-weight:800;font-size:13px;color:#fff;background:linear-gradient(135deg,var(--accent),var(--accent-2))}
   .navhead b{font-size:13px}
-  .navhead small{display:block;color:var(--muted);font-size:9.5px;letter-spacing:.1em;text-transform:uppercase}
-  .navlabel{display:block;padding:10px 9px 4px;font-size:9.5px;font-weight:700;letter-spacing:.1em;
-         text-transform:uppercase;color:var(--muted)}
+  .navhead small{display:block;color:var(--muted);font-size:10px}
+  .navlabel{display:block;padding:10px 9px 4px;font-size:11px;font-weight:700;color:var(--muted)}
   #app nav button{border:1px solid transparent;background:transparent;padding:8px 9px;
-         border-radius:9px;cursor:pointer;color:var(--ink);text-align:left;font:inherit;
+         border-radius:9px;cursor:pointer;color:var(--ink);text-align:right;font:inherit;
          display:flex;align-items:center;gap:9px;width:100%;transition:background .12s,color .12s}
   #app nav button::before{content:attr(data-ico);flex:none;width:26px;height:24px;border-radius:7px;
          display:grid;place-items:center;font-size:9.5px;font-weight:800;letter-spacing:.02em;
@@ -62,7 +76,7 @@
   #app nav button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
   #app .content{min-width:0}
   .pagehead{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:12px}
-  .pagehead h2{margin:0;font-size:20px;letter-spacing:-.01em}
+  .pagehead h2{margin:0;font-size:20px}
   .pagehead p{margin:3px 0 0;font-size:12.5px}
   section{display:none;background:var(--card);border:1px solid var(--line);
          border-radius:var(--radius);padding:18px;overflow-x:auto;transition:opacity .12s}
@@ -70,16 +84,17 @@
   section.busy{opacity:.62}
   #login:not([hidden]){display:block}
   #login{max-width:430px;margin:8vh auto;padding:24px}
-  h2{margin:0 0 6px;font-size:19px;letter-spacing:-.01em}
-  h3{margin:20px 0 8px;font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+  h2{margin:0 0 6px;font-size:19px}
+  h3{margin:20px 0 8px;font-size:13.5px;color:var(--muted)}
   p{margin:8px 0}
-  label{display:block;margin:12px 0 5px;font-size:11px;font-weight:700;
-       letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+  label{display:block;margin:12px 0 5px;font-size:12px;font-weight:700;color:var(--muted)}
   input,select,textarea{width:100%;padding:9px 11px;border:1px solid var(--line);
        border-radius:9px;background:var(--field);color:var(--ink);font:inherit}
   input:focus,select:focus,textarea:focus{outline:2px solid color-mix(in srgb,var(--accent) 40%,transparent);
        outline-offset:1px;border-color:var(--accent)}
-  textarea{min-height:240px;font-family:ui-monospace,Menlo,monospace;font-size:12px;line-height:1.5}
+  textarea{min-height:240px;font-family:ui-monospace,Menlo,monospace;font-size:12px;line-height:1.5;
+       direction:ltr;text-align:left}
+  input[type=email],input[type=url]{direction:ltr;text-align:left}
   button.act{border:1px solid var(--accent);background:var(--accent);color:#fff;padding:8px 13px;
        border-radius:9px;cursor:pointer;margin-top:10px;font-weight:600;transition:filter .12s,background .12s}
   button.act:hover{filter:brightness(1.06)}
@@ -91,20 +106,19 @@
   .pagehead button.act{margin-top:0}
   .table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:11px;margin-top:10px;background:var(--card)}
   table{width:100%;border-collapse:collapse;margin:0;font-size:12.5px;min-width:560px}
-  th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
-  th{color:var(--muted);font-weight:700;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;
-     background:var(--soft);white-space:nowrap}
+  th,td{text-align:right;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{color:var(--muted);font-weight:700;font-size:11px;background:var(--soft);white-space:nowrap}
   tbody tr:last-child td{border-bottom:0}
   tbody tr:hover{background:color-mix(in srgb,var(--accent) 4%,transparent)}
   .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(148px,1fr));gap:10px}
   .stat{background:var(--soft);border:1px solid var(--line);border-radius:11px;padding:12px 13px}
-  .stat b{display:block;font-size:24px;line-height:1.15;letter-spacing:-.02em;overflow-wrap:anywhere}
-  .stat span{display:block;margin-top:2px;font-size:10.5px;color:var(--muted);letter-spacing:.05em;text-transform:uppercase}
+  .stat b{display:block;font-size:24px;line-height:1.15;overflow-wrap:anywhere}
+  .stat span{display:block;margin-top:2px;font-size:11px;color:var(--muted)}
   .msg{margin:12px 0;padding:10px 12px;border-radius:9px;display:none}
   .msg.on{display:block}
   .msg.err{background:rgba(165,65,59,.12);color:var(--bad);border:1px solid rgba(165,65,59,.25)}
   .msg.ok{background:rgba(47,125,91,.12);color:var(--good);border:1px solid rgba(47,125,91,.25)}
-  #msg{position:fixed;right:18px;bottom:18px;z-index:60;max-width:min(440px,calc(100vw - 36px));
+  #msg{position:fixed;left:18px;bottom:18px;z-index:60;max-width:min(440px,calc(100vw - 36px));
        margin:0;cursor:pointer}
   .pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:600;
        background:var(--soft);border:1px solid var(--line);white-space:nowrap}
@@ -113,25 +127,35 @@
   .empty{padding:14px;border:1px dashed var(--line);border-radius:11px;margin-top:10px;
          color:var(--muted);font-size:12.5px;background:var(--soft)}
   code{font-family:ui-monospace,Menlo,monospace;font-size:12px;background:var(--soft);
-       padding:1px 5px;border-radius:5px;border:1px solid var(--line)}
+       padding:1px 5px;border-radius:5px;border:1px solid var(--line);direction:ltr;display:inline-block}
   details{margin-top:10px}
   summary{cursor:pointer;color:var(--muted);font-size:12px}
   pre{white-space:pre-wrap;word-break:break-word;background:var(--soft);border:1px solid var(--line);
-      border-radius:9px;padding:10px;font-size:12px;overflow:auto}
+      border-radius:9px;padding:10px;font-size:12px;overflow:auto;direction:ltr;text-align:left}
   .syncpanel{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:12px;margin-bottom:14px}
   .synccard{border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--soft)}
-  .synccard h4{margin:0 0 3px;font-size:13px;letter-spacing:.01em}
+  .synccard h4{margin:0 0 3px;font-size:13.5px}
   .synccard p{margin:0;font-size:12px;color:var(--muted)}
   .syncstate{display:flex;align-items:center;gap:7px;margin-top:9px;font-weight:700;font-size:12.5px;color:var(--good)}
   .syncstate i{width:8px;height:8px;border-radius:50%;background:currentColor;display:inline-block}
   .syncmeta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:11px}
   .syncmetric{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
-  .syncmetric span{display:block;font-size:10px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+  .syncmetric span{display:block;font-size:10.5px;color:var(--muted)}
   .syncmetric b{display:block;margin-top:2px;font-size:14px;overflow-wrap:anywhere}
+  .quickbar{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 14px}
+  .quickbar button.act{margin-top:0}
   .quickactions{display:flex;flex-wrap:wrap;gap:7px;margin-top:11px}
   .quickactions button.act{margin-top:0}
-  .checkline{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);margin-top:8px}
+  .checkline{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted);margin-top:8px}
   .checkline b{color:var(--ink)}
+  .dashgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:4px}
+  .dashgrid > div{min-width:0}
+  .healthrow{display:flex;align-items:center;justify-content:space-between;gap:8px;
+       padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--soft);
+       margin-top:7px;font-size:12.5px}
+  .healthrow b{font-weight:700;text-align:left}
+  .okdot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--good);margin-inline-end:6px}
+  .baddot{background:var(--bad)}
   #app[hidden],#login[hidden]{display:none}
   @media(max-width:1000px){
     .syncpanel{grid-template-columns:1fr}
@@ -145,24 +169,29 @@
     #app nav button::before{width:22px;height:21px;font-size:9px}
     main{padding:12px}
     header{padding:9px 12px;gap:8px}
-    header .topmeta{gap:6px}
+    .topsearch{order:5;flex-basis:100%;max-width:none}
     header .who #who{display:none}
     .pagehead{flex-direction:column;gap:8px}
-    .row{grid-template-columns:1fr}
+    .row,.dashgrid{grid-template-columns:1fr}
     section{padding:14px}
   }
 </style>
 </head>
 <body>
 <header>
-  <div class="brand"><span class="mark">F</span><span><b>Fluentify Control</b><small>Admin console</small></span></div>
+  <div class="brand"><span class="mark">F</span><span><b>کنترل Fluentify</b><small>پنل مدیریت</small></span></div>
+  <form id="globalsearchform" class="topsearch" role="search">
+    <input id="globalsearch" type="search" placeholder="جست‌وجوی کاربر… (Ctrl+K)" aria-label="جست‌وجوی کاربران">
+    <button class="act ghost sm" type="submit">جست‌وجو</button>
+  </form>
   <div class="topmeta">
-    <span id="livestate" class="livepill"><i></i><span>Live</span></span>
+    <span id="livestate" class="livepill"><i></i><span>متصل</span></span>
     <span id="updated" class="muted"></span>
+    <button id="themetoggle" class="act ghost sm" type="button" title="تغییر حالت روشن و تاریک">حالت شب</button>
   </div>
   <div class="who">
     <span id="who" class="muted"></span>
-    <button id="signout" class="act ghost sm" hidden>Sign out</button>
+    <button id="signout" class="act ghost sm" hidden>خروج</button>
   </div>
 </header>
 
@@ -170,73 +199,89 @@
   <div id="msg" class="msg" role="status"></div>
 
   <section id="login">
-    <h2>Administrator sign-in</h2>
-    <p class="muted">Authorised staff only. Every action is recorded.</p>
+    <h2>ورود مدیر</h2>
+    <p class="muted">فقط کارکنان مجاز. همهٔ کارها ثبت می‌شود.</p>
     <form id="loginform">
-      <label for="email">Email</label>
+      <label for="email">ایمیل</label>
       <input id="email" type="email" autocomplete="username" required>
-      <label for="password">Password</label>
+      <label for="password">رمز عبور</label>
       <input id="password" type="password" autocomplete="current-password" required>
-      <label for="code">Authenticator code (if enrolled)</label>
+      <label for="code">کد تأیید دو مرحله‌ای (اگر فعال است)</label>
       <input id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6">
-      <button class="act" type="submit">Sign in</button>
+      <button class="act" type="submit">ورود</button>
     </form>
   </section>
 
   <div id="app" hidden>
-    <nav aria-label="Admin sections">
-      <div class="navhead"><span class="mark">F</span><span><b>Fluentify</b><small>Control</small></span></div>
-      <span class="navlabel">Overview</span>
-      <button data-tab="dashboard" data-ico="OV" class="on">Overview</button>
-      <span class="navlabel">Learners</span>
-      <button data-tab="users" data-ico="AC">Accounts</button>
-      <span class="navlabel">App sync</span>
-      <button data-tab="config" data-ico="CF">Configuration</button>
-      <button data-tab="flags" data-ico="FL">Features</button>
-      <button data-tab="announce" data-ico="AN">Announcements</button>
-      <button data-tab="releases" data-ico="RL">Releases</button>
-      <button data-tab="content" data-ico="CT">Content</button>
-      <button data-tab="lessons" data-ico="LS">Lessons</button>
-      <span class="navlabel">Controls</span>
-      <button data-tab="ai" data-ico="AI">AI</button>
-      <button data-tab="audit" data-ico="AU">Audit</button>
-      <button data-tab="mfa" data-ico="SC">Security</button>
+    <nav aria-label="بخش‌های مدیریت">
+      <div class="navhead"><span class="mark">F</span><span><b>Fluentify</b><small>پنل مدیریت</small></span></div>
+      <span class="navlabel">نمای کلی</span>
+      <button data-tab="dashboard" data-ico="OV" class="on">داشبورد</button>
+      <span class="navlabel">کاربران</span>
+      <button data-tab="users" data-ico="AC">حساب‌ها</button>
+      <span class="navlabel">همگام‌سازی برنامه</span>
+      <button data-tab="config" data-ico="CF">پیکربندی</button>
+      <button data-tab="flags" data-ico="FL">ویژگی‌ها</button>
+      <button data-tab="announce" data-ico="AN">اطلاعیه‌ها</button>
+      <button data-tab="releases" data-ico="RL">نسخه‌ها</button>
+      <button data-tab="content" data-ico="CT">محتوا</button>
+      <button data-tab="lessons" data-ico="LS">دسترسی درس‌ها</button>
+      <span class="navlabel">کنترل‌ها</span>
+      <button data-tab="ai" data-ico="AI">هوش مصنوعی</button>
+      <button data-tab="audit" data-ico="AU">گزارش فعالیت</button>
+      <button data-tab="mfa" data-ico="SC">امنیت</button>
     </nav>
 
     <div class="content">
       <div class="pagehead">
-        <div><h2 id="pagetitle">Overview</h2><p id="pagesub" class="muted">Live state of the app and the latest admin changes.</p></div>
-        <button id="refresh" class="act ghost" type="button">Refresh</button>
+        <div><h2 id="pagetitle">داشبورد</h2><p id="pagesub" class="muted">وضعیت زندهٔ برنامه و آخرین تغییرات مدیر.</p></div>
+        <button id="refresh" class="act ghost" type="button">به‌روزرسانی</button>
       </div>
 
       <section id="tab-dashboard" class="on" aria-busy="false">
+        <div class="quickbar" id="quickbar">
+          <button class="act" type="button" data-goto="users">مدیریت کاربران</button>
+          <button class="act ghost" type="button" data-goto="announce">اطلاعیهٔ تازه</button>
+          <button class="act ghost" type="button" data-goto="config">پیکربندی</button>
+          <button class="act ghost" type="button" data-goto="flags">ویژگی‌ها</button>
+          <button class="act ghost" type="button" data-goto="content">انتشار محتوا</button>
+          <button class="act ghost" type="button" data-goto="ai">هوش مصنوعی</button>
+          <button class="act ghost" type="button" data-goto="audit">گزارش فعالیت</button>
+        </div>
         <div id="syncpanel" class="syncpanel"></div>
+        <h3>شاخص‌های کلیدی</h3>
         <div id="stats" class="cards"></div>
-        <h3>Recent administrative activity</h3>
+        <div class="dashgrid">
+          <div><h3>سلامت سیستم</h3><div id="systemhealth"></div></div>
+          <div><h3>کاربران تازه</h3><div id="recentusers"></div></div>
+        </div>
+        <h3>فعالیت‌های اخیر مدیریت</h3>
         <div id="recent"></div>
       </section>
 
       <section id="tab-users" aria-busy="false">
         <div class="row">
-          <input id="userq" placeholder="Search username, email or name" aria-label="Search accounts">
-          <select id="userstatus" aria-label="Filter by status">
-            <option value="">Any status</option>
-            <option>active</option><option>suspended</option>
-            <option>disabled</option><option>unverified</option><option>deleted</option>
+          <input id="userq" placeholder="جست‌وجوی نام کاربری، ایمیل یا نام" aria-label="جست‌وجوی حساب‌ها">
+          <select id="userstatus" aria-label="فیلتر وضعیت">
+            <option value="">همهٔ وضعیت‌ها</option>
+            <option value="active">فعال</option>
+            <option value="suspended">معلق</option>
+            <option value="disabled">غیرفعال</option>
+            <option value="unverified">تأییدنشده</option>
+            <option value="deleted">حذف‌شده</option>
           </select>
         </div>
-        <button class="act" id="usersearch">Search</button>
+        <button class="act" id="usersearch">جست‌وجو</button>
         <div id="users"></div>
         <div id="userdetail"></div>
       </section>
 
       <section id="tab-config" aria-busy="false">
-        <p class="muted">Published documents are schema-checked. Only the fields below are allowed;
-          HTML, scripts and unknown keys are rejected.</p>
-        <p>Active version: <b id="cfgver">—</b></p>
-        <textarea id="cfgdoc" spellcheck="false" aria-label="Configuration JSON"></textarea>
-        <button class="act" id="cfgsave">Publish new version</button>
-        <h3>History</h3>
+        <p class="muted">سندهای منتشرشده بررسی ساختاری می‌شوند. فقط فیلدهای زیر مجازند؛ HTML، اسکریپت و کلیدهای ناشناخته رد می‌شوند.</p>
+        <p>نسخهٔ فعال: <b id="cfgver">—</b></p>
+        <textarea id="cfgdoc" spellcheck="false" aria-label="JSON پیکربندی"></textarea>
+        <button class="act" id="cfgsave">انتشار نسخهٔ جدید</button>
+        <h3>تاریخچه</h3>
         <div id="cfghistory"></div>
       </section>
 
@@ -246,135 +291,146 @@
 
       <section id="tab-announce" aria-busy="false">
         <div class="row">
-          <div><label for="ann_en">Message (English)</label>
-            <input id="ann_en" maxlength="500"></div>
-          <div><label for="ann_fa">Message (Persian)</label>
+          <div><label for="ann_en">پیام (انگلیسی)</label>
+            <input id="ann_en" maxlength="500" dir="ltr"></div>
+          <div><label for="ann_fa">پیام (فارسی)</label>
             <input id="ann_fa" maxlength="500" dir="rtl"></div>
         </div>
         <div class="row">
-          <div><label for="ann_sev">Severity</label>
-            <select id="ann_sev"><option>info</option><option>notice</option>
-            <option>warning</option><option>maintenance</option><option>update</option></select></div>
-          <div><label for="ann_aud">Audience</label>
-            <select id="ann_aud"><option>all</option><option>adult</option><option>kids</option></select></div>
+          <div><label for="ann_sev">شدت</label>
+            <select id="ann_sev">
+              <option value="info">اطلاع‌رسانی</option>
+              <option value="notice">توجه</option>
+              <option value="warning">هشدار</option>
+              <option value="maintenance">تعمیر</option>
+              <option value="update">به‌روزرسانی</option>
+            </select></div>
+          <div><label for="ann_aud">مخاطب</label>
+            <select id="ann_aud">
+              <option value="all">همه</option>
+              <option value="adult">بزرگسال</option>
+              <option value="kids">کودکان</option>
+            </select></div>
         </div>
-        <button class="act" id="annadd">Publish announcement</button>
+        <button class="act" id="annadd">انتشار اطلاعیه</button>
         <div id="annlist"></div>
       </section>
 
       <section id="tab-releases" aria-busy="false">
         <div class="row">
-          <div><label for="rel_platform">Platform</label>
-            <select id="rel_platform"><option>android</option><option>web</option></select></div>
-          <div><label for="rel_channel">Channel</label>
-            <select id="rel_channel"><option>stable</option><option>beta</option>
-            <option>development</option></select></div>
+          <div><label for="rel_platform">پلتفرم</label>
+            <select id="rel_platform"><option value="android">اندروید</option><option value="web">وب</option></select></div>
+          <div><label for="rel_channel">کانال</label>
+            <select id="rel_channel">
+              <option value="stable">پایدار</option>
+              <option value="beta">بتا</option>
+              <option value="development">توسعه</option>
+            </select></div>
         </div>
         <div class="row">
-          <div><label for="rel_version">Version name (1.2.3)</label><input id="rel_version"></div>
-          <div><label for="rel_code">Version code</label><input id="rel_code" type="number"></div>
+          <div><label for="rel_version">نام نسخه (1.2.3)</label><input id="rel_version" dir="ltr"></div>
+          <div><label for="rel_code">کد نسخه</label><input id="rel_code" type="number" dir="ltr"></div>
         </div>
         <div class="row">
-          <div><label for="rel_min">Minimum supported version</label><input id="rel_min" value="1.0.0"></div>
-          <div><label for="rel_policy">Update policy</label>
-            <select id="rel_policy"><option>optional</option><option>recommended</option>
-            <option>required</option></select></div>
+          <div><label for="rel_min">کمترین نسخهٔ پشتیبانی‌شده</label><input id="rel_min" value="1.0.0" dir="ltr"></div>
+          <div><label for="rel_policy">سیاست به‌روزرسانی</label>
+            <select id="rel_policy">
+              <option value="optional">اختیاری</option>
+              <option value="recommended">پیشنهادی</option>
+              <option value="required">الزامی</option>
+            </select></div>
         </div>
-        <label for="rel_url">Download URL (https)</label><input id="rel_url">
+        <label for="rel_url">نشانی دانلود (https)</label><input id="rel_url" dir="ltr">
         <div class="row">
-          <div><label for="rel_sha">APK SHA-256</label><input id="rel_sha" maxlength="64"></div>
-          <div><label for="rel_size">File size (bytes)</label><input id="rel_size" type="number"></div>
+          <div><label for="rel_sha">SHA-256 فایل APK</label><input id="rel_sha" maxlength="64" dir="ltr"></div>
+          <div><label for="rel_size">حجم فایل (بایت)</label><input id="rel_size" type="number" dir="ltr"></div>
         </div>
-        <label for="rel_notes">Release notes (English)</label><textarea id="rel_notes" style="min-height:80px"></textarea>
-        <button class="act" id="reladd">Save &amp; publish</button>
+        <label for="rel_notes">یادداشت نسخه (انگلیسی)</label><textarea id="rel_notes" style="min-height:80px"></textarea>
+        <button class="act" id="reladd">ذخیره و انتشار</button>
         <div id="releases"></div>
       </section>
 
       <section id="tab-content" aria-busy="false">
-        <p class="muted">Publishing snapshots verified content files from this build, hashes each one,
-          and makes the package downloadable by compatible clients. Existing packages stay available.
-          The app picks up a new package on its next sync check.</p>
+        <p class="muted">انتشار بسته، فایل‌های محتوای این ساخت را بررسی و هش می‌کند و بسته را برای برنامه‌های سازگار قابل دانلود می‌کند. بسته‌های قبلی باقی می‌مانند و برنامه در همگام‌سازی بعدی بستهٔ تازه را می‌گیرد.</p>
         <div class="row">
-          <div><label for="pkg_category">Category</label><input id="pkg_category" value="learning"></div>
-          <div><label for="pkg_audience">Audience</label>
-            <select id="pkg_audience"><option>all</option><option>adult</option><option>kids</option></select></div>
+          <div><label for="pkg_category">دسته‌بندی</label><input id="pkg_category" value="learning" dir="ltr"></div>
+          <div><label for="pkg_audience">مخاطب</label>
+            <select id="pkg_audience">
+              <option value="all">همه</option>
+              <option value="adult">بزرگسال</option>
+              <option value="kids">کودکان</option>
+            </select></div>
         </div>
-        <button class="act" id="pkgpublish">Publish all learning content</button>
+        <button class="act" id="pkgpublish">انتشار همهٔ محتوای آموزشی</button>
         <div id="packages"></div>
       </section>
 
       <section id="tab-lessons" aria-busy="false">
-        <p class="muted">Control what a free account can open in each section. Premium accounts
-          always get every lesson. Vocabulary opens the first N domains in the whole catalog,
-          Grammar opens the first N lessons of each level, Listening opens only the Travel
-          topic, and BBC opens the first N episodes. Choose a section to open it for everyone,
-          keep its limited free set, or make the whole section Premium only.</p>
+        <p class="muted">مشخص کن حساب رایگان در هر بخش چه چیزی را باز کند. حساب ویژه همهٔ درس‌ها را دارد. واژگان N دامنهٔ اول کل کاتالوگ را باز می‌کند، گرامر N درس اول هر سطح را، شنیداری فقط موضوع سفر را و BBC N قسمت اول را. برای هر بخش باز بودن کامل، مجموعهٔ محدود رایگان یا فقط ویژه را انتخاب کن.</p>
         <div class="row">
-          <div><label for="lesson_free_n">Free items (N)</label>
-            <input id="lesson_free_n" type="number" min="0" max="50" value="2">
-            <small class="muted">Vocabulary: first N domains · Grammar: first N lessons per level · Listening: Travel topic only · BBC: first N episodes</small></div>
+          <div><label for="lesson_free_n">تعداد آیتم‌های رایگان (N)</label>
+            <input id="lesson_free_n" type="number" min="0" max="50" value="2" dir="ltr">
+            <small class="muted">واژگان: N دامنهٔ اول · گرامر: N درس اول هر سطح · شنیداری: فقط موضوع سفر · BBC: N قسمت اول</small></div>
         </div>
         <div id="lesson_sections"></div>
-        <button class="act" id="lessonsave">Save lesson access</button>
+        <button class="act" id="lessonsave">ذخیرهٔ دسترسی درس‌ها</button>
       </section>
 
       <section id="tab-ai" aria-busy="false">
-        <h2>AI gateway <span class="pill" id="aistate">—</span></h2>
-        <p class="muted">One gateway serves every learner chat.
-          The browser and the APK never receive the key.</p>
+        <h2>درگاه هوش مصنوعی <span class="pill" id="aistate">—</span></h2>
+        <p class="muted">یک درگاه برای گفت‌وگوی همهٔ زبان‌آموزان. مرورگر و برنامه هرگز کلید را دریافت نمی‌کنند.</p>
         <div class="row">
-          <div><label for="ai_enabled">Gateway</label>
-            <select id="ai_enabled"><option value="1">Enabled</option><option value="0">Disabled</option></select></div>
-          <div><label for="ai_model">Model name</label>
-            <input id="ai_model" placeholder="gpt-4o-mini"></div>
+          <div><label for="ai_enabled">درگاه</label>
+            <select id="ai_enabled"><option value="1">فعال</option><option value="0">غیرفعال</option></select></div>
+          <div><label for="ai_model">نام مدل</label>
+            <input id="ai_model" placeholder="gpt-4o-mini" dir="ltr"></div>
         </div>
-        <label for="ai_url">API URL</label>
-        <input id="ai_url" placeholder="https://api.openai.com/v1">
-        <p class="muted">Use the base URL (…/v1) or the full …/chat/completions URL.
-          The call is an OpenAI-compatible chat completion.</p>
+        <label for="ai_url">نشانی API</label>
+        <input id="ai_url" placeholder="https://api.openai.com/v1" dir="ltr">
+        <p class="muted">نشانی پایه (…/v1) یا نشانی کامل …/chat/completions را بگذار. درخواست از نوع chat completion سازگار با OpenAI است.</p>
         <div class="row">
-          <div><label for="ai_key">API key</label>
-            <input id="ai_key" type="password" autocomplete="off"></div>
-          <div><label for="ai_clearkey">Remove the saved key</label>
-            <select id="ai_clearkey"><option value="0">No</option><option value="1">Yes</option></select></div>
+          <div><label for="ai_key">کلید API</label>
+            <input id="ai_key" type="password" autocomplete="off" dir="ltr"></div>
+          <div><label for="ai_clearkey">حذف کلید ذخیره‌شده</label>
+            <select id="ai_clearkey"><option value="0">خیر</option><option value="1">بله</option></select></div>
         </div>
         <div class="row">
-          <div><label for="ai_temp">Temperature (0–2)</label>
-            <input id="ai_temp" type="number" step="0.1" min="0" max="2" value="0.7"></div>
-          <div><label for="ai_maxtokens">Output tokens</label>
-            <input id="ai_maxtokens" type="number" min="1" max="32000" value="2000"></div>
+          <div><label for="ai_temp">دما (0 تا 2)</label>
+            <input id="ai_temp" type="number" step="0.1" min="0" max="2" value="0.7" dir="ltr"></div>
+          <div><label for="ai_maxtokens">توکن خروجی</label>
+            <input id="ai_maxtokens" type="number" min="1" max="32000" value="2000" dir="ltr"></div>
         </div>
         <div class="row">
-          <div><label for="ai_inputtokens">Input tokens</label>
-            <input id="ai_inputtokens" type="number" min="256" max="32000" value="4000"></div>
+          <div><label for="ai_inputtokens">توکن ورودی</label>
+            <input id="ai_inputtokens" type="number" min="256" max="32000" value="4000" dir="ltr"></div>
+          <div><label for="ai_timeout">مهلت (میلی‌ثانیه)</label>
+            <input id="ai_timeout" type="number" min="1000" max="120000" value="30000" dir="ltr"></div>
         </div>
         <div class="row">
-          <div><label for="ai_timeout">Timeout (ms)</label>
-            <input id="ai_timeout" type="number" min="1000" max="120000" value="30000"></div>
-          <div><label for="ai_headers">Extra headers (JSON)</label>
+          <div><label for="ai_headers">هدرهای اضافی (JSON)</label>
             <textarea id="ai_headers" spellcheck="false" style="min-height:80px">{}</textarea></div>
         </div>
-        <label for="ai_prompt">System prompt</label>
+        <label for="ai_prompt">دستور سیستم</label>
         <textarea id="ai_prompt" style="min-height:110px"></textarea>
-        <button class="act" id="aisave">Save gateway</button>
+        <button class="act" id="aisave">ذخیرهٔ درگاه</button>
         <div id="aiinfo" class="muted" style="margin-top:10px"></div>
-        <h3>Test</h3>
+        <h3>آزمایش</h3>
         <div class="row">
-          <input id="aitestmsg" placeholder="Say hello to a learner in one short sentence.">
-          <button class="act ghost" id="aitest">Send test request</button>
+          <input id="aitestmsg" placeholder="در یک جملهٔ کوتاه به زبان‌آموز سلام کن.">
+          <button class="act ghost" id="aitest">ارسال درخواست آزمایشی</button>
         </div>
         <div id="aitestout"></div>
       </section>
 
       <section id="tab-audit" aria-busy="false">
-        <button class="act ghost" id="auditrefresh">Refresh</button>
+        <button class="act ghost" id="auditrefresh">به‌روزرسانی</button>
         <div id="audit"></div>
       </section>
 
       <section id="tab-mfa" aria-busy="false">
-        <h2>Two-factor authentication</h2>
-        <p class="muted">Required for privileged accounts in production. Enrol with any TOTP app.</p>
-        <button class="act" id="mfaenrol">Generate a new secret</button>
+        <h2>ورود دو مرحله‌ای</h2>
+        <p class="muted">برای حساب‌های با دسترسی بالا در محیط عملیاتی لازم است. با هر برنامهٔ TOTP فعال کن.</p>
+        <button class="act" id="mfaenrol">ساخت کلید جدید</button>
         <div id="mfaout"></div>
       </section>
 
@@ -387,24 +443,69 @@
   "use strict";
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g,
-    (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+    (c) => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
+
   let admin = null;
   let active = "dashboard";
   let forceLoad = false;
 
   const TAB_INFO = {
-    dashboard: ["Overview", "Live sync state of the app and the latest admin changes."],
-    users: ["Accounts", "Search learners, review sessions and change account status."],
-    config: ["Remote configuration", "Publish the settings and feature document the app reads on sync."],
-    flags: ["Feature flags", "Turn features on or off and control who can use them."],
-    announce: ["Announcements", "Messages the app shows to learners on its next refresh."],
-    releases: ["Application releases", "Version policy and download links for the app."],
-    content: ["Content packages", "Publish a verified content snapshot for the app to download."],
-    lessons: ["Lesson access", "Choose what a free account can open in each section."],
-    ai: ["AI gateway", "Connection settings for learner chat."],
-    audit: ["Audit log", "Every administrative change, newest first."],
-    mfa: ["Security", "Two-factor authentication for this administrator."],
+    dashboard: ["داشبورد", "وضعیت زندهٔ برنامه، شاخص‌ها و آخرین تغییرات مدیر."],
+    users: ["حساب‌ها", "جست‌وجوی زبان‌آموزان، بررسی نشست‌ها و تغییر وضعیت حساب."],
+    config: ["پیکربندی از راه دور", "انتشار تنظیمات و سند ویژگی‌هایی که برنامه در همگام‌سازی می‌خواند."],
+    flags: ["ویژگی‌ها", "ویژگی‌ها را روشن یا خاموش کن و دسترسی آن‌ها را کنترل کن."],
+    announce: ["اطلاعیه‌ها", "پیام‌هایی که برنامه در بازخوانی بعدی به زبان‌آموزان نشان می‌دهد."],
+    releases: ["نسخه‌های برنامه", "سیاست نسخه و پیوند دانلود برنامه."],
+    content: ["بسته‌های محتوا", "انتشار بستهٔ محتوای بررسی‌شده برای دانلود برنامه."],
+    lessons: ["دسترسی درس‌ها", "مشخص کن حساب رایگان در هر بخش چه چیزی را باز کند."],
+    ai: ["درگاه هوش مصنوعی", "تنظیمات اتصال گفت‌وگوی زبان‌آموزان."],
+    audit: ["گزارش فعالیت", "همهٔ تغییرات مدیریت، از تازه‌ترین."],
+    mfa: ["امنیت", "ورود دو مرحله‌ای برای این مدیر."],
   };
+
+  const STATUS_FA = {
+    active: "فعال", suspended: "معلق", disabled: "غیرفعال",
+    unverified: "تأییدنشده", deleted: "حذف‌شده",
+  };
+  const AUD_FA = {all: "همه", adult: "بزرگسال", kids: "کودکان"};
+  const ROLE_FA = {owner: "مالک", super_admin: "مدیر ارشد", admin: "مدیر", viewer: "بیننده"};
+  const ERROR_FA = {
+    unauthorized: "نشست منقضی شده است. دوباره وارد شو.",
+    missing_credentials: "ایمیل و رمز عبور را وارد کن.",
+    rate_limited: "تلاش‌های زیاد. چند دقیقهٔ دیگر دوباره امتحان کن.",
+    invalid_credentials: "ایمیل یا رمز عبور نادرست است.",
+    invalid_key: "کد تأیید نادرست است.",
+    account_suspended: "این حساب معلق است.",
+    account_disabled: "این حساب در دسترس نیست.",
+    forbidden: "اجازهٔ این کار را نداری.",
+    not_found: "مورد پیدا نشد.",
+    user_not_found: "این حساب پیدا نشد.",
+    validation_error: "ورودی‌ها را بررسی کن.",
+    bad_request: "درخواست نامعتبر است.",
+    conflict: "این مورد از قبل وجود دارد.",
+    mfa_required: "کد تأیید دو مرحله‌ای لازم است.",
+    invalid_code: "کد تأیید نادرست است.",
+  };
+  const ACTION_FA = {
+    "admin.login": "ورود مدیر",
+    "user.status": "تغییر وضعیت کاربر",
+    "user.sessions_revoked": "لغو نشست‌های کاربر",
+    "config.publish": "انتشار پیکربندی",
+    "config.rollback": "بازگردانی پیکربندی",
+    "feature.update": "تغییر ویژگی",
+    "announcement.create": "ساخت اطلاعیه",
+    "announcement.update": "تغییر اطلاعیه",
+    "release.create": "انتشار نسخه",
+    "content.publish": "انتشار محتوا",
+    "lessons.update": "تغییر دسترسی درس‌ها",
+    "ai.update": "تغییر درگاه هوش مصنوعی",
+    "ai.test": "آزمایش درگاه هوش مصنوعی",
+  };
+  const faStatus = (s) => STATUS_FA[s] || s || "—";
+  const faAud = (s) => AUD_FA[s] || s || "—";
+  const faAction = (a) => ACTION_FA[a] || a || "—";
+  const yn = (v) => (v ? "بله" : "خیر");
+  const fmtTime = (s) => (s ? String(s).slice(0, 19).replace("T", " ") : "—");
 
   /* GET responses are short-lived in memory. Switching tabs and polling do
      not hit the network again for the same data. Writes clear the cache. */
@@ -416,7 +517,7 @@
     const box = $("msg");
     box.textContent = text;
     box.className = "msg on " + (ok ? "ok" : "err");
-    box.title = "Click to dismiss";
+    box.title = "برای بستن کلیک کن";
     box.onclick = () => { box.className = "msg"; };
     if (ok) setTimeout(() => { if (box.textContent === text) box.className = "msg"; }, 4000);
   }
@@ -431,14 +532,14 @@
 
   function stamp() {
     const el = $("updated");
-    if (el) el.textContent = "Updated " + new Date().toLocaleTimeString();
+    if (el) el.textContent = "به‌روزرسانی: " + new Date().toLocaleTimeString("fa-IR");
   }
 
   function busyButton(button, on, text) {
     if (!button) return;
     if (on) {
       button.dataset.label = button.textContent;
-      button.textContent = text || "Working…";
+      button.textContent = text || "در حال انجام…";
       button.disabled = true;
     } else {
       if (button.dataset.label) button.textContent = button.dataset.label;
@@ -467,7 +568,9 @@
       try { payload = await res.json(); } catch (e) { payload = null; }
       if (!res.ok) {
         if (res.status === 401) showLogin();
-        const text = payload && payload.error ? payload.error.message : "Request failed (" + res.status + ")";
+        const err = payload && payload.error ? payload.error : null;
+        const text = (err && ERROR_FA[err.code]) || (err && err.message)
+          || "درخواست ناموفق بود (" + res.status + ")";
         throw new Error(text);
       }
       const data = payload ? payload.data : null;
@@ -479,18 +582,10 @@
     try { return await run; } finally { inflight.delete(key); }
   }
 
-  function guards(actions) {
-    const can = (p) => admin && admin.permissions && admin.permissions.includes(p);
-    document.querySelectorAll("[data-perm]").forEach((el) => {
-      el.disabled = !can(el.dataset.perm);
-    });
-    if (actions) actions();
-  }
-
   async function signIn(event) {
     event.preventDefault();
     const button = event.submitter || $("loginform").querySelector("button[type=submit]");
-    busyButton(button, true, "Signing in…");
+    busyButton(button, true, "در حال ورود…");
     try {
       const data = await api("/login", {method: "POST", body: {
         email: $("email").value, password: $("password").value,
@@ -506,7 +601,7 @@
   function afterLogin() {
     $("login").hidden = true;
     $("app").hidden = false;
-    $("who").textContent = admin.email + " · " + admin.role;
+    $("who").textContent = admin.email + " · " + (ROLE_FA[admin.role] || admin.role);
     $("signout").hidden = false;
     document.querySelectorAll("[data-perm]").forEach((el) => {
       el.disabled = !admin.permissions.includes(el.dataset.perm);
@@ -521,7 +616,7 @@
     $("login").hidden = false;
     $("who").textContent = "";
     $("signout").hidden = true;
-    setLive("Signed out", "");
+    setLive("خارج شده", "");
     $("updated").textContent = "";
   }
 
@@ -568,7 +663,7 @@
     const id = map[tab];
     const box = id ? $(id) : null;
     if (box && !box.innerHTML.trim() && !box.textContent.trim()) {
-      box.innerHTML = '<div class="empty">Loading…</div>';
+      box.innerHTML = '<div class="empty">در حال بارگذاری…</div>';
     }
   }
 
@@ -591,13 +686,13 @@
     const forceThis = !!force;
     forceLoad = forceThis;
     if (section) section.classList.add("busy");
-    setLive("Loading…", "loading");
+    setLive("در حال بارگذاری…", "loading");
     firstPaint(tab);
     Promise.resolve().then(() => loader(forceThis)).then(() => {
       stamp();
-      setLive("Live", "");
+      setLive("متصل", "");
     }).catch((e) => {
-      setLive("Error", "err");
+      setLive("خطا", "err");
       msg(e.message);
     }).finally(() => {
       forceLoad = false;
@@ -607,7 +702,7 @@
   }
 
   function table(columns, rows) {
-    if (!rows.length) return '<div class="empty">Nothing here yet.</div>';
+    if (!rows.length) return '<div class="empty">موردی ثبت نشده است.</div>';
     return '<div class="table-wrap"><table><thead><tr>' +
       columns.map((c) => "<th>" + esc(c) + "</th>").join("") +
       "</tr></thead><tbody>" + rows.map((r) => "<tr>" + r.map((c) => "<td>" + c + "</td>").join("") +
@@ -623,47 +718,79 @@
       const d = await api("/dashboard", {force: !!force});
       const s = d.sync || {};
       const latest = s.latest_package;
+      const health = d.health || {};
+      const metric = (label, value) =>
+        '<div class="syncmetric"><span>' + esc(label) + '</span><b>' + value + '</b></div>';
+      const check = (value, label) =>
+        '<div class="checkline"><b>' + esc(value) + '</b> ' + esc(label) + '</div>';
       $("syncpanel").innerHTML =
         '<div class="synccard">' +
-          '<h4>App sync</h4>' +
-          '<p>Admin changes reach the app on its next background sync.</p>' +
-          '<div class="syncstate"><i></i> Live · app checks every ' + esc(s.poll_seconds || 20) + ' seconds</div>' +
+          '<h4>همگام‌سازی برنامه</h4>' +
+          '<p>تغییرات مدیر در همگام‌سازی بعدی به برنامه می‌رسد.</p>' +
+          '<div class="syncstate"><i></i> زنده · برنامه هر ' + esc(s.poll_seconds || 20) + ' ثانیه بررسی می‌کند</div>' +
           '<div class="syncmeta">' +
-            '<div class="syncmetric"><span>Config version</span><b>v' + esc(s.config_version || d.config_version || 1) + '</b></div>' +
-            '<div class="syncmetric"><span>Content version</span><b>v' + esc(s.content_version ?? d.content_version ?? 0) + '</b></div>' +
-            '<div class="syncmetric"><span>Published packages</span><b>' + esc(s.packages || 0) + '</b></div>' +
-            '<div class="syncmetric"><span>Synced accounts</span><b>' + esc(s.synced_accounts || 0) + '</b></div>' +
-            '<div class="syncmetric"><span>Stored records</span><b>' + esc(s.records || 0) + '</b></div>' +
-            '<div class="syncmetric"><span>Last package</span><b>' +
-              (latest ? "v" + esc(latest.version) + " · " + esc(latest.category) : "None yet") + '</b></div>' +
+            metric("نسخهٔ پیکربندی", "v" + esc(s.config_version || d.config_version || 1)) +
+            metric("نسخهٔ محتوا", "v" + esc(s.content_version ?? d.content_version ?? 0)) +
+            metric("بسته‌های منتشرشده", esc(s.packages || 0)) +
+            metric("حساب‌های همگام‌شده", esc(s.synced_accounts || 0)) +
+            metric("رکوردهای ذخیره‌شده", esc(s.records || 0)) +
+            metric("آخرین بسته", latest ? "v" + esc(latest.version) + " · " + esc(latest.category) : "هنوز نیست") +
           '</div>' +
           '<div class="quickactions">' +
-            '<button class="act ghost sm" type="button" data-goto="content">Publish content</button>' +
-            '<button class="act ghost sm" type="button" data-goto="config">Open config</button>' +
-            '<button class="act ghost sm" type="button" data-goto="announce">New announcement</button>' +
+            '<button class="act ghost sm" type="button" data-goto="content">انتشار محتوا</button>' +
+            '<button class="act ghost sm" type="button" data-goto="config">بازکردن پیکربندی</button>' +
+            '<button class="act ghost sm" type="button" data-goto="announce">اطلاعیهٔ تازه</button>' +
           '</div>' +
         '</div>' +
         '<div class="synccard">' +
-          '<h4>What the app reads</h4>' +
-          '<p>These values are sent by the bootstrap and content manifest endpoints.</p>' +
-          '<div class="checkline"><b>' + esc(s.announcements ?? d.announcements_active) + '</b> active announcements</div>' +
-          '<div class="checkline"><b>' + esc(s.features ?? d.features_enabled) + '</b> features enabled</div>' +
-          '<div class="checkline"><b>' + esc(d.users.total) + '</b> accounts · <b>' + esc(d.users.active) + '</b> active</div>' +
-          '<div class="checkline"><b>' + esc(d.sessions_open) + '</b> open sessions</div>' +
-          '<div class="checkline">Database: <b>' + esc(d.health.database) + '</b></div>' +
-          (s.last_record_at ? '<p class="muted" style="margin-top:9px">Last learner sync: ' + esc(s.last_record_at.slice(0, 19).replace("T", " ")) + '</p>' : '') +
+          '<h4>برنامه چه می‌خواند</h4>' +
+          '<p>این مقدارها از مسیرهای bootstrap و manifest محتوا فرستاده می‌شوند.</p>' +
+          check(s.announcements ?? d.announcements_active ?? 0, "اطلاعیهٔ فعال") +
+          check(s.features ?? d.features_enabled ?? 0, "ویژگی فعال") +
+          check(d.users.total, "حساب · " + esc(d.users.active) + " فعال") +
+          check(d.sessions_open, "نشست باز") +
+          check(health.database === "ok" ? "سالم" : (health.database || "—"), "پایگاه داده") +
+          (s.last_record_at ? '<p class="muted" style="margin-top:9px">آخرین همگام‌سازی زبان‌آموز: ' + esc(fmtTime(s.last_record_at)) + '</p>' : '') +
         '</div>';
+
       $("stats").innerHTML = [
-        ["Accounts", d.users.total], ["Active", d.users.active],
-        ["Suspended", d.users.suspended], ["New in 7 days", d.users.recent_7d],
-        ["Open sessions", d.sessions_open], ["Config version", d.config_version],
-        ["Content version", d.content_version], ["Announcements", d.announcements_active],
-        ["Features on", d.features_enabled], ["Database", d.health.database],
+        ["کل حساب‌ها", d.users.total],
+        ["حساب‌های فعال", d.users.active],
+        ["حساب‌های ویژه", d.users.premium ?? 0],
+        ["حساب‌های معلق", d.users.suspended],
+        ["تازه در ۷ روز", d.users.recent_7d],
+        ["نشست‌های باز", d.sessions_open],
+        ["نسخهٔ پیکربندی", "v" + (d.config_version || 1)],
+        ["نسخهٔ محتوا", "v" + (d.content_version ?? 0)],
+        ["اطلاعیه‌های فعال", d.announcements_active],
+        ["ویژگی‌های فعال", d.features_enabled],
       ].map(([label, value]) => '<div class="stat"><b>' + esc(value) +
         '</b><span>' + esc(label) + "</span></div>").join("");
-      $("recent").innerHTML = table(["When", "Actor", "Action", "Target"],
-        d.recent_audit.map((a) => [esc(a.created_at), esc(a.actor_email || "—"),
-          esc(a.action), esc(a.target || "—")]));
+
+      const healthRows = [
+        ["پایگاه داده", health.database === "ok" ? "سالم" : (health.database || "—"), health.database === "ok"],
+        ["ساختار پایگاه داده", "نسخهٔ " + (health.schema ?? "—"), true],
+        ["همگام‌سازی", s.last_record_at ? "آخرین رکورد: " + fmtTime(s.last_record_at) : "هنوز رکوردی ثبت نشده", !!s.last_record_at],
+        ["پیکربندی", "نسخهٔ " + (d.config_version || 1), true],
+        ["محتوا", "نسخهٔ " + (d.content_version ?? 0), true],
+        ["مدیران", String(d.admins_total ?? "—") + " مدیر", true],
+      ];
+      $("systemhealth").innerHTML = healthRows.map(([label, value, ok]) =>
+        '<div class="healthrow"><span>' + esc(label) + '</span><b><span class="okdot' +
+        (ok ? "" : " baddot") + '"></span>' + esc(value) + "</b></div>").join("");
+
+      $("recentusers").innerHTML = table(["کاربر", "نام", "مخاطب", "وضعیت", "عضویت"],
+        (d.recent_users || []).map((u) => [
+          esc(u.username), esc(u.name || "—"), esc(faAud(u.audience)),
+          '<span class="pill">' + esc(faStatus(u.status)) + "</span>",
+          esc((u.created_at || "").slice(0, 10)),
+        ]));
+
+      $("recent").innerHTML = table(["زمان", "مدیر", "کار", "هدف"],
+        (d.recent_audit || []).map((a) => [
+          esc(fmtTime(a.created_at)), esc(a.actor_email || "—"),
+          esc(faAction(a.action)), esc(a.target || "—"),
+        ]));
     } finally { dashBusy = false; }
   }
   LOADERS.dashboard = loadDashboard;
@@ -672,11 +799,12 @@
     const q = encodeURIComponent($("userq").value.trim());
     const status = encodeURIComponent($("userstatus").value);
     const d = await api("/users?limit=50&q=" + q + "&status=" + status, {force: !!force});
-    $("users").innerHTML = "<p class='muted'>" + d.total + " account(s)</p>" +
-      table(["Username", "Name", "Audience", "Status", "Created", ""],
-        d.users.map((u) => [esc(u.username), esc(u.name), esc(u.audience),
-          '<span class="pill">' + esc(u.status) + "</span>", esc(u.created_at.slice(0, 10)),
-          '<button class="act ghost sm" data-user="' + esc(u.id) + '">Open</button>']));
+    $("users").innerHTML = "<p class='muted'>" + d.total + " حساب</p>" +
+      table(["نام کاربری", "نام", "مخاطب", "وضعیت", "تاریخ عضویت", ""],
+        d.users.map((u) => [esc(u.username), esc(u.name || "—"), esc(faAud(u.audience)),
+          '<span class="pill">' + esc(faStatus(u.status)) + "</span>",
+          esc((u.created_at || "").slice(0, 10)),
+          '<button class="act ghost sm" data-user="' + esc(u.id) + '">بازکردن</button>']));
     document.querySelectorAll("[data-user]").forEach((b) =>
       b.addEventListener("click", () => openUser(b.dataset.user)));
   }
@@ -690,33 +818,33 @@
     const canSessions = admin.permissions.includes("users.sessions");
     $("userdetail").innerHTML =
       "<h3>" + esc(u.name) + " <span class='muted'>@" + esc(u.username) + "</span></h3>" +
-      "<p class='muted'>" + esc(u.email) + " · " + esc(u.audience) + " · " +
-      esc(u.status) + " · plan " + esc(sub.plan || "free") + " / " + esc(sub.status || "none") + "</p>" +
-      table(["Device", "Platform", "Last seen"], u.sessions.map((s) =>
-        [esc(s.device_label || "unnamed"), esc(s.platform || "—"), esc(s.last_seen_at)])) +
-      (canManage ? '<button class="act sm" data-status="active">Reactivate</button> ' +
-        '<button class="act danger sm" data-status="suspended">Suspend</button> ' +
-        '<button class="act danger sm" data-status="disabled">Disable</button> ' : "") +
-      (canSessions ? '<button class="act ghost sm" id="revoke">Revoke sessions</button>' : "");
+      "<p class='muted'>" + esc(u.email) + " · " + esc(faAud(u.audience)) + " · " +
+      esc(faStatus(u.status)) + " · طرح " + esc(sub.plan || "رایگان") + " / " + esc(sub.status || "ندارد") + "</p>" +
+      table(["دستگاه", "پلتفرم", "آخرین بازدید"], (u.sessions || []).map((s) =>
+        [esc(s.device_label || "بی‌نام"), esc(s.platform || "—"), esc(fmtTime(s.last_seen_at))])) +
+      (canManage ? '<button class="act sm" data-status="active">فعال‌سازی</button> ' +
+        '<button class="act danger sm" data-status="suspended">معلق کردن</button> ' +
+        '<button class="act danger sm" data-status="disabled">غیرفعال کردن</button> ' : "") +
+      (canSessions ? '<button class="act ghost sm" id="revoke">لغو همهٔ نشست‌ها</button>' : "");
     document.querySelectorAll("[data-status]").forEach((b) =>
       b.addEventListener("click", async () => {
         if (b.dataset.status !== "active"
-            && !confirm("Change this account to " + b.dataset.status + "?")) return;
-        busyButton(b, true, "Saving…");
+            && !confirm("وضعیت این حساب به «" + faStatus(b.dataset.status) + "» تغییر کند؟")) return;
+        busyButton(b, true, "در حال ذخیره…");
         try {
           await api("/users/" + encodeURIComponent(id), {method: "PATCH",
             body: {status: b.dataset.status}});
-          msg("Account status updated.", true);
+          msg("وضعیت حساب به‌روز شد.", true);
           await openUser(id);
           if (active === "users") loadUsers(true).catch(() => {});
         } catch (e) { msg(e.message); busyButton(b, false); }
       }));
     const revoke = $("revoke");
     if (revoke) revoke.addEventListener("click", async () => {
-      if (!confirm("Revoke every session for this account?")) return;
-      busyButton(revoke, true, "Revoking…");
+      if (!confirm("همهٔ نشست‌های این حساب لغو شود؟")) return;
+      busyButton(revoke, true, "در حال لغو…");
       try { await api("/users/" + encodeURIComponent(id) + "/sessions", {method: "DELETE"});
-        msg("Sessions revoked.", true); await openUser(id); } catch (e) { msg(e.message); busyButton(revoke, false); }
+        msg("نشست‌ها لغو شدند.", true); await openUser(id); } catch (e) { msg(e.message); busyButton(revoke, false); }
     });
   }
 
@@ -743,16 +871,16 @@
     const d = await api("/app/config", {force: !!force});
     $("cfgver").textContent = d.version;
     $("cfgdoc").value = JSON.stringify(d.document, null, 2);
-    $("cfghistory").innerHTML = table(["Version", "Status", "Published", "Notes", ""],
-      d.history.map((c) => [esc(c.version), esc(c.status), esc((c.published_at || "").slice(0, 16)),
-        esc(c.notes || "—"), c.active ? "<b>active</b>" :
-        '<button class="act ghost sm" data-rollback="' + esc(c.version) + '">Restore</button>']));
+    $("cfghistory").innerHTML = table(["نسخه", "وضعیت", "زمان انتشار", "یادداشت", ""],
+      d.history.map((c) => [esc(c.version), esc(c.status), esc(fmtTime(c.published_at)),
+        esc(c.notes || "—"), c.active ? "<b>فعال</b>" :
+        '<button class="act ghost sm" data-rollback="' + esc(c.version) + '">بازگردانی</button>']));
     document.querySelectorAll("[data-rollback]").forEach((b) =>
       b.addEventListener("click", async () => {
-        busyButton(b, true, "Restoring…");
+        busyButton(b, true, "در حال بازگردانی…");
         try { await api("/app/config/rollback", {method: "POST",
           body: {version: Number(b.dataset.rollback)}});
-          msg("Configuration restored. The app picks it up on its next sync.", true);
+          msg("پیکربندی بازگردانی شد. برنامه در همگام‌سازی بعدی آن را می‌گیرد.", true);
           await loadConfig(true); } catch (e) { msg(e.message); busyButton(b, false); }
       }));
   }
@@ -761,13 +889,13 @@
   $("cfgsave").addEventListener("click", async () => {
     let document;
     try { document = JSON.parse($("cfgdoc").value); }
-    catch (e) { msg("That is not valid JSON: " + e.message); return; }
+    catch (e) { msg("JSON معتبر نیست: " + e.message); return; }
     const btn = $("cfgsave");
-    busyButton(btn, true, "Publishing…");
+    busyButton(btn, true, "در حال انتشار…");
     try {
       await api("/app/config", {method: "PUT", body: {document,
-        notes: "Published from the control panel"}});
-      msg("Configuration published. The app receives it on its next sync.", true);
+        notes: "انتشار از پنل مدیریت"}});
+      msg("پیکربندی منتشر شد. برنامه در همگام‌سازی بعدی آن را می‌گیرد.", true);
       await loadConfig(true);
     } catch (e) { msg(e.message); }
     finally { busyButton(btn, false); }
@@ -775,58 +903,58 @@
 
   async function loadFlags(force) {
     const d = await api("/features", {force: !!force});
-    $("flags").innerHTML = table(["Feature", "Description", "Enabled", "Audiences", "Platforms", "Rollout", "Paid only", ""],
+    $("flags").innerHTML = table(["ویژگی", "توضیح", "فعال", "مخاطبان", "پلتفرم‌ها", "سهم انتشار", "فقط ویژه", ""],
       d.features.map((f) => [esc(f.key), esc(f.description),
-        f.enabled ? "yes" : "no", esc(f.audiences.join(", ")), esc(f.platforms.join(", ")),
-        esc(f.rollout_percent) + "%", f.subscription_required ? "yes" : "no",
+        yn(f.enabled), esc((f.audiences || []).join(", ")), esc((f.platforms || []).join(", ")),
+        esc(f.rollout_percent) + "%", yn(f.subscription_required),
         ' <button class="act ghost sm" data-flag="' + esc(f.key) + '" data-on="' +
-        (f.enabled ? "0" : "1") + '">' + (f.enabled ? "Disable" : "Enable") + "</button>" +
+        (f.enabled ? "0" : "1") + '">' + (f.enabled ? "غیرفعال‌سازی" : "فعال‌سازی") + "</button>" +
         ' <button class="act ghost sm" data-paid="' + esc(f.key) + '" data-paidval="' +
-        (f.subscription_required ? "0" : "1") + '">' + (f.subscription_required ? "Unrestrict" : "Restrict to paid") + "</button>"]));
+        (f.subscription_required ? "0" : "1") + '">' + (f.subscription_required ? "آزاد برای همه" : "محدود به ویژه") + "</button>"]));
     document.querySelectorAll("[data-flag]").forEach((b) =>
       b.addEventListener("click", async () => {
         busyButton(b, true);
         try { await api("/features/" + encodeURIComponent(b.dataset.flag),
           {method: "PUT", body: {enabled: b.dataset.on === "1"}});
-          msg("Feature updated.", true); await loadFlags(true); } catch (e) { msg(e.message); busyButton(b, false); }
+          msg("ویژگی به‌روز شد.", true); await loadFlags(true); } catch (e) { msg(e.message); busyButton(b, false); }
       }));
     document.querySelectorAll("[data-paid]").forEach((b) =>
       b.addEventListener("click", async () => {
         busyButton(b, true);
         try { await api("/features/" + encodeURIComponent(b.dataset.paid),
           {method: "PUT", body: {subscription_required: b.dataset.paidval === "1"}});
-          msg("Feature updated.", true); await loadFlags(true); } catch (e) { msg(e.message); busyButton(b, false); }
+          msg("ویژگی به‌روز شد.", true); await loadFlags(true); } catch (e) { msg(e.message); busyButton(b, false); }
       }));
   }
   LOADERS.flags = loadFlags;
 
   async function loadAnnouncements(force) {
     const d = await api("/announcements", {force: !!force});
-    $("annlist").innerHTML = table(["Message", "Severity", "Audience", "Active", ""],
-      d.announcements.map((a) => [esc(a.message_en), esc(a.severity), esc(a.audience),
-        a.active ? "yes" : "no", '<button class="act ghost sm" data-ann="' + esc(a.id) +
-        '" data-active="' + (a.active ? "0" : "1") + '">' + (a.active ? "Hide" : "Show") + "</button>"]));
+    $("annlist").innerHTML = table(["پیام", "شدت", "مخاطب", "فعال", ""],
+      d.announcements.map((a) => [esc(a.message_en), esc(a.severity), esc(faAud(a.audience)),
+        yn(a.active), '<button class="act ghost sm" data-ann="' + esc(a.id) +
+        '" data-active="' + (a.active ? "0" : "1") + '">' + (a.active ? "پنهان کردن" : "نمایش دادن") + "</button>"]));
     document.querySelectorAll("[data-ann]").forEach((b) =>
       b.addEventListener("click", async () => {
         busyButton(b, true);
         try { await api("/announcements/" + encodeURIComponent(b.dataset.ann),
           {method: "PATCH", body: {active: b.dataset.active === "1"}});
-          msg("Announcement updated.", true); await loadAnnouncements(true); } catch (e) { msg(e.message); busyButton(b, false); }
+          msg("اطلاعیه به‌روز شد.", true); await loadAnnouncements(true); } catch (e) { msg(e.message); busyButton(b, false); }
       }));
   }
   LOADERS.announce = loadAnnouncements;
 
   $("annadd").addEventListener("click", async () => {
     const text = ($("ann_en").value || "").trim();
-    if (!text) { msg("Write an English message first."); $("ann_en").focus(); return; }
+    if (!text) { msg("اول پیام انگلیسی را بنویس."); $("ann_en").focus(); return; }
     const btn = $("annadd");
-    busyButton(btn, true, "Publishing…");
+    busyButton(btn, true, "در حال انتشار…");
     try {
       await api("/announcements", {method: "POST", body: {
         message_en: $("ann_en").value, message_fa: $("ann_fa").value,
         severity: $("ann_sev").value, audience: $("ann_aud").value,
       }});
-      msg("Announcement published. The app shows it on its next refresh.", true);
+      msg("اطلاعیه منتشر شد. برنامه در بازخوانی بعدی آن را نشان می‌دهد.", true);
       $("ann_en").value = ""; $("ann_fa").value = "";
       await loadAnnouncements(true);
     } catch (e) { msg(e.message); }
@@ -835,16 +963,16 @@
 
   async function loadReleases(force) {
     const d = await api("/releases", {force: !!force});
-    $("releases").innerHTML = table(["Platform", "Channel", "Version", "Policy", "Status", "Published", "Download"],
+    $("releases").innerHTML = table(["پلتفرم", "کانال", "نسخه", "سیاست", "وضعیت", "زمان انتشار", "دانلود"],
       d.releases.map((r) => [esc(r.platform), esc(r.channel), esc(r.version_name),
-        esc(r.update_policy), esc(r.status), esc((r.released_at || "").slice(0, 16)),
-        r.download_url ? "yes" : "—"]));
+        esc(r.update_policy), esc(r.status), esc(fmtTime(r.released_at)),
+        r.download_url ? "بله" : "—"]));
   }
   LOADERS.releases = loadReleases;
 
   $("reladd").addEventListener("click", async () => {
     const btn = $("reladd");
-    busyButton(btn, true, "Publishing…");
+    busyButton(btn, true, "در حال انتشار…");
     try {
       await api("/releases", {method: "POST", body: {
         platform: $("rel_platform").value, channel: $("rel_channel").value,
@@ -854,7 +982,7 @@
         file_size: Number($("rel_size").value) || null,
         notes_en: $("rel_notes").value, publish: true,
       }});
-      msg("Release published.", true);
+      msg("نسخه منتشر شد.", true);
       await loadReleases(true);
     } catch (e) { msg(e.message); }
     finally { busyButton(btn, false); }
@@ -862,22 +990,22 @@
 
   async function loadPackages(force) {
     const d = await api("/content/packages", {force: !!force});
-    $("packages").innerHTML = table(["Category", "Version", "Audience", "Files", "Size", "Status", "Published", "SHA-256"],
-      d.packages.map((p) => [esc(p.category), esc(p.version), esc(p.audience),
-        esc(p.files_count || 0), esc(Math.round(p.size / 1024)) + " KB", esc(p.status),
-        esc((p.published_at || "").slice(0, 16)), esc(p.sha256.slice(0, 16)) + "…"]));
+    $("packages").innerHTML = table(["دسته‌بندی", "نسخه", "مخاطب", "فایل‌ها", "حجم", "وضعیت", "زمان انتشار", "SHA-256"],
+      d.packages.map((p) => [esc(p.category), esc(p.version), esc(faAud(p.audience)),
+        esc(p.files_count || 0), esc(Math.round((p.size || 0) / 1024)) + " KB", esc(p.status),
+        esc(fmtTime(p.published_at)), esc((p.sha256 || "").slice(0, 16)) + "…"]));
   }
   LOADERS.content = loadPackages;
 
   $("pkgpublish").addEventListener("click", async () => {
     const button = $("pkgpublish");
-    busyButton(button, true, "Publishing content…");
+    busyButton(button, true, "در حال انتشار محتوا…");
     try {
       const d = await api("/content/packages", {method: "POST", body: {
         category: $("pkg_category").value, audience: $("pkg_audience").value,
       }});
-      msg("Content package published: " + d.files + " files, " +
-        Math.round(d.size / 1024) + " KB. The app downloads it on its next sync.", true);
+      msg("بستهٔ محتوا منتشر شد: " + d.files + " فایل، " +
+        Math.round(d.size / 1024) + " KB. برنامه در همگام‌سازی بعدی آن را دانلود می‌کند.", true);
       await loadPackages(true);
     } catch (e) { msg(e.message); }
     finally { busyButton(button, false); }
@@ -885,9 +1013,10 @@
 
   async function loadAudit(force) {
     const d = await api("/audit-logs?limit=100", {force: !!force});
-    $("audit").innerHTML = table(["When", "Actor", "Action", "Target", "Details"],
-      d.logs.map((l) => [esc(l.created_at), esc(l.actor_email || "—"), esc(l.action),
-        esc(l.target || "—"), esc(JSON.stringify(l.meta).slice(0, 120))]));
+    $("audit").innerHTML = table(["زمان", "مدیر", "کار", "هدف", "جزئیات"],
+      d.logs.map((l) => [esc(fmtTime(l.created_at)), esc(l.actor_email || "—"),
+        esc(faAction(l.action)), esc(l.target || "—"),
+        esc(JSON.stringify(l.meta).slice(0, 120))]));
   }
   LOADERS.audit = loadAudit;
   $("auditrefresh").addEventListener("click", () => loadAudit(true).catch((e) => msg(e.message)));
@@ -896,8 +1025,8 @@
   async function loadLessons(force) {
     const d = await api("/lessons", {force: !!force});
     $("lesson_free_n").value = d.free_open_per_group;
-    const modeLabel = {limited: "Limited free", open: "Open to everyone", premium: "Premium only"};
-    $("lesson_sections").innerHTML = table(["Section", "Free access"],
+    const modeLabel = {limited: "محدود رایگان", open: "باز برای همه", premium: "فقط ویژه"};
+    $("lesson_sections").innerHTML = table(["بخش", "دسترسی رایگان"],
       d.keys.map((key) => [esc(d.labels[key] || key),
         '<select data-lesson-section="' + esc(key) + '">' +
         d.modes.map((m) => '<option value="' + esc(m) + '"' +
@@ -912,13 +1041,13 @@
       sections[select.dataset.lessonSection] = select.value;
     });
     const btn = $("lessonsave");
-    busyButton(btn, true, "Saving…");
+    busyButton(btn, true, "در حال ذخیره…");
     try {
       await api("/lessons", {method: "PUT", body: {
         sections,
         free_open_per_group: Number($("lesson_free_n").value),
       }});
-      msg("Lesson access saved. The app receives it on its next sync.", true);
+      msg("دسترسی درس‌ها ذخیره شد. برنامه در همگام‌سازی بعدی آن را می‌گیرد.", true);
       await loadLessons(true);
     } catch (e) { msg(e.message); }
     finally { busyButton(btn, false); }
@@ -933,7 +1062,7 @@
     $("ai_model").value = cfg.model || "";
     $("ai_key").value = "";
     $("ai_key").placeholder = cfg.api_key_set
-      ? "saved (" + cfg.api_key_hint + ") — type to replace" : "no key saved";
+      ? "ذخیره شده (" + cfg.api_key_hint + ") — برای جایگزینی تایپ کن" : "کلیدی ذخیره نشده";
     $("ai_clearkey").value = "0";
     $("ai_temp").value = cfg.temperature;
     $("ai_inputtokens").value = cfg.input_tokens;
@@ -942,16 +1071,16 @@
     $("ai_prompt").value = cfg.system_prompt || "";
     try { $("ai_headers").value = JSON.stringify(JSON.parse(cfg.extra_headers || "{}"), null, 2); }
     catch (e) { $("ai_headers").value = cfg.extra_headers || "{}"; }
-    $("aistate").textContent = cfg.configured ? "live · " + cfg.model : "off";
-    $("aiinfo").innerHTML = "Endpoint: <code>" + esc(cfg.endpoint || "—") + "</code>" +
-      (cfg.updated_at ? " · updated " + esc(cfg.updated_at.slice(0, 16)) : "") +
-      "<br>Every learner chat uses this gateway. The key stays on the server.";
+    $("aistate").textContent = cfg.configured ? "فعال · " + cfg.model : "خاموش";
+    $("aiinfo").innerHTML = "نشانی: <code>" + esc(cfg.endpoint || "—") + "</code>" +
+      (cfg.updated_at ? " · به‌روزرسانی " + esc(fmtTime(cfg.updated_at)) : "") +
+      "<br>همهٔ گفت‌وگوهای زبان‌آموزان از این درگاه استفاده می‌کنند. کلید روی سرور می‌ماند.";
   }
   LOADERS.ai = loadAi;
 
   $("aisave").addEventListener("click", async () => {
     const btn = $("aisave");
-    busyButton(btn, true, "Saving…");
+    busyButton(btn, true, "در حال ذخیره…");
     try {
       await api("/ai", {method: "PUT", body: {
         enabled: $("ai_enabled").value === "1",
@@ -967,7 +1096,7 @@
         extra_headers: $("ai_headers").value || "{}",
       }});
       $("ai_key").value = "";
-      msg("AI gateway saved.", true);
+      msg("درگاه هوش مصنوعی ذخیره شد.", true);
       await loadAi(true);
     } catch (e) { msg(e.message); }
     finally { busyButton(btn, false); }
@@ -976,8 +1105,8 @@
   $("aitest").addEventListener("click", async () => {
     const box = $("aitestout");
     const btn = $("aitest");
-    box.innerHTML = '<p class="muted">Calling the gateway…</p>';
-    busyButton(btn, true, "Sending…");
+    box.innerHTML = '<p class="muted">در حال تماس با درگاه…</p>';
+    busyButton(btn, true, "در حال ارسال…");
     try {
       const d = await api("/ai/test", {method: "POST", body: {message: $("aitestmsg").value.trim()}});
       box.innerHTML = '<div class="msg on ok" style="display:block">' + esc(d.reply) +
@@ -989,11 +1118,11 @@
 
   $("mfaenrol").addEventListener("click", async () => {
     const btn = $("mfaenrol");
-    busyButton(btn, true, "Generating…");
+    busyButton(btn, true, "در حال ساخت…");
     try {
       const d = await api("/mfa/enrol", {method: "POST"});
-      $("mfaout").innerHTML = '<p>Add this secret to your authenticator app, then sign in with its code:</p>' +
-        '<p><code>' + esc(d.secret) + "</code></p><p class='muted'>" + esc(d.uri) + "</p>";
+      $("mfaout").innerHTML = '<p>این کلید را به برنامهٔ احراز هویت اضافه کن و بعد با کد آن وارد شو:</p>' +
+        '<p><code>' + esc(d.secret) + "</code></p><p class='muted'>" + esc(d.otpauth_url || d.uri || "") + "</p>";
       admin.mfa_enabled = true;
     } catch (e) { msg(e.message); }
     finally { busyButton(btn, false); }
@@ -1008,13 +1137,51 @@
     if (!admin) return;
     cache.clear();
     const btn = $("refresh");
-    busyButton(btn, true, "Refreshing…");
+    busyButton(btn, true, "در حال به‌روزرسانی…");
     show(active, true);
   });
 
   document.addEventListener("click", (event) => {
     const target = event.target && event.target.closest ? event.target.closest("[data-goto]") : null;
     if (target) show(target.dataset.goto);
+  });
+
+  /* Global user search: jumps to Accounts with the query already applied. */
+  $("globalsearchform").addEventListener("submit", (event) => {
+    event.preventDefault();
+    const q = $("globalsearch").value.trim();
+    if (!admin) { $("email").focus(); return; }
+    $("userq").value = q;
+    $("userstatus").value = "";
+    show("users");
+  });
+
+  /* Light/dark switch, remembered on this device. */
+  const THEME_KEY = "fluentify.admin.theme";
+  function applyTheme(theme) {
+    document.documentElement.dataset.theme = theme;
+    const btn = $("themetoggle");
+    if (btn) btn.textContent = theme === "dark" ? "حالت روشن" : "حالت شب";
+  }
+  let savedTheme = "";
+  try { savedTheme = localStorage.getItem(THEME_KEY) || ""; } catch (e) { savedTheme = ""; }
+  const systemDark = !!(window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+  applyTheme(savedTheme || (systemDark ? "dark" : "light"));
+  $("themetoggle").addEventListener("click", () => {
+    const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+    try { localStorage.setItem(THEME_KEY, next); } catch (e) { /* private mode */ }
+    applyTheme(next);
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
+      event.preventDefault();
+      if (admin) $("globalsearch").focus();
+      else $("email").focus();
+    } else if (event.key === "Escape") {
+      const box = $("msg");
+      if (box && box.classList.contains("on")) box.className = "msg";
+    }
   });
 
   $("loginform").addEventListener("submit", signIn);

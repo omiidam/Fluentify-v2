@@ -822,3 +822,244 @@ body.hplan-open #hpanel { overflow: hidden; }
   .hsig-tag { top: 10px; left: 12px; }
   .hsig-fig { top: 10px; right: 12px; }
 }
+
+/* ==========================================================================
+   STUDY PLAN — compact, clear and light
+   The card is a single solid sheet (no blur, no large animation) so it opens
+   quickly on a phone. The header gives the next step in one line, and every
+   row carries its own colour so the order is easy to scan at a glance.
+   ========================================================================== */
+.hplan { padding: clamp(10px, 2vw, 24px); }
+.hplan-glass {
+  background: color-mix(in srgb, var(--mask) 46%, transparent);
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+.hplan-card {
+  position: relative;
+  width: min(92vw, 720px);
+  height: auto;
+  max-height: min(88vh, 760px);
+  padding: clamp(16px, 2.2vw, 24px);
+  gap: 12px;
+  border-radius: 22px;
+  border: 1px solid color-mix(in srgb, var(--gold2) 34%, var(--line2));
+  background:
+    radial-gradient(110% 80% at 100% 0%, color-mix(in srgb, var(--gold) 22%, transparent), transparent 58%),
+    radial-gradient(90% 70% at 0% 100%, color-mix(in srgb, var(--leaf) 14%, transparent), transparent 62%),
+    linear-gradient(160deg, var(--surf-1), var(--surf-2));
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  box-shadow: 0 18px 50px -24px rgba(40, 32, 8, .45);
+}
+.hplan-card::before {
+  content: ''; position: absolute; inset: 0 0 auto; height: 4px;
+  border-radius: 22px 22px 0 0;
+  background: linear-gradient(90deg, var(--leaf), var(--gold2), var(--rose));
+  opacity: .85;
+}
+.hplan-x {
+  width: 32px; height: 32px;
+  background: var(--surf-1);
+  border-color: var(--line2);
+  color: var(--ink-3);
+}
+.hplan-head {
+  padding-inline-end: 42px;
+  display: grid; gap: 4px;
+}
+.hplan-top {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 8px 10px; flex-wrap: wrap;
+}
+.hplan-kick {
+  margin: 0; font: 700 11px/1.5 var(--font-fa);
+  letter-spacing: 0; text-transform: none; color: var(--gold-ink);
+}
+.hplan-kick i { width: 16px; height: 2px; }
+.hplan-count {
+  display: inline-flex; align-items: center; padding: 3px 9px;
+  border-radius: 999px; font: 700 10.5px/1.4 var(--font-fa);
+  color: var(--ink-3); background: var(--surf-1);
+  border: 1px solid var(--line);
+}
+.hplan-count:empty { display: none; }
+.hplan-head h2 {
+  font-family: var(--font-fa);
+  font-size: clamp(20px, 2.4vw, 26px); line-height: 1.35;
+  letter-spacing: 0; color: var(--ink-1);
+}
+.hplan-fa {
+  margin: 0; font-family: var(--font-body); font-size: 11px;
+  color: var(--ink-4); direction: ltr; text-align: right;
+  unicode-bidi: isolate;
+}
+.hplan-lv { margin: 4px 0 0; gap: 6px 8px; }
+.hplan-lv b {
+  font: 800 11.5px/1.2 var(--font-fa); padding: 4px 9px;
+  border-radius: 8px; letter-spacing: 0;
+}
+.hplan-lv span { font-size: 11px; }
+.hplan-lv .hplan-lvfa { display: none; }
+.hplan-stats {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px; margin-top: 10px;
+}
+.hplan-stat {
+  min-width: 0; padding: 8px 10px; border-radius: 11px;
+  background: color-mix(in srgb, var(--surf-1) 72%, transparent);
+  border: 1px solid var(--line);
+}
+.hplan-stat span {
+  display: block; font: 600 9.5px/1.4 var(--font-fa);
+  color: var(--ink-4); margin-bottom: 2px;
+}
+.hplan-stat b {
+  display: block; font-family: var(--font-fa); font-size: 12px;
+  color: var(--ink-1); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.hplan-stat-next {
+  background: color-mix(in srgb, var(--gold) 16%, var(--surf-1));
+  border-color: color-mix(in srgb, var(--gold2) 38%, var(--line));
+}
+.hplan-stat-next b { color: var(--gold-ink); }
+.hplan-stat-wide { grid-column: 1 / -1; }
+.hplan-stat-wide b { white-space: normal; }
+.hplan-listwrap {
+  display: flex; flex-direction: column; gap: 7px;
+  min-height: 0; flex: 1 1 auto;
+}
+.hplan-listhead {
+  display: flex; align-items: baseline; justify-content: space-between;
+  gap: 10px; padding: 0 2px;
+}
+.hplan-listhead-t {
+  font: 700 12px/1.5 var(--font-fa); color: var(--ink-2);
+}
+.hplan-listhead-h {
+  font: 500 10px/1.5 var(--font-fa); color: var(--ink-4);
+}
+.hplan-list {
+  gap: 7px; padding: 2px; margin: 0;
+  max-height: min(44vh, 360px);
+}
+.hplan-row {
+  --plan-accent: var(--gold2);
+  min-height: 58px; max-height: none; gap: 6px;
+}
+.hplan-row[data-section="gpanel"] { --plan-accent: var(--amber); }
+.hplan-row[data-section="vpanel"] { --plan-accent: var(--teal); }
+.hplan-row[data-section="rdpanel"] { --plan-accent: var(--leaf); }
+.hplan-row[data-section="lpanel"] { --plan-accent: var(--cyan); }
+.hplan-row[data-section="dpanel"] { --plan-accent: var(--rose); }
+.hplan-row[data-section="stpanel"] { --plan-accent: var(--violet); }
+.hplan-row[data-section="fpanel"] { --plan-accent: var(--indigo); }
+.hplan-row[data-section="bpanel"] { --plan-accent: var(--blue-ink); }
+.hplan-row[data-section="pathpanel"] { --plan-accent: var(--leaf); }
+.hplan-row[data-section="lvlpanel"] { --plan-accent: var(--gold2); }
+.hplan-row[data-section="rpanel"] { --plan-accent: var(--rose); }
+.hplan-item {
+  min-height: 58px; max-height: none;
+  padding: 10px 12px; border-radius: 13px; gap: 10px;
+  grid-template-columns: 32px minmax(0, 1fr) 18px;
+  background: var(--surf-1);
+  border: 1px solid var(--line);
+}
+.hplan-item:hover {
+  transform: translateY(-1px);
+  background: color-mix(in srgb, var(--plan-accent) 8%, var(--surf-1));
+  border-color: color-mix(in srgb, var(--plan-accent) 42%, var(--line2));
+}
+.hplan-row.is-first .hplan-item {
+  border-color: color-mix(in srgb, var(--plan-accent) 46%, var(--line2));
+  background: linear-gradient(150deg,
+    color-mix(in srgb, var(--plan-accent) 10%, var(--surf-1)),
+    var(--surf-1));
+}
+.hplan-n {
+  width: 30px; height: 30px; border-radius: 10px;
+  display: grid; place-items: center;
+  font: 800 10.5px/1 var(--font-body); letter-spacing: 0;
+  color: var(--plan-accent);
+  background: color-mix(in srgb, var(--plan-accent) 14%, transparent);
+  border: 1px solid color-mix(in srgb, var(--plan-accent) 30%, transparent);
+}
+.hplan-t {
+  display: grid; gap: 1px; align-items: start;
+  font-family: var(--font-fa); font-size: 14px; line-height: 1.5;
+}
+.hplan-t > b {
+  min-width: 0; white-space: normal; overflow: visible; text-overflow: clip;
+}
+.hplan-sub {
+  font-family: var(--font-fa); font-size: 10px; font-weight: 500;
+  color: var(--ink-4);
+}
+.hplan-row.is-first .hplan-sub {
+  color: var(--plan-accent); font-weight: 700;
+}
+.hplan-chev-wrap { display: grid; place-items: center; color: var(--ink-4); }
+.hplan-chev { width: 14px; height: 14px; }
+.hplan-grab {
+  width: 34px; border-radius: 11px; color: var(--ink-4);
+}
+.hplan-grab:hover {
+  color: var(--plan-accent);
+  background: color-mix(in srgb, var(--plan-accent) 12%, transparent);
+}
+.hplan-row.is-picked .hplan-grab {
+  color: var(--plan-accent);
+  background: color-mix(in srgb, var(--plan-accent) 18%, transparent);
+  border-color: color-mix(in srgb, var(--plan-accent) 46%, transparent);
+}
+.hplan-row.is-picked .hplan-item {
+  border-color: var(--plan-accent);
+}
+.hplan-row.is-target .hplan-item {
+  border-style: dashed;
+  border-color: color-mix(in srgb, var(--plan-accent) 50%, var(--line2));
+}
+.hplan-row.is-target .hplan-item:hover {
+  border-style: solid;
+  border-color: var(--plan-accent);
+}
+.hplan-pick {
+  border-radius: 11px;
+  background: color-mix(in srgb, var(--gold) 14%, var(--surf-1));
+  border-color: color-mix(in srgb, var(--gold2) 34%, var(--line));
+}
+.hplan-hint { padding: 0 2px; }
+.hplan-empty {
+  padding: 18px 12px; text-align: center;
+  border: 1px dashed var(--line2); border-radius: 12px;
+  background: var(--surf-1);
+}
+.hplan-foot {
+  align-items: center; justify-content: space-between; gap: 12px;
+  padding-top: 12px; border-top: 1px solid var(--line);
+}
+.hplan-footnote {
+  font: 500 10.5px/1.5 var(--font-fa); color: var(--ink-4);
+}
+.hplan-foot .hbtn {
+  min-width: 168px; min-height: 44px;
+  font-size: 13.5px; border-radius: 12px;
+}
+@media (max-width: 560px) {
+  .hplan-card {
+    width: calc(100vw - 20px);
+    max-height: calc(100vh - 20px);
+    padding: 16px 14px 14px; gap: 10px; border-radius: 18px;
+  }
+  .hplan-head { padding-inline-end: 38px; }
+  .hplan-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hplan-stat-next { grid-column: 1 / -1; }
+  .hplan-listhead-h { display: none; }
+  .hplan-list { max-height: 38vh; }
+  .hplan-item { padding: 9px 10px; grid-template-columns: 28px minmax(0, 1fr) 16px; }
+  .hplan-n { width: 26px; height: 26px; border-radius: 9px; font-size: 10px; }
+  .hplan-t { font-size: 13px; }
+  .hplan-foot { flex-direction: column; align-items: stretch; }
+  .hplan-foot .hbtn { width: 100%; }
+  .hplan-footnote { text-align: center; }
+}

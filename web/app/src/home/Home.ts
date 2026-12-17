@@ -779,13 +779,21 @@ export function createHome(ports: HomePorts, studyPlan: StudyPlanApi, masteryApi
       'stroke-linecap="round" aria-hidden="true"><path d="M3.2 3.2l9.6 9.6M12.8 3.2L3.2 12.8"/></svg>' +
       '</button>' +
       '<div class="hplan-head">' +
+      '<div class="hplan-top">' +
       '<p class="hplan-kick"><i aria-hidden="true"></i> ' +
       esc(HomeTerms.get('plan.from').fa) + '</p>' +
-      '<h2 id="hplan-title" lang="fa">' + esc(HomeTerms.get('plan.title').fa) + '</h2>' +
-      '<p class="hplan-fa" id="hplan-fa" dir="rtl" lang="fa"></p>' +
-      '<p class="hplan-lv" id="hplan-level"></p>' +
+      '<span class="hplan-count" id="hplan-count"></span>' +
       '</div>' +
+      '<h2 id="hplan-title" lang="fa">' + esc(HomeTerms.get('plan.title').fa) + '</h2>' +
+      '<p class="hplan-fa" id="hplan-fa" dir="ltr" lang="en"></p>' +
+      '<div class="hplan-lv" id="hplan-level"></div>' +
+      '<div class="hplan-stats" id="hplan-stats"></div>' +
+      '</div>' +
+      '<div class="hplan-listwrap">' +
+      '<div class="hplan-listhead"><span class="hplan-listhead-t">ترتیب یادگیری</span>' +
+      '<span class="hplan-listhead-h">دستهٔ کنار هر بخش را بزن و جابه‌جا کن</span></div>' +
       '<ol class="hplan-list" id="hplan-list"></ol>' +
+      '</div>' +
       '<p class="hplan-pick" id="hplan-pick" hidden>' +
       '<span class="hplan-pick-txt"></span>' +
       '<span class="hplan-pick-btns">' +
@@ -802,6 +810,7 @@ export function createHome(ports: HomePorts, studyPlan: StudyPlanApi, masteryApi
       'id="hplan-off">ترتیب بر اساس مدرک</button>' +
       '</p>' +
       '<div class="hplan-foot">' +
+      '<span class="hplan-footnote" id="hplan-footnote"></span>' +
       '<button type="button" class="hbtn primary" data-plan="go" id="hplan-go">شروع</button>' +
       '</div></div>';
     document.body.appendChild(host);
@@ -962,13 +971,15 @@ export function createHome(ports: HomePorts, studyPlan: StudyPlanApi, masteryApi
   /* One row. The handle is a real button, big enough for a thumb, and it is
      the only thing that starts a move: the row beside it still opens the
      section, so reordering never costs anyone a tap they did not mean. */
-  const listRow = (plan: StudyPlanRecord, sec: {id: string; title: string}, i: number): string => {
+  const listRow = (plan: StudyPlanRecord, sec: {id: string; title: string}, i: number, total: number): string => {
     const picked = pickedId === sec.id;
+    const first = i === 0;
     const cls = 'hplan-row' +
       (picked ? ' is-picked' : '') +
       (pickedId && !picked ? ' is-target' : '') +
+      (first ? ' is-first' : '') +
       (manualOrder && manualOrder.fingerprint === plan.fingerprint ? ' is-manual' : '');
-    return '<li class="' + cls + '" data-row="' + esc(sec.id) + '">' +
+    return '<li class="' + cls + '" data-row="' + esc(sec.id) + '" data-section="' + esc(sec.id) + '">' +
       '<button type="button" class="hplan-grab" data-plan="pick" data-id="' +
       esc(sec.id) + '" aria-pressed="' + (picked ? 'true' : 'false') +
       '" aria-label="جابه‌جایی ' + esc(sec.title) + '">' +
@@ -978,17 +989,35 @@ export function createHome(ports: HomePorts, studyPlan: StudyPlanApi, masteryApi
       '<button type="button" class="hplan-item" data-plan="open" data-panel="' +
       esc(sec.id) + '"><span class="hplan-n" aria-hidden="true">' +
       (i < 9 ? '0' : '') + (i + 1) + '</span><span class="hplan-t"><b lang="fa" dir="rtl">' +
-      esc(sec.title) + '</b>' +
-      '</span>' + CHEV + '</button></li>';
+      esc(sec.title) + '</b><span class="hplan-sub">' +
+      (first ? 'از اینجا شروع کن' : 'قدم ' + (i + 1) + ' از ' + total) +
+      '</span></span><span class="hplan-chev-wrap" aria-hidden="true">' + CHEV + '</span></button></li>';
   };
 
   const renderRows = (host: HTMLElement, plan: StudyPlanRecord | null | undefined): void => {
     const list = host.querySelector('#hplan-list');
     if (!list || !plan || !plan.sections) return;
-    list.innerHTML = shownOrder(plan).map((id, i) => {
+    const ids = shownOrder(plan);
+    list.innerHTML = ids.map((id, i) => {
       const sec = plan.sections.find((s) => s.id === id);
-      return sec ? listRow(plan, sec, i) : '';
+      return sec ? listRow(plan, sec, i, plan.sections.length) : '';
     }).join('');
+    const count = host.querySelector('#hplan-count');
+    if (count) count.textContent = plan.sections.length + ' بخش';
+    const stats = host.querySelector('#hplan-stats');
+    if (stats) {
+      const firstId = ids[0];
+      const firstSec = firstId ? plan.sections.find((s) => s.id === firstId) : null;
+      const band = plan.type === 'fallback' ? 'موقت' : (bandName(plan.level) || '—');
+      stats.innerHTML =
+        '<div class="hplan-stat"><span>سطح شما</span><b>' + esc(band) + '</b></div>' +
+        '<div class="hplan-stat"><span>بخش‌ها</span><b>' + esc(plan.sections.length) + ' بخش</b></div>' +
+        '<div class="hplan-stat hplan-stat-next"><span>قدم بعدی</span><b>' +
+        esc(firstSec ? firstSec.title : '—') + '</b></div>';
+    }
+    const foot = host.querySelector('#hplan-footnote');
+    if (foot) foot.textContent = plan.action === 'continue'
+      ? 'ادامه از جایی که ماندی' : 'از بخش اول شروع کن';
   };
 
   /* What the card shows right now, in order. The DOM is the truth while rows
@@ -1101,9 +1130,15 @@ export function createHome(ports: HomePorts, studyPlan: StudyPlanApi, masteryApi
       title.textContent = 'برنامهٔ شروع';
       sayFa('Starting plan');
       lv.innerHTML = '<b class="prov">' + filled(HomeTerms.get('plan.provisional')) + '</b>';
+      const count = host.querySelector('#hplan-count');
+      if (count) count.textContent = 'بدون برنامه';
+      const stats = host.querySelector('#hplan-stats');
+      if (stats) stats.innerHTML = '<div class="hplan-stat hplan-stat-wide"><span>برنامهٔ اختصاصی</span><b>با سنجش سطح ساخته می‌شود</b></div>';
       list.innerHTML = '<li class="hplan-empty">' +
         filled(HomeTerms.get('plan.empty')) + '</li>';
       go.innerHTML = filled(HomeTerms.get('plan.take'));
+      const foot = host.querySelector('#hplan-footnote');
+      if (foot) foot.textContent = 'حدود ۵ دقیقه';
       setOrderHint(null);
       setPickBar(null);
       return;

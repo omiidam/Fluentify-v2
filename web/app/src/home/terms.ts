@@ -56,6 +56,9 @@ export const T: HomeTermsTable = {
   'skill.listening': { en: 'شنیداری', fa: 'شنیداری' },
   'skill.writing': { en: 'نوشتن', fa: 'نوشتن' },
   'skill.speaking': { en: 'گفتاری', fa: 'گفتاری' },
+  'skill.starting point': { en: 'نقطهٔ شروع', fa: 'نقطهٔ شروع' },
+  'skill.your course': { en: 'مسیر تو', fa: 'مسیر تو' },
+  'skill.next step': { en: 'قدم بعدی', fa: 'قدم بعدی' },
 
   /* ---- the study-plan overlay ---------------------------------------- */
   'plan.title': { en: 'برنامهٔ مطالعهٔ اختصاصی', fa: 'برنامهٔ مطالعهٔ اختصاصی' },
