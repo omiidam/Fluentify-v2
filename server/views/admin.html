@@ -610,6 +610,7 @@
   }
 
   function showLogin() {
+    admin = null;
     stopDashboardPoll();
     cache.clear();
     $("app").hidden = true;
@@ -681,7 +682,11 @@
     $("pagesub").textContent = info[1];
     if (tab === "dashboard") startDashboardPoll(); else stopDashboardPoll();
     const loader = LOADERS[tab];
-    if (!loader) return;
+    if (!loader) {
+      busyButton($("refresh"), false);
+      setLive("متصل", "");
+      return;
+    }
     const section = $("tab-" + tab);
     const forceThis = !!force;
     forceLoad = forceThis;

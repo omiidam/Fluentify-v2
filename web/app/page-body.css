@@ -5614,10 +5614,10 @@
     font-family: inherit; font-size: 13px; font-weight: 700;
     border: 1px solid var(--line); color: var(--on-fill);
   }
-  .rbtn.know { background: linear-gradient(135deg, var(--indigo-ink), var(--surf-6)); }
+  .rbtn.know { background: linear-gradient(135deg, var(--indigo-ink), var(--fill-slate)); }
   .rbtn.again { background: linear-gradient(135deg, var(--red-ink), var(--fill-red)); }
-  .rbtn.play { background: var(--line); flex: 0 0 52px; font-size: 16px;
-               line-height: 1; padding: 0; }
+  .rbtn.play { background: var(--surf-2); color: var(--ink-2); border-color: var(--line2);
+               flex: 0 0 52px; font-size: 16px; line-height: 1; padding: 0; }
   .rbtn:hover { filter: brightness(1.1); }
   .rdots { display: flex; gap: 3px; justify-content: center; margin-top: 10px; flex-wrap: wrap; }
   .rdot { width: 6px; height: 6px; border-radius: 50%; background: var(--line2); }
@@ -9466,7 +9466,7 @@
               border-radius: 999px; border: 2px solid var(--k-c3); background: var(--k-c3-w);
               color: var(--k-c3-i); font: inherit; font-size: 15px; font-weight: 800; cursor: pointer; }
   body.kids .wqbigsay::after { content: 'بشنو'; }
-  body.kids .wqbigsay.on { background: var(--k-c3); color: #fff; }
+  body.kids .wqbigsay.on { background: var(--k-c3-i); color: #fff; }
 
   body.kids .wqslots { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
   body.kids .wqbox { width: 58px; height: 66px; display: grid; place-items: center; border-radius: 14px;
@@ -9831,7 +9831,7 @@
   }
   body.kids .tools .hbtn:active { transform: translateY(1px);  }
   body.kids .tools .hbtn.on, body.kids .tools .hbtn[aria-expanded="true"] {
-    background: var(--kt-c); border-color: var(--kt-c);
+    background: var(--k-primary-dark); border-color: var(--k-primary-dark);
 
   }
   body.kids .tools .hbtn.on i, body.kids .tools .hbtn.on span,
@@ -11694,7 +11694,7 @@
   body.kids .hqw-next-go {
     display: inline-flex; align-items: center; gap: 7px; min-height: 48px; padding: 8px 16px;
     border-radius: 16px; border: 2px solid #b8401f; cursor: pointer;
-    background: linear-gradient(140deg, #ff9a3d, #f1577e); color: #fff;
+    background: linear-gradient(140deg, #c24a1f, #a52a52); color: #fff;
     font-family: inherit; font-size: 14px; font-weight: 900;
 
   }
@@ -11750,7 +11750,7 @@
   body.kids .hqw-stone.done .s { color: #d99a12; }
   body.kids .hqw-stone.next { background: var(--k-c1-w); border-color: var(--k-c1);
      }
-  body.kids .hqw-stone.next .n { background: var(--k-c1); border-color: var(--k-c1); color: #fff; }
+  body.kids .hqw-stone.next .n { background: var(--k-c1-i); border-color: var(--k-c1-i); color: #fff; }
   body.kids .hqw-stone.next .s { color: var(--k-c1-i); font-weight: 800; }
   body.kids .hqw-stone:not(:disabled):hover { transform: translateY(-2px); }
   body.kids .hqw-stone:not(:disabled):active { transform: translateY(1px);  }
