@@ -545,7 +545,8 @@ export function createHome(ports: HomePorts, studyPlan: StudyPlanApi, masteryApi
     const band = bandName(lv.overall) || '';
     const now = lv.overall ? String(lv.overall).toLowerCase() : '';
     const at = CEFR.indexOf(now);
-    const next = at >= 0 && at < CEFR.length - 1 ? CEFR[at + 1].toUpperCase() : '';
+    const next = at >= 0 && at < CEFR.length - 1
+      ? (CEFR[at + 1] || '').toUpperCase() : '';
     const goal = goalLabel(s.goal.minutes);
     /* Three states, and each one asks for the next real thing:
        no result -> take the level check; a result -> carry on with the

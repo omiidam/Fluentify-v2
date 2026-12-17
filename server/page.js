@@ -102,14 +102,18 @@ const LOCAL_CHAT = (() => {
   const glossary = read('glossary.json');
   const grammar = read('grammar.json');
   const phrases = read('phrases.json');
+  const listening = read('listening.json');
   const words = [];
   for (const [domainId, domain] of Object.entries(glossary.domains || {})) {
     if (domainId === '_groups' || !domain || !Array.isArray(domain.words)) continue;
     const group = (domain.list_label && (domain.list_label.en || domain.list_label.fa)) ||
       (domain.label && (domain.label.en || domain.label.fa)) || 'Vocabulary';
+    const groupFa = (domain.list_label && domain.list_label.fa) ||
+      (domain.label && domain.label.fa) || '';
     for (const word of domain.words) {
       if (!Array.isArray(word) || !word[0]) continue;
-      words.push([String(word[0]), String(word[1] == null ? '' : word[1]), String(group)]);
+      words.push([String(word[0]), String(word[1] == null ? '' : word[1]),
+        String(group), String(domainId), String(groupFa)]);
     }
   }
   const grammarRows = Object.values(grammar.topics || {}).map((topic) => {
@@ -122,15 +126,28 @@ const LOCAL_CHAT = (() => {
       e: example ? (example.en || String(example)).replace(/\*\*/g, '') : '',
     };
   }).filter((row) => row.t);
-  const phraseRows = Object.values(phrases.topics || {}).map((topic) => {
-    const first = (topic.phrases || [])[0];
-    return {
-      t: (topic.title && topic.title.en) || '',
+  const phraseRows = {};
+  for (const [id, topic] of Object.entries(phrases.topics || {})) {
+    if (!topic || !topic.title || !topic.title.en) continue;
+    phraseRows[id] = {
+      t: topic.title.en,
+      fa: topic.title.fa || '',
       k: (topic.keywords && topic.keywords.en) || [],
-      p: first ? [first.en || '', first.fa || ''] : [],
+      p: (topic.phrases || []).slice(0, 3)
+        .map((phrase) => [String(phrase.en || ''), String(phrase.fa || '')]),
+      n: (topic.phrases || []).length,
     };
-  }).filter((row) => row.t);
-  return { w: words, g: grammarRows, p: phraseRows };
+  }
+  const listenRows = (listening.levels || []).map((level) => ({
+    id: String(level.id || ''),
+    t: (level.title && level.title.en) || String(level.id || ''),
+    fa: (level.title && level.title.fa) || '',
+    b: (level.blurb && level.blurb.en) || '',
+    s: (level.sentences || []).slice(0, 3)
+      .map((line) => [String(line.en || ''), String(line.fa || '')]),
+    n: (level.sentences || []).length,
+  })).filter((row) => row.id);
+  return { w: words, g: grammarRows, p: phraseRows, l: listenRows };
 })();
 const LOCAL_CHAT_JSON = JSON.stringify(LOCAL_CHAT).replace(/</g, '\\u003c');
 

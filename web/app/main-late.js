@@ -11,9 +11,9 @@
  * nobody was waiting on and made those two sections feel broken.
  */
 async function loadAllSections() {
-  /* Home and Today are the first screen. Everything else is read after the
-     loading screen is gone, one section at a time while the phone is idle:
-     the boot ends at its floor time, not at the slowest network answer. */
+  /* The first screen starts only its controls and the small stickers. Panel
+     data (Today, Weekly, Grammar, Listening, Vocabulary, BBC and the rest)
+     reads on first open, or in the idle warm below after the boot is gone. */
   const first = [
     loadDaily,
     () => Stickers.load(),
@@ -37,7 +37,6 @@ function loadLaterSections() {
     () => (typeof window.loadGrammar === 'function' ? window.loadGrammar() : Promise.resolve()),
     loadPhrases,
     loadListening,
-    loadWordArch,
   ];
   const idle = (fn) => new Promise((resolve) => {
     const go = () => Promise.resolve().then(fn).catch(() => {}).finally(resolve);

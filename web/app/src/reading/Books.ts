@@ -5,6 +5,7 @@
  * page's cached JSON reader); the voice and the HTML escaping arrive
  * through the reading ports, so the module compiles and tests on its own.
  */
+import { h, shelfCard, skeleton } from './dom';
 import type { BookChapter, BookItem, BookLesson, BooksDoc, ReadingPorts } from './types';
 
 function escapeHtmlText(s: string): string {
@@ -23,7 +24,7 @@ export class BooksModule {
   const box = this.box();
   if (!box) return;
   if (!this.data) {
-    box.innerHTML = '<div class="pblurb">Reading the library… / <bdi class="fa" lang="fa" dir="rtl">در حال خواندن کتاب‌ها…</bdi></div>';
+    box.replaceChildren(skeleton('Opening the books', 'کتاب‌ها باز می‌شوند…'));
     try {
       this.data = await this.ports.json<BooksDoc>('books');
     } catch (e) {
@@ -77,36 +78,37 @@ export class BooksModule {
   return b;
 }
 
-/* shelf: one card per book */
+/* shelf: one card per book, drawn by the same shelf builder as Reading
+   and Mini stories */
   paintBooks(box: HTMLElement, books: BookItem[]): void {
   if (!books.length) {
     box.innerHTML = '<div class="pblurb">No book is in the library yet. / <bdi class="fa" lang="fa" dir="rtl">هنوز کتابی در کتابخانه نیست.</bdi></div>';
     return;
   }
-  books.forEach((book) => {
-    const card = document.createElement('button');
-    card.type = 'button';
-    card.className = 'bbook';
-    card.setAttribute('aria-label', book.title);
-    const title = document.createElement('b');
-    title.dir = 'ltr';
-    title.textContent = book.title;
-    card.appendChild(title);
-    if (book.title_fa) {
-      const fa = document.createElement('span');
-      fa.className = 'bfa';
-      fa.dir = 'rtl';
-      fa.lang = 'fa';
-      fa.textContent = book.title_fa;
-      card.appendChild(fa);
-    }
-    card.onclick = () => {
-      this.bookId = book.id;
-      this.lesson = null;
-      this.paint();
-    };
-    box.appendChild(card);
+  const list = h('div', {class: 'rdlist'});
+  books.forEach((book, i) => {
+    const n = (book.lessons || []).length;
+    const grammar = this.isGrammar(book);
+    const meta = n + ' ' + (grammar ? 'structure' : 'lesson') + (n === 1 ? '' : 's') +
+      (book.author ? ' · ' + book.author : '');
+    const blurb = book.edition || (book.author ? 'by ' + book.author : '');
+    list.append(shelfCard({
+      index: i,
+      level: grammar ? 'Grammar book' : 'Word book',
+      titleEn: book.title,
+      titleFa: book.title_fa,
+      blurbEn: blurb,
+      meta,
+      cta: 'Open',
+      ariaLabel: book.title + (book.title_fa ? ' — ' + book.title_fa : ''),
+      onOpen: () => {
+        this.bookId = book.id;
+        this.lesson = null;
+        this.paint();
+      },
+    }));
   });
+  box.appendChild(list);
 }
 
 /* one book: its lessons */

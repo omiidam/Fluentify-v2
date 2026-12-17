@@ -65,7 +65,6 @@ declare global {
     Reading?: import('./reading/Reading').ReadingApi;
     Stories?: import('./reading/Stories').StoriesApi;
     Books?: import('./reading/Books').BooksApi;
-    Book?: import('./reading/Book').BookApi;
     loadGrammar?: () => Promise<void>;
     AdultsUI?: {
       review: {
@@ -81,6 +80,7 @@ declare global {
         shelfPlaceholder(text: string): void;
       };
       today?: {
+        open(): void;
         refresh(force?: boolean): void;
         toggleDone(id: string): boolean;
         snapshot(): Promise<import('./today/store').TodayDay | null>;

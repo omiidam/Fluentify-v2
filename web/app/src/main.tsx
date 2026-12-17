@@ -57,11 +57,11 @@ const grammar = grammarPorts && grammarSearch
   ? mountGrammar(document, window, grammarPorts, grammarSearch)
   : null;
 
-/* Reading owns its three panels and their paging frame outright: the
-   strategies shelf, the mini stories and the book shelf are the page's
+/* Reading owns its three panels outright: the strategies shelf, the mini
+   stories and the book shelf share one shelf card and are the page's
    markup, and the JSON door, panel switcher, search wiring, speech and
    kids flag arrive through one typed port. window.Reading / Stories /
-   Books / Book are the bridges the panel hooks, Home and the level check
+   Books are the bridges the panel hooks, Home and the level check
    already call. */
 const readingPorts = window.FluentifyPorts?.reading;
 const reading = readingPorts ? mountReading(window, readingPorts) : null;

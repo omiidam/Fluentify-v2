@@ -282,3 +282,12 @@ export function mount(): void {
   void refresh(true);
   schedule();
 }
+
+/** First open loads the catalog and starts the panel; later opens repaint. */
+export async function openPanel(force = true): Promise<void> {
+  if (!watching) {
+    mount();
+    return;
+  }
+  await refresh(force);
+}

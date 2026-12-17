@@ -7,10 +7,12 @@
  */
 import { createRoot } from 'react-dom/client';
 import { Today } from './Today';
-import { mount, refresh, snapshotOf, toggleDone, type TodayDay } from './store';
+import { openPanel, snapshotOf, toggleDone, type TodayDay } from './store';
 import { hasTodayPorts } from './ports';
 
 export interface TodayApi {
+  /** First open attaches the clock and loads the catalog; later opens repaint. */
+  open(): void;
   /** One paint. `force` ignores the "the date has not moved" shortcut. */
   refresh(force?: boolean): void;
   /** A tick from anywhere else in the page, by content id. */
@@ -24,11 +26,13 @@ export function mountToday(doc: Document, win: Window): TodayApi | null {
   if (!host || !hasTodayPorts()) return null;
   const root = createRoot(host);
   root.render(<Today />);
-  mount();
   void win;
   return {
+    open() {
+      void openPanel(true);
+    },
     refresh(force = false) {
-      void refresh(force);
+      void openPanel(force);
     },
     toggleDone(id: string) {
       return toggleDone(id);

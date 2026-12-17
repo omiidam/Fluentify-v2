@@ -96,7 +96,7 @@ AI gateway (admin)
 ------------------
 Open http://localhost:8765/admin and click AI.
 
-You set one gateway for every learner and for the admin copilot:
+You set one gateway for every learner:
 - Gateway: Enabled or Disabled
 - API URL: https://api.openai.com/v1, or any full .../chat/completions URL
 - Model name: for example gpt-4o-mini
@@ -164,5 +164,5 @@ Notes
 - The chat panel uses a small JavaScript tutor (server/tutor.js). It reads the
   same glossary, phrases and grammar files. It is not the original Python
   chatbot engine.
-- Some original backend extras (payments, the AI copilot, email reset) are not
+- Some original backend extras (payments, email reset) are not
   part of this migration. The admin panel shows the parts that are.

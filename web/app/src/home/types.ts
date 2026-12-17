@@ -68,10 +68,6 @@ export interface HomePorts {
   grammarDone(id: string): boolean;
   /** Open one grammar lesson by topic id. */
   grammarOpen(id: string): void;
-  /** Read the grammar shelf if it has not been read. */
-  loadGrammar(): Promise<void>;
-  /** Read the stories catalog if it has not been read. */
-  storiesLoad(): Promise<void>;
   storiesCatalog(): StoryCatalogRow[];
   /** Open one story; false when the stories module is absent. */
   storiesOpen(id: string): boolean;

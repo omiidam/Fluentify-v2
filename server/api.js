@@ -1037,54 +1037,6 @@ router.post('/admin/ai/test', wrap(async (req, res) => {
   }
 }));
 
-/* ----------------------------------------------- intelligence (copilot tab) */
-const intelligence = (req, res, next) => { requireAdmin(req); next(); };
-router.get('/intelligence/admin/health', intelligence, (req, res) => {
-  const cfg = ai.settings();
-  return ok(res, {
-    provider: ai.configured(cfg) ? 'gateway' : 'none',
-    model: cfg.model || 'deterministic',
-    configured: ai.configured(cfg),
-    knowledge: { accounts: db.prepare('SELECT COUNT(*) AS n FROM users').get().n },
-  });
-});
-router.get('/intelligence/admin/alerts', intelligence, (req, res) => ok(res, { alerts: [] }));
-router.get('/intelligence/admin/actions', intelligence, (req, res) => ok(res, { actions: [] }));
-router.get('/intelligence/admin/tools', intelligence, (req, res) => ok(res, { tools: [] }));
-router.get('/intelligence/admin/reports', intelligence, (req, res) => ok(res, {
-  facts: {
-    dashboard: { data: { users: { total: db.prepare('SELECT COUNT(*) AS n FROM users').get().n } } },
-    expiring: { data: [], count: 0 },
-  },
-  alerts: [], usage: { tokens_today: 0 }, generated_at: auth.iso(),
-}));
-router.get('/intelligence/usage', intelligence, (req, res) => ok(res, {
-  totals: { requests: 0, input_tokens: 0, output_tokens: 0, tool_calls: 0 },
-  budget_tokens_per_day: 0, cost_note: 'The AI copilot is not part of the Node migration.',
-}));
-router.post('/intelligence/admin/chat', intelligence, wrap(async (req, res) => {
-  const question = String((req.body || {}).question || '').slice(0, 2000);
-  const cfg = ai.settings();
-  if (ai.configured(cfg) && question) {
-    try {
-      const result = await ai.complete([
-        { role: 'system', content: 'You are the Fluentify admin copilot. Answer briefly from the data you are given. Do not invent numbers.' },
-        { role: 'user', content: question },
-      ], { cfg, maxTokens: 400 });
-      return ok(res, { answer: result.reply, ai: true, mode: 'gateway', citations: [], facts: {} });
-    } catch (err) {
-      return ok(res, {
-        answer: `The AI gateway could not answer: ${err.message}`,
-        ai: false, mode: 'gateway-error', citations: [], facts: {},
-      });
-    }
-  }
-  return ok(res, {
-    answer: 'Set the AI gateway in the AI tab to use the copilot. The data tools in this panel work without it.',
-    ai: false, mode: 'facts-only', citations: [], facts: {},
-  });
-}));
-
 router.use((err, req, res, next) => {
   if (res.headersSent) return next(err);
   if (err instanceof ApiError) {

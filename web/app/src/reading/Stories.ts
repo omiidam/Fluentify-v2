@@ -7,7 +7,7 @@
  * The JSON door, the panel switcher, the header
  * search wiring and the Grammar bridge arrive through the reading ports.
  */
-import { fa, faP, h, ripple, skeleton } from './dom';
+import { fa, faP, h, ripple, shelfCard, skeleton } from './dom';
 import type { ReadingPorts, StoriesDoc, Story, StoryCatalogRow } from './types';
 
 export interface StoriesApi {
@@ -92,7 +92,7 @@ function renderList() {
   wrap.append(levels);
 
   const note = h('p', {class: 'stcount'});
-  const cards = h('div', {class: 'stcards'});
+  const cards = h('div', {class: 'rdlist'});
   wrap.append(note, cards);
 
   const needle = () => tidy(query);
@@ -104,43 +104,23 @@ function renderList() {
       .includes(q);
   };
 
-  /* A card is a div with the button role rather than a <button>, because it
-     holds its own ghost "Read" affordance. Enter and Space still work, and
-     the ripple answers the pointer. */
+  /* The same shelf card as Reading and Books, with the story fields. */
   function storyCard(s: Story, i: number) {
-    const go = () => open(s.id);
-    const card = h('div', {
-      class: 'stcard lv-' + s.level,
-      role: 'button', tabindex: '0',
-      'aria-label': s.title.en + ' — ' + levelOf(s.level).en + ', '
+    const lv = levelOf(s.level);
+    return shelfCard({
+      index: i,
+      level: lv.en,
+      titleEn: s.title.en,
+      titleFa: s.title.fa,
+      blurbEn: s.blurb.en,
+      blurbFa: s.blurb.fa,
+      meta: s.words + ' words · ' + s.minutes + ' min · '
+        + s.sentences + ' sentences',
+      cta: 'Read',
+      ariaLabel: s.title.en + ' — ' + lv.en + ', '
         + s.words + ' words, ' + s.minutes + ' minutes',
-    },
-      h('span', {class: 'stnum', 'aria-hidden': 'true'}, String(i + 1)),
-      h('span', {class: 'stmain'},
-        h('span', {class: 'steyebrow'},
-          h('span', {class: 'lvl'}, levelOf(s.level).en)),
-        h('span', {class: 'sthead'},
-          h('span', {class: 'stname'}, s.title.en),
-          fa(s.title.fa, 'stbadge')),
-        h('span', {class: 'stblurb'}, s.blurb.en),
-        h('span', {class: 'stmeta'},
-          h('span', {class: 'stfacts'},
-            s.words + ' words · ' + s.minutes + ' min · '
-            + s.sentences + ' sentences'))),
-      h('span', {class: 'stgo'}, 'Read', h('i', {'aria-hidden': 'true'}, '→')));
-    /* The ring is drawn from the press, then the reader opens one beat
-       later, so the feedback is actually seen instead of being replaced by
-       the story page inside the same frame. */
-    card.addEventListener('click', (ev) => {
-      window.setTimeout(go, ripple(card, ev) ? 160 : 0);
+      onOpen: () => open(s.id),
     });
-    card.addEventListener('keydown', (ev) => {
-      if (ev.key === 'Enter' || ev.key === ' ' || ev.key === 'Spacebar') {
-        ev.preventDefault();
-        window.setTimeout(go, ripple(card) ? 160 : 0);
-      }
-    });
-    return card;
   }
 
   function paint() {

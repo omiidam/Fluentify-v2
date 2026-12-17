@@ -7,7 +7,7 @@
  * fluentify.readloop.v1). The JSON door, the panel switcher and the header
  * search wiring arrive through the reading ports.
  */
-import { fa, faP, h, ripple, skeleton } from './dom';
+import { fa, faP, h, shelfCard, skeleton } from './dom';
 import type { BlankQ, EssayQ, LoopDoc, LoopProfile, LoopEntry, LoopPassageState, LoopStore, McqQ, Passage, PassageState, ReadingDoc, ReadingPorts, ReadingStore, Strategy, TfQ } from './types';
 
 export interface ReadingApi {
@@ -104,37 +104,20 @@ function rdCard(s: Strategy, i: number) {
   const done = pc.full === 1;
   const status = done ? 'finished'
     : pc.markedGroups ? 'in progress' : 'not started';
-  const go = () => open(s.id);
-  const card = h('div', {
-    class: 'rdcard' + (done ? ' done' : ''),
-    role: 'button', tabindex: '0',
-    'aria-label': s.title.en + ' - ' + s.title.fa +
-      (done ? ' - finished' : ''),
-  },
-    h('span', {class: 'rdnum', 'aria-hidden': 'true'},
-      done ? '✓' : String(i + 1)),
-    h('span', {class: 'rdmain'},
-      h('span', {class: 'rdeyebrow'},
-        h('span', {class: 'lvl'}, s.level)),
-      h('span', {class: 'rdname'}, h('b', {}, s.title.en)),
-      h('span', {class: 'rdblurb'}, s.blurb.en),
-      fa(s.blurb.fa, 'rdblurb'),
-      h('span', {class: 'rdmeta'},
-        h('span', {class: 'rdfacts'},
-          s.minutes + ' min · '
-          + total(s) + ' ' + label(total(s))),
-        h('span', {class: 'rdstate'}, status))),
-    h('span', {class: 'rdstart'}, 'Start', h('i', {'aria-hidden': 'true'}, '→')));
-  card.addEventListener('click', (ev) => {
-    window.setTimeout(go, ripple(card, ev) ? 160 : 0);
+  return shelfCard({
+    index: i,
+    level: s.level,
+    titleEn: s.title.en,
+    titleFa: s.title.fa,
+    blurbEn: s.blurb.en,
+    blurbFa: s.blurb.fa,
+    meta: s.minutes + ' min · ' + total(s) + ' ' + label(total(s)),
+    state: status,
+    cta: 'Start',
+    done,
+    ariaLabel: s.title.en + ' - ' + s.title.fa + (done ? ' - finished' : ''),
+    onOpen: () => open(s.id),
   });
-  card.addEventListener('keydown', (ev) => {
-    if (ev.key === 'Enter' || ev.key === ' ' || ev.key === 'Spacebar') {
-      ev.preventDefault();
-      window.setTimeout(go, ripple(card) ? 160 : 0);
-    }
-  });
-  return card;
 }
 
 function renderList() {

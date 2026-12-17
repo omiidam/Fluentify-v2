@@ -11,7 +11,7 @@ var Boot = (() => {
      screen still waits for the critical data (Boot.ready), so a slow
      network or disk can take longer than the floor, and CEILING_MS is the
      safety net for a resource that never answers. */
-  const FLOOR_MS = 1200;
+  const FLOOR_MS = document.documentElement.dataset.band === "kids" ? 1200 : 3000;
   const CEILING_MS = 8000;
   const CLOCK0 = performance.now();
   const spanLeft = (span) => Math.max(0, span - (performance.now() - CLOCK0));
@@ -141,7 +141,7 @@ var Boot = (() => {
       const shades = leafEl.querySelectorAll(".bm-sh");
       const started = performance.now();
       const step = (now) => {
-        const t = Math.min(1, (now - started) / 1900);
+        const t = Math.min(1, (now - started) / 1500);
         const e = ease(t);
         const a = -180 * e;
         const bend = Math.sin(e * Math.PI);
@@ -172,8 +172,8 @@ var Boot = (() => {
       };
       requestAnimationFrame(step);
     };
-    setTimeout(turn, 1800);
-    const cycle = setInterval(turn, 4400);
+    setTimeout(turn, 450);
+    const cycle = setInterval(turn, 2600);
     const watch = setInterval(() => {
       if (el.parentNode)
         return;

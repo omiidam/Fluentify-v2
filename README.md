@@ -87,7 +87,7 @@ The page has no external stylesheet or font link.
 
 ## AI gateway
 
-Open `/admin` → **AI**. One gateway serves every learner and the admin copilot.
+Open `/admin` → **AI**. One gateway serves every learner.
 Set:
 
 - enable or disable the gateway

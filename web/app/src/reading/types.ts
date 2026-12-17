@@ -1,8 +1,8 @@
 /* ---- the reading section's data ----------------------------------------
  * The three panels of the adults page that live under one heading: the
  * reading strategies (#rdpanel), the mini stories (#stpanel) and the book
- * shelf (#bpanel), plus the book paging frame (Book) that pages all three
- * and is part of this section, not of the page around it.
+ * shelf (#bpanel). All three are plain scroll panels that share one shelf
+ * card and one loading skeleton.
  *
  * Every shape below is the saved or served shape the Python-owned page used:
  * reading.json, reading_loop.json, stories.json and books.json on disk, and

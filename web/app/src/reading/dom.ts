@@ -53,8 +53,61 @@ export function ripple(el: HTMLElement, ev?: MouseEvent | KeyboardEvent): boolea
   return true;
 }
 
-/* The wait both shelves draw while their file arrives: a book whose page
-   turns in three dimensions, a spinner and four shimmering slabs. */
+/* One shelf card for Reading, Mini stories and Books: the same slab, the
+   same number, eyebrow, English title, Persian line, divider, meta row and
+   ghost call to action. Every shelf uses this builder so the three panels
+   cannot drift apart again. */
+export interface ShelfCardOptions {
+  index: number;
+  level?: string;
+  titleEn: string;
+  titleFa?: string;
+  blurbEn?: string;
+  blurbFa?: string;
+  meta?: string;
+  state?: string;
+  cta?: string;
+  done?: boolean;
+  ariaLabel: string;
+  onOpen: () => void;
+}
+
+export function shelfCard(o: ShelfCardOptions): HTMLElement {
+  const go = o.onOpen;
+  const card = h('div', {
+    class: 'rdcard' + (o.done ? ' done' : ''),
+    role: 'button', tabindex: '0',
+    'aria-label': o.ariaLabel,
+  },
+    h('span', {class: 'rdnum', 'aria-hidden': 'true'},
+      o.done ? '✓' : String(o.index + 1)),
+    h('span', {class: 'rdmain'},
+      o.level ? h('span', {class: 'rdeyebrow'},
+        h('span', {class: 'lvl'}, o.level)) : null,
+      h('span', {class: 'rdname'},
+        h('b', {}, o.titleEn),
+        o.titleFa ? fa(o.titleFa, 'rdnamefa') : null),
+      o.blurbEn ? h('span', {class: 'rdblurb'}, o.blurbEn) : null,
+      o.blurbFa ? fa(o.blurbFa, 'rdblurb') : null,
+      h('span', {class: 'rdmeta'},
+        h('span', {class: 'rdfacts'}, o.meta || ''),
+        o.state ? h('span', {class: 'rdstate'}, o.state) : null)),
+    h('span', {class: 'rdstart'}, o.cta || 'Open',
+      h('i', {'aria-hidden': 'true'}, '→')));
+  card.addEventListener('click', (ev) => {
+    window.setTimeout(go, ripple(card, ev) ? 160 : 0);
+  });
+  card.addEventListener('keydown', (ev) => {
+    if (ev.key === 'Enter' || ev.key === ' ' || ev.key === 'Spacebar') {
+      ev.preventDefault();
+      window.setTimeout(go, ripple(card) ? 160 : 0);
+    }
+  });
+  return card;
+}
+
+/* The wait all three shelves draw while their file arrives: a book whose
+   page turns in three dimensions, a spinner and four shimmering slabs. */
 export function skeleton(textEn: string, textFa: string): HTMLElement {
   const box = h('div', { class: 'stload', role: 'status', 'aria-live': 'polite' });
   box.append(h('div', { class: 'stflip', 'aria-hidden': 'true' },

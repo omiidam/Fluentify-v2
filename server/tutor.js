@@ -18,6 +18,8 @@ const norm = (text) => String(text || '').toLowerCase().replace(/[^a-z\u0600-\u0
 const glossary = read('glossary.json').domains;
 const phrases = read('phrases.json').topics;
 const grammar = read('grammar.json').topics;
+let listening = { levels: [] };
+try { listening = read('listening.json'); } catch (e) { listening = { levels: [] }; }
 /* The examples file is large (about 2 MB). Read it once at start-up instead of
    parsing it on every chat request; if it is missing, the tutor still answers
    with a generic example sentence. */
@@ -78,17 +80,243 @@ function glossaryReply(found, asked) {
     `It belongs to the "${groupName(found)}" word group.`;
 }
 
-function grammarAnswer(text) {
+function grammarTopicReply(topic) {
+  const structure = (topic.structure || []).slice(0, 3)
+    .map((s) => `• ${s.en}`).join('\n');
+  const example = (topic.examples || [])[0];
+  const sample = example ? String(example.en || example).replace(/\*\*/g, '') : '';
+  return `${topic.title.en} (${topic.title.fa})\n${structure}` +
+    (sample ? `\nExample: ${sample}` : '') +
+    '\nOpen the Grammar panel for the practice and the exam.';
+}
+
+function grammarTopic(text) {
+  const wanted = norm(text);
+  if (!wanted) return null;
+  let best = null;
   for (const topic of Object.values(grammar)) {
-    const names = [topic.title.en, ...(topic.keywords?.en || [])].map(norm);
-    if (names.some((name) => name && text.includes(name))) {
-      const structure = (topic.structure || []).slice(0, 3)
-        .map((s) => `• ${s.en}`).join('\n');
-      const example = (topic.examples || [])[0];
-      return `${topic.title.en} (${topic.title.fa})\n${structure}` +
-        (example ? `\nExample: ${example.en || example}` : '') +
-        '\nOpen the Grammar panel for the practice and the exam.';
+    if (!topic || !topic.title) continue;
+    const names = [topic.title.en, ...(topic.keywords?.en || [])]
+      .map(norm).filter(Boolean);
+    if (names.some((name) => name === wanted)) return topic;
+    for (const name of names) {
+      if (name.length >= 4 && wanted.includes(name) &&
+          (!best || name.length > best.len)) {
+        best = { topic, len: name.length };
+      }
     }
+  }
+  return best ? best.topic : null;
+}
+
+function grammarAnswer(text) {
+  const topic = grammarTopic(text);
+  return topic ? grammarTopicReply(topic) : null;
+}
+
+const TOPIC_STOP = new Set([
+  'the', 'a', 'an', 'and', 'or', 'about', 'for', 'of', 'to', 'in', 'on',
+  'at', 'with', 'me', 'my', 'please', 'tell', 'show', 'give', 'what', 'are',
+  'is', 'some', 'some', 'learn', 'open', 'explain', 'more',
+]);
+const singular = (word) => {
+  const w = String(word || '').toLowerCase();
+  if (w.length > 3 && w.endsWith('ies')) return w.slice(0, -3) + 'y';
+  if (w.length > 3 && w.endsWith('s') && !w.endsWith('ss')) return w.slice(0, -1);
+  return w;
+};
+const topicTokens = (text) => norm(text).split(' ')
+  .filter((w) => w && !TOPIC_STOP.has(w)).map(singular);
+const cleanQuery = (raw, text) => text
+  .replace(/^(?:please\s+)?(?:tell me about|show me|what about|explain|open)\s+/, '')
+  .replace(/\s+please$/, '').trim();
+
+const DOMAIN_ROUTES = {
+  'idioms and sayings': ['idioms_b2', 'idioms_c2'],
+  idioms: ['idioms_b2', 'idioms_c2'],
+  sayings: ['idioms_b2', 'idioms_c2'],
+  colors: ['colors'],
+  animals: ['animals'],
+  numbers: ['numbers'],
+  'body parts': ['body'],
+  body: ['body'],
+  directions: ['directions_words'],
+  clothes: ['clothing'],
+  jobs: ['jobs'],
+  house: ['house'],
+  shopping: ['shopping_clothes'],
+  feelings: ['emotions'],
+  health: ['body_health'],
+  money: ['bank_money'],
+  sport: ['sports'],
+  sports: ['sports'],
+};
+const PHRASE_ROUTES = {
+  slang: 'informal_slang',
+  restaurant: 'restaurant',
+};
+const LISTEN_RE = /\blisten(?:ing)?\b[\s\S]*\b(a1|a2|b1|b2|c1|c2)\b|\b(a1|a2|b1|b2|c1|c2)\b[\s\S]*\blisten(?:ing)?\b/;
+const TOPIC_LOOKUP_RE = /\b(?:meaning|mean|means|translate|define|definition|synonym|antonym|examples?|plural|past tense of|past participle|comparative of|superlative of|third person|gerund|how do i say|how to say|in persian|in farsi|in english|word for)\b|\u0645\u0639\u0646\u06cc|\u062a\u0631\u062c\u0645\u0647|\u06cc\u0639\u0646\u06cc|\u0686\u0637\u0648\u0631/;
+
+function isTopicLookup(text) {
+  return TOPIC_LOOKUP_RE.test(String(text || ''));
+}
+
+function domainReply(ids) {
+  const sections = [];
+  let total = 0;
+  for (const id of ids || []) {
+    const domain = glossary[id];
+    if (!domain || !Array.isArray(domain.words) || !domain.words.length) continue;
+    const title = (domain.list_label && domain.list_label.en) ||
+      (domain.label && domain.label.en) || id;
+    const fa = (domain.list_label && domain.list_label.fa) ||
+      (domain.label && domain.label.fa) || '';
+    const rows = domain.words.slice(0, 5)
+      .map((word) => `• ${word[0]} — ${word[1]}`).join('\n');
+    sections.push(`${title}${fa ? ` (${fa})` : ''}\n${rows}`);
+    total += domain.words.length;
+  }
+  if (!sections.length) return null;
+  return sections.join('\n\n') +
+    `\n\nOpen the Vocabulary panel for all ${total} words.`;
+}
+
+function phraseReply(id) {
+  const topic = phrases[id];
+  if (!topic || !topic.title) return null;
+  const title = topic.title.en || id;
+  const fa = topic.title.fa || '';
+  const pairs = (topic.phrases || []).slice(0, 3);
+  const lines = [`${title}${fa ? ` (${fa})` : ''}`];
+  pairs.forEach((phrase) => lines.push(`• ${phrase.en} — ${phrase.fa}`));
+  lines.push(`Open the Everyday sentences panel for all ${(topic.phrases || []).length} phrases.`);
+  return lines.join('\n');
+}
+
+function phrasesOverview() {
+  const entries = Object.entries(phrases)
+    .filter(([, topic]) => topic && topic.title && topic.title.en);
+  const lines = [`There are ${entries.length} everyday phrase topics in the Everyday sentences panel.`];
+  const picked = ['greetings_intro', 'daily_routine', 'travel', 'restaurant', 'small_talk'];
+  const examples = [];
+  picked.forEach((id) => {
+    const topic = phrases[id];
+    const phrase = topic && (topic.phrases || [])[0];
+    if (phrase) examples.push(`• ${topic.title.en}: ${phrase.en} — ${phrase.fa}`);
+  });
+  if (examples.length) {
+    lines.push('A few examples:');
+    lines.push(...examples);
+  }
+  lines.push('Open the Everyday sentences panel to browse every topic.');
+  return lines.join('\n');
+}
+
+function listeningReply(levelId) {
+  const id = String(levelId || '').toUpperCase();
+  const level = (listening.levels || [])
+    .find((row) => String(row.id || '').toUpperCase() === id);
+  if (!level) return null;
+  const title = (level.title && level.title.en) || level.id;
+  const fa = (level.title && level.title.fa) || '';
+  const lines = [`${title}${fa ? ` (${fa})` : ''}`];
+  const blurb = level.blurb && level.blurb.en;
+  if (blurb) lines.push(blurb);
+  (level.sentences || []).slice(0, 3).forEach((line) => {
+    lines.push(`• ${line.en} — ${line.fa}`);
+  });
+  lines.push(`Open the Listening panel for all ${(level.sentences || []).length} lines.`);
+  return lines.join('\n');
+}
+
+function phraseMatch(text) {
+  const q = topicTokens(text);
+  if (!q.length) return null;
+  let best = null;
+  for (const [id, topic] of Object.entries(phrases)) {
+    if (!topic || !topic.title || !topic.title.en) continue;
+    const hay = new Set(topicTokens([
+      id.replace(/_/g, ' '), topic.title.en,
+      ...(topic.keywords && topic.keywords.en ? topic.keywords.en : []),
+    ].join(' ')));
+    let hits = 0;
+    q.forEach((token) => {
+      if (hay.has(token)) hits += 1;
+      else if (token.length >= 4 && [...hay].some((h) => h.includes(token) || token.includes(h))) {
+        hits += 0.5;
+      }
+    });
+    if (!hits) continue;
+    const exact = norm(topic.title.en) === text ||
+      (topic.keywords && topic.keywords.en || []).some((k) => norm(k) === text) ||
+      id.replace(/_/g, ' ') === text;
+    const score = hits / q.length + (exact ? 2 : 0);
+    if (!best || score > best.score) best = { id, score };
+  }
+  return best && best.score >= 0.5 ? best : null;
+}
+
+function domainMatch(text) {
+  const q = topicTokens(text);
+  if (!q.length || q.length > 4) return [];
+  let best = null;
+  for (const [id, domain] of Object.entries(glossary)) {
+    if (id === '_groups' || !domain || !Array.isArray(domain.words) || !domain.words.length) continue;
+    const hay = new Set(topicTokens([
+      id.replace(/_/g, ' '),
+      (domain.list_label && domain.list_label.en) || '',
+      (domain.label && domain.label.en) || '',
+      ...(domain.keywords && domain.keywords.en ? domain.keywords.en : []),
+    ].join(' ')));
+    let hits = 0;
+    q.forEach((token) => {
+      if (hay.has(token)) hits += 1;
+      else if (token.length >= 4 && [...hay].some((h) => h.includes(token) || token.includes(h))) {
+        hits += 0.5;
+      }
+    });
+    if (!hits) continue;
+    const exact = norm((domain.list_label && domain.list_label.en) ||
+      (domain.label && domain.label.en) || id.replace(/_/g, ' ')) === text ||
+      norm((domain.label && domain.label.en) || '') === text;
+    const score = hits / q.length + (exact ? 2 : 0);
+    if (!best || score > best.score) best = { id, score };
+  }
+  return best && best.score >= 0.5 ? [best.id] : [];
+}
+
+function topicReply(raw, text) {
+  if (isTopicLookup(text)) return null;
+  const q = cleanQuery(raw, text);
+  /* norm() drops digits, so the level (A1, B2…) is read from the raw text. */
+  const listen = String(raw || '').toLowerCase().match(LISTEN_RE);
+  if (listen) {
+    const reply = listeningReply(listen[1] || listen[2]);
+    if (reply) return reply;
+  }
+  const grammarRow = grammarTopic(q) || grammarTopic(text);
+  if (grammarRow) return grammarTopicReply(grammarRow);
+  if (q === 'phrases' || q === 'phrase' || q === 'sentence banks' || q === 'sentence bank') {
+    return phrasesOverview();
+  }
+  if (DOMAIN_ROUTES[q]) {
+    const reply = domainReply(DOMAIN_ROUTES[q]);
+    if (reply) return reply;
+  }
+  if (PHRASE_ROUTES[q]) {
+    const reply = phraseReply(PHRASE_ROUTES[q]);
+    if (reply) return reply;
+  }
+  const phrase = phraseMatch(q);
+  if (phrase) {
+    const reply = phraseReply(phrase.id);
+    if (reply) return reply;
+  }
+  const domains = domainMatch(q);
+  if (domains.length) {
+    const reply = domainReply(domains);
+    if (reply) return reply;
   }
   return null;
 }
@@ -138,6 +366,9 @@ function reply(message) {
      the grammar matcher so "past tense of seek" is a lookup, not a lesson. */
   const lexReply = dictionary.handleLexicon(raw, lang);
   if (lexReply) return lexReply;
+
+  const topicAnswer = topicReply(raw, text);
+  if (topicAnswer) return topicAnswer;
 
   const lookup = lookupReply(raw, text, lang);
   if (lookup) return lookup;

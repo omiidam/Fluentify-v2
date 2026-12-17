@@ -1178,7 +1178,7 @@ const PanelSearch = (() => {
     // only sit in the panel matching nothing.
     // Books opens on a shelf of titles and only then shows lessons, so both
     // views get a box: the shelf filters books, the lesson view filters charts.
-    attach('bpanel', '.bbook',
+    attach('bpanel', '.rdcard',
       'Search the books… / جست‌وجوی کتاب‌ها…');
     attach('bpanel', '.blesson',
       'Search the charts… / جست‌وجوی درس‌ها…', {group: '.bchapter'});
@@ -3011,15 +3011,14 @@ function levelHead(level, count, noun, nounFa) {
 
 
 /* ============================================================================
- * READING, MINI STORIES, BOOKS AND THEIR PAGING FRAME
- * The strategies panel (#rdpanel), the mini stories (#stpanel), the book
- * shelf (#bpanel) and the Book frame that pages them are the TypeScript
- * app's now: web/app/src/reading/{types,dom,Reading,Stories,Books,Book,
- * mount}.ts, mounted by main.tsx through the reading ports above. The
- * bridges window.Reading / Stories / Books / Book keep the public shapes
- * the panel hooks, Home and the level check call, so nothing here changed
- * for them. The markup, ids, classes, CSS, storage keys and data shapes
- * are unchanged.
+ * READING, MINI STORIES AND BOOKS
+ * The strategies panel (#rdpanel), the mini stories (#stpanel) and the book
+ * shelf (#bpanel) are the TypeScript app's now: web/app/src/reading/
+ * {types,dom,Reading,Stories,Books,mount}.ts, mounted by main.tsx through
+ * the reading ports above. One shared shelf card draws all three, and the
+ * bridges window.Reading / Stories / Books keep the public shapes the panel
+ * hooks, Home and the level check call. The markup, ids, classes, CSS,
+ * storage keys and data shapes are unchanged.
  * ==========================================================================*/
 
 /* ==========================================================================
@@ -9602,7 +9601,7 @@ function loadGames() {
 const PANEL_ON_OPEN = {
   // the day's three items: repaint on every open, because the date may have
   // moved on since the panel was last looked at (an overnight session)
-  dpanel: () => { if (window.AdultsUI && window.AdultsUI.today) window.AdultsUI.today.refresh(true); },
+  dpanel: () => { if (window.AdultsUI && window.AdultsUI.today) window.AdultsUI.today.open(); },
   // the analyser mounts its input handler and examples on first open, and
   // keeps whatever analysis is already on screen
   npanel: () => { if (Experience.kids()) Kids.analyze(); else Analyser.mount(); },
@@ -9632,13 +9631,10 @@ const PANEL_ON_OPEN = {
     if (window.AdultsUI && window.AdultsUI.vocab) window.AdultsUI.vocab.mount();
   },
   // Five journey cards, and no list to filter: the panel builds its cards and
-  // stops. The word archive is still read on open because the review command
-  // looks a word up in it ("save apple to review"), and this is where a learner
-  // is standing when they say that.
+  // stops. The word archive is read on demand by the review command, not here.
   fpanel: () => {
     if (Experience.kids()) { Kids.phrases(); return; }
     loadPhrases();
-    loadWordArch();
   },
   // Kids get four short clips with questions; adults the conversation catalog.
   // It is drawn at boot, so an open only has to rebuild it if that read failed.
@@ -9944,8 +9940,8 @@ Study.mount();
 /* The central service starts opportunistically: a slow or missing server must
    never hold up the local app, so nothing awaits this. */
 try { if (window.Cloud) Cloud.start(); } catch (e) { /* offline build */ }
-/* the four book sections page themselves; adults only: the TypeScript
-   app boots its Book frame at mount (web/app/src/reading/Book.ts) */
+/* Reading, Stories and Books are normal scroll panels now; their shared
+   shelf card is built by the TypeScript reading module. */
 document.getElementById('rtoggle').onclick = () => togglePanel('rpanel', 'rtoggle');
 
 /* ============================================================================
@@ -11362,15 +11358,26 @@ const Weekly = (() => {
     const snap = snapshot();
     if (snap.items.length < WeeklyQuiz.MIN_ITEMS) return null;
     const existing = snap.rec && snap.rec.quiz;
-    const quiz = existing || WeeklyQuiz.build(cat, snap.items, snap.period,
-      WeeklyQuiz.keyOf(snap.now));
+    const quiz = existing || (cat ? WeeklyQuiz.build(cat, snap.items, snap.period,
+      WeeklyQuiz.keyOf(snap.now)) : null);
     if (!quiz) return null;
     const state = WeeklyQuiz.setStarted(snap.state, snap.period, quiz);
     WeeklyQuiz.write(state);
     return quiz;
   }
 
-  function open(which) {
+  async function ensureCatalog() {
+    if (cat) return cat;
+    try {
+      cat = await loadJSON('daily');
+    } catch (e) {
+      cat = null;
+    }
+    return cat;
+  }
+
+  async function open(which) {
+    if (!cat) await ensureCatalog();
     const snap = snapshot();
     const quiz = (snap.rec && snap.rec.quiz) || start();
     if (!quiz) { Panels.set(PANEL, true); renderInsufficient(snap); return; }
@@ -11753,12 +11760,6 @@ const Weekly = (() => {
      learner reloading the page. */
   async function init() {
     if (off()) { removeCard(); return; }
-    try {
-      cat = await loadJSON('daily');
-    } catch (e) {
-      cat = null;
-    }
-    mountWeek();
     arm();
   }
 
@@ -13924,10 +13925,8 @@ const Path = (() => {
 
 async function loadDaily() {
   // Today's English is the TypeScript app's now: it reads daily.json through
-  // the port below and paints #dapp, so nothing here fetches it a second time.
-  // the week's review sits under the day's card, and reads the same catalog
-  await Weekly.init();
-  // the drills are a card of their own, under both of those
+  // the port below when the panel opens, so nothing here fetches it at boot.
+  // The weekly review reads the same catalog on demand in Weekly.open().
   await Practice.init();
   // and the circular control in the transcript folds the same sheet out
   await PracticeDrawer.init();
@@ -14112,8 +14111,8 @@ window.FluentifyPorts = {
      the TypeScript app's now (web/app/src/reading). These are the page's
      doors into them: the one cached JSON reader, the panel switcher, the
      header search wiring, the speech engine, the kids flag, and the Grammar
-     bridge its story notes open. window.Reading / Stories / Books / Book
-     are installed by the bundle, and the panel hooks below still call them. */
+     bridge its story notes open. window.Reading / Stories / Books are
+     installed by the bundle, and the panel hooks below still call them. */
   reading: {
     json: (name) => loadJSON(String(name)),
     openPanel: (id) => { if (typeof Panels !== 'undefined') Panels.set(String(id), true); },
@@ -14155,10 +14154,6 @@ window.FluentifyPorts = {
       if (typeof window.Grammar !== 'undefined' && window.Grammar.openById)
         window.Grammar.openById(String(id));
     },
-    loadGrammar: () => (typeof window.loadGrammar === 'function')
-      ? window.loadGrammar() : Promise.resolve(),
-    storiesLoad: () => (typeof window.Stories !== 'undefined' && window.Stories.load)
-      ? window.Stories.load() : Promise.resolve(null),
     storiesCatalog: () => (typeof window.Stories !== 'undefined' && window.Stories.catalog)
       ? window.Stories.catalog() : [],
     storiesOpen: (id) => {

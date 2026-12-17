@@ -1,8 +1,8 @@
 /* ---- the boot screen ----
- * The first thing a learner sees is the fox walking in, and it is her four
- * seconds that hold the screen: the walk is the design, so it is never cut
- * short, and the sections are counted behind it so the screen never claims to
- * be ready before it is.
+ * The first thing a learner sees is the fox walking in, and adults hold the
+ * screen for three seconds so the turning page is seen (children keep the
+ * shorter 1.2s hold). Sections are counted behind it so the screen never
+ * claims to be ready before it is.
  *
  * It always comes down. Four ways out, and the point of listing them is that
  * any one of them failing still leaves the app usable. A loader that cannot
@@ -51,22 +51,23 @@ const Boot: BootApi = (() => {
     ? requestAnimationFrame : (fn: FrameRequestCallback) => setTimeout(fn, 16);
   frame(() => frame(() => document.documentElement.classList.add('boot-lit')));
 
-  /* The card is the app's opening screen and it runs for six seconds, by the
-     owner's decision, and the bar is synced to those six seconds: 0% at the
-     first frame, 100% at six seconds when the reads finished earlier. The
+  /* The card is the app's opening screen and it runs for three seconds for
+     adults (children keep the shorter 1.2s hold) so the turning page is seen,
+     and the bar is synced to those three seconds: 0% at the
+     first frame, 100% at three seconds when the reads finished earlier. The
      reads behind it usually finish first; if one does not, the screen stays
      until the bar actually reaches 100%, which is what makes the number
      honest, and the ceiling below still bounds the wait. An error or a
      rejection no longer takes it down at once: on a phone the first seconds
      carry stray errors, and a loader that vanishes early reads as a flicker,
-     so a failure arms the exit and the card still leaves at six seconds. */
-  const FLOOR_MS = 6000;     // the card's own time, and the bar's whole span
+     so a failure arms the exit and the card still leaves at three seconds. */
+  const FLOOR_MS = document.documentElement.dataset.band === 'kids' ? 1200 : 3000;     // adults hold three seconds so the page turn is seen
   /* The bar's zero is the frame this card is first painted on, not the
      navigation start. A phone starts the WebView, then parses a 2.5 MB page,
      so navigation happens seconds before this module runs: a clock tied to
      navigationStart was already spent by the time the card appeared, and the
-     card showed 0% and then vanished at once. Six seconds now means six
-     seconds the learner can actually see. */
+     card showed 0% and then vanished at once. Three seconds now means
+     three seconds the learner can actually see. */
   const CLOCK0 = performance.now();
   /* Milliseconds left on a span that began at CLOCK0, never negative. */
   const spanLeft = (span: number): number =>
@@ -104,9 +105,9 @@ const Boot: BootApi = (() => {
      every frame between is the same number in both places. */
   let target = 0;      // what the sections that have landed have earned
   let shown = 0;       // what the screen is showing
-  /* The bar never runs ahead of the clock: the share of the six seconds that
+  /* The bar never runs ahead of the clock: the share of the three seconds that
      has passed caps what the sections may show. Reads that land early fill
-     nothing extra - the bar reaches 100% at six seconds, never sooner - and
+     nothing extra - the bar reaches 100% at three seconds, never sooner - and
      reads that land late are the cap, so a slow section still holds the bar
      short of full rather than the clock inventing progress. */
   const timeShare = (now: number): number =>
@@ -138,7 +139,7 @@ const Boot: BootApi = (() => {
        every whole percent forced a synchronous layout, which is what made the
        bar stutter on a phone for a flash nobody needed. */
     /* The line beside the number keeps step with it: one quiet sentence per
-       stretch of the six seconds, set from the same number the bar shows,
+       stretch of the three seconds, set from the same number the bar shows,
        so the words can never run ahead of the bar or stop at one sentence
        while the number still climbs. */
     if (adultMsg) {
@@ -169,7 +170,7 @@ const Boot: BootApi = (() => {
       shown = goal;
       paint();
       maybe();                   // 100% is one of the ways the screen comes down
-      /* Landed on the sections, but the six seconds have not passed: keep the
+      /* Landed on the sections, but the three seconds have not passed: keep the
          tick alive so the bar keeps counting to 100% on the clock. */
       if (goal < target) timer = setTimeout(tick, 16);
       return;
@@ -272,7 +273,7 @@ const Boot: BootApi = (() => {
       const shades = leafEl.querySelectorAll('.bm-sh');
       const started = performance.now();
       const step = (now: number): void => {
-        const t = Math.min(1, (now - started) / 1900);
+        const t = Math.min(1, (now - started) / 1500);
         const e = ease(t);
         const a = -180 * e;
         const bend = Math.sin(e * Math.PI);
@@ -299,10 +300,10 @@ const Boot: BootApi = (() => {
       };
       requestAnimationFrame(step);
     };
-    setTimeout(turn, 1800);
+    setTimeout(turn, 450);
     /* one timer for the page, one that stops both when the sheet is removed:
        a loader must not leave a timer that keeps turning a page nobody sees */
-    const cycle = setInterval(turn, 4400);
+    const cycle = setInterval(turn, 2600);
     const watch = setInterval(() => {
       if (el.parentNode) return;
       clearInterval(cycle);
@@ -424,7 +425,7 @@ const Boot: BootApi = (() => {
 
   setTimeout(() => {
     floorUp = true;
-    /* Six seconds is the card's own time. A read still landing when the clock
+    /* Three seconds is the card's own time. A read still landing when the clock
        reaches the floor must not hold the screen past it, and must not leave
        the bar short of 100%: the bar completes on the clock, and the last
        sections finish behind an app that is already usable. */
@@ -434,7 +435,7 @@ const Boot: BootApi = (() => {
 
   deadline = setTimeout(hide, spanLeft(CEILING_MS));
   /* A failure arms the exit instead of firing it: the card still runs its
-     six seconds, then comes down whether the reads landed or not. Past the
+     three seconds, then comes down whether the reads landed or not. Past the
      floor the wait is zero, so a late failure hides at once. */
   let failed = false;
   const onFail = (): void => {
