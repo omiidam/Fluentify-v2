@@ -14915,19 +14915,6 @@
      Adult only: body.kids draws its own home page. */
   #dpanel { --desk: var(--gold-ink); --desk-wash: var(--gold-soft); }
 
-  /* Today opens with its own Persian heading and instructions. */
-  body:not(.kids) #dpanel .dintro {
-    direction: rtl; text-align: right; margin: 2px 0 14px;
-    padding-bottom: 12px; border-bottom: 1px solid var(--line);
-  }
-  body:not(.kids) #dpanel .dintro h3 {
-    font-family: var(--font-fa); font-size: 20px; line-height: 1.5;
-    margin: 0 0 4px; padding: 0; border: 0; color: var(--ink);
-  }
-  body:not(.kids) #dpanel .dintro p {
-    margin: 0; font-size: 12px; line-height: 1.9; color: var(--ink-3);
-    font-family: var(--font-fa);
-  }
   body:not(.kids) #dpanel .dlabel,
   body:not(.kids) #dpanel .dfacts span,
   body:not(.kids) #dpanel .dkind {

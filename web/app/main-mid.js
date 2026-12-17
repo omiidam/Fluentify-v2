@@ -648,6 +648,7 @@ const Panels = (() => {
     stpanel: 'brand/hero/stories.webp',
     bpanel: 'brand/hero/books.webp',
     rpanel: 'brand/hero/review.webp',
+    dpanel: 'brand/hero/today.webp',
     pathpanel: 'brand/hero/path.webp',
     lvlpanel: 'brand/hero/level.webp',
     lpanel: 'brand/listen/hero.webp',
@@ -671,12 +672,9 @@ const Panels = (() => {
     const panel = document.getElementById(panelId);
     if (!panel || panel.querySelector('.phead')) return;
     /* Only a heading of the panel's own, a direct child, can be adopted.
-       Today's English is drawn by the TypeScript app inside #dapp, so the
-       heading React draws sits below a child of the panel - inserting before
-       it from here threw NotFoundError, and the throw happened before the
-       open class was added, so the tap did nothing. A panel with no heading
-       of its own simply has no shell row, like the React panels' own header
-       already draws. */
+       A React panel must keep its heading in the markup beside its root, as
+       Today and Grammar do; if the heading is drawn inside the root there is
+       no direct child to adopt and the shell and banner cannot be built. */
     const h3 = panel.querySelector(':scope > h3');
     if (!h3) return;
 

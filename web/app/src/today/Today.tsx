@@ -281,10 +281,6 @@ export function Today() {
   const pct = Math.round((snap.done / 3) * 100);
   return (
     <>
-      <header className="dintro" dir="rtl" lang="fa">
-        <h3>انگلیسی امروز</h3>
-        <p>هر روز یک لغت، یک عبارت و یک مکالمه کوتاه. کارت‌ها را باز کن، معنی و مثال‌ها را بخوان و با ✓ هر مورد را انجام‌شده علامت بزن.</p>
-      </header>
       <div className="dhead">
         <Facts snap={snap} />
       </div>
