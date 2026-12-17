@@ -224,7 +224,7 @@ function Pager({ at, total, labels, onGo }: {
       >
         {'\u2039 ' + (at > 0 ? labels[at - 1] : 'Previous')}
       </button>
-      <span className="gnote gpager-n">{`${at + 1} / ${total}`}</span>
+      <span className="gnote gpager-n" aria-hidden="true">{`${at + 1} / ${total}`}</span>
       <button
         type="button"
         className="gstart ghost"
