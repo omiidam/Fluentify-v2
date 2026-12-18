@@ -38,6 +38,9 @@ const Cloud = (() => {
                lastOk: 0, lastError: ''};
   let meta = null;
   let banner = null;
+  let updateGate = null;
+  let gateKeydown = null;
+  let gateSignature = '';
 
   class CloudError extends Error {
     constructor(code, message, status) {
@@ -278,7 +281,8 @@ const Cloud = (() => {
       if (result.notModified) {
         if (result.etag) meta.bootEtag = result.etag;
         saveMeta();
-        if (!opts.quiet) { renderChrome(); applyFeatures(); }
+        if (opts.quiet) applyUpdateGate();
+        else { renderChrome(); applyFeatures(); }
         paintSync();
         return cachedBootstrap();
       }
@@ -301,7 +305,8 @@ const Cloud = (() => {
       setState(navigator.onLine ? 'server-unavailable' : 'offline', e.message);
       /* The last good bootstrap still carries the admin's announcements,
          maintenance notice and feature flags. Paint them from the cache. */
-      if (!opts.quiet) { renderChrome(); applyFeatures(); }
+      if (opts.quiet) applyUpdateGate();
+      else { renderChrome(); applyFeatures(); }
       paintSync();
       return cached;
     }
@@ -339,10 +344,201 @@ const Cloud = (() => {
       return 0;
     };
     const available = cmp(app.latest_version, CFG.version) > 0;
-    const required = cmp(app.minimum_version, CFG.version) > 0;
-    return {available, required, latest: app.latest_version,
+    const belowMinimum = cmp(app.minimum_version, CFG.version) > 0;
+    const required = belowMinimum || (available && app.update_policy === 'required');
+    return {available, required, current: CFG.version, latest: app.latest_version,
             minimum: app.minimum_version, policy: app.update_policy,
             notesEn: app.notes_en, notesFa: app.notes_fa, store: app.store_url};
+  }
+
+  /* ---------------------------------------------------- required update gate
+   * One centered card, pure DOM and one small style block. It blocks the app
+   * until the learner updates: no close button, no outside click, Escape and
+   * Tab stay inside the card, and everything behind it is inert. The styles
+   * use only local system fonts (Vazirmatn if the page already loaded it). */
+
+  function removeUpdateGate() {
+    if (gateKeydown) {
+      document.removeEventListener('keydown', gateKeydown, true);
+      gateKeydown = null;
+    }
+    if (updateGate && updateGate.parentNode) updateGate.parentNode.removeChild(updateGate);
+    updateGate = null;
+    gateSignature = '';
+    const style = document.getElementById('cug-style');
+    if (style) style.remove();
+    document.querySelectorAll('[data-cug-inert]').forEach((el) => {
+      try { el.inert = false; } catch (e) { /* old WebView */ }
+      el.removeAttribute('inert');
+      delete el.dataset.cugInert;
+    });
+    try {
+      document.documentElement.style.overflow = '';
+      document.body.style.overflow = '';
+      delete document.body.dataset.updateRequired;
+    } catch (e) { /* no body yet */ }
+  }
+
+  function inertBackground() {
+    if (!updateGate) return;
+    Array.from(document.body.children).forEach((el) => {
+      if (el === updateGate || el.tagName === 'SCRIPT' || el.tagName === 'STYLE') return;
+      if (el.id === 'cug-style') return;
+      try { el.inert = true; } catch (e) { /* old WebView */ }
+      el.setAttribute('inert', '');
+      el.dataset.cugInert = '1';
+    });
+  }
+
+  function updateGateStyle() {
+    if (document.getElementById('cug-style')) return;
+    const style = document.createElement('style');
+    style.id = 'cug-style';
+    style.textContent =
+      '#cloud-update-gate{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;' +
+      'padding:18px;background:rgba(10,14,22,.78);font-family:Vazirmatn,Tahoma,system-ui,-apple-system,"Segoe UI",sans-serif;' +
+      'direction:rtl;overscroll-behavior:contain;animation:cugFade .16s ease-out}' +
+      '#cloud-update-gate *{box-sizing:border-box}' +
+      '#cloud-update-gate .cug-card{width:min(430px,100%);background:#fffdf8;color:#1b2336;border:1px solid #ddd5c2;' +
+      'border-radius:22px;padding:26px 22px 18px;box-shadow:0 24px 70px rgba(0,0,0,.38);text-align:right;position:relative;' +
+      'overflow:hidden;animation:cugIn .18s ease-out}' +
+      '#cloud-update-gate .cug-card::before{content:"";position:absolute;inset:0 0 auto 0;height:5px;' +
+      'background:linear-gradient(90deg,#2f5d8a,#3f7d5b)}' +
+      '#cloud-update-gate .cug-icon{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;margin-bottom:14px;' +
+      'color:#2f5d8a;background:rgba(47,93,138,.11);border:1px solid rgba(47,93,138,.18)}' +
+      '#cloud-update-gate .cug-icon svg{width:24px;height:24px}' +
+      '#cloud-update-gate h2{margin:0 0 8px;font-size:20px;line-height:1.5;font-weight:800}' +
+      '#cloud-update-gate p{margin:0;font-size:13.5px;line-height:1.9;color:#4b556b}' +
+      '#cloud-update-gate .cug-versions{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}' +
+      '#cloud-update-gate .cug-versions span{display:flex;flex-direction:column;gap:1px;padding:7px 10px;border-radius:10px;' +
+      'background:#f6f3ea;border:1px solid #e4dece;font-size:11px;color:#66708a}' +
+      '#cloud-update-gate .cug-versions b{font-size:10px;font-weight:700;color:#1b2336}' +
+      '#cloud-update-gate .cug-notes{padding:10px 12px;border-radius:10px;background:#f6f3ea;border:1px solid #e4dece;' +
+      'font-size:12.5px;color:#4b556b;margin-bottom:14px}' +
+      '#cloud-update-gate .cug-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:16px}' +
+      '#cloud-update-gate .cug-btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 20px;' +
+      'border-radius:12px;border:1px solid #2f5d8a;background:#2f5d8a;color:#fff;font:inherit;font-size:14px;font-weight:700;' +
+      'text-decoration:none;cursor:pointer;flex:1 1 190px;transition:filter .12s}' +
+      '#cloud-update-gate .cug-btn:hover{filter:brightness(1.07)}' +
+      '#cloud-update-gate .cug-btn:disabled{opacity:.55;cursor:not-allowed;filter:none}' +
+      '#cloud-update-gate .cug-recheck{border:0;background:transparent;color:#66708a;font:inherit;font-size:12px;' +
+      'font-weight:700;cursor:pointer;padding:8px 4px;text-decoration:underline;text-underline-offset:3px}' +
+      '#cloud-update-gate .cug-recheck:disabled{opacity:.55;cursor:progress}' +
+      '#cloud-update-gate .cug-foot{margin-top:14px;padding-top:12px;border-top:1px solid #e4dece;font-size:11px;' +
+      'color:#66708a;text-align:center}' +
+      'html[data-theme="dark"] #cloud-update-gate .cug-card{background:#171d2a;color:#e8ecf6;border-color:#2a3346}' +
+      'html[data-theme="dark"] #cloud-update-gate .cug-icon{color:#6ea8d8;background:rgba(110,168,216,.12);border-color:rgba(110,168,216,.22)}' +
+      'html[data-theme="dark"] #cloud-update-gate p{color:#a6b0c6}' +
+      'html[data-theme="dark"] #cloud-update-gate .cug-versions span,' +
+      'html[data-theme="dark"] #cloud-update-gate .cug-notes{background:#111722;border-color:#2a3346;color:#a6b0c6}' +
+      'html[data-theme="dark"] #cloud-update-gate .cug-versions b{color:#e8ecf6}' +
+      'html[data-theme="dark"] #cloud-update-gate .cug-btn{border-color:#6ea8d8;background:#6ea8d8;color:#10141d}' +
+      'html[data-theme="dark"] #cloud-update-gate .cug-recheck{color:#a6b0c6}' +
+      'html[data-theme="dark"] #cloud-update-gate .cug-foot{border-color:#2a3346;color:#a6b0c6}' +
+      '@media (prefers-color-scheme: dark){' +
+        'html:not([data-theme="light"]) #cloud-update-gate .cug-card{background:#171d2a;color:#e8ecf6;border-color:#2a3346}' +
+        'html:not([data-theme="light"]) #cloud-update-gate .cug-icon{color:#6ea8d8;background:rgba(110,168,216,.12);border-color:rgba(110,168,216,.22)}' +
+        'html:not([data-theme="light"]) #cloud-update-gate p{color:#a6b0c6}' +
+        'html:not([data-theme="light"]) #cloud-update-gate .cug-versions span,' +
+        'html:not([data-theme="light"]) #cloud-update-gate .cug-notes{background:#111722;border-color:#2a3346;color:#a6b0c6}' +
+        'html:not([data-theme="light"]) #cloud-update-gate .cug-versions b{color:#e8ecf6}' +
+        'html:not([data-theme="light"]) #cloud-update-gate .cug-btn{border-color:#6ea8d8;background:#6ea8d8;color:#10141d}' +
+        'html:not([data-theme="light"]) #cloud-update-gate .cug-recheck{color:#a6b0c6}' +
+        'html:not([data-theme="light"]) #cloud-update-gate .cug-foot{border-color:#2a3346;color:#a6b0c6}' +
+      '}' +
+      '@keyframes cugFade{from{opacity:0}to{opacity:1}}' +
+      '@keyframes cugIn{from{opacity:0;transform:translateY(8px) scale(.985)}to{opacity:1;transform:none}}' +
+      '@media (prefers-reduced-motion: reduce){#cloud-update-gate,#cloud-update-gate .cug-card{animation:none}}';
+    document.head.appendChild(style);
+  }
+
+  function showUpdateGate(info) {
+    if (!document.body) return;
+    const sig = [info.current, info.latest, info.minimum, info.policy, info.store, info.notesFa, info.notesEn]
+      .join('|');
+    if (updateGate && document.body.contains(updateGate)) {
+      if (gateSignature === sig) return;
+      removeUpdateGate();
+    }
+    updateGateStyle();
+    const card = document.createElement('div');
+    card.id = 'cloud-update-gate';
+    card.className = 'cug';
+    card.setAttribute('role', 'alertdialog');
+    card.setAttribute('aria-modal', 'true');
+    card.setAttribute('aria-labelledby', 'cug-title');
+    card.setAttribute('aria-describedby', 'cug-desc');
+    const version = esc(info.current || CFG.version || '');
+    const minimum = esc(info.minimum || '');
+    const latest = esc(info.latest || '');
+    const store = String(info.store || '').trim();
+    const notes = String(info.notesFa || info.notesEn || '').trim();
+    const notesDir = info.notesFa ? 'rtl' : 'auto';
+    const notesLang = info.notesFa ? 'fa' : 'en';
+    card.innerHTML =
+      '<div class="cug-card">' +
+        '<div class="cug-icon" aria-hidden="true">' +
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" ' +
+          'stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5v10.5"/>' +
+          '<path d="m8 10.5 4 4 4-4"/><path d="M5 18.5h14"/></svg>' +
+        '</div>' +
+        '<h2 id="cug-title">به‌روزرسانی ضروری</h2>' +
+        '<p id="cug-desc">نسخهٔ فعلی برنامه دیگر پشتیبانی نمی‌شود. برای ادامهٔ استفاده، لطفاً برنامه را به‌روزرسانی کنید.</p>' +
+        '<div class="cug-versions">' +
+          '<span><b>نسخهٔ شما</b>' + version + '</span>' +
+          (minimum ? '<span><b>کمترین نسخهٔ پشتیبانی‌شده</b>' + minimum + '</span>' : '') +
+          (latest ? '<span><b>نسخهٔ جدید</b>' + latest + '</span>' : '') +
+        '</div>' +
+        (notes ? '<p class="cug-notes" dir="' + notesDir + '" lang="' + notesLang + '">' + esc(notes) + '</p>' : '') +
+        '<div class="cug-actions">' +
+          (store
+            ? '<a class="cug-btn" href="' + esc(store) + '" target="_blank" rel="noopener noreferrer">به‌روزرسانی برنامه</a>'
+            : '<button class="cug-btn" type="button" disabled>به‌روزرسانی برنامه</button>') +
+          '<button class="cug-recheck" type="button" data-cug-recheck>بررسی دوباره</button>' +
+        '</div>' +
+        '<p class="cug-foot">دسترسی به برنامه تا انجام به‌روزرسانی محدود شده است.</p>' +
+      '</div>';
+    document.body.appendChild(card);
+    updateGate = card;
+    gateSignature = sig;
+    document.body.dataset.updateRequired = '1';
+    try {
+      document.documentElement.style.overflow = 'hidden';
+      document.body.style.overflow = 'hidden';
+    } catch (e) { /* no body yet */ }
+    inertBackground();
+    const recheck = card.querySelector('[data-cug-recheck]');
+    if (recheck) recheck.addEventListener('click', async () => {
+      recheck.disabled = true;
+      recheck.textContent = 'در حال بررسی…';
+      try { await bootstrap({force: true, quiet: true}); } catch (e) { /* keep the card */ }
+      const next = update();
+      if (!next || !next.required) { renderChrome(); return; }
+      recheck.disabled = false;
+      recheck.textContent = 'بررسی دوباره';
+    });
+    gateKeydown = (event) => {
+      if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); return; }
+      if (event.key !== 'Tab') return;
+      const focusables = card.querySelectorAll('a[href],button:not([disabled]),[tabindex]:not([tabindex="-1"])');
+      const list = Array.from(focusables).filter((node) => node.offsetParent !== null);
+      if (!list.length) return;
+      const first = list[0], last = list[list.length - 1];
+      if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+      else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+    };
+    document.addEventListener('keydown', gateKeydown, true);
+    setTimeout(() => {
+      const focus = card.querySelector('a.cug-btn,button.cug-btn:not([disabled]),[data-cug-recheck]');
+      if (focus) { try { focus.focus({preventScroll: true}); } catch (e) { focus.focus(); } }
+    }, 0);
+  }
+
+  function applyUpdateGate(info) {
+    const next = info || update();
+    if (next && next.required) showUpdateGate(next);
+    else removeUpdateGate();
+    return next;
   }
 
   /* -------------------------------------------------------- announcements */
@@ -380,6 +576,7 @@ const Cloud = (() => {
     try {
       const box = ensureBanner();
       if (!box) return;
+      const empty = applyUpdateGate();
       const rows = [];
       const b = cachedBootstrap();
       if (b && b.maintenance && b.maintenance.enabled) {
@@ -388,11 +585,8 @@ const Cloud = (() => {
         rows.push({cls: 'maintenance', html: '<b>Maintenance</b> — ' + esc(en) +
           (fa ? ' <bdi dir="rtl" lang="fa">' + esc(fa) + '</bdi>' : '')});
       }
-      const empty = update();
-      if (empty && (empty.available || empty.required)) {
-        const text = empty.required
-          ? 'This version is no longer supported. Update to keep using online features.'
-          : 'Version ' + empty.latest + ' is available.';
+      if (empty && empty.available && !empty.required) {
+        const text = 'Version ' + empty.latest + ' is available.';
         rows.push({cls: 'update', html: esc(text) + (empty.store ?
           ' <a href="' + esc(empty.store) + '" target="_blank" rel="noopener noreferrer" ' +
           'style="color:inherit;font-weight:700">Update</a>' : '')});
@@ -412,6 +606,7 @@ const Cloud = (() => {
         (colors[r.cls] || '#3f5f8a') + '">' + r.html + '</div>').join('');
       box.querySelectorAll('[data-cloud-dismiss]').forEach((button) =>
         button.addEventListener('click', () => dismiss(button.dataset.cloudDismiss)));
+      if (updateGate) inertBackground();
     } catch (e) { /* the banner must never take the page down */ }
   }
 

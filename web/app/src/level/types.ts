@@ -238,6 +238,10 @@ export interface Confidence {
 
 export interface AiRecord {
   at?: string;
+  overall?: string;
+  summary?: string;
+  source?: string;
+  model?: string;
   skills?: Record<string, {weaknesses?: string[]; [key: string]: unknown} | undefined>;
   evidence?: {
     tasks?: {skill?: string; band?: string; task?: string; mark?: string; detail?: string; answer?: string}[];

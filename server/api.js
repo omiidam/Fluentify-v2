@@ -10,6 +10,7 @@ const { db, audit, activeConfig, setting, setSetting } = require('./db');
 const auth = require('./auth');
 const config = require('./config');
 const ai = require('./ai');
+const assessment = require('./assessment');
 const fs = require('fs');
 const path = require('path');
 const content = require('./content');
@@ -556,6 +557,49 @@ router.get('/sync/status', (req, res) => {
   return ok(res, { cursor, stored: db.prepare('SELECT COUNT(*) AS n FROM sync_records WHERE user_id = ?').get(user.id).n });
 });
 
+/* ------------------------------------------------------------ level check AI */
+/* The page posts a finished level check here. The questions, the learner's
+   answers and the answer key are packed into one system prompt for the AI
+   gateway. The gateway may think for up to ten minutes, so this route returns
+   a pending sitting at once and the page polls the GET route below. */
+router.post('/intelligence/assessment/sitting', wrap(async (req, res) => {
+  const body = req.body || {};
+  const user = userFrom(req);
+  const result = body.result && typeof body.result === 'object' ? body.result : null;
+  if (!result || !result.at) throw new ApiError(400, 'invalid_result', 'Send the level result.');
+  const created = assessment.createSitting({
+    userId: user ? user.id : null,
+    deviceKey: body.k || '',
+    result,
+    answers: body.answers || {},
+    writing: body.writing || {},
+  });
+  if (created.created) assessment.startEvaluation(created.row.id);
+  const out = assessment.publicSitting(created.row);
+  return ok(res, out, out.pending ? 202 : 200);
+}));
+
+router.get('/intelligence/assessment/sitting/:id', (req, res) => {
+  const user = userFrom(req);
+  const row = assessment.getSittingFor(req.params.id, user ? user.id : null, String(req.query.k || ''));
+  if (!row) throw new ApiError(404, 'sitting_not_found', 'No such level check.');
+  return ok(res, assessment.publicSitting(row));
+});
+
+/* The Home study-plan card asks for the AI plan once per assessment. While the
+   sitting is still pending this answers {plan:null,pending:true}; the page keeps
+   its local plan and asks again when the AI result arrives. */
+router.post('/study-plan', (req, res) => {
+  const user = userFrom(req);
+  const body = req.body || {};
+  const result = body.result && typeof body.result === 'object' ? body.result : {};
+  return ok(res, assessment.studyPlanFor({
+    userId: user ? user.id : null,
+    deviceKey: body.k || '',
+    at: String(result.at || ''),
+  }));
+});
+
 /* ---------------------------------------------------------------- market */
 router.get('/me/market', (req, res) => ok(res, { entitlement: entitlementFor(userFrom(req)), market: { plans: [], packs: [] } }));
 router.get('/me/market/order/status', () => { throw new ApiError(404, 'order_not_found', 'No such order.'); });
@@ -614,6 +658,8 @@ router.get('/admin/dashboard', (req, res) => {
   const packages = db.prepare("SELECT COUNT(*) AS n, COALESCE(MAX(version), 0) AS max_version,\n    MAX(published_at) AS last_at FROM content_packages WHERE status = 'published'").get();
   const latestPackage = db.prepare("SELECT id, version, category, audience, published_at\n    FROM content_packages WHERE status = 'published' ORDER BY version DESC, published_at DESC LIMIT 1").get() || null;
   const sync = db.prepare('SELECT COUNT(*) AS records, COUNT(DISTINCT user_id) AS accounts,\n    MAX(updated_at) AS last_at FROM sync_records').get();
+  const assess = assessment.counts();
+  const lastAssessment = db.prepare('SELECT MAX(created_at) AS at FROM assessment_sittings').get() || {};
   const announcements = count('SELECT COUNT(*) AS n FROM announcements WHERE active = 1');
   const features = count('SELECT COUNT(*) AS n FROM feature_flags WHERE enabled = 1');
   const recentUsers = db.prepare('SELECT * FROM users ORDER BY created_at DESC LIMIT 5')
@@ -646,6 +692,13 @@ router.get('/admin/dashboard', (req, res) => {
       last_record_at: sync.last_at || null,
       poll_seconds: 20,
     },
+    assessments: {
+      total: assess.total, pending: assess.pending, done: assess.done, failed: assess.failed,
+      last_at: lastAssessment.at || null,
+    },
+    recent_assessments: db.prepare(`SELECT s.id, s.user_id, s.overall, s.status, s.created_at,
+      u.username, u.name FROM assessment_sittings s LEFT JOIN users u ON u.id = s.user_id
+      ORDER BY s.created_at DESC LIMIT 5`).all(),
     health: { database: 'ok', schema: 1 },
     recent_audit: db.prepare('SELECT * FROM audit_logs ORDER BY id DESC LIMIT 8').all()
       .map((row) => ({ ...row, meta: JSON.parse(row.meta || '{}') })),
@@ -673,13 +726,38 @@ router.get('/admin/users/:id', (req, res) => {
   const user = db.prepare('SELECT * FROM users WHERE id = ?').get(req.params.id);
   if (!user) throw new ApiError(404, 'user_not_found', 'No such account.');
   const sub = subscriptionFor(user.id);
+  const latestAssessment = db.prepare(`SELECT id, result_at, overall, status, created_at
+    FROM assessment_sittings WHERE user_id = ? ORDER BY created_at DESC LIMIT 1`).get(user.id) || null;
   return ok(res, {
     user: {
       ...auth.publicUser(user),
       subscription: sub ? { plan: sub.plan, status: sub.status } : null,
       sessions: auth.devices(db, user.id, ''),
+      assessment: latestAssessment,
     },
   });
+});
+
+/* ---------------------------------------------------------- admin: assessments */
+router.get('/admin/assessments', (req, res) => {
+  requireAdmin(req);
+  const limit = Math.min(200, Math.max(1, Number(req.query.limit) || 50));
+  return ok(res, { assessments: assessment.listSittings(limit), counts: assessment.counts() });
+});
+
+router.get('/admin/assessments/:id', (req, res) => {
+  requireAdmin(req);
+  const row = assessment.getAdminSitting(req.params.id);
+  if (!row) throw new ApiError(404, 'assessment_not_found', 'No such level check.');
+  return ok(res, { assessment: row });
+});
+
+router.post('/admin/assessments/:id/retry', (req, res) => {
+  const admin = requireAdmin(req);
+  const row = assessment.retrySitting(req.params.id);
+  if (!row) throw new ApiError(404, 'assessment_not_found', 'No such level check.');
+  audit(admin.id, admin.email, 'assessment.retry', row.id, {}, clientIp(req));
+  return ok(res, { assessment: assessment.publicSitting(row) }, 202);
 });
 
 router.patch('/admin/users/:id', (req, res) => {
@@ -794,6 +872,36 @@ router.patch('/admin/announcements/:id', (req, res) => {
 router.get('/admin/releases', (req, res) => {
   requireAdmin(req);
   return ok(res, { releases: db.prepare('SELECT * FROM releases ORDER BY version_code DESC').all() });
+});
+
+router.patch('/admin/releases/:id', (req, res) => {
+  const admin = requireAdmin(req);
+  const row = db.prepare('SELECT * FROM releases WHERE id = ?').get(req.params.id);
+  if (!row) throw new ApiError(404, 'release_not_found', 'No such release.');
+  const body = req.body || {};
+  const status = body.status === undefined ? row.status : String(body.status);
+  if (!['draft', 'published', 'retired'].includes(status)) {
+    throw new ApiError(400, 'invalid_status', 'Unknown release status.');
+  }
+  const policy = body.update_policy === undefined ? row.update_policy : String(body.update_policy);
+  if (!['optional', 'recommended', 'required'].includes(policy)) {
+    throw new ApiError(400, 'invalid_policy', 'Unknown update policy.');
+  }
+  const minVersion = body.minimum_version === undefined
+    ? row.minimum_version : String(body.minimum_version).slice(0, 40);
+  const downloadUrl = body.download_url === undefined
+    ? (row.download_url || '') : String(body.download_url).slice(0, 500);
+  const notesEn = body.notes_en === undefined ? row.notes_en : String(body.notes_en).slice(0, 2000);
+  const notesFa = body.notes_fa === undefined ? row.notes_fa : String(body.notes_fa).slice(0, 2000);
+  const releasedAt = row.released_at || (status === 'published' ? auth.iso() : null);
+  db.prepare(`UPDATE releases SET status = ?, update_policy = ?, minimum_version = ?, download_url = ?,
+    notes_en = ?, notes_fa = ?, released_at = ? WHERE id = ?`).run(
+    status, policy, minVersion, downloadUrl, notesEn, notesFa, releasedAt, row.id);
+  audit(admin.id, admin.email, 'release.update', row.id, { status, policy }, clientIp(req));
+  return ok(res, {
+    id: row.id, status, update_policy: policy, minimum_version: minVersion,
+    download_url: downloadUrl, notes_en: notesEn, notes_fa: notesFa,
+  });
 });
 
 router.post('/admin/releases', (req, res) => {

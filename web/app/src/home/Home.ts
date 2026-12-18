@@ -1647,6 +1647,25 @@ export function createHome(ports: HomePorts, studyPlan: StudyPlanApi, masteryApi
       if (ports.panelsOpen() === 'hpanel') void refresh(true);
       else land(false);
     });
+    /* The AI level-check review can finish minutes after the result was first
+       painted. Ask the server's planner once more and repaint only when a new
+       plan for this exact evaluation arrives; otherwise the local plan stays. */
+    document.addEventListener('fluentify:level-ai', () => {
+      if (!lastData) return;
+      const ctx = planContext(lastData);
+      studyPlan.refine(ctx.result as import('./studyPlan').PlanResult, accountId(), true).then((better) => {
+        if (!better) return;
+        const host = planHost();
+        if (!host) return;
+        paintPlan(better);
+        shownPlan = better.fingerprint;
+        if (!host.hidden) return;
+        if (ports.panelsOpen() !== 'hpanel' || gateUp()) return;
+        host.hidden = false;
+        try { document.body.classList.add('hplan-open'); } catch { /* no body yet */ }
+        requestAnimationFrame(() => host.classList.add('on'));
+      }).catch(() => { /* keep the local plan */ });
+    });
   }
 
   const api: HomeApi = {init, open, openChat, refresh, start, behindGate};

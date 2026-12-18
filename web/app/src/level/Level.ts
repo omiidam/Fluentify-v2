@@ -67,6 +67,10 @@ export function createLevel(ports: LevelPorts): LevelApi {
     attempt: 'fluentify.level.v2.attempt',
     items: 'fluentify.level.items',
   };
+  const AI_KEY = 'fluentify.level.ai';
+  const AI_PENDING_KEY = 'fluentify.level.ai.pending';
+  const AI_ERROR_KEY = 'fluentify.level.ai.error';
+  const AI_START_ERROR = 'The AI review could not start. Your local result and study plan are still valid.';
   const BANDS = ['A1', 'A2', 'B1', 'B2', 'C1'];
   /* Below the first tested band is a level of its own, not an absence. The
      paper cannot measure under A1 - its first part is A1 - so a finished paper
@@ -87,6 +91,8 @@ export function createLevel(ports: LevelPorts): LevelApi {
   let autoStart = false;
   let saveTimer: ReturnType<typeof setTimeout> | null = null;
   let healed = false;
+  let aiPollTimer: ReturnType<typeof setTimeout> | null = null;
+  let aiPollId = '';
 
   const esc = (s: string | number | null | undefined): string => String(s == null ? '' : s).replace(/[&<>"]/g,
     (c) => (({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'} as Record<string, string>)[c] || c));
@@ -1107,8 +1113,16 @@ export function createLevel(ports: LevelPorts): LevelApi {
        rendered from the answers the server stored for this evaluation. Only an
        evaluation that produced this result is shown - a retake outdates both. */
     const aiSaved = ((): AiRecord | null => {
-      const saved = read<AiRecord | null>('fluentify.level.ai', null);
+      const saved = read<AiRecord | null>(AI_KEY, null);
       return saved && saved.at === result.at ? saved : null;
+    })();
+    const aiPending = ((): {id?: string; at?: string; startedAt?: number} | null => {
+      const pending = read<{id?: string; at?: string; startedAt?: number} | null>(AI_PENDING_KEY, null);
+      return pending && pending.at === result.at ? pending : null;
+    })();
+    const aiError = ((): {at?: string; error?: string} | null => {
+      const error = read<{at?: string; error?: string} | null>(AI_ERROR_KEY, null);
+      return error && error.at === result.at ? error : null;
     })();
     const aiNotes: {id: string; points: string[]}[] = (() => {
       if (!aiSaved || !aiSaved.skills) return [];
@@ -1152,6 +1166,20 @@ export function createLevel(ports: LevelPorts): LevelApi {
         </div>
       </section>
 
+      ${aiPending ? `<div class="lv-ai-pending" role="status" aria-live="polite">
+        <span class="lv-ai-spin" aria-hidden="true"></span>
+        <div>
+          <b>AI is reviewing your level check…</b>
+          <p>Your questions, answers and the answer key are with the AI evaluator. This can take up to <b>10 minutes</b>. Your result below is saved now; your study plan will update when the review finishes.</p>
+          ${faLine('بررسی هوش مصنوعی ممکن است تا ۱۰ دقیقه طول بکشد. نتیجهٔ شما ذخیره شده و برنامهٔ مطالعه پس از پایان بررسی به‌روز می‌شود.')}
+        </div>
+      </div>` : ''}
+      ${aiError ? `<div class="lv-ai-error" role="status">
+        <b>AI review could not finish</b>
+        <p>${esc(aiError.error || 'The AI service did not answer. Your local result and study plan are still valid.')}</p>
+        ${faLine('بررسی هوش مصنوعی کامل نشد؛ نتیجه و برنامهٔ محلی شما معتبر است.')}
+      </div>` : ''}
+
       <div class="lv-routebox">
         <b>How far the paper went</b>
         <div class="lv-route">${routeBar(result.bands || bank().blueprint.bands, (result.bands || []).length - 1)}</div>
@@ -1180,11 +1208,13 @@ export function createLevel(ports: LevelPorts): LevelApi {
         </div>
       </div>` : ''}
 
-      ${aiNotes.length ? `<div class="lv-reliability">
+      ${(aiNotes.length || (aiSaved && aiSaved.summary)) ? `<div class="lv-reliability">
         <b>AI diagnostic signals</b>
-        <ul>${aiNotes.slice(0, 4).map((x) => `<li>${esc(skillName(x.id))} — ${esc(x.points[0] as string)}</li>`).join('')}</ul>
+        ${aiSaved && aiSaved.summary ? `<p>${esc(String(aiSaved.summary))}</p>` : ''}
+        ${aiNotes.length ? `<ul>${aiNotes.slice(0, 4).map((x) => `<li>${esc(skillName(x.id))} — ${esc(x.points[0] as string)}</li>`).join('')}</ul>` : ''}
         <p>Brief signals from one model call about this paper - not an examiner report.
           The evidence below is what the level was actually decided on.</p>
+        ${aiSaved ? `<p class="lv-ai-plan-note">Your personalized study plan is ready on Home — <bdi dir="rtl" lang="fa">برنامهٔ مطالعهٔ شخصی شما در خانه آماده است.</bdi></p>` : ''}
       </div>` : ''}
 
       ${proof ? `<details class="lv-proof">
@@ -1335,9 +1365,12 @@ export function createLevel(ports: LevelPorts): LevelApi {
     paintBadge();
     // a placement is what puts the learning path in the header
     ports.pathSync();
+    /* Called before the paint so the "up to 10 minutes" message is on screen
+       from the first frame, not after the first network round-trip. */
+    submitSitting(result, a);
     render();
     body().scrollIntoView({block: 'start'});
-    submitSitting(result, a);
+    document.dispatchEvent(new CustomEvent('fluentify:level-done', {detail: {at: result.at}}));
   }
 
   /* The paper is marked here, and this is the one copy of it until the server
@@ -1349,10 +1382,88 @@ export function createLevel(ports: LevelPorts): LevelApi {
      one place, and the offline build can rewrite this one call to a
      rejection (build_apk_ui.py) instead of chasing a variable. */
 
+  function clearAiError(): void {
+    try { localStorage.removeItem(AI_ERROR_KEY); } catch { /* private */ }
+  }
+  function clearAiPending(): void {
+    try { localStorage.removeItem(AI_PENDING_KEY); } catch { /* private */ }
+  }
+  function stopAiPoll(): void {
+    if (aiPollTimer) clearTimeout(aiPollTimer);
+    aiPollTimer = null;
+    aiPollId = '';
+  }
+  function finishAi(record: AiRecord, at: string): void {
+    stopAiPoll();
+    write(AI_KEY, record);
+    clearAiPending();
+    clearAiError();
+    if (view === 'result') render();
+    document.dispatchEvent(new CustomEvent('fluentify:level-ai', {detail: {at, evaluation: record}}));
+  }
+  function aiFailed(at: string, message: string): void {
+    stopAiPoll();
+    clearAiPending();
+    write(AI_ERROR_KEY, {at, error: message});
+    if (view === 'result') render();
+  }
+  function pollSitting(id: string, at: string): void {
+    if (!id) return;
+    if (aiPollId === id && aiPollTimer) return;
+    stopAiPoll();
+    aiPollId = id;
+    const pending = read<{startedAt?: number} | null>(AI_PENDING_KEY, null);
+    const deadline = (pending && pending.startedAt ? pending.startedAt : Date.now()) + 10 * 60 * 1000 + 30000;
+    const tick = async () => {
+      const still = read<{id?: string; at?: string} | null>(AI_PENDING_KEY, null);
+      if (!still || still.id !== id) { stopAiPoll(); return; }
+      if (Date.now() > deadline) {
+        aiFailed(at, 'The AI review is taking longer than 10 minutes. Your local result and study plan are still valid.');
+        return;
+      }
+      try {
+        let key = '';
+        try { key = ports.deviceKey(); } catch { key = ''; }
+        const r = await fetch('/api/v1/intelligence/assessment/sitting/' + encodeURIComponent(id)
+          + '?k=' + encodeURIComponent(key), {credentials: 'same-origin'});
+        if (r.ok) {
+          const data = await r.json();
+          const stored = data && data.data ? data.data : null;
+          if (stored && stored.status === 'done' && stored.evaluation) {
+            finishAi(stored.evaluation as AiRecord, at);
+            return;
+          }
+          if (stored && stored.status === 'failed') {
+            aiFailed(at, String(stored.error || 'The AI service did not answer. Your local result and study plan are still valid.'));
+            return;
+          }
+        }
+      } catch (e) { /* offline: keep the local result and try again */ }
+      aiPollTimer = setTimeout(tick, 8000);
+    };
+    aiPollTimer = setTimeout(tick, 8000);
+  }
+  function resumeAiPolling(): void {
+    const result = read<LevelResult | null>(KEY.result, null);
+    if (!result) return;
+    const pending = read<{id?: string; at?: string} | null>(AI_PENDING_KEY, null);
+    if (!pending || pending.at !== result.at) return;
+    if (pending.id) { pollSitting(pending.id, result.at); return; }
+    aiFailed(result.at, AI_START_ERROR);
+  }
+
   async function submitSitting(result: LevelResult, attempt: LevelAttempt): Promise<void> {
     if (typeof fetch !== 'function' || typeof location === 'undefined'
         || location.protocol === 'file:') return;
-    if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+      aiFailed(result.at, 'You are offline. Your local result and study plan are saved and will be used.');
+      return;
+    }
+    /* The message is visible immediately; the server answers with the sitting
+       id in a moment and the poll below waits up to ten minutes for the AI. */
+    write(AI_PENDING_KEY, {id: '', at: result.at, startedAt: Date.now(),
+      message: 'The AI is reviewing your level check. This can take up to 10 minutes.'});
+    clearAiError();
     const writing: Record<string, string> = {};
     const picks = (attempt.practice && attempt.practice.writing) || {};
     Object.keys(picks).forEach((id) => {
@@ -1369,13 +1480,36 @@ export function createLevel(ports: LevelPorts): LevelApi {
         body: JSON.stringify({k: key, result: result, answers: attempt.answers || {},
                               writing: writing}),
       });
-      if (!r.ok) return;
+      if (!r.ok) {
+        aiFailed(result.at, AI_START_ERROR);
+        return;
+      }
       const data = await r.json();
       const stored = data && data.data ? data.data : null;
-      if (!stored) return;
-      write('fluentify.level.ai', stored);
+      if (!stored) {
+        aiFailed(result.at, AI_START_ERROR);
+        return;
+      }
+      if (stored.status === 'done' && stored.evaluation) {
+        finishAi(stored.evaluation as AiRecord, result.at);
+        return;
+      }
+      if (stored.status === 'failed') {
+        aiFailed(result.at, String(stored.error || 'The AI service did not answer. Your local result and study plan are still valid.'));
+        return;
+      }
+      const id = String(stored.id || '');
+      if (!id) {
+        aiFailed(result.at, AI_START_ERROR);
+        return;
+      }
+      write(AI_PENDING_KEY, {id, at: result.at, startedAt: Date.now(),
+        message: String(stored.message || 'The AI is reviewing your level check. This can take up to 10 minutes.')});
       if (view === 'result') render();
-    } catch (e) { /* offline: the local result is already stored */ }
+      pollSitting(id, result.at);
+    } catch (e) {
+      aiFailed(result.at, 'The AI service could not be reached. Your local result and study plan are still valid.');
+    }
   }
 
   function paintBadge(): void {
@@ -1708,6 +1842,7 @@ export function createLevel(ports: LevelPorts): LevelApi {
 
   async function mount() {
     bind();
+    resumeAiPolling();
     if (!bank()) {
       pending ||= ports.loadBank().then((d) => { doc = d; return d; });
       body().innerHTML = `<div class="lv-wrap"><section class="lv-hero">

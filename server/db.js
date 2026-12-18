@@ -155,6 +155,28 @@ CREATE TABLE IF NOT EXISTS sync_records (
   PRIMARY KEY (user_id, collection, record_id)
 );
 CREATE INDEX IF NOT EXISTS idx_sync_rev ON sync_records(user_id, revision);
+CREATE TABLE IF NOT EXISTS assessment_sittings (
+  id TEXT PRIMARY KEY,
+  user_id TEXT REFERENCES users(id) ON DELETE SET NULL,
+  device_key TEXT NOT NULL DEFAULT '',
+  result_at TEXT NOT NULL DEFAULT '',
+  overall TEXT NOT NULL DEFAULT '',
+  status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending','done','failed')),
+  result_json TEXT NOT NULL DEFAULT '{}',
+  answers_json TEXT NOT NULL DEFAULT '{}',
+  writing_json TEXT NOT NULL DEFAULT '{}',
+  evaluation_json TEXT,
+  study_plan_json TEXT,
+  model TEXT NOT NULL DEFAULT '',
+  duration_ms INTEGER,
+  error TEXT NOT NULL DEFAULT '',
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+  updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+  completed_at TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_assessment_created ON assessment_sittings(created_at);
+CREATE INDEX IF NOT EXISTS idx_assessment_lookup ON assessment_sittings(device_key, result_at);
+CREATE INDEX IF NOT EXISTS idx_assessment_user ON assessment_sittings(user_id, result_at);
 CREATE TABLE IF NOT EXISTS ai_settings (
   id INTEGER PRIMARY KEY CHECK (id = 1),
   enabled INTEGER NOT NULL DEFAULT 0,

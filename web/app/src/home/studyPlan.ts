@@ -97,7 +97,7 @@ export interface StudyPlanApi {
   classify(context: PlanContext | null | undefined): PlanKind;
   ensure(result: PlanResult | null | undefined, user: string, context?: PlanContext | null): StudyPlan | null;
   adopt(raw: unknown, result: PlanResult | null | undefined, user: string): StudyPlan | null;
-  refine(result: PlanResult | null | undefined, user: string): Promise<StudyPlan | null>;
+  refine(result: PlanResult | null | undefined, user: string, force?: boolean): Promise<StudyPlan | null>;
   setOrder(plan: StudyPlan | null | undefined, ids: string[]): StudyPlan | null | undefined;
   clearOrder(plan: StudyPlan | null | undefined): StudyPlan | null | undefined;
   deviceKey(): string;
@@ -582,13 +582,14 @@ export function createStudyPlan(storage: PlanStorage): StudyPlanApi {
   /* Ask the server's planner once per assessment. The page is offline-first
      and ships in the APK, so every path out of here fails quietly into the
      plan the local engine already wrote; nothing waits on this. */
-  async function refine(result: PlanResult | null | undefined, user: string): Promise<StudyPlan | null> {
+  async function refine(result: PlanResult | null | undefined, user: string, force?: boolean): Promise<StudyPlan | null> {
     const level = normalizeBand(result && result.overall);
     if (!level) return null;
     if (typeof location === 'undefined' || location.protocol === 'file:') return null;
     if (typeof navigator !== 'undefined' && navigator.onLine === false) return null;
     const key = deviceKey();
     if (!key) return null;
+    if (force) askedFor = '';
     const stamp = String(result?.at || '') + '|' + level;
     if (askedFor === stamp) return null;
     askedFor = stamp;

@@ -1552,7 +1552,7 @@ const WordQuest = (() => {
 
     if (typed === word) {
       play.solved.push(word);
-      Cheer.from(document.getElementById('wqbody') || null);
+      Cheer.from(document.getElementById('wrqbody') || null);
       const isNew = remember(word);
       const record = data.words[word] || {};
       const ms = Math.max(0, Date.now() - (play.wordAt || Date.now()));
@@ -1572,7 +1572,7 @@ const WordQuest = (() => {
       render();
       if (isNew) { card = word; render(); }
       else if (!play.done) sayWord();
-      Sparks.at(document.querySelector('.wqslots') || document.getElementById('wqbody'),
+      Sparks.at(document.querySelector('.wqslots') || document.getElementById('wrqbody'),
                 play.combo > 1 ? 16 : 10, '★');
       return;
     }
@@ -1583,7 +1583,7 @@ const WordQuest = (() => {
     play.combo = 0;
     play.mood = 'oops';
     Telemetry.track('miss', {len: word.length, support: play.support});
-    Cheer.no(document.getElementById('wqbody') || null);
+    Cheer.no(document.getElementById('wrqbody') || null);
     noteAnswer(false);
     save();
     note = play.wrong < 3
@@ -1611,7 +1611,7 @@ const WordQuest = (() => {
     Telemetry.track('stage_done', {id: stage.id, stars: stars, hints: play.hints,
                                    wrong: play.wrong, support: play.support});
     save();
-    Cheer.win(document.getElementById('wqbody') || null);
+    Cheer.win(document.getElementById('wrqbody') || null);
     Sparks.burst(0, 0, 18, '🎉');
   }
 
@@ -2267,7 +2267,7 @@ const WordQuest = (() => {
 
   /* ------------------------------------------------------------ open/close */
   function render() {
-    const body = $('wqbody');
+    const body = $('wrqbody');
     if (!body) return;
     rememberFocus();
     if (view !== 'play') Sparks.stop();
@@ -2300,7 +2300,7 @@ const WordQuest = (() => {
 
   async function open() {
     if (!on()) return;
-    const body = $('wqbody');
+    const body = $('wrqbody');
     if (!body) return;
     if (!data) body.appendChild(el('p', 'wqintro', 'Opening the map…'));
     try {

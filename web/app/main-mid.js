@@ -1840,10 +1840,6 @@ const Listen = (() => {
     box.innerHTML = '';
     const root = el('div', 'lc');
 
-    const head = el('div', 'lc-sec-head');
-    head.append(el('h4', 'lc-h2', 'Everyday topics'));
-    root.appendChild(head);
-
     const tools = el('div', 'lc-tools');
 
     const bands = ['all', ...[...new Set(order.map((t) => t.band).filter(Boolean))]

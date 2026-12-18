@@ -1688,6 +1688,34 @@
   .lv-reliability ul { margin: 0 0 5px; padding-inline-start: 16px; }
   .lv-reliability li { margin-bottom: 3px; }
   .lv-reliability p { margin: 0; line-height: 1.55; }
+  .lv-reliability p.lv-ai-plan-note {
+    margin-top: 6px; padding-top: 6px; border-top: 1px dashed var(--line);
+    color: var(--ink-2); font-weight: 600;
+  }
+  /* The level check keeps working while the AI reads the paper. The notice is
+     the first thing under the report so a learner knows the wait can reach
+     ten minutes without blocking the result that is already on screen. */
+  .lv-ai-pending, .lv-ai-error {
+    display: flex; align-items: flex-start; gap: 10px;
+    margin-top: 10px; padding: 11px 13px; border-radius: 13px;
+    background: color-mix(in srgb, var(--indigo, #2f5d8a) 7%, var(--surf-1));
+    border: 1px solid color-mix(in srgb, var(--indigo, #2f5d8a) 24%, var(--line));
+    font-size: 11.5px; line-height: 1.6; color: var(--ink-2);
+  }
+  .lv-ai-error {
+    background: color-mix(in srgb, var(--bad, #a5413b) 7%, var(--surf-1));
+    border-color: color-mix(in srgb, var(--bad, #a5413b) 26%, var(--line));
+  }
+  .lv-ai-pending b, .lv-ai-error b { display: block; color: var(--ink); margin-bottom: 2px; }
+  .lv-ai-pending p, .lv-ai-error p { margin: 0; }
+  .lv-ai-pending .lv-fa, .lv-ai-error .lv-fa { margin-top: 4px; font-size: 10.5px; }
+  .lv-ai-spin {
+    flex: none; width: 16px; height: 16px; margin-top: 2px; border-radius: 50%;
+    border: 2px solid color-mix(in srgb, var(--indigo, #2f5d8a) 25%, transparent);
+    border-top-color: var(--indigo, #2f5d8a); animation: lvAiSpin .9s linear infinite;
+  }
+  @keyframes lvAiSpin { to { transform: rotate(360deg); } }
+  html.app-hidden .lv-ai-spin { animation: none; }
   /* The evidence report is the paper's own record, so it reads like a document
      rather than a second opinion: a quiet closed drawer that opens onto the
      answers, the rubric points and what was not tested. */
@@ -3950,13 +3978,8 @@
   #chat {
     flex: 1; overflow-y: auto; padding: 22px 22px 10px;
     display: flex; flex-direction: column; gap: 16px;
-    /* The transcript is its own sheet, a shade deeper than the card it sits
-       in: without it the header, the conversation and the composer were one
-       unbroken field of cream with three horizontal rules in it. */
-    /* Shaded, not painted: a flat fill this close to the frame made the
-       boundary read as a seam. The gradient goes slightly deeper downwards, so
-       the conversation settles against the composer instead of floating. */
-    background: linear-gradient(180deg, var(--chat-bg) 0%, var(--surf-2) 46%, var(--surf-3) 100%);
+    /* No fill of its own: the app background shows through, the same way it
+       does behind every section page. */
     scroll-behavior: smooth;
     /* Android's WebView keeps momentum scrolling only when asked, and the
        daily card is taller than a phone screen once its rows are open: the
@@ -7242,7 +7265,6 @@
   .lc-sub { margin: 0; font-size: 12.5px; line-height: 1.55; color: var(--ink-2); }
   .lc-sub-fa { margin: 4px 0 0; font-size: 12px; line-height: 1.6; color: var(--ink-3); }
   .lc-note { margin: 0; font-size: 11.5px; line-height: 1.5; color: var(--ink-3); }
-  .lc-sec-head { display: flex; flex-direction: column; gap: 2px; }
   .lc-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
   /* The search toggle is the only item that moves: the band filters keep
      their place, and the toggle sits alone at the right end of the row -

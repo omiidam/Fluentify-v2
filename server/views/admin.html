@@ -156,6 +156,14 @@
   .healthrow b{font-weight:700;text-align:left}
   .okdot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--good);margin-inline-end:6px}
   .baddot{background:var(--bad)}
+  .pill.ok{color:var(--good);border-color:color-mix(in srgb,var(--good) 35%,var(--line));background:color-mix(in srgb,var(--good) 9%,var(--card))}
+  .pill.warn{color:var(--warn);border-color:color-mix(in srgb,var(--warn) 35%,var(--line));background:color-mix(in srgb,var(--warn) 9%,var(--card))}
+  .pill.bad{color:var(--bad);border-color:color-mix(in srgb,var(--bad) 35%,var(--line));background:color-mix(in srgb,var(--bad) 9%,var(--card))}
+  .btnrow{display:flex;flex-wrap:wrap;gap:6px}
+  .assesscard{border:1px solid var(--line);border-radius:13px;padding:14px;margin-top:12px;background:var(--soft)}
+  .assesscard h4{margin:14px 0 5px;font-size:12.5px;color:var(--muted)}
+  .assessmeta{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0 10px}
+  .assessjson{max-height:320px;overflow:auto}
   #app[hidden],#login[hidden]{display:none}
   @media(max-width:1000px){
     .syncpanel{grid-template-columns:1fr}
@@ -219,6 +227,7 @@
       <button data-tab="dashboard" data-ico="OV" class="on">داشبورد</button>
       <span class="navlabel">کاربران</span>
       <button data-tab="users" data-ico="AC">حساب‌ها</button>
+      <button data-tab="assessments" data-ico="AS">سنجش‌های سطح</button>
       <span class="navlabel">همگام‌سازی برنامه</span>
       <button data-tab="config" data-ico="CF">پیکربندی</button>
       <button data-tab="flags" data-ico="FL">ویژگی‌ها</button>
@@ -245,6 +254,7 @@
           <button class="act ghost" type="button" data-goto="config">پیکربندی</button>
           <button class="act ghost" type="button" data-goto="flags">ویژگی‌ها</button>
           <button class="act ghost" type="button" data-goto="content">انتشار محتوا</button>
+          <button class="act ghost" type="button" data-goto="assessments">سنجش‌های سطح</button>
           <button class="act ghost" type="button" data-goto="ai">هوش مصنوعی</button>
           <button class="act ghost" type="button" data-goto="audit">گزارش فعالیت</button>
         </div>
@@ -255,6 +265,8 @@
           <div><h3>سلامت سیستم</h3><div id="systemhealth"></div></div>
           <div><h3>کاربران تازه</h3><div id="recentusers"></div></div>
         </div>
+        <h3>آخرین سنجش‌های سطح</h3>
+        <div id="recentassess"></div>
         <h3>فعالیت‌های اخیر مدیریت</h3>
         <div id="recent"></div>
       </section>
@@ -274,6 +286,17 @@
         <button class="act" id="usersearch">جست‌وجو</button>
         <div id="users"></div>
         <div id="userdetail"></div>
+      </section>
+
+      <section id="tab-assessments" aria-busy="false">
+        <div class="quickbar">
+          <button class="act ghost sm" type="button" id="assessrefresh">به‌روزرسانی</button>
+          <button class="act ghost sm" type="button" data-goto="ai">تنظیم درگاه هوش مصنوعی</button>
+        </div>
+        <p class="muted">نتیجهٔ سنجش سطح، وضعیت ارزیابی هوش مصنوعی و برنامهٔ مطالعهٔ شخصی هر زبان‌آموز. ارسال به هوش مصنوعی ممکن است تا ۱۰ دقیقه طول بکشد.</p>
+        <div id="assesscounts" class="cards"></div>
+        <div id="assessments"></div>
+        <div id="assessmentdetail"></div>
       </section>
 
       <section id="tab-config" aria-busy="false">
@@ -345,7 +368,16 @@
           <div><label for="rel_sha">SHA-256 فایل APK</label><input id="rel_sha" maxlength="64" dir="ltr"></div>
           <div><label for="rel_size">حجم فایل (بایت)</label><input id="rel_size" type="number" dir="ltr"></div>
         </div>
-        <label for="rel_notes">یادداشت نسخه (انگلیسی)</label><textarea id="rel_notes" style="min-height:80px"></textarea>
+        <div class="row">
+          <div><label for="rel_notes">یادداشت نسخه (انگلیسی)</label><textarea id="rel_notes" style="min-height:80px"></textarea></div>
+          <div><label for="rel_notes_fa">یادداشت نسخه (فارسی)</label><textarea id="rel_notes_fa" style="min-height:80px" dir="rtl"></textarea></div>
+        </div>
+        <div class="row">
+          <div><label for="rel_publish">وضعیت انتشار</label>
+            <select id="rel_publish"><option value="1">انتشار</option><option value="0">پیش‌نویس</option></select></div>
+          <div><label>راهنمای کارت به‌روزرسانی</label>
+            <p class="muted" style="margin:6px 0 0">برای کارت اجباری فارسی، سیاست را «الزامی» بگذار یا کمترین نسخه را بالاتر از نسخهٔ فعلی تنظیم کن.</p></div>
+        </div>
         <button class="act" id="reladd">ذخیره و انتشار</button>
         <div id="releases"></div>
       </section>
@@ -379,6 +411,14 @@
       <section id="tab-ai" aria-busy="false">
         <h2>درگاه هوش مصنوعی <span class="pill" id="aistate">—</span></h2>
         <p class="muted">یک درگاه برای گفت‌وگوی همهٔ زبان‌آموزان. مرورگر و برنامه هرگز کلید را دریافت نمی‌کنند.</p>
+        <div class="synccard" style="margin-bottom:14px">
+          <h4>ارزیابی سطح با هوش مصنوعی</h4>
+          <p>پس از پایان سنجش سطح، پرسش‌ها، پاسخ‌ها و کلید پاسخ به همین درگاه فرستاده می‌شود. ارزیابی ممکن است تا ۱۰ دقیقه طول بکشد و نتیجه به‌همراه برنامهٔ مطالعهٔ شخصی به برنامه برمی‌گردد.</p>
+          <p class="muted">اگر درگاه خاموش یا ناموفق باشد، نتیجه و برنامهٔ محلی برنامه معتبر می‌ماند.</p>
+          <div class="quickactions">
+            <button class="act ghost sm" type="button" data-goto="assessments">دیدن سنجش‌های سطح</button>
+          </div>
+        </div>
         <div class="row">
           <div><label for="ai_enabled">درگاه</label>
             <select id="ai_enabled"><option value="1">فعال</option><option value="0">غیرفعال</option></select></div>
@@ -452,6 +492,7 @@
   const TAB_INFO = {
     dashboard: ["داشبورد", "وضعیت زندهٔ برنامه، شاخص‌ها و آخرین تغییرات مدیر."],
     users: ["حساب‌ها", "جست‌وجوی زبان‌آموزان، بررسی نشست‌ها و تغییر وضعیت حساب."],
+    assessments: ["سنجش‌های سطح", "نتیجهٔ سنجش، وضعیت ارزیابی هوش مصنوعی و برنامهٔ مطالعهٔ هر زبان‌آموز."],
     config: ["پیکربندی از راه دور", "انتشار تنظیمات و سند ویژگی‌هایی که برنامه در همگام‌سازی می‌خواند."],
     flags: ["ویژگی‌ها", "ویژگی‌ها را روشن یا خاموش کن و دسترسی آن‌ها را کنترل کن."],
     announce: ["اطلاعیه‌ها", "پیام‌هایی که برنامه در بازخوانی بعدی به زبان‌آموزان نشان می‌دهد."],
@@ -468,6 +509,8 @@
     unverified: "تأییدنشده", deleted: "حذف‌شده",
   };
   const AUD_FA = {all: "همه", adult: "بزرگسال", kids: "کودکان"};
+  const ASSESS_FA = {pending: "در انتظار AI", done: "انجام‌شده", failed: "ناموفق"};
+  const statusClass = (s) => s === "done" ? "ok" : s === "failed" ? "bad" : "warn";
   const ROLE_FA = {owner: "مالک", super_admin: "مدیر ارشد", admin: "مدیر", viewer: "بیننده"};
   const ERROR_FA = {
     unauthorized: "نشست منقضی شده است. دوباره وارد شو.",
@@ -500,6 +543,8 @@
     "lessons.update": "تغییر دسترسی درس‌ها",
     "ai.update": "تغییر درگاه هوش مصنوعی",
     "ai.test": "آزمایش درگاه هوش مصنوعی",
+    "assessment.retry": "تلاش دوباره برای ارزیابی سطح",
+    "release.update": "تغییر نسخهٔ برنامه",
   };
   const faStatus = (s) => STATUS_FA[s] || s || "—";
   const faAud = (s) => AUD_FA[s] || s || "—";
@@ -657,7 +702,7 @@
 
   function firstPaint(tab) {
     const map = {
-      dashboard: "stats", users: "users", config: "cfghistory", flags: "flags",
+      dashboard: "stats", users: "users", assessments: "assessments", config: "cfghistory", flags: "flags",
       announce: "annlist", releases: "releases", content: "packages",
       lessons: "lesson_sections", audit: "audit", ai: "aiinfo",
     };
@@ -752,6 +797,8 @@
           '<p>این مقدارها از مسیرهای bootstrap و manifest محتوا فرستاده می‌شوند.</p>' +
           check(s.announcements ?? d.announcements_active ?? 0, "اطلاعیهٔ فعال") +
           check(s.features ?? d.features_enabled ?? 0, "ویژگی فعال") +
+          check(d.assessments ? d.assessments.pending : 0, "ارزیابی AI در انتظار") +
+          check(d.assessments ? d.assessments.done : 0, "ارزیابی AI انجام‌شده") +
           check(d.users.total, "حساب · " + esc(d.users.active) + " فعال") +
           check(d.sessions_open, "نشست باز") +
           check(health.database === "ok" ? "سالم" : (health.database || "—"), "پایگاه داده") +
@@ -769,6 +816,9 @@
         ["نسخهٔ محتوا", "v" + (d.content_version ?? 0)],
         ["اطلاعیه‌های فعال", d.announcements_active],
         ["ویژگی‌های فعال", d.features_enabled],
+        ["سنجش‌های سطح", d.assessments ? d.assessments.total : 0],
+        ["ارزیابی AI در انتظار", d.assessments ? d.assessments.pending : 0],
+        ["ارزیابی AI ناموفق", d.assessments ? d.assessments.failed : 0],
       ].map(([label, value]) => '<div class="stat"><b>' + esc(value) +
         '</b><span>' + esc(label) + "</span></div>").join("");
 
@@ -779,6 +829,10 @@
         ["پیکربندی", "نسخهٔ " + (d.config_version || 1), true],
         ["محتوا", "نسخهٔ " + (d.content_version ?? 0), true],
         ["مدیران", String(d.admins_total ?? "—") + " مدیر", true],
+        ["ارزیابی سطح (AI)", d.assessments
+          ? (d.assessments.pending ? d.assessments.pending + " در انتظار" : "آماده") +
+            (d.assessments.failed ? " · " + d.assessments.failed + " ناموفق" : "")
+          : "—", !(d.assessments && d.assessments.failed)],
       ];
       $("systemhealth").innerHTML = healthRows.map(([label, value, ok]) =>
         '<div class="healthrow"><span>' + esc(label) + '</span><b><span class="okdot' +
@@ -791,6 +845,15 @@
           esc((u.created_at || "").slice(0, 10)),
         ]));
 
+      $("recentassess").innerHTML = table(["زمان", "زبان‌آموز", "سطح", "وضعیت", ""],
+        (d.recent_assessments || []).map((a) => [
+          esc(fmtTime(a.created_at)), esc(a.username || a.name || "مهمان"),
+          esc(a.overall || "—"),
+          '<span class="pill ' + statusClass(a.status) + '">' + esc(ASSESS_FA[a.status] || a.status) + "</span>",
+          '<button class="act ghost sm" type="button" data-assess="' + esc(a.id) + '">جزئیات</button>',
+        ]));
+      document.querySelectorAll("#recentassess [data-assess]").forEach((b) =>
+        b.addEventListener("click", () => { show("assessments"); openAssessment(b.dataset.assess); }));
       $("recent").innerHTML = table(["زمان", "مدیر", "کار", "هدف"],
         (d.recent_audit || []).map((a) => [
           esc(fmtTime(a.created_at)), esc(a.actor_email || "—"),
@@ -815,6 +878,79 @@
   }
   LOADERS.users = loadUsers;
 
+  async function loadAssessments(force) {
+    const d = await api("/assessments?limit=50", {force: !!force});
+    const c = d.counts || {};
+    $("assesscounts").innerHTML = [
+      ["کل سنجش‌ها", c.total ?? d.assessments.length],
+      ["در انتظار AI", c.pending ?? 0],
+      ["انجام‌شده", c.done ?? 0],
+      ["ناموفق", c.failed ?? 0],
+    ].map(([label, value]) => '<div class="stat"><b>' + esc(value) +
+      '</b><span>' + esc(label) + "</span></div>").join("");
+    $("assessments").innerHTML = table(["زمان", "زبان‌آموز", "سطح", "وضعیت", "مدل", "زمان AI", ""],
+      d.assessments.map((a) => [
+        esc(fmtTime(a.created_at)),
+        esc(a.username || a.name || (a.device_key ? "دستگاه " + a.device_key.slice(0, 6) : "مهمان")),
+        esc(a.overall || "—"),
+        '<span class="pill ' + statusClass(a.status) + '">' + esc(ASSESS_FA[a.status] || a.status) + "</span>",
+        esc(a.model || "—"),
+        a.duration_ms ? esc(Math.round(a.duration_ms / 1000)) + " ث" : "—",
+        '<div class="btnrow">' +
+          '<button class="act ghost sm" type="button" data-assess="' + esc(a.id) + '">جزئیات</button>' +
+          (a.status === "failed" || a.status === "pending"
+            ? '<button class="act sm" type="button" data-assess-retry="' + esc(a.id) + '">تلاش دوباره</button>' : "") +
+        '</div>',
+      ]));
+    document.querySelectorAll("#assessments [data-assess]").forEach((b) =>
+      b.addEventListener("click", () => openAssessment(b.dataset.assess)));
+    document.querySelectorAll("#assessments [data-assess-retry]").forEach((b) =>
+      b.addEventListener("click", async () => {
+        busyButton(b, true, "در حال ارسال…");
+        try {
+          await api("/assessments/" + encodeURIComponent(b.dataset.assessRetry) + "/retry", {method: "POST"});
+          msg("ارزیابی دوباره در صف قرار گرفت. ممکن است تا ۱۰ دقیقه طول بکشد.", true);
+          await loadAssessments(true);
+        } catch (e) { msg(e.message); busyButton(b, false); }
+      }));
+  }
+  LOADERS.assessments = loadAssessments;
+  $("assessrefresh").addEventListener("click", () => loadAssessments(true).catch((e) => msg(e.message)));
+
+  async function openAssessment(id) {
+    const box = $("assessmentdetail");
+    box.innerHTML = '<div class="empty">در حال بارگذاری…</div>';
+    try {
+      const d = await api("/assessments/" + encodeURIComponent(id), {force: true});
+      const a = d.assessment;
+      const ev = a.evaluation || {};
+      const plan = a.study_plan || {};
+      const sections = Array.isArray(plan.sections)
+        ? plan.sections.map((s) => esc(s.title || s.id)).join(" ← ") : "—";
+      box.innerHTML = '<div class="assesscard">' +
+        '<div class="pagehead"><div><h3>سنجش ' + esc(a.id) + '</h3><p class="muted">' +
+          esc(a.username || a.name || "مهمان دستگاه") + ' · ' + esc(a.overall || "—") + ' · ' + esc(fmtTime(a.created_at)) +
+        '</p></div><button class="act ghost sm" type="button" id="assessclose">بستن</button></div>' +
+        '<div class="assessmeta">' +
+          '<span class="pill ' + statusClass(a.status) + '">' + esc(ASSESS_FA[a.status] || a.status) + '</span>' +
+          '<span class="pill">مدل: ' + esc(a.model || "—") + '</span>' +
+          '<span class="pill">زمان: ' + esc(a.duration_ms ? Math.round(a.duration_ms / 1000) + " ثانیه" : "—") + '</span>' +
+        '</div>' +
+        (a.error ? '<div class="msg on err" style="display:block">' + esc(a.error) + '</div>' : '') +
+        (ev.summary ? '<p>' + esc(ev.summary) + '</p>' : '') +
+        '<h4>برنامهٔ مطالعهٔ شخصی</h4><p>' + sections + '</p>' +
+        (plan.summary ? '<p class="muted">' + esc(plan.summary) + '</p>' : '') +
+        '<details><summary>نتیجهٔ خام و ارزیابی</summary><div class="assessjson"><pre>' +
+          esc(JSON.stringify({result: a.result, evaluation: ev, study_plan: plan}, null, 2)) +
+        '</pre></div></details>' +
+      '</div>';
+      const close = $("assessclose");
+      if (close) close.addEventListener("click", () => { box.innerHTML = ""; });
+    } catch (e) {
+      box.innerHTML = '<div class="msg on err" style="display:block">' + esc(e.message) + '</div>';
+    }
+  }
+
   async function openUser(id) {
     const d = await api("/users/" + encodeURIComponent(id), {force: true});
     const u = d.user;
@@ -825,6 +961,9 @@
       "<h3>" + esc(u.name) + " <span class='muted'>@" + esc(u.username) + "</span></h3>" +
       "<p class='muted'>" + esc(u.email) + " · " + esc(faAud(u.audience)) + " · " +
       esc(faStatus(u.status)) + " · طرح " + esc(sub.plan || "رایگان") + " / " + esc(sub.status || "ندارد") + "</p>" +
+      (u.assessment ? "<p class='muted'>آخرین سنجش سطح: " + esc(u.assessment.overall || "—") +
+        " · " + esc(ASSESS_FA[u.assessment.status] || u.assessment.status) +
+        " · " + esc(fmtTime(u.assessment.created_at)) + "</p>" : "") +
       table(["دستگاه", "پلتفرم", "آخرین بازدید"], (u.sessions || []).map((s) =>
         [esc(s.device_label || "بی‌نام"), esc(s.platform || "—"), esc(fmtTime(s.last_seen_at))])) +
       (canManage ? '<button class="act sm" data-status="active">فعال‌سازی</button> ' +
@@ -968,16 +1107,59 @@
 
   async function loadReleases(force) {
     const d = await api("/releases", {force: !!force});
-    $("releases").innerHTML = table(["پلتفرم", "کانال", "نسخه", "سیاست", "وضعیت", "زمان انتشار", "دانلود"],
-      d.releases.map((r) => [esc(r.platform), esc(r.channel), esc(r.version_name),
-        esc(r.update_policy), esc(r.status), esc(fmtTime(r.released_at)),
-        r.download_url ? "بله" : "—"]));
+    $("releases").innerHTML = table(["پلتفرم", "کانال", "نسخه", "کد", "کمترین نسخه", "سیاست", "وضعیت", "انتشار", "دانلود", ""],
+      d.releases.map((r) => [
+        esc(r.platform), esc(r.channel), esc(r.version_name), esc(r.version_code || "—"),
+        esc(r.minimum_version || "—"),
+        '<span class="pill' + (r.update_policy === "required" ? " warn" : "") + '">' + esc(r.update_policy) + '</span>',
+        '<span class="pill ' + (r.status === "published" ? "ok" : r.status === "retired" ? "bad" : "warn") + '">' + esc(r.status) + '</span>',
+        esc(fmtTime(r.released_at)),
+        r.download_url ? "بله" : "—",
+        '<div class="btnrow">' +
+          (r.status !== "published"
+            ? '<button class="act sm" type="button" data-rel-status="published" data-rel-id="' + esc(r.id) + '">انتشار</button>'
+            : '<button class="act ghost sm" type="button" data-rel-status="draft" data-rel-id="' + esc(r.id) + '">پیش‌نویس</button>') +
+          (r.status === "published"
+            ? '<button class="act ghost sm" type="button" data-rel-status="retired" data-rel-id="' + esc(r.id) + '">بازنشسته</button>' : "") +
+          '<button class="act ghost sm" type="button" data-rel-policy="' +
+            (r.update_policy === "required" ? "optional" : "required") +
+            '" data-rel-id="' + esc(r.id) + '">' +
+            (r.update_policy === "required" ? "اختیاری" : "الزامی") + '</button>' +
+        '</div>',
+      ]));
+    document.querySelectorAll("[data-rel-status]").forEach((b) =>
+      b.addEventListener("click", async () => {
+        busyButton(b, true, "در حال ذخیره…");
+        try {
+          await api("/releases/" + encodeURIComponent(b.dataset.relId),
+            {method: "PATCH", body: {status: b.dataset.relStatus}});
+          msg("وضعیت نسخه به‌روز شد.", true);
+          await loadReleases(true);
+        } catch (e) { msg(e.message); busyButton(b, false); }
+      }));
+    document.querySelectorAll("[data-rel-policy]").forEach((b) =>
+      b.addEventListener("click", async () => {
+        busyButton(b, true, "در حال ذخیره…");
+        try {
+          await api("/releases/" + encodeURIComponent(b.dataset.relId),
+            {method: "PATCH", body: {update_policy: b.dataset.relPolicy}});
+          msg("سیاست به‌روزرسانی به‌روز شد.", true);
+          await loadReleases(true);
+        } catch (e) { msg(e.message); busyButton(b, false); }
+      }));
   }
   LOADERS.releases = loadReleases;
 
+  function paintRelAdd() {
+    $("reladd").textContent = $("rel_publish").value === "1" ? "ذخیره و انتشار" : "ذخیرهٔ پیش‌نویس";
+  }
+  $("rel_publish").addEventListener("change", paintRelAdd);
+  paintRelAdd();
+
   $("reladd").addEventListener("click", async () => {
     const btn = $("reladd");
-    busyButton(btn, true, "در حال انتشار…");
+    const publish = $("rel_publish").value === "1";
+    busyButton(btn, true, publish ? "در حال انتشار…" : "در حال ذخیره…");
     try {
       await api("/releases", {method: "POST", body: {
         platform: $("rel_platform").value, channel: $("rel_channel").value,
@@ -985,9 +1167,10 @@
         minimum_version: $("rel_min").value, update_policy: $("rel_policy").value,
         download_url: $("rel_url").value, sha256: $("rel_sha").value,
         file_size: Number($("rel_size").value) || null,
-        notes_en: $("rel_notes").value, publish: true,
+        notes_en: $("rel_notes").value, notes_fa: $("rel_notes_fa").value,
+        publish,
       }});
-      msg("نسخه منتشر شد.", true);
+      msg(publish ? "نسخه منتشر شد." : "پیش‌نویس نسخه ذخیره شد.", true);
       await loadReleases(true);
     } catch (e) { msg(e.message); }
     finally { busyButton(btn, false); }
