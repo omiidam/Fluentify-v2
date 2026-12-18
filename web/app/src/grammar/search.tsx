@@ -25,8 +25,9 @@ export function SearchCount({ book, shownCount, totalCount }: {
   return (
     <div className="pcount" id="gpanelcount">
       {q
-        ? <>{shownCount + ' of ' + totalCount + ' · '}<bdi className="fa" lang="fa" dir="rtl">{q}</bdi></>
-        : <>{totalCount + ' · '}<bdi className="fa" lang="fa" dir="rtl">نمایش همه</bdi></>}
+        ? <>{shownCount + ' از ' + totalCount + ' · '}<bdi className="fa" lang="fa" dir="rtl">{q}</bdi>
+            <span className="rden"> · {shownCount + ' of ' + totalCount}</span></>
+        : <><bdi className="fa" lang="fa" dir="rtl">نمایش همه</bdi><span className="rden"> / Show all</span>{' · ' + totalCount}</>}
     </div>
   );
 }
@@ -37,11 +38,15 @@ export function SearchEmpty({ book }: { book: GrammarBook }) {
   if (!q) return null;
   return (
     <div className="pempty" data-search="1">
-      {'Nothing matches '}
+      {'چیزی پیدا نشد — املای دیگری را امتحان کن: '}
       <b>{q.length > 28 ? q.slice(0, 28) + '…' : q}</b>
       {'.'}
       <br />
-      {'چیزی پیدا نشد — املای دیگری را امتحان کن.'}
+      <span className="rden">
+        {'Nothing matches '}
+        <b>{q.length > 28 ? q.slice(0, 28) + '…' : q}</b>
+        {'.'}
+      </span>
     </div>
   );
 }
