@@ -652,6 +652,7 @@ const Panels = (() => {
     pathpanel: 'brand/hero/path.webp',
     lvlpanel: 'brand/hero/level.webp',
     lpanel: 'brand/listen/hero.webp',
+    hpanel: 'brand/hero/home.webp',
   };
   let openId = null;
   /* Panels that lead somewhere when they close, rather than back to the
