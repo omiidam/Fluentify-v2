@@ -6401,10 +6401,20 @@
   }
   #gpanel .gstart:disabled { opacity: .42; cursor: not-allowed; transform: none; }
   #gpanel .gnote { margin-top: 8px; font-size: 11.8px; line-height: 1.65; color: var(--muted); }
+  /* The lesson and the shelf are flex columns, and the pager is the footer:
+     it stays at the bottom of the panel while the page changes, so the next
+     tap lands on the same button instead of chasing the page's height. */
+  body:not(.kids) #gpanel.open { display: flex; flex-direction: column; }
+  body:not(.kids) #gpanel.open > * { flex: 0 0 auto; }
+  body:not(.kids) #gpanel.open > #gbody {
+    flex: 1 0 auto; display: flex; flex-direction: column;
+  }
   /* The lesson's own footer: one arrow each way and the page it is on. */
   #gpanel .gpager {
-    margin-top: 16px; padding-top: 12px;
+    position: sticky; bottom: 0; z-index: 3;
+    margin-top: auto; padding: 10px 0 12px;
     border-top: 1px solid var(--line);
+    background: linear-gradient(180deg, var(--lift-warm), var(--surf-1) 42%);
     justify-content: space-between; flex-wrap: nowrap;
     touch-action: manipulation;
   }
