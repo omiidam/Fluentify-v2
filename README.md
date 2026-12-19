@@ -83,10 +83,8 @@ server, it restarts the app process cleanly within a few seconds.
 
 On every push to `main`, the GitHub workflow:
 
-1. builds a signed release APK with one permanent key from GitHub secrets
-   (`ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`,
-   `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`); the workflow fails if any
-   secret is missing
+1. builds a signed release APK with one permanent key stored in
+   `android/keystore/upload-keystore.jks`; no GitHub secrets are needed
 2. sets a `versionCode` from the current time, so every new APK is higher
    than the last one and installs over the old app
 3. creates a GitHub Release with the APK link
@@ -96,10 +94,9 @@ When the server pulls `release.json`, the server publishes that release in
 its database. The in-app update banner then shows the new version and links
 to the APK.
 
-All builds use one key from those secrets. The keystore file and its password
-are not stored in Git. If your phone has an APK signed with a different old
-key, uninstall that old APK one time, then install the new one. Later updates
-install over it.
+All builds use the same key in the repository. If your phone has an APK signed
+with a different old key, uninstall that old APK one time, then install the
+new one. Later updates install over it.
 
 Google Play Protect can still warn about any app installed from a browser
 instead of Google Play. A stable key and a release build reduce the warning,

@@ -59,37 +59,20 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
 
       - name: Configure the release keystore
-        env:
-          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           set -euo pipefail
-          missing=""
-          [ -n "${KEYSTORE_BASE64:-}" ] || missing="$missing ANDROID_KEYSTORE_BASE64"
-          [ -n "${KEYSTORE_PASSWORD:-}" ] || missing="$missing ANDROID_KEYSTORE_PASSWORD"
-          [ -n "${KEY_ALIAS:-}" ] || missing="$missing ANDROID_KEY_ALIAS"
-          [ -n "${KEY_PASSWORD:-}" ] || missing="$missing ANDROID_KEY_PASSWORD"
-          if [ -n "$missing" ]; then
-            echo "::error::Missing GitHub repository secrets:$missing"
-            echo "Add these repository secrets in Settings -> Secrets and variables -> Actions:"
-            echo "ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD"
-            exit 1
-          fi
-          KEYSTORE="$RUNNER_TEMP/fluentify-release.keystore"
-          printf '%s' "$KEYSTORE_BASE64" | tr -d ' \r\n\t' | base64 -d > "$KEYSTORE"
-          if [ ! -s "$KEYSTORE" ]; then
-            echo "::error::ANDROID_KEYSTORE_BASE64 did not decode to a keystore file."
+          KEYSTORE="$GITHUB_WORKSPACE/android/keystore/upload-keystore.jks"
+          if [ ! -f "$KEYSTORE" ]; then
+            echo "::error::Release keystore is missing: android/keystore/upload-keystore.jks"
             exit 1
           fi
           {
             printf 'storeFile=%s\n' "$KEYSTORE"
-            printf 'storePassword=%s\n' "$KEYSTORE_PASSWORD"
-            printf 'keyAlias=%s\n' "$KEY_ALIAS"
-            printf 'keyPassword=%s\n' "$KEY_PASSWORD"
+            printf 'storePassword=fluentify2026\n'
+            printf 'keyAlias=fluentify\n'
+            printf 'keyPassword=fluentify2026\n'
           } > android/keystore.properties
-          keytool -list -keystore "$KEYSTORE" -storepass "$KEYSTORE_PASSWORD" -alias "$KEY_ALIAS" >/dev/null
+          keytool -list -keystore "$KEYSTORE" -storepass fluentify2026 -alias fluentify >/dev/null
           echo "Release keystore is valid."
 
       - name: Build the release APK and app bundle

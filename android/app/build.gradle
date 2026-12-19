@@ -1,12 +1,14 @@
 apply plugin: 'com.android.application'
 
-/*Release signing. The workflow writes android/keystore.properties from
-  GitHub secrets; a local build without it still produces an unsigned release APK.*/
+/*Release signing. The workflow writes android/keystore.properties; a local
+  build without it uses the keystore committed in android/keystore.*/
 def keystorePropsFile = rootProject.file('keystore.properties')
 def keystoreProps = new Properties()
 if (keystorePropsFile.exists()) {
     keystoreProps.load(new FileInputStream(keystorePropsFile))
 }
+def fallbackKeystore = rootProject.file('keystore/upload-keystore.jks')
+def hasFallbackKey = fallbackKeystore.exists()
 /* Seconds since 2025-01-01: every build gets a larger code than the one before,
    even when two builds come from a local machine and GitHub Actions. */
 def stampCode = Math.min(2100000000L, Math.max(1L,
@@ -39,6 +41,11 @@ android {
                 storePassword keystoreProps['storePassword']
                 keyAlias keystoreProps['keyAlias']
                 keyPassword keystoreProps['keyPassword']
+            } else if (hasFallbackKey) {
+                storeFile fallbackKeystore
+                storePassword 'fluentify2026'
+                keyAlias 'fluentify'
+                keyPassword 'fluentify2026'
             }
         }
     }
@@ -50,7 +57,7 @@ android {
             minifyEnabled true
             shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
-            if (keystorePropsFile.exists()) {
+            if (keystorePropsFile.exists() || hasFallbackKey) {
                 signingConfig signingConfigs.release
             }
         }

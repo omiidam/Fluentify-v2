@@ -84,11 +84,8 @@ GitHub Actions does it: .github/workflows/android-release.yml
   fluentify-release-apk.
 - Set the repository variable ANDROID_SERVER_URL to your domain, so the APK
   points at the right server. Without it the APK uses http://10.0.2.2:8765.
-- The workflow signs every APK with one permanent key from GitHub secrets:
-  ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD,
-  ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD. If any secret is missing, the
-  workflow fails and does not build an unsigned APK. The keystore and its
-  password are not stored in Git.
+- The workflow signs every APK with one permanent key stored in
+  android/keystore/upload-keystore.jks. No GitHub secrets are needed.
 - Every build sets a new, higher versionCode. Updates install over the old app.
 - After the build, the workflow creates a GitHub Release with the APK link
   and commits release.json. When you run git pull origin main on your
