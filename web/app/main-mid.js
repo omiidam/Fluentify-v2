@@ -603,12 +603,11 @@ const Motion = (() => {
 })();
 
 /* ============================================================================
- * STARTUP SECTION PRELOAD
- * Read the real server data for the seven study sections once, while the
- * app opens. The parsed files go into the page's JSON cache, so opening a
- * section later does not fetch again. If the server is not running, nothing
- * is cached and the sections stay gated until the app is opened against a
- * running server.
+ * SECTION LOADER
+ * The seven study sections read real data from the server each time the
+ * learner opens the section. The loader stays for at least 2 seconds, and the
+ * section content waits for the real request. When the server is unreachable,
+ * nothing is read from local caches and the section shows a connection error.
  * Loader: From Uiverse.io by Nawsome - https://uiverse.io/Nawsome/spicy-wolverine-85
  * MIT License, Copyright (c) Nawsome
  * ==========================================================================*/
@@ -629,55 +628,15 @@ const SectionPreload = (() => {
       '<div class="secload__bar"></div><div class="secload__bar"></div>' +
       '<div class="secload__bar"></div><div class="secload__ball"></div>' +
     '</div>';
-  const fileOk = {};
-  let started = null;
+  let seq = 0;
 
-  function waitForBoot() {
-    if (document.body.dataset.boot === 'done' || !document.getElementById('boot')) {
-      return Promise.resolve();
-    }
-    return new Promise((resolve) => {
-      let done = false;
-      const finish = () => { if (!done) { done = true; resolve(); } };
-      document.addEventListener('fluentify:boot-done', finish, { once: true });
-      setTimeout(finish, 9000);
-    });
-  }
-
-  async function fetchFresh(name) {
-    const controller = typeof AbortController === 'function' ? new AbortController() : null;
-    const timer = controller ? setTimeout(() => controller.abort(), 15000) : 0;
-    try {
-      const r = await fetch('/api/' + name, {
-        headers: authHeaders(),
-        cache: 'no-store',
-        signal: controller ? controller.signal : undefined,
-      });
-      if (!r.ok) throw new Error(name + ' could not be read (HTTP ' + r.status + ')');
-      return await r.json();
-    } finally {
-      clearTimeout(timer);
-    }
-  }
-
-  async function loadFiles() {
-    const names = [...new Set(Object.values(SECTION_FILES).flat())];
-    await Promise.all(names.map(async (name) => {
-      try {
-        const data = await fetchFresh(name);
-        primeJSON(name, data);
-        fileOk[name] = true;
-      } catch (e) {
-        fileOk[name] = false;
-      }
-    }));
-  }
-
-  function showLoader() {
+  function showLoader(panelId) {
     const app = document.querySelector('.app');
     if (!app) return null;
+    app.querySelectorAll('.secload-host[data-panel="' + panelId + '"]').forEach((n) => n.remove());
     const el = document.createElement('div');
     el.className = 'secload-host';
+    el.dataset.panel = panelId;
     el.setAttribute('role', 'status');
     el.setAttribute('aria-live', 'polite');
     el.setAttribute('aria-label', 'Loading content');
@@ -686,25 +645,63 @@ const SectionPreload = (() => {
     return el;
   }
 
-  function start() {
-    if (started) return started;
-    started = (async () => {
-      const loaded = loadFiles();
-      await waitForBoot();
-      const el = showLoader();
-      await Promise.all([loaded, new Promise((resolve) => setTimeout(resolve, LOADER_MS))]);
-      if (el && el.parentNode) el.parentNode.removeChild(el);
-    })();
-    return started;
+  function clear(panelId) {
+    const panel = document.getElementById(panelId);
+    if (panel) panel.classList.remove('sec-loading');
+    const app = document.querySelector('.app');
+    if (app) {
+      app.querySelectorAll('.secload-host[data-panel="' + panelId + '"]').forEach((n) => n.remove());
+    }
   }
 
-  function available(panelId) {
+  async function fetchFresh(name, signal) {
+    const r = await fetch('/api/' + name, {
+      headers: authHeaders(),
+      cache: 'no-store',
+      signal,
+    });
+    if (!r.ok) throw new Error(name + ' could not be read (HTTP ' + r.status + ')');
+    return await r.json();
+  }
+
+  async function load(panelId) {
+    const panel = document.getElementById(panelId);
     const files = SECTION_FILES[panelId];
-    if (!files) return true;
-    return files.every((name) => fileOk[name] === true);
+    if (!panel || !files) return true;
+    const token = ++seq;
+    panel.dataset.secloadToken = String(token);
+    clear(panelId);
+    panel.classList.add('sec-loading');
+    showLoader(panelId);
+    const names = [...new Set(files)];
+    /* Drop the old in-page copy first. The section must use the fresh server
+       response, never a copy from local storage or a previous open. */
+    if (typeof clearJsonCache === 'function') clearJsonCache(names);
+    const request = (async () => {
+      const controller = typeof AbortController === 'function' ? new AbortController() : null;
+      const timer = controller ? setTimeout(() => controller.abort(), 15000) : 0;
+      try {
+        const rows = await Promise.all(names.map(async (name) =>
+          [name, await fetchFresh(name, controller ? controller.signal : undefined)]));
+        if (panel.dataset.secloadToken !== String(token)) return false;
+        rows.forEach(([name, data]) => primeJSON(name, data));
+        return true;
+      } catch (e) {
+        return false;
+      } finally {
+        clearTimeout(timer);
+      }
+    })();
+    const [ok] = await Promise.all([
+      request,
+      new Promise((resolve) => setTimeout(resolve, LOADER_MS)),
+    ]);
+    if (panel.dataset.secloadToken !== String(token)) return null;
+    clear(panelId);
+    return ok;
   }
 
-  return { start, available, files: SECTION_FILES };
+  return { load, clear, files: SECTION_FILES };
 })();
 
 /* ============================================================================
@@ -760,6 +757,8 @@ const Panels = (() => {
     hpanel: 'brand/hero/home.webp',
   };
   let openId = null;
+  let openToken = 0;
+  const OPEN_HOOKS = {};
   /* Panels that lead somewhere when they close, rather than back to the
      transcript: the practice page returns to the list it was chosen from. */
   const ON_CLOSE = {};
@@ -772,18 +771,27 @@ const Panels = (() => {
   ]);
 
   function blockSection(panel) {
+    panel.classList.remove('sec-loading');
     panel.classList.add('sec-unavailable');
     if (panel.querySelector(':scope > .secload-offline')) return;
     const note = document.createElement('div');
     note.className = 'secload-offline';
+    note.setAttribute('role', 'alert');
     note.innerHTML =
-      '<p lang="en">This section is not loaded because the server is not running.</p>' +
-      '<p lang="fa" dir="rtl">این بخش بارگذاری نشد چون سرور در حال اجرا نیست.</p>';
+      '<p lang="en">Could not load this section. Check your network and make sure the server is running, then open the section again.</p>' +
+      '<p lang="fa" dir="rtl">این بخش بارگذاری نشد. اتصال شبکه را بررسی کنید و مطمئن شوید سرور در حال اجرا است، سپس دوباره این بخش را باز کنید.</p>' +
+      '<button type="button" class="act sm secload-retry">تلاش دوباره / Try again</button>';
+    const retry = note.querySelector('.secload-retry');
+    if (retry) retry.addEventListener('click', () => {
+      const panelId = panel.id;
+      if (!panelId) return;
+      set(panelId, true, OPEN_HOOKS[panelId] || null);
+    });
     panel.appendChild(note);
   }
 
   function unblockSection(panel) {
-    panel.classList.remove('sec-unavailable');
+    panel.classList.remove('sec-unavailable', 'sec-loading');
     panel.querySelectorAll(':scope > .secload-offline').forEach((n) => n.remove());
   }
 
@@ -975,6 +983,11 @@ const Panels = (() => {
         openId = null;
         try { sessionStorage.removeItem('fluentify.panel'); } catch (err) {}
       }
+      if (openId === panelId || panel.dataset.secloadToken) {
+        openToken++;
+        panel.dataset.secloadToken = '';
+      }
+      if (typeof SectionPreload !== 'undefined') SectionPreload.clear(panelId);
       paintShell();
       // Only pull focus back if it is still inside the panel being closed -
       // otherwise Escape from the composer would steal it. The destination is
@@ -1019,32 +1032,44 @@ const Panels = (() => {
     tile?.classList.add('on');
     tile?.setAttribute('aria-expanded', 'true');
     openId = panelId;
+    if (hook) OPEN_HOOKS[panelId] = hook;
     /* The one place visibility changes is the one place that can say where the
        learner is. A renderer killed mid-lesson reloads the page, and the boot
        asks this record (only on ?recover=1) to put them back in the section. */
     try { sessionStorage.setItem('fluentify.panel', panelId); } catch (err) {}
     paintShell();
 
-    // A panel whose content is generated rather than static has to be told to
-    // redraw when it opens. Without this the Review panel opened blank. The
-    // seven preloaded sections stay empty when the server was not reachable.
-    const blocked = SECTION_PANELS.has(panelId) &&
-      typeof SectionPreload !== 'undefined' && !SectionPreload.available(panelId);
-    if (blocked) {
-      blockSection(panel);
+    const afterOpen = () => {
+      // Put the section back where the learner left it, after the open hook has
+      // had its chance to repaint the panel.
+      try { ScrollMemory.restore(panelId); } catch (e) {}
+      // Panels fill themselves lazily, so a search box attached before the list
+      // existed would filter nothing. One deferred pass catches the late ones.
+      setTimeout(() => {
+        if (typeof PanelSearch !== 'undefined') PanelSearch.attachAll();
+      }, 300);
+    };
+
+    if (SECTION_PANELS.has(panelId) && typeof SectionPreload !== 'undefined') {
+      const token = ++openToken;
+      unblockSection(panel);
+      SectionPreload.load(panelId).then((ok) => {
+        if (token !== openToken || openId !== panelId || !panel.classList.contains('open')) {
+          return;
+        }
+        if (!ok) {
+          blockSection(panel);
+          return;
+        }
+        unblockSection(panel);
+        if (hook) hook();
+        afterOpen();
+      });
     } else {
       unblockSection(panel);
       if (hook) hook();
+      afterOpen();
     }
-    // Put the section back where the learner left it, after the open hook has
-    // had its chance to repaint the panel.
-    try { ScrollMemory.restore(panelId); } catch (e) {}
-
-    // Panels fill themselves lazily, so a search box attached before the list
-    // existed would filter nothing. One deferred pass catches the late ones.
-    setTimeout(() => {
-      if (typeof PanelSearch !== 'undefined') PanelSearch.attachAll();
-    }, 300);
 
     // focus the close button, not the first field: opening a panel should not
     // drop a keyboard user into a search box they did not ask for

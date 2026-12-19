@@ -16,7 +16,6 @@ async function loadAllSections() {
   }));
 }
 
-SectionPreload.start();
 loadAllSections().finally(() => Boot.ready());
 
 /* live-filter the vocabulary panel as you type */
