@@ -661,24 +661,51 @@ router.get('/admin/dashboard', (req, res) => {
   const assess = assessment.counts();
   const lastAssessment = db.prepare('SELECT MAX(created_at) AS at FROM assessment_sittings').get() || {};
   const announcements = count('SELECT COUNT(*) AS n FROM announcements WHERE active = 1');
+  const announcementsTotal = count('SELECT COUNT(*) AS n FROM announcements');
   const features = count('SELECT COUNT(*) AS n FROM feature_flags WHERE enabled = 1');
   const recentUsers = db.prepare('SELECT * FROM users ORDER BY created_at DESC LIMIT 5')
     .all().map(auth.publicUser);
+  const today = new Date();
+  today.setUTCHours(0, 0, 0, 0);
+  const days = Array.from({ length: 7 }, (_, i) =>
+    new Date(today.getTime() - (6 - i) * 86400000).toISOString().slice(0, 10));
+  const dayCounts = {};
+  db.prepare("SELECT substr(created_at, 1, 10) AS day, COUNT(*) AS n FROM users\n    WHERE created_at >= ? GROUP BY day").all(days[0])
+    .forEach((row) => { dayCounts[row.day] = row.n; });
+  const signups7d = days.map((day) => ({ day, count: dayCounts[day] || 0 }));
+  const latestRelease = db.prepare(`SELECT id, platform, channel, version_name, version_code,
+    update_policy, status, released_at, download_url FROM releases
+    WHERE status = 'published' ORDER BY COALESCE(released_at, created_at) DESC LIMIT 1`).get() || null;
+  const audit24h = count('SELECT COUNT(*) AS n FROM audit_logs WHERE created_at >= ?',
+    new Date(Date.now() - 86400000).toISOString());
   return ok(res, {
     users: {
       total: count('SELECT COUNT(*) AS n FROM users'),
       active: count("SELECT COUNT(*) AS n FROM users WHERE status = 'active'"),
       suspended: count("SELECT COUNT(*) AS n FROM users WHERE status = 'suspended'"),
+      disabled: count("SELECT COUNT(*) AS n FROM users WHERE status = 'disabled'"),
+      unverified: count("SELECT COUNT(*) AS n FROM users WHERE status = 'unverified'"),
       premium: count("SELECT COUNT(*) AS n FROM subscriptions WHERE plan != 'free' AND status IN ('active','trialing')"),
       recent_7d: count('SELECT COUNT(*) AS n FROM users WHERE created_at >= ?', weekAgo),
+      new_today: dayCounts[days[6]] || 0,
+      kids: count("SELECT COUNT(*) AS n FROM users WHERE audience = 'kids'"),
+      adults: count("SELECT COUNT(*) AS n FROM users WHERE audience = 'adult'"),
     },
     admins_total: count('SELECT COUNT(*) AS n FROM admins'),
     recent_users: recentUsers,
+    signups_7d: signups7d,
     sessions_open: count('SELECT COUNT(*) AS n FROM sessions WHERE revoked_at IS NULL AND expires_at > ?', auth.iso()),
     config_version: active.version,
     content_version: packages.max_version,
     announcements_active: announcements,
+    announcements_inactive: announcementsTotal - announcements,
     features_enabled: features,
+    audit_24h: audit24h,
+    releases: {
+      published: count("SELECT COUNT(*) AS n FROM releases WHERE status = 'published'"),
+      draft: count("SELECT COUNT(*) AS n FROM releases WHERE status = 'draft'"),
+      latest: latestRelease,
+    },
     sync: {
       config_version: active.version,
       content_version: packages.max_version,
@@ -710,14 +737,27 @@ router.get('/admin/users', (req, res) => {
   const limit = Math.min(200, Math.max(1, Number(req.query.limit) || 50));
   const q = String(req.query.q || '').trim();
   const status = String(req.query.status || '').trim();
+  const audience = String(req.query.audience || '').trim();
+  const plan = String(req.query.plan || '').trim();
   const where = [];
   const args = [];
   if (q) { where.push('(username LIKE ? OR email LIKE ? OR name LIKE ?)'); args.push(`%${q}%`, `%${q}%`, `%${q}%`); }
   if (status) { where.push('status = ?'); args.push(status); }
+  if (audience === 'adult' || audience === 'kids') { where.push('audience = ?'); args.push(audience); }
+  if (plan === 'premium') {
+    where.push("EXISTS (SELECT 1 FROM subscriptions s WHERE s.user_id = users.id AND s.plan != 'free' AND s.status IN ('active','trialing'))");
+  } else if (plan === 'free') {
+    where.push("NOT EXISTS (SELECT 1 FROM subscriptions s WHERE s.user_id = users.id AND s.plan != 'free' AND s.status IN ('active','trialing'))");
+  }
   const clause = where.length ? `WHERE ${where.join(' AND ')}` : '';
   const total = db.prepare(`SELECT COUNT(*) AS n FROM users ${clause}`).get(...args).n;
   const users = db.prepare(`SELECT * FROM users ${clause} ORDER BY created_at DESC LIMIT ?`)
-    .all(...args, limit).map(auth.publicUser);
+    .all(...args, limit).map((row) => {
+      const u = auth.publicUser(row);
+      const sub = subscriptionFor(u.id);
+      u.subscription = sub ? { plan: sub.plan, status: sub.status, current_period_end: sub.current_period_end } : null;
+      return u;
+    });
   return ok(res, { total, users });
 });
 
@@ -731,7 +771,7 @@ router.get('/admin/users/:id', (req, res) => {
   return ok(res, {
     user: {
       ...auth.publicUser(user),
-      subscription: sub ? { plan: sub.plan, status: sub.status } : null,
+      subscription: sub ? { plan: sub.plan, status: sub.status, current_period_end: sub.current_period_end } : null,
       sessions: auth.devices(db, user.id, ''),
       assessment: latestAssessment,
     },
@@ -772,6 +812,41 @@ router.patch('/admin/users/:id', (req, res) => {
   db.prepare('UPDATE users SET status = ?, updated_at = ? WHERE id = ?').run(status, auth.iso(), user.id);
   audit(admin.id, admin.email, 'user.status', user.id, { status }, clientIp(req));
   return ok(res, { user: auth.publicUser(db.prepare('SELECT * FROM users WHERE id = ?').get(user.id)) });
+});
+
+router.patch('/admin/users/:id/subscription', (req, res) => {
+  const admin = requireAdmin(req);
+  const user = db.prepare('SELECT * FROM users WHERE id = ?').get(req.params.id);
+  if (!user) throw new ApiError(404, 'user_not_found', 'No such account.');
+  const current = subscriptionFor(user.id);
+  const body = req.body || {};
+  const plan = body.plan === undefined ? (current ? current.plan : 'free')
+    : String(body.plan).trim().toLowerCase();
+  if (!/^[a-z][a-z0-9_-]{1,23}$/.test(plan)) {
+    throw new ApiError(400, 'invalid_plan', 'Unknown subscription plan.');
+  }
+  const status = body.status === undefined ? (current ? current.status : 'active')
+    : String(body.status).trim();
+  if (!['active', 'trialing', 'past_due', 'canceled', 'none'].includes(status)) {
+    throw new ApiError(400, 'invalid_subscription_status', 'Unknown subscription status.');
+  }
+  let periodEnd = body.current_period_end === undefined
+    ? (current ? current.current_period_end : null) : (body.current_period_end || null);
+  if (periodEnd) {
+    const when = new Date(periodEnd);
+    if (Number.isNaN(when.getTime())) {
+      throw new ApiError(400, 'invalid_period_end', 'Enter a valid subscription end date.');
+    }
+    periodEnd = when.toISOString();
+  }
+  db.prepare(`INSERT INTO subscriptions(user_id, plan, status, current_period_end, updated_at)
+    VALUES (?,?,?,?,?)
+    ON CONFLICT(user_id) DO UPDATE SET plan = excluded.plan, status = excluded.status,
+      current_period_end = excluded.current_period_end, updated_at = excluded.updated_at`)
+    .run(user.id, plan, status, periodEnd, auth.iso());
+  audit(admin.id, admin.email, 'user.subscription', user.id,
+    { plan, status, current_period_end: periodEnd }, clientIp(req));
+  return ok(res, { subscription: { plan, status, current_period_end: periodEnd } });
 });
 
 router.delete('/admin/users/:id/sessions', (req, res) => {

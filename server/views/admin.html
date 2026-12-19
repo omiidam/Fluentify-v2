@@ -183,6 +183,212 @@
     .row,.dashgrid{grid-template-columns:1fr}
     section{padding:14px}
   }
+
+  /* ===================== colorful dashboard refresh ===================== */
+  :root{
+    --primary:#2563eb;--primary2:#7c3aed;--teal:#0d9488;--rose:#e11d48;
+    --amber:#d97706;--cyan:#0891b2;--green:#16a34a;--indigo:#4f46e5;
+    --shadow:0 18px 44px -30px rgba(15,23,42,.45);
+  }
+  :root[data-theme="dark"]{
+    --primary:#60a5fa;--primary2:#a78bfa;--teal:#2dd4bf;--rose:#fb7185;
+    --amber:#fbbf24;--cyan:#22d3ee;--green:#4ade80;--indigo:#818cf8;
+    --shadow:0 20px 50px -28px rgba(0,0,0,.8);
+  }
+  body{
+    background:
+      radial-gradient(900px 520px at 100% -10%, color-mix(in srgb,var(--primary) 12%,transparent), transparent 65%),
+      radial-gradient(850px 520px at -10% 15%, color-mix(in srgb,var(--primary2) 11%,transparent), transparent 65%),
+      radial-gradient(700px 400px at 50% 110%, color-mix(in srgb,var(--teal) 8%,transparent), transparent 70%),
+      var(--paper);
+    background-attachment:fixed;
+  }
+  header{
+    background:color-mix(in srgb,var(--card) 88%,transparent);
+    backdrop-filter:blur(16px) saturate(140%);
+    -webkit-backdrop-filter:blur(16px) saturate(140%);
+    box-shadow:0 8px 26px -22px rgba(15,23,42,.55);
+    border-bottom-color:color-mix(in srgb,var(--line) 70%,var(--primary) 30%);
+  }
+  header .brand .mark,.navhead .mark{
+    background:linear-gradient(135deg,#2563eb,#7c3aed 55%,#db2777);
+    box-shadow:0 8px 18px -9px rgba(79,70,229,.8),inset 0 1px 0 rgba(255,255,255,.35);
+  }
+  .topsearch input{background:var(--field);border-radius:999px;padding:8px 15px}
+  .topsearch input:focus{box-shadow:0 0 0 4px color-mix(in srgb,var(--primary) 14%,transparent)}
+  #app nav{
+    border-radius:18px;border-color:color-mix(in srgb,var(--line) 78%,var(--primary) 22%);
+    background:linear-gradient(180deg,var(--card) 0%,color-mix(in srgb,var(--primary) 4%,var(--card)) 100%);
+    box-shadow:var(--shadow);
+  }
+  #app nav button{border-radius:11px;font-weight:600;padding:9px 10px;transition:background .16s,color .16s,transform .16s,box-shadow .16s}
+  #app nav button:hover{transform:translateX(-2px);background:color-mix(in srgb,var(--primary) 8%,var(--card))}
+  #app nav button.on{
+    background:linear-gradient(135deg,#2563eb,#4f46e5 55%,#7c3aed);
+    border-color:transparent;box-shadow:0 12px 24px -14px rgba(37,99,235,.85)
+  }
+  #app nav button::before{transition:background .16s,color .16s}
+  #app nav button[data-tab="dashboard"]::before{color:#2563eb;background:rgba(37,99,235,.12)}
+  #app nav button[data-tab="users"]::before{color:#0d9488;background:rgba(13,148,136,.12)}
+  #app nav button[data-tab="assessments"]::before{color:#7c3aed;background:rgba(124,58,237,.12)}
+  #app nav button[data-tab="config"]::before{color:#0891b2;background:rgba(8,145,178,.12)}
+  #app nav button[data-tab="flags"]::before{color:#d97706;background:rgba(217,119,6,.13)}
+  #app nav button[data-tab="announce"]::before{color:#e11d48;background:rgba(225,29,72,.11)}
+  #app nav button[data-tab="releases"]::before{color:#16a34a;background:rgba(22,163,74,.12)}
+  #app nav button[data-tab="content"]::before{color:#4f46e5;background:rgba(79,70,229,.12)}
+  #app nav button[data-tab="lessons"]::before{color:#be185d;background:rgba(190,24,93,.11)}
+  #app nav button[data-tab="ai"]::before{color:#7e22ce;background:rgba(126,34,206,.12)}
+  #app nav button[data-tab="audit"]::before{color:#475569;background:rgba(71,85,105,.12)}
+  #app nav button[data-tab="mfa"]::before{color:#b45309;background:rgba(180,83,9,.12)}
+  #app nav button.on::before{color:#fff;background:rgba(255,255,255,.18)}
+  section{
+    border-radius:20px;border-color:color-mix(in srgb,var(--line) 82%,var(--primary) 18%);
+    background:linear-gradient(160deg,var(--card) 0%,color-mix(in srgb,var(--primary) 2.5%,var(--card)) 100%);
+    box-shadow:var(--shadow);
+  }
+  section.on{animation:adminFade .24s ease}
+  @keyframes adminFade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .pagehead{align-items:center;margin-bottom:16px}
+  .pagehead-title{display:flex;align-items:center;gap:12px;min-width:0}
+  .pageico{
+    flex:none;width:46px;height:46px;border-radius:14px;display:grid;place-items:center;
+    color:#fff;font-size:19px;font-weight:800;
+    background:linear-gradient(135deg,#2563eb,#7c3aed 60%,#db2777);
+    box-shadow:0 12px 24px -12px rgba(79,70,229,.8),inset 0 1px 0 rgba(255,255,255,.35);
+  }
+  .pagehead h2{font-size:21px;letter-spacing:-.2px}
+  h3{position:relative;color:var(--ink);font-size:14px;font-weight:800;margin:22px 0 10px;padding-inline-start:12px}
+  h3::before{content:"";position:absolute;inset:2px auto 2px 0;width:4px;border-radius:999px;background:linear-gradient(180deg,#2563eb,#7c3aed)}
+  .panel-card{background:color-mix(in srgb,var(--card) 92%,var(--soft));border:1px solid var(--line);border-radius:16px;padding:14px 16px;min-width:0;box-shadow:0 10px 26px -24px rgba(15,23,42,.4)}
+  .panel-card h3{margin:0 0 10px}
+  .dashgrid{margin-top:14px}
+  button.act{
+    background:linear-gradient(135deg,#2563eb,#4f46e5);border:0;border-radius:10px;
+    box-shadow:0 8px 18px -11px rgba(37,99,235,.9);font-weight:700;
+    transition:transform .14s,box-shadow .14s,filter .14s;
+  }
+  button.act:hover{filter:brightness(1.06);transform:translateY(-1px);box-shadow:0 12px 22px -12px rgba(37,99,235,.95)}
+  button.act:active{transform:none}
+  button.ghost{background:var(--field);color:var(--ink);border:1px solid var(--line);box-shadow:none}
+  button.ghost:hover{background:color-mix(in srgb,var(--primary) 7%,var(--field));border-color:color-mix(in srgb,var(--line) 65%,var(--primary) 35%)}
+  button.danger{background:linear-gradient(135deg,#dc2626,#e11d48);border:0;box-shadow:0 8px 18px -12px rgba(225,29,72,.85)}
+  input,select,textarea{border-radius:10px;transition:border-color .15s,box-shadow .15s}
+  input:focus,select:focus,textarea:focus{box-shadow:0 0 0 4px color-mix(in srgb,var(--primary) 12%,transparent)}
+  .row{gap:14px}
+  .table-wrap{border-radius:14px;box-shadow:0 8px 22px -20px rgba(15,23,42,.45)}
+  th{background:linear-gradient(180deg,color-mix(in srgb,var(--primary) 7%,var(--soft)),var(--soft));color:var(--ink);font-size:11.5px}
+  td{vertical-align:middle}
+  tbody tr{transition:background .12s}
+  tbody tr:hover{background:color-mix(in srgb,var(--primary) 6%,transparent)}
+  .pill{font-weight:700}
+  .pill.ok{color:#15803d;border-color:rgba(22,163,74,.28);background:rgba(22,163,74,.10)}
+  .pill.warn{color:#b45309;border-color:rgba(217,119,6,.28);background:rgba(217,119,6,.10)}
+  .pill.bad{color:#be123c;border-color:rgba(225,29,72,.26);background:rgba(225,29,72,.09)}
+  .pill.blue{color:#1d4ed8;border-color:rgba(37,99,235,.26);background:rgba(37,99,235,.09)}
+  .pill.violet{color:#6d28d9;border-color:rgba(124,58,237,.26);background:rgba(124,58,237,.09)}
+  .pill.teal{color:#0f766e;border-color:rgba(13,148,136,.26);background:rgba(13,148,136,.09)}
+  .hero{
+    position:relative;overflow:hidden;display:flex;align-items:center;justify-content:space-between;
+    gap:16px;flex-wrap:wrap;padding:20px 22px;border-radius:18px;color:#fff;margin-bottom:14px;
+    background:linear-gradient(120deg,#0f172a 0%,#1d4ed8 42%,#7c3aed 78%,#db2777 100%);
+    box-shadow:0 22px 44px -24px rgba(37,99,235,.85);
+  }
+  .hero::before{content:"";position:absolute;width:240px;height:240px;border-radius:50%;right:-70px;top:-110px;background:radial-gradient(circle,rgba(255,255,255,.22),transparent 68%);pointer-events:none}
+  .hero::after{content:"";position:absolute;width:190px;height:190px;border-radius:50%;left:22%;bottom:-130px;background:radial-gradient(circle,rgba(56,189,248,.28),transparent 70%);pointer-events:none}
+  .hero-main{position:relative;z-index:1;min-width:220px;max-width:640px}
+  .hero-kicker{display:inline-flex;align-items:center;gap:6px;padding:3px 9px;border-radius:999px;font-size:10.5px;font-weight:800;letter-spacing:.03em;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.22)}
+  .hero h2{margin:8px 0 3px;color:#fff;font-size:20px}
+  .hero p{margin:0;color:rgba(255,255,255,.82);font-size:12.5px}
+  .hero-chips{position:relative;z-index:1;display:flex;gap:8px;flex-wrap:wrap}
+  .hero-chip{min-width:88px;padding:9px 12px;border-radius:13px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);backdrop-filter:blur(6px)}
+  .hero-chip b{display:block;font-size:19px;line-height:1.2}
+  .hero-chip span{font-size:10.5px;color:rgba(255,255,255,.8)}
+  .cards{grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:12px}
+  .stat{
+    --tc:#2563eb;--tc2:#60a5fa;--tcs:rgba(37,99,235,.10);
+    position:relative;overflow:hidden;padding:14px 14px 13px;border-radius:16px;
+    background:linear-gradient(145deg,var(--card) 0%,color-mix(in srgb,var(--tc) 8%,var(--card)) 100%);
+    border:1px solid color-mix(in srgb,var(--line) 70%,var(--tc) 30%);
+    box-shadow:0 12px 26px -24px rgba(15,23,42,.5);transition:transform .16s,box-shadow .16s;
+  }
+  .stat:hover{transform:translateY(-2px);box-shadow:0 16px 30px -22px color-mix(in srgb,var(--tc) 45%,transparent)}
+  .stat::before{content:"";position:absolute;inset:0 0 auto 0;height:3px;background:linear-gradient(90deg,var(--tc),var(--tc2))}
+  .stat::after{content:"";position:absolute;width:78px;height:78px;border-radius:50%;left:-26px;bottom:-36px;background:var(--tcs);pointer-events:none}
+  .stat .sico{position:absolute;left:12px;top:12px;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-size:14px;color:#fff;background:linear-gradient(135deg,var(--tc),var(--tc2));box-shadow:0 7px 14px -8px var(--tc)}
+  .stat b{position:relative;z-index:1;font-size:25px;font-weight:800;line-height:1.2;padding-inline-end:34px}
+  .stat span{position:relative;z-index:1;margin-top:4px;font-weight:600;color:var(--muted)}
+  .tone-blue{--tc:#2563eb;--tc2:#60a5fa;--tcs:rgba(37,99,235,.12)}
+  .tone-green{--tc:#16a34a;--tc2:#4ade80;--tcs:rgba(22,163,74,.12)}
+  .tone-teal{--tc:#0d9488;--tc2:#2dd4bf;--tcs:rgba(13,148,136,.12)}
+  .tone-violet{--tc:#7c3aed;--tc2:#a78bfa;--tcs:rgba(124,58,237,.12)}
+  .tone-cyan{--tc:#0891b2;--tc2:#22d3ee;--tcs:rgba(8,145,178,.12)}
+  .tone-amber{--tc:#d97706;--tc2:#fbbf24;--tcs:rgba(217,119,6,.13)}
+  .tone-rose{--tc:#e11d48;--tc2:#fb7185;--tcs:rgba(225,29,72,.11)}
+  .tone-orange{--tc:#ea580c;--tc2:#fb923c;--tcs:rgba(234,88,12,.12)}
+  .tone-indigo{--tc:#4f46e5;--tc2:#818cf8;--tcs:rgba(79,70,229,.12)}
+  .tone-navy{--tc:#0f172a;--tc2:#475569;--tcs:rgba(15,23,42,.10)}
+  :root[data-theme="dark"] .tone-navy{--tc:#94a3b8;--tc2:#cbd5e1;--tcs:rgba(148,163,184,.12)}
+  .synccard{
+    border-radius:16px;border-color:color-mix(in srgb,var(--line) 78%,var(--primary) 22%);
+    background:linear-gradient(145deg,color-mix(in srgb,var(--primary) 5%,var(--card)),var(--card) 70%);
+  }
+  .synccard h4{font-size:14px;display:flex;align-items:center;gap:7px}
+  .synccard h4::before{content:"";width:8px;height:8px;border-radius:3px;background:linear-gradient(135deg,#2563eb,#7c3aed)}
+  .syncmetric{border-radius:11px;background:var(--card);transition:border-color .15s,transform .15s}
+  .syncmetric:hover{border-color:color-mix(in srgb,var(--line) 65%,var(--primary) 35%);transform:translateY(-1px)}
+  .quickbar{margin-bottom:12px}
+  .quickbar button.act{border-radius:999px;padding:7px 13px;font-size:12px}
+  .chart{display:flex;align-items:flex-end;gap:8px;height:155px;padding:8px 4px 0;direction:ltr}
+  .chart-col{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:5px;height:100%}
+  .chart-col b{font-size:10.5px;color:var(--ink);font-weight:800}
+  .chart-col i{display:block;width:min(26px,70%);min-height:5px;border-radius:8px 8px 4px 4px;background:linear-gradient(180deg,#38bdf8,#2563eb 55%,#7c3aed);box-shadow:0 7px 14px -9px rgba(37,99,235,.8);transition:height .35s ease}
+  .chart-col:hover i{filter:brightness(1.08)}
+  .chart-col span{font-size:10px;color:var(--muted);white-space:nowrap}
+  .attention-list{display:flex;flex-direction:column;gap:7px}
+  .attention-item{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;padding:9px 11px;border-radius:11px;border:1px solid color-mix(in srgb,var(--line) 75%,var(--tc,var(--primary)) 25%);background:color-mix(in srgb,var(--tc,var(--primary)) 7%,var(--card));color:var(--ink);text-align:right;cursor:pointer;font:inherit;transition:transform .14s,border-color .14s}
+  .attention-item:hover{transform:translateX(-2px);border-color:var(--tc,var(--primary))}
+  .attention-item .ai-dot{flex:none;width:9px;height:9px;border-radius:50%;background:var(--tc,var(--primary));box-shadow:0 0 0 4px color-mix(in srgb,var(--tc,var(--primary)) 18%,transparent)}
+  .attention-item .ai-label{flex:1;font-size:12.5px;font-weight:600}
+  .attention-item .ai-count{font-size:11px;font-weight:800;color:var(--tc,var(--primary));white-space:nowrap}
+  .attention-ok{display:flex;align-items:center;gap:9px;padding:12px;border-radius:12px;background:rgba(22,163,74,.09);border:1px solid rgba(22,163,74,.25);color:#15803d;font-weight:700;font-size:12.5px}
+  .filter-grid{display:grid;grid-template-columns:minmax(180px,1.5fr) repeat(3,minmax(115px,.7fr)) auto auto;gap:10px;align-items:end;margin-bottom:6px}
+  .filter-grid label{margin:0 0 4px}
+  .filter-grid button.act{margin-top:0;min-height:38px}
+  .table-topline{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:10px 0 0}
+  .countpill{display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:999px;font-size:11.5px;font-weight:800;color:#1d4ed8;background:rgba(37,99,235,.10);border:1px solid rgba(37,99,235,.22)}
+  .profilecard{border:1px solid color-mix(in srgb,var(--line) 72%,var(--primary) 28%);border-radius:17px;overflow:hidden;margin-top:14px;background:var(--card);box-shadow:0 14px 34px -28px rgba(15,23,42,.5)}
+  .profilehead{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:15px 17px;background:linear-gradient(120deg,rgba(37,99,235,.12),rgba(124,58,237,.10) 55%,rgba(219,39,119,.08));border-bottom:1px solid var(--line)}
+  .profileavatar{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-size:18px;font-weight:800;color:#fff;background:linear-gradient(135deg,#2563eb,#7c3aed);box-shadow:0 10px 20px -11px rgba(79,70,229,.8)}
+  .profilehead h3{margin:0;padding:0;font-size:16px}
+  .profilehead h3::before{display:none}
+  .profilehead p{margin:2px 0 0;font-size:12px;color:var(--muted)}
+  .profilebody{padding:14px 16px}
+  .subbox{margin-top:12px;padding:13px;border:1px solid var(--line);border-radius:14px;background:color-mix(in srgb,var(--primary) 4%,var(--soft))}
+  .subbox h4{margin:0 0 9px;font-size:13px}
+  .subgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+  .subgrid label{margin:0 0 4px}
+  .user-actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+  .user-actions button.act{margin-top:0}
+  .audit-detail{max-width:260px;overflow-wrap:anywhere;font-size:11px;color:var(--muted)}
+  .mfa-secret{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--soft);margin-top:10px}
+  .msg{
+    box-shadow:0 18px 44px -18px rgba(15,23,42,.55);border-radius:13px;font-weight:700;
+    animation:toastIn .22s ease;backdrop-filter:blur(10px);
+  }
+  @keyframes toastIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  @media(max-width:1100px){
+    .filter-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .filter-grid button.act{width:100%}
+  }
+  @media(max-width:700px){
+    .hero{padding:16px}.hero-chips{width:100%}.hero-chip{flex:1 1 80px}
+    .filter-grid,.subgrid{grid-template-columns:1fr}
+    .pagehead-title{align-items:flex-start}
+    .pageico{width:40px;height:40px;border-radius:12px;font-size:16px}
+  }
+  @media(prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation-duration:.01ms !important;transition-duration:.01ms !important}
+  }
 </style>
 </head>
 <body>
@@ -242,48 +448,68 @@
     </nav>
 
     <div class="content">
-      <div class="pagehead">
-        <div><h2 id="pagetitle">داشبورد</h2><p id="pagesub" class="muted">وضعیت زندهٔ برنامه و آخرین تغییرات مدیر.</p></div>
+            <div class="pagehead">
+        <div class="pagehead-title"><span id="pageicon" class="pageico" aria-hidden="true">◈</span><div><h2 id="pagetitle">داشبورد</h2><p id="pagesub" class="muted">وضعیت زندهٔ برنامه و آخرین تغییرات مدیر.</p></div></div>
         <button id="refresh" class="act ghost" type="button">به‌روزرسانی</button>
       </div>
 
       <section id="tab-dashboard" class="on" aria-busy="false">
+        <div id="dashboardhero" class="hero"></div>
         <div class="quickbar" id="quickbar">
           <button class="act" type="button" data-goto="users">مدیریت کاربران</button>
           <button class="act ghost" type="button" data-goto="announce">اطلاعیهٔ تازه</button>
           <button class="act ghost" type="button" data-goto="config">پیکربندی</button>
           <button class="act ghost" type="button" data-goto="flags">ویژگی‌ها</button>
           <button class="act ghost" type="button" data-goto="content">انتشار محتوا</button>
+          <button class="act ghost" type="button" data-goto="releases">نسخه‌ها</button>
           <button class="act ghost" type="button" data-goto="assessments">سنجش‌های سطح</button>
           <button class="act ghost" type="button" data-goto="ai">هوش مصنوعی</button>
           <button class="act ghost" type="button" data-goto="audit">گزارش فعالیت</button>
         </div>
-        <div id="syncpanel" class="syncpanel"></div>
+
         <h3>شاخص‌های کلیدی</h3>
         <div id="stats" class="cards"></div>
+        <div id="syncpanel" class="syncpanel"></div>
         <div class="dashgrid">
-          <div><h3>سلامت سیستم</h3><div id="systemhealth"></div></div>
-          <div><h3>کاربران تازه</h3><div id="recentusers"></div></div>
+          <div class="panel-card"><h3>سلامت سیستم</h3><div id="systemhealth"></div></div>
+          <div class="panel-card"><h3>کاربران تازه</h3><div id="recentusers"></div></div>
         </div>
-        <h3>آخرین سنجش‌های سطح</h3>
-        <div id="recentassess"></div>
-        <h3>فعالیت‌های اخیر مدیریت</h3>
-        <div id="recent"></div>
+        <div class="dashgrid">
+          <div class="panel-card"><h3>رشد عضویت در ۷ روز</h3><div id="signupchart" class="chart"></div></div>
+          <div class="panel-card"><h3>نیاز به توجه</h3><div id="attention"></div></div>
+        </div>
+        <div class="panel-card" style="margin-top:14px"><h3>آخرین سنجش‌های سطح</h3><div id="recentassess"></div></div>
+        <div class="panel-card" style="margin-top:14px"><h3>فعالیت‌های اخیر مدیریت</h3><div id="recent"></div></div>
       </section>
 
       <section id="tab-users" aria-busy="false">
-        <div class="row">
-          <input id="userq" placeholder="جست‌وجوی نام کاربری، ایمیل یا نام" aria-label="جست‌وجوی حساب‌ها">
-          <select id="userstatus" aria-label="فیلتر وضعیت">
-            <option value="">همهٔ وضعیت‌ها</option>
-            <option value="active">فعال</option>
-            <option value="suspended">معلق</option>
-            <option value="disabled">غیرفعال</option>
-            <option value="unverified">تأییدنشده</option>
-            <option value="deleted">حذف‌شده</option>
-          </select>
+        <div class="filter-grid">
+          <div><label for="userq">جست‌وجو</label>
+            <input id="userq" placeholder="نام کاربری، ایمیل یا نام" aria-label="جست‌وجوی حساب‌ها"></div>
+          <div><label for="userstatus">وضعیت</label>
+            <select id="userstatus" aria-label="فیلتر وضعیت">
+              <option value="">همهٔ وضعیت‌ها</option>
+              <option value="active">فعال</option>
+              <option value="suspended">معلق</option>
+              <option value="disabled">غیرفعال</option>
+              <option value="unverified">تأییدنشده</option>
+              <option value="deleted">حذف‌شده</option>
+            </select></div>
+          <div><label for="useraudience">مخاطب</label>
+            <select id="useraudience" aria-label="فیلتر مخاطب">
+              <option value="">همه</option>
+              <option value="adult">بزرگسال</option>
+              <option value="kids">کودکان</option>
+            </select></div>
+          <div><label for="userplan">اشتراک</label>
+            <select id="userplan" aria-label="فیلتر اشتراک">
+              <option value="">همه</option>
+              <option value="premium">ویژهٔ فعال</option>
+              <option value="free">رایگان</option>
+            </select></div>
+          <button class="act" id="usersearch" type="button">جست‌وجو</button>
+          <button class="act ghost" id="userreset" type="button">پاک‌سازی</button>
         </div>
-        <button class="act" id="usersearch">جست‌وجو</button>
         <div id="users"></div>
         <div id="userdetail"></div>
       </section>
@@ -303,7 +529,10 @@
         <p class="muted">سندهای منتشرشده بررسی ساختاری می‌شوند. فقط فیلدهای زیر مجازند؛ HTML، اسکریپت و کلیدهای ناشناخته رد می‌شوند.</p>
         <p>نسخهٔ فعال: <b id="cfgver">—</b></p>
         <textarea id="cfgdoc" spellcheck="false" aria-label="JSON پیکربندی"></textarea>
-        <button class="act" id="cfgsave">انتشار نسخهٔ جدید</button>
+        <div class="btnrow" style="margin-top:10px">
+          <button class="act" id="cfgsave">انتشار نسخهٔ جدید</button>
+          <button class="act ghost" id="cfgcheck" type="button">بررسی اعتبار JSON</button>
+        </div>
         <h3>تاریخچه</h3>
         <div id="cfghistory"></div>
       </section>
@@ -463,7 +692,14 @@
       </section>
 
       <section id="tab-audit" aria-busy="false">
-        <button class="act ghost" id="auditrefresh">به‌روزرسانی</button>
+        <div class="filter-grid" style="grid-template-columns:minmax(180px,1.4fr) minmax(130px,.8fr) auto auto">
+          <div><label for="auditq">جست‌وجو در گزارش</label>
+            <input id="auditq" type="search" placeholder="مدیر، هدف یا جزئیات…" aria-label="جست‌وجو در گزارش فعالیت"></div>
+          <div><label for="auditaction">نوع کار</label>
+            <select id="auditaction" aria-label="فیلتر نوع کار"><option value="">همهٔ کارها</option></select></div>
+          <button class="act ghost" id="auditexport" type="button">خروجی CSV</button>
+          <button class="act ghost" id="auditrefresh" type="button">به‌روزرسانی</button>
+        </div>
         <div id="audit"></div>
       </section>
 
@@ -490,18 +726,18 @@
   let forceLoad = false;
 
   const TAB_INFO = {
-    dashboard: ["داشبورد", "وضعیت زندهٔ برنامه، شاخص‌ها و آخرین تغییرات مدیر."],
-    users: ["حساب‌ها", "جست‌وجوی زبان‌آموزان، بررسی نشست‌ها و تغییر وضعیت حساب."],
-    assessments: ["سنجش‌های سطح", "نتیجهٔ سنجش، وضعیت ارزیابی هوش مصنوعی و برنامهٔ مطالعهٔ هر زبان‌آموز."],
-    config: ["پیکربندی از راه دور", "انتشار تنظیمات و سند ویژگی‌هایی که برنامه در همگام‌سازی می‌خواند."],
-    flags: ["ویژگی‌ها", "ویژگی‌ها را روشن یا خاموش کن و دسترسی آن‌ها را کنترل کن."],
-    announce: ["اطلاعیه‌ها", "پیام‌هایی که برنامه در بازخوانی بعدی به زبان‌آموزان نشان می‌دهد."],
-    releases: ["نسخه‌های برنامه", "سیاست نسخه و پیوند دانلود برنامه."],
-    content: ["بسته‌های محتوا", "انتشار بستهٔ محتوای بررسی‌شده برای دانلود برنامه."],
-    lessons: ["دسترسی درس‌ها", "مشخص کن حساب رایگان در هر بخش چه چیزی را باز کند."],
-    ai: ["درگاه هوش مصنوعی", "تنظیمات اتصال گفت‌وگوی زبان‌آموزان."],
-    audit: ["گزارش فعالیت", "همهٔ تغییرات مدیریت، از تازه‌ترین."],
-    mfa: ["امنیت", "ورود دو مرحله‌ای برای این مدیر."],
+    dashboard: ["داشبورد", "وضعیت زندهٔ برنامه، شاخص‌ها و آخرین تغییرات مدیر.", "◈"],
+    users: ["حساب‌ها", "جست‌وجوی زبان‌آموزان، بررسی نشست‌ها، اشتراک و وضعیت حساب.", "◉"],
+    assessments: ["سنجش‌های سطح", "نتیجهٔ سنجش، وضعیت ارزیابی هوش مصنوعی و برنامهٔ مطالعهٔ هر زبان‌آموز.", "◎"],
+    config: ["پیکربندی از راه دور", "انتشار تنظیمات و سند ویژگی‌هایی که برنامه در همگام‌سازی می‌خواند.", "⚙"],
+    flags: ["ویژگی‌ها", "ویژگی‌ها را روشن یا خاموش کن و دسترسی آن‌ها را کنترل کن.", "⚑"],
+    announce: ["اطلاعیه‌ها", "پیام‌هایی که برنامه در بازخوانی بعدی به زبان‌آموزان نشان می‌دهد.", "✦"],
+    releases: ["نسخه‌های برنامه", "سیاست نسخه و پیوند دانلود برنامه.", "⇪"],
+    content: ["بسته‌های محتوا", "انتشار بستهٔ محتوای بررسی‌شده برای دانلود برنامه.", "▤"],
+    lessons: ["دسترسی درس‌ها", "مشخص کن حساب رایگان در هر بخش چه چیزی را باز کند.", "◫"],
+    ai: ["درگاه هوش مصنوعی", "تنظیمات اتصال گفت‌وگوی زبان‌آموزان.", "✧"],
+    audit: ["گزارش فعالیت", "همهٔ تغییرات مدیریت، از تازه‌ترین.", "☰"],
+    mfa: ["امنیت", "ورود دو مرحله‌ای برای این مدیر.", "⛨"],
   };
 
   const STATUS_FA = {
@@ -528,27 +764,46 @@
     conflict: "این مورد از قبل وجود دارد.",
     mfa_required: "کد تأیید دو مرحله‌ای لازم است.",
     invalid_code: "کد تأیید نادرست است.",
+    invalid_plan: "طرح اشتراک نامعتبر است.",
+    invalid_subscription_status: "وضعیت اشتراک نامعتبر است.",
+    invalid_period_end: "تاریخ پایان دوره نامعتبر است.",
   };
   const ACTION_FA = {
+    "auth.register": "ثبت‌نام کاربر",
+    "auth.login": "ورود کاربر",
+    "auth.login_failed": "ورود ناموفق کاربر",
+    "auth.password_changed": "تغییر گذرواژه کاربر",
+    "upgrade.requested": "درخواست ارتقای اشتراک",
     "admin.login": "ورود مدیر",
     "user.status": "تغییر وضعیت کاربر",
+    "user.subscription": "تغییر اشتراک کاربر",
     "user.sessions_revoked": "لغو نشست‌های کاربر",
     "config.publish": "انتشار پیکربندی",
     "config.rollback": "بازگردانی پیکربندی",
     "feature.update": "تغییر ویژگی",
     "announcement.create": "ساخت اطلاعیه",
     "announcement.update": "تغییر اطلاعیه",
+    "announcement.delete": "حذف اطلاعیه",
     "release.create": "انتشار نسخه",
+    "release.update": "تغییر نسخهٔ برنامه",
+    "release.delete": "حذف نسخه",
     "content.publish": "انتشار محتوا",
     "lessons.update": "تغییر دسترسی درس‌ها",
     "ai.update": "تغییر درگاه هوش مصنوعی",
     "ai.test": "آزمایش درگاه هوش مصنوعی",
     "assessment.retry": "تلاش دوباره برای ارزیابی سطح",
-    "release.update": "تغییر نسخهٔ برنامه",
   };
   const faStatus = (s) => STATUS_FA[s] || s || "—";
   const faAud = (s) => AUD_FA[s] || s || "—";
   const faAction = (a) => ACTION_FA[a] || a || "—";
+  const userStatusClass = (s) => s === "active" ? "ok"
+    : s === "suspended" || s === "unverified" ? "warn"
+    : s === "disabled" || s === "deleted" ? "bad" : "";
+  const userAudClass = (a) => a === "kids" ? "violet" : "blue";
+  const subscriptionActive = (sub) => !!(sub && sub.plan && sub.plan !== "free"
+    && (sub.status === "active" || sub.status === "trialing"));
+  const planLabel = (sub) => !subscriptionActive(sub) ? "رایگان"
+    : sub.plan === "premium" ? "ویژه" : sub.plan;
   const yn = (v) => (v ? "بله" : "خیر");
   const fmtTime = (s) => (s ? String(s).slice(0, 19).replace("T", " ") : "—");
 
@@ -725,6 +980,7 @@
     const info = TAB_INFO[tab];
     $("pagetitle").textContent = info[0];
     $("pagesub").textContent = info[1];
+    if ($("pageicon")) $("pageicon").textContent = info[2] || "◈";
     if (tab === "dashboard") startDashboardPoll(); else stopDashboardPoll();
     const loader = LOADERS[tab];
     if (!loader) {
@@ -769,10 +1025,33 @@
       const s = d.sync || {};
       const latest = s.latest_package;
       const health = d.health || {};
+      const rel = d.releases || {};
+      const assess = d.assessments || {};
+      const users = d.users || {};
+      const adminName = (admin && (admin.name || admin.email)) || "مدیر";
       const metric = (label, value) =>
         '<div class="syncmetric"><span>' + esc(label) + '</span><b>' + value + '</b></div>';
       const check = (value, label) =>
         '<div class="checkline"><b>' + esc(value) + '</b> ' + esc(label) + '</div>';
+      const stat = (label, value, tone, icon) =>
+        '<div class="stat tone-' + tone + '"><span class="sico" aria-hidden="true">' + icon +
+        '</span><b>' + esc(value) + '</b><span>' + esc(label) + '</span></div>';
+
+      $("dashboardhero").innerHTML =
+        '<div class="hero-main">' +
+          '<span class="hero-kicker">● مرکز کنترل زنده</span>' +
+          '<h2>سلام، ' + esc(adminName) + '</h2>' +
+          '<p>' + esc(users.total ?? 0) + ' زبان‌آموز · ' + esc(users.active ?? 0) +
+          ' حساب فعال · ' + esc(users.premium ?? 0) + ' اشتراک ویژهٔ فعال · ' +
+          esc(d.audit_24h ?? 0) + ' رویداد مدیریتی در ۲۴ ساعت گذشته</p>' +
+        '</div>' +
+        '<div class="hero-chips">' +
+          '<div class="hero-chip"><b>' + esc(users.total ?? 0) + '</b><span>کل حساب‌ها</span></div>' +
+          '<div class="hero-chip"><b>' + esc(users.new_today ?? 0) + '</b><span>عضو تازه امروز</span></div>' +
+          '<div class="hero-chip"><b>' + esc(d.sessions_open ?? 0) + '</b><span>نشست باز</span></div>' +
+          '<div class="hero-chip"><b>' + esc(d.announcements_active ?? 0) + '</b><span>اطلاعیهٔ فعال</span></div>' +
+        '</div>';
+
       $("syncpanel").innerHTML =
         '<div class="synccard">' +
           '<h4>همگام‌سازی برنامه</h4>' +
@@ -797,30 +1076,61 @@
           '<p>این مقدارها از مسیرهای bootstrap و manifest محتوا فرستاده می‌شوند.</p>' +
           check(s.announcements ?? d.announcements_active ?? 0, "اطلاعیهٔ فعال") +
           check(s.features ?? d.features_enabled ?? 0, "ویژگی فعال") +
-          check(d.assessments ? d.assessments.pending : 0, "ارزیابی AI در انتظار") +
-          check(d.assessments ? d.assessments.done : 0, "ارزیابی AI انجام‌شده") +
-          check(d.users.total, "حساب · " + esc(d.users.active) + " فعال") +
-          check(d.sessions_open, "نشست باز") +
+          check(assess.pending ?? 0, "ارزیابی AI در انتظار") +
+          check(assess.done ?? 0, "ارزیابی AI انجام‌شده") +
+          check(users.total ?? 0, "حساب · " + esc(users.active ?? 0) + " فعال") +
+          check(d.sessions_open ?? 0, "نشست باز") +
+          check(d.audit_24h ?? 0, "رویداد مدیریتی در ۲۴ ساعت") +
           check(health.database === "ok" ? "سالم" : (health.database || "—"), "پایگاه داده") +
           (s.last_record_at ? '<p class="muted" style="margin-top:9px">آخرین همگام‌سازی زبان‌آموز: ' + esc(fmtTime(s.last_record_at)) + '</p>' : '') +
         '</div>';
 
       $("stats").innerHTML = [
-        ["کل حساب‌ها", d.users.total],
-        ["حساب‌های فعال", d.users.active],
-        ["حساب‌های ویژه", d.users.premium ?? 0],
-        ["حساب‌های معلق", d.users.suspended],
-        ["تازه در ۷ روز", d.users.recent_7d],
-        ["نشست‌های باز", d.sessions_open],
-        ["نسخهٔ پیکربندی", "v" + (d.config_version || 1)],
-        ["نسخهٔ محتوا", "v" + (d.content_version ?? 0)],
-        ["اطلاعیه‌های فعال", d.announcements_active],
-        ["ویژگی‌های فعال", d.features_enabled],
-        ["سنجش‌های سطح", d.assessments ? d.assessments.total : 0],
-        ["ارزیابی AI در انتظار", d.assessments ? d.assessments.pending : 0],
-        ["ارزیابی AI ناموفق", d.assessments ? d.assessments.failed : 0],
-      ].map(([label, value]) => '<div class="stat"><b>' + esc(value) +
-        '</b><span>' + esc(label) + "</span></div>").join("");
+        stat("کل حساب‌ها", users.total ?? 0, "blue", "◉"),
+        stat("حساب‌های فعال", users.active ?? 0, "green", "✓"),
+        stat("اشتراک ویژهٔ فعال", users.premium ?? 0, "violet", "★"),
+        stat("تازه در ۷ روز", users.recent_7d ?? 0, "teal", "＋"),
+        stat("نشست‌های باز", d.sessions_open ?? 0, "cyan", "◎"),
+        stat("ویژگی‌های فعال", d.features_enabled ?? 0, "amber", "⚑"),
+        stat("اطلاعیه‌های فعال", d.announcements_active ?? 0, "rose", "✦"),
+        stat("ارزیابی AI در انتظار", assess.pending ?? 0, "orange", "…"),
+        stat("سنجش‌های سطح", assess.total ?? 0, "indigo", "◫"),
+        stat("نسخهٔ محتوا", "v" + (d.content_version ?? 0), "navy", "▤"),
+      ].join("");
+
+      const chart = Array.isArray(d.signups_7d) ? d.signups_7d : [];
+      const maxCount = Math.max(1, ...chart.map((x) => Number(x.count) || 0));
+      $("signupchart").innerHTML = chart.length ? chart.map((x) => {
+        const n = Number(x.count) || 0;
+        let label = String(x.day || "").slice(5);
+        try {
+          label = new Date(x.day + "T00:00:00Z").toLocaleDateString("fa-IR",
+            {weekday: "short", timeZone: "UTC"});
+        } catch (e) { /* keep numeric label */ }
+        const h = n ? Math.max(12, Math.round((n / maxCount) * 100)) : 4;
+        return '<div class="chart-col" title="' + esc(x.day + " · " + n + " عضو") + '">' +
+          '<b>' + esc(n) + '</b><i style="height:' + h + '%"></i><span>' + esc(label) + '</span></div>';
+      }).join("") : '<div class="empty">داده‌ای برای نمایش نیست.</div>';
+
+      const attention = [];
+      const pushAtt = (label, n, tone, goto) => {
+        if (!n) return;
+        attention.push('<button type="button" class="attention-item tone-' + tone +
+          '" data-goto="' + goto + '"><span class="ai-dot"></span><span class="ai-label">' +
+          esc(label) + '</span><span class="ai-count">' + esc(n) + ' مورد</span></button>');
+      };
+      pushAtt("ارزیابی AI ناموفق", assess.failed ?? 0, "rose", "assessments");
+      pushAtt("ارزیابی AI در انتظار بررسی", assess.pending ?? 0, "amber", "assessments");
+      pushAtt("حساب معلق", users.suspended ?? 0, "orange", "users");
+      pushAtt("حساب غیرفعال", users.disabled ?? 0, "rose", "users");
+      pushAtt("حساب تأییدنشده", users.unverified ?? 0, "amber", "users");
+      pushAtt("نسخهٔ پیش‌نویس", rel.draft ?? 0, "violet", "releases");
+      pushAtt("اطلاعیهٔ پنهان", d.announcements_inactive ?? 0, "blue", "announce");
+      $("attention").innerHTML = attention.length
+        ? '<div class="attention-list">' + attention.join("") + '</div>'
+        : '<div class="attention-ok"><span>✓</span> موردی نیاز به رسیدگی ندارد.</div>';
+      document.querySelectorAll("#attention [data-goto]").forEach((b) =>
+        b.addEventListener("click", () => show(b.dataset.goto)));
 
       const healthRows = [
         ["پایگاه داده", health.database === "ok" ? "سالم" : (health.database || "—"), health.database === "ok"],
@@ -828,20 +1138,23 @@
         ["همگام‌سازی", s.last_record_at ? "آخرین رکورد: " + fmtTime(s.last_record_at) : "هنوز رکوردی ثبت نشده", !!s.last_record_at],
         ["پیکربندی", "نسخهٔ " + (d.config_version || 1), true],
         ["محتوا", "نسخهٔ " + (d.content_version ?? 0), true],
+        ["آخرین نسخهٔ منتشرشده", rel.latest
+          ? (rel.latest.platform || "app") + " · v" + (rel.latest.version_name || "—")
+          : "هنوز نیست", !!rel.latest],
         ["مدیران", String(d.admins_total ?? "—") + " مدیر", true],
-        ["ارزیابی سطح (AI)", d.assessments
-          ? (d.assessments.pending ? d.assessments.pending + " در انتظار" : "آماده") +
-            (d.assessments.failed ? " · " + d.assessments.failed + " ناموفق" : "")
-          : "—", !(d.assessments && d.assessments.failed)],
+        ["ارزیابی سطح (AI)", assess.total !== undefined
+          ? (assess.pending ? assess.pending + " در انتظار" : "آماده") +
+            (assess.failed ? " · " + assess.failed + " ناموفق" : "")
+          : "—", !assess.failed],
       ];
       $("systemhealth").innerHTML = healthRows.map(([label, value, ok]) =>
         '<div class="healthrow"><span>' + esc(label) + '</span><b><span class="okdot' +
         (ok ? "" : " baddot") + '"></span>' + esc(value) + "</b></div>").join("");
 
-      $("recentusers").innerHTML = table(["کاربر", "نام", "مخاطب", "وضعیت", "عضویت"],
+      $("recentusers").innerHTML = table(["کاربر", "مخاطب", "وضعیت", "عضویت"],
         (d.recent_users || []).map((u) => [
-          esc(u.username), esc(u.name || "—"), esc(faAud(u.audience)),
-          '<span class="pill">' + esc(faStatus(u.status)) + "</span>",
+          esc(u.username), '<span class="pill ' + userAudClass(u.audience) + '">' + esc(faAud(u.audience)) + '</span>',
+          '<span class="pill ' + userStatusClass(u.status) + '">' + esc(faStatus(u.status)) + '</span>',
           esc((u.created_at || "").slice(0, 10)),
         ]));
 
@@ -864,17 +1177,28 @@
   LOADERS.dashboard = loadDashboard;
 
   async function loadUsers(force) {
-    const q = encodeURIComponent($("userq").value.trim());
-    const status = encodeURIComponent($("userstatus").value);
-    const d = await api("/users?limit=50&q=" + q + "&status=" + status, {force: !!force});
-    $("users").innerHTML = "<p class='muted'>" + d.total + " حساب</p>" +
-      table(["نام کاربری", "نام", "مخاطب", "وضعیت", "تاریخ عضویت", ""],
-        d.users.map((u) => [esc(u.username), esc(u.name || "—"), esc(faAud(u.audience)),
-          '<span class="pill">' + esc(faStatus(u.status)) + "</span>",
-          esc((u.created_at || "").slice(0, 10)),
-          '<button class="act ghost sm" data-user="' + esc(u.id) + '">بازکردن</button>']));
-    document.querySelectorAll("[data-user]").forEach((b) =>
-      b.addEventListener("click", () => openUser(b.dataset.user)));
+    const params = new URLSearchParams({
+      limit: "50",
+      q: $("userq").value.trim(),
+      status: $("userstatus").value,
+      audience: $("useraudience").value,
+      plan: $("userplan").value,
+    });
+    const d = await api("/users?" + params.toString(), {force: !!force});
+    $("users").innerHTML = '<div class="table-topline"><span class="countpill">' + esc(d.total) +
+      ' حساب</span><span class="muted">فیلترها روی سرور اعمال می‌شوند.</span></div>' +
+      table(["نام کاربری", "نام", "مخاطب", "اشتراک", "وضعیت", "عضویت", ""],
+        d.users.map((u) => {
+          const isPaid = subscriptionActive(u.subscription);
+          return [esc(u.username), esc(u.name || "—"),
+            '<span class="pill ' + userAudClass(u.audience) + '">' + esc(faAud(u.audience)) + "</span>",
+            '<span class="pill ' + (isPaid ? "teal" : "") + '">' + esc(planLabel(u.subscription)) + "</span>",
+            '<span class="pill ' + userStatusClass(u.status) + '">' + esc(faStatus(u.status)) + "</span>",
+            esc((u.created_at || "").slice(0, 10)),
+            '<button class="act ghost sm" data-user="' + esc(u.id) + '">بازکردن</button>'];
+        }));
+    document.querySelectorAll("#users [data-user]").forEach((b) =>
+      b.addEventListener("click", () => openUser(b.dataset.user).catch((e) => msg(e.message))));
   }
   LOADERS.users = loadUsers;
 
@@ -957,20 +1281,59 @@
     const sub = u.subscription || {};
     const canManage = admin.permissions.includes("users.manage");
     const canSessions = admin.permissions.includes("users.sessions");
+    const statusLabels = {active: "فعال", trialing: "آزمایشی", past_due: "معوق", canceled: "لغوشده", none: "بدون اشتراک"};
+    const planOptions = Array.from(new Set(["free", "premium", sub.plan || "free"]))
+      .map((p) => '<option value="' + esc(p) + '"' + ((sub.plan || "free") === p ? " selected" : "") + '>' +
+        (p === "free" ? "رایگان" : p === "premium" ? "ویژه (premium)" : esc(p)) + '</option>').join("");
+    const subStatus = sub.status || (sub.plan ? "active" : "none");
+    const statusOptions = Object.entries(statusLabels)
+      .map(([k, label]) => '<option value="' + k + '"' + (subStatus === k ? " selected" : "") + '>' + label + '</option>').join("");
+    const ass = u.assessment
+      ? '<p class="muted">آخرین سنجش سطح: ' + esc(u.assessment.overall || "—") + " · " +
+        esc(ASSESS_FA[u.assessment.status] || u.assessment.status) + " · " +
+        esc(fmtTime(u.assessment.created_at)) + "</p>"
+      : "";
+    const subEditor = canManage
+      ? '<div class="subbox"><h4>اشتراک و دسترسی ویژه</h4><div class="subgrid">' +
+          '<div><label for="subplan">طرح</label><select id="subplan">' + planOptions + '</select></div>' +
+          '<div><label for="substatus">وضعیت اشتراک</label><select id="substatus">' + statusOptions + '</select></div>' +
+          '<div><label for="subend">پایان دوره</label><input id="subend" type="date" value="' +
+            esc(sub.current_period_end ? String(sub.current_period_end).slice(0, 10) : "") + '"></div>' +
+        '</div><div class="btnrow" style="margin-top:10px">' +
+          '<button type="button" class="act sm" id="subsave">ذخیرهٔ اشتراک</button>' +
+        '</div></div>'
+      : '<div class="subbox"><h4>اشتراک</h4><p class="muted">طرح: ' + esc(planLabel(sub)) +
+        ' · وضعیت: ' + esc(statusLabels[subStatus] || subStatus) + '</p></div>';
     $("userdetail").innerHTML =
-      "<h3>" + esc(u.name) + " <span class='muted'>@" + esc(u.username) + "</span></h3>" +
-      "<p class='muted'>" + esc(u.email) + " · " + esc(faAud(u.audience)) + " · " +
-      esc(faStatus(u.status)) + " · طرح " + esc(sub.plan || "رایگان") + " / " + esc(sub.status || "ندارد") + "</p>" +
-      (u.assessment ? "<p class='muted'>آخرین سنجش سطح: " + esc(u.assessment.overall || "—") +
-        " · " + esc(ASSESS_FA[u.assessment.status] || u.assessment.status) +
-        " · " + esc(fmtTime(u.assessment.created_at)) + "</p>" : "") +
-      table(["دستگاه", "پلتفرم", "آخرین بازدید"], (u.sessions || []).map((s) =>
-        [esc(s.device_label || "بی‌نام"), esc(s.platform || "—"), esc(fmtTime(s.last_seen_at))])) +
-      (canManage ? '<button class="act sm" data-status="active">فعال‌سازی</button> ' +
-        '<button class="act danger sm" data-status="suspended">معلق کردن</button> ' +
-        '<button class="act danger sm" data-status="disabled">غیرفعال کردن</button> ' : "") +
-      (canSessions ? '<button class="act ghost sm" id="revoke">لغو همهٔ نشست‌ها</button>' : "");
-    document.querySelectorAll("[data-status]").forEach((b) =>
+      '<div class="profilecard">' +
+        '<div class="profilehead">' +
+          '<span class="profileavatar" aria-hidden="true">' +
+            esc(((u.name || u.username || "?").trim().charAt(0) || "?").toUpperCase()) + '</span>' +
+          '<div><h3>' + esc(u.name || u.username) + ' <span class="muted">@' + esc(u.username) + '</span></h3>' +
+            '<p>' + esc(u.email) + '</p></div>' +
+          '<div class="btnrow" style="margin-inline-start:auto">' +
+            '<span class="pill ' + userAudClass(u.audience) + '">' + esc(faAud(u.audience)) + '</span>' +
+            '<span class="pill ' + userStatusClass(u.status) + '">' + esc(faStatus(u.status)) + '</span>' +
+            '<span class="pill ' + (subscriptionActive(sub) ? "teal" : "") + '">' + esc(planLabel(sub)) + '</span>' +
+          '</div>' +
+        '</div>' +
+        '<div class="profilebody">' +
+          '<p class="muted" style="margin-top:0">عضویت: ' + esc((u.created_at || "").slice(0, 10)) +
+            ' · شناسه: <code>' + esc(u.id) + '</code></p>' + ass + subEditor +
+          '<h4 style="margin:14px 0 6px;font-size:13px">نشست‌های فعال</h4>' +
+          table(["دستگاه", "پلتفرم", "آخرین بازدید"], (u.sessions || []).map((s) =>
+            [esc(s.device_label || "بی‌نام"), esc(s.platform || "—"), esc(fmtTime(s.last_seen_at))])) +
+          '<div class="user-actions">' +
+            (canManage
+              ? '<button class="act sm" type="button" data-status="active">فعال‌سازی</button>' +
+                '<button class="act danger sm" type="button" data-status="suspended">معلق کردن</button>' +
+                '<button class="act danger sm" type="button" data-status="disabled">غیرفعال کردن</button>'
+              : "") +
+            (canSessions ? '<button class="act ghost sm" type="button" id="revoke">لغو همهٔ نشست‌ها</button>' : "") +
+          '</div>' +
+        '</div>' +
+      '</div>';
+    document.querySelectorAll("#userdetail [data-status]").forEach((b) =>
       b.addEventListener("click", async () => {
         if (b.dataset.status !== "active"
             && !confirm("وضعیت این حساب به «" + faStatus(b.dataset.status) + "» تغییر کند؟")) return;
@@ -983,6 +1346,21 @@
           if (active === "users") loadUsers(true).catch(() => {});
         } catch (e) { msg(e.message); busyButton(b, false); }
       }));
+    const subSave = $("subsave");
+    if (subSave) subSave.addEventListener("click", async () => {
+      busyButton(subSave, true, "در حال ذخیره…");
+      try {
+        const endVal = $("subend").value;
+        await api("/users/" + encodeURIComponent(id) + "/subscription", {method: "PATCH", body: {
+          plan: $("subplan").value,
+          status: $("substatus").value,
+          current_period_end: endVal ? new Date(endVal + "T23:59:59.999Z").toISOString() : null,
+        }});
+        msg("اشتراک کاربر به‌روز شد.", true);
+        await openUser(id);
+        if (active === "users") loadUsers(true).catch(() => {});
+      } catch (e) { msg(e.message); busyButton(subSave, false); }
+    });
     const revoke = $("revoke");
     if (revoke) revoke.addEventListener("click", async () => {
       if (!confirm("همهٔ نشست‌های این حساب لغو شود؟")) return;
@@ -1000,8 +1378,17 @@
       if (active === "users") loadUsers(true).catch((e) => msg(e.message));
     }, 350);
   });
-  $("userstatus").addEventListener("change", () => {
-    if (active === "users") loadUsers(true).catch((e) => msg(e.message));
+  ["userstatus", "useraudience", "userplan"].forEach((id) => {
+    $(id).addEventListener("change", () => {
+      if (active === "users") loadUsers(true).catch((e) => msg(e.message));
+    });
+  });
+  $("userreset").addEventListener("click", () => {
+    $("userq").value = "";
+    $("userstatus").value = "";
+    $("useraudience").value = "";
+    $("userplan").value = "";
+    loadUsers(true).catch((e) => msg(e.message));
   });
   $("userq").addEventListener("keydown", (e) => {
     if (e.key === "Enter") {
@@ -1044,6 +1431,12 @@
     } catch (e) { msg(e.message); }
     finally { busyButton(btn, false); }
   });
+  $("cfgcheck").addEventListener("click", () => {
+    try {
+      JSON.parse($("cfgdoc").value);
+      msg("JSON معتبر است و آمادهٔ انتشار است.", true);
+    } catch (e) { msg("JSON معتبر نیست: " + e.message); }
+  });
 
   async function loadFlags(force) {
     const d = await api("/features", {force: !!force});
@@ -1075,7 +1468,10 @@
   async function loadAnnouncements(force) {
     const d = await api("/announcements", {force: !!force});
     $("annlist").innerHTML = table(["پیام", "شدت", "مخاطب", "فعال", ""],
-      d.announcements.map((a) => [esc(a.message_en), esc(a.severity), esc(faAud(a.audience)),
+      d.announcements.map((a) => [esc(a.message_en),
+        '<span class="pill ' + (["warning", "maintenance"].includes(a.severity) ? "warn"
+          : a.severity === "notice" ? "teal" : a.severity === "update" ? "violet" : "blue") +
+        '">' + esc(a.severity) + '</span>', esc(faAud(a.audience)),
         yn(a.active), '<div class="btnrow">' +
         '<button class="act ghost sm" type="button" data-ann="' + esc(a.id) +
         '" data-active="' + (a.active ? "0" : "1") + '">' + (a.active ? "پنهان کردن" : "نمایش دادن") + '</button>' +
@@ -1223,15 +1619,61 @@
     finally { busyButton(button, false); }
   });
 
-  async function loadAudit(force) {
-    const d = await api("/audit-logs?limit=100", {force: !!force});
-    $("audit").innerHTML = table(["زمان", "مدیر", "کار", "هدف", "جزئیات"],
-      d.logs.map((l) => [esc(fmtTime(l.created_at)), esc(l.actor_email || "—"),
+  let auditLogs = [];
+  function filteredAudit() {
+    const q = ($("auditq").value || "").trim().toLowerCase();
+    const action = $("auditaction").value;
+    return auditLogs.filter((l) => {
+      if (action && l.action !== action) return false;
+      if (!q) return true;
+      return [l.actor_email, l.target, l.action, faAction(l.action), JSON.stringify(l.meta || {})]
+        .join(" ").toLowerCase().includes(q);
+    });
+  }
+  function renderAudit() {
+    const logs = filteredAudit();
+    $("audit").innerHTML = '<div class="table-topline"><span class="countpill">' + esc(logs.length) +
+      ' رویداد</span><span class="muted">از ' + esc(auditLogs.length) + ' رویداد بارگذاری‌شده</span></div>' +
+      table(["زمان", "مدیر", "کار", "هدف", "جزئیات"], logs.map((l) => [
+        esc(fmtTime(l.created_at)), esc(l.actor_email || "—"),
         esc(faAction(l.action)), esc(l.target || "—"),
-        esc(JSON.stringify(l.meta).slice(0, 120))]));
+        '<span class="audit-detail" title="' + esc(JSON.stringify(l.meta || {})) + '">' +
+          esc(JSON.stringify(l.meta || {}).slice(0, 120)) + '</span>',
+      ]));
+  }
+  async function loadAudit(force) {
+    const d = await api("/audit-logs?limit=200", {force: !!force});
+    auditLogs = d.logs || [];
+    renderAudit();
   }
   LOADERS.audit = loadAudit;
   $("auditrefresh").addEventListener("click", () => loadAudit(true).catch((e) => msg(e.message)));
+  $("auditq").addEventListener("input", renderAudit);
+  $("auditaction").addEventListener("change", renderAudit);
+  const auditActionSelect = $("auditaction");
+  Object.entries(ACTION_FA).forEach(([key, label]) => {
+    const opt = document.createElement("option");
+    opt.value = key;
+    opt.textContent = label;
+    auditActionSelect.appendChild(opt);
+  });
+  $("auditexport").addEventListener("click", () => {
+    const logs = filteredAudit();
+    if (!logs.length) { msg("رویدادی برای خروجی نیست."); return; }
+    const cell = (v) => '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"';
+    const rows = [["created_at", "actor_email", "action", "target", "meta", "ip"]]
+      .concat(logs.map((l) => [l.created_at, l.actor_email || "", l.action,
+        l.target || "", JSON.stringify(l.meta || {}), l.ip || ""]));
+    const csv = "\uFEFF" + rows.map((r) => r.map(cell).join(",")).join("\r\n");
+    const url = URL.createObjectURL(new Blob([csv], {type: "text/csv;charset=utf-8"}));
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "fluentify-audit.csv";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  });
 
   /* --------------------------------------------------------- lesson access */
   async function loadLessons(force) {
