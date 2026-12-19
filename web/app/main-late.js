@@ -1,8 +1,7 @@
 /* ---- the sections ----
- * Every section reads its own data the moment it opens, and keeps it for the
- * rest of the session. Only the first screen's own controls (the daily
- * practice hooks and the stickers) start here; Home and Account are the two
- * sections allowed to read at boot. Nothing is warmed in the background.
+ * The study sections are read once from the server at app open by
+ * SectionPreload. Only the first screen's own controls (the daily practice
+ * hooks and the stickers) start here.
  */
 async function loadAllSections() {
   const first = [
@@ -17,6 +16,7 @@ async function loadAllSections() {
   }));
 }
 
+SectionPreload.start();
 loadAllSections().finally(() => Boot.ready());
 
 /* live-filter the vocabulary panel as you type */

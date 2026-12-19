@@ -866,11 +866,18 @@
      From Uiverse.io by Nawsome - https://uiverse.io/Nawsome/spicy-wolverine-85
      MIT License, Copyright (c) Nawsome */
   .secload-host {
-    position: absolute; left: 0; right: 0; bottom: 0; z-index: 6;
+    position: absolute; inset: 0; z-index: 6;
     display: flex; align-items: center; justify-content: center;
     background: linear-gradient(180deg, var(--surf-1) 0%, var(--surf-2) 55%, var(--surf-2) 100%);
     animation: secload-fade .18s ease;
   }
+  .sec-unavailable > :not(.phead):not(.secload-offline) { display: none !important; }
+  .secload-offline {
+    margin: 28px auto; max-width: 460px; padding: 18px 20px; border-radius: 16px;
+    border: 1px solid var(--line); background: var(--surf-1); color: var(--ink-2);
+    text-align: center; font-size: 13.5px; line-height: 1.8;
+  }
+  .secload-offline p + p { margin-top: 6px; color: var(--ink-3); }
   @keyframes secload-fade { from { opacity: 0; } }
   .secload { position: relative; width: 75px; height: 100px; }
   .secload__bar {

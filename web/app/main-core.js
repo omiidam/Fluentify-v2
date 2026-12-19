@@ -172,6 +172,9 @@ const loadJSON = (name) => (_json[name] ||= (async () => {
 const clearJsonCache = (names) => {
   (names || []).forEach((name) => { delete _json[name]; });
 };
+/* Store data that was just read from the server, so the next loadJSON call
+   reuses it instead of making a second request. */
+const primeJSON = (name, data) => { _json[name] = Promise.resolve(data); };
 function clearLessonCaches() {
   clearJsonCache(['grammar', 'vocabulary', 'listen_map', 'daily', 'bbc', 'listening']);
   try { if (typeof bbcDocCache !== 'undefined') bbcDocCache = null; } catch (e) {}
