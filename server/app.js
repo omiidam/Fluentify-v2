@@ -24,6 +24,16 @@ try {
 } catch (e) {
   console.error('[release] could not publish metadata:', e.message);
 }
+/* Also pick up release.json changes while running, so the update banner
+   changes even when the process was started without the supervisor. */
+setInterval(() => {
+  try {
+    const published = releases.publishFromMetadata();
+    if (published) console.log(`[release] published ${published.version_name} (${published.platform})`);
+  } catch (e) {
+    console.error('[release] could not publish metadata:', e.message);
+  }
+}, 10000).unref();
 
 const app = express();
 app.disable('x-powered-by');

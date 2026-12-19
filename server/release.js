@@ -10,8 +10,25 @@ const path = require('path');
 const config = require('./config');
 const { db } = require('./db');
 
-function publishFromMetadata() {
-  const file = path.join(config.ROOT, 'release.json');
+const file = path.join(config.ROOT, 'release.json');
+let lastSignature = '';
+
+function fingerprint() {
+  try {
+    const stat = fs.statSync(file);
+    return stat.mtimeMs + ':' + stat.size;
+  } catch (e) {
+    return '';
+  }
+}
+
+function publishFromMetadata(force = false) {
+  const signature = fingerprint();
+  if (!signature) {
+    lastSignature = '';
+    return null;
+  }
+  if (!force && signature === lastSignature) return null;
   let meta;
   try {
     meta = JSON.parse(fs.readFileSync(file, 'utf8'));
@@ -53,6 +70,7 @@ function publishFromMetadata() {
       id, platform, channel, versionName, code, minimum, policy,
       notesEn, notesFa, downloadUrl, fileSize, sha256, now);
   }
+  lastSignature = signature;
   return {
     id, platform, version_name: versionName, version_code: code,
     download_url: downloadUrl,

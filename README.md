@@ -79,7 +79,9 @@ builds the release APK on every push to `main`. Set the repository variable
 
 `server/index.js` is a small supervisor. It runs `server/app.js` and watches
 Git `HEAD` and `release.json`. After you run `git pull origin main` on the
-server, it restarts the app process cleanly within a few seconds.
+server, it restarts the app process cleanly within a few seconds. Restart
+the server one time after the first pull with this supervisor. Later pulls
+restart it by themselves.
 
 On every push to `main`, the GitHub workflow:
 
