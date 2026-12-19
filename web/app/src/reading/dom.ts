@@ -64,7 +64,6 @@ export interface ShelfCardOptions {
   titleFa?: string;
   blurbEn?: string;
   blurbFa?: string;
-  faFirst?: boolean;
   meta?: string;
   state?: string;
   cta?: string;
@@ -86,16 +85,10 @@ export function shelfCard(o: ShelfCardOptions): HTMLElement {
       o.level ? h('span', {class: 'rdeyebrow'},
         h('span', {class: 'lvl'}, o.level)) : null,
       h('span', {class: 'rdname'},
-        o.faFirst
-          ? [o.titleFa ? fa(o.titleFa, 'rdnamefa') : null,
-             h('span', {class: 'rden'}, o.titleEn)]
-          : [h('b', {}, o.titleEn),
-             o.titleFa ? fa(o.titleFa, 'rdnamefa') : null]),
-      o.faFirst
-        ? [o.blurbFa ? fa(o.blurbFa, 'rdblurb') : null,
-           o.blurbEn ? h('span', {class: 'rdblurb rden'}, o.blurbEn) : null]
-        : [o.blurbEn ? h('span', {class: 'rdblurb'}, o.blurbEn) : null,
-           o.blurbFa ? fa(o.blurbFa, 'rdblurb') : null],
+        h('b', {}, o.titleEn),
+        o.titleFa ? fa(o.titleFa, 'rdnamefa') : null),
+      o.blurbEn ? h('span', {class: 'rdblurb'}, o.blurbEn) : null,
+      o.blurbFa ? fa(o.blurbFa, 'rdblurb') : null,
       h('span', {class: 'rdmeta'},
         h('span', {class: 'rdfacts'}, o.meta || ''),
         o.state ? h('span', {class: 'rdstate'}, o.state) : null)),
@@ -123,8 +116,8 @@ export function skeleton(textEn: string, textFa: string): HTMLElement {
     h('b', { class: 'spine' })));
   box.append(h('p', { class: 'stloadtxt' },
     h('span', { class: 'stspin', 'aria-hidden': 'true' }),
-    fa(textFa),
-    h('span', { class: 'rden' }, ' ' + textEn + '…')));
+    h('span', {}, textEn + '… '),
+    fa(textFa)));
   const shelf = h('div', { class: 'stshelf', 'aria-hidden': 'true' });
   for (let i = 0; i < 4; i += 1) {
     shelf.append(h('div', { class: 'stbone' },

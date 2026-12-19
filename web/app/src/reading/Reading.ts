@@ -8,7 +8,7 @@
  * search wiring arrive through the reading ports.
  */
 import { fa, faP, h, shelfCard, skeleton } from './dom';
-import type { BlankQ, EssayQ, LoopDoc, LoopProfile, LoopEntry, LoopPassageState, LoopStore, McqQ, Passage, PassageState, ReadingDoc, ReadingPorts, ReadingStore, Strategy, TfQ } from './types';
+import type { BlankQ, EssayQ, LoopDoc, LoopProfile, LoopEntry, LoopPassageState, LoopStore, McqQ, Pair, Passage, PassageState, ReadingDoc, ReadingPorts, ReadingStore, Strategy, TfQ } from './types';
 
 export interface ReadingApi {
   mount(): Promise<void>;
@@ -93,7 +93,7 @@ function showPara(n: number) {
 function evidence(n: number | undefined) {
   if (!n) return null;
   return h('button', {type: 'button', class: 'rdev', onclick: () => showPara(n)},
-    'پاراگراف ' + n + ' را در متن ببین / See paragraph ' + n + ' in the passage');
+    'See paragraph ' + n + ' in the passage');
 }
 
 /* ---------------------------------------------------------------- list -- */
@@ -111,13 +111,11 @@ function rdCard(s: Strategy, i: number) {
     titleFa: s.title.fa,
     blurbEn: s.blurb.en,
     blurbFa: s.blurb.fa,
-    meta: s.minutes + ' دقیقه · ' + total(s) + ' پرسش / ' + s.minutes + ' min · ' + total(s) + ' ' + label(total(s)),
-    state: status === 'finished' ? 'تمام‌شده / finished'
-      : status === 'in progress' ? 'در حال خواندن / in progress' : 'شروع‌نشده / not started',
-    cta: 'شروع / Start',
+    meta: s.minutes + ' min · ' + total(s) + ' ' + label(total(s)),
+    state: status,
+    cta: 'Start',
     done,
-    faFirst: true,
-    ariaLabel: s.title.fa + ' — ' + s.title.en + (done ? ' — تمام‌شده / finished' : ''),
+    ariaLabel: s.title.en + ' - ' + s.title.fa + (done ? ' - finished' : ''),
     onOpen: () => open(s.id),
   });
 }
@@ -133,7 +131,7 @@ function renderList() {
   /* A recommendation is the end of a cycle, not the entrance: before the
      first word is tapped there is nothing to recommend from. */
   if (Object.keys(bank()).length) {
-    const rec = recCard(null, 'مرحلهٔ ۶ · متن بعدی برای خواندن', 'Stage 6 · the text to read next');
+    const rec = recCard(null, 'Stage 6 · the text to read next');
     if (rec) wrap.append(rec);
   }
 
@@ -155,7 +153,7 @@ function blankItem(_s: Strategy, q: BlankQ, i: number, st: PassageState, _repain
       // 180px box breaks the sentence into two unreadable halves
       const input = h('input', {
         type: 'text', class: 'rdblank', inputmode: 'text', size: '10',
-        autocomplete: 'off', spellcheck: 'false', 'aria-label': 'پاسخ ' + (i + 1) + ' / Answer ' + (i + 1),
+        autocomplete: 'off', spellcheck: 'false', 'aria-label': 'Answer ' + (i + 1),
       });
       (input as HTMLInputElement).value = (st.picks[id] as string) || '';
       input.addEventListener('input', () => {
@@ -173,7 +171,7 @@ function blankItem(_s: Strategy, q: BlankQ, i: number, st: PassageState, _repain
     }
     stem.append(document.createTextNode(part));
   });
-  card.append(h('div', {class: 'rdhint'}, fa(q.hint.fa), h('span', {class: 'rden'}, q.hint.en)));
+  card.append(h('div', {class: 'rdhint'}, q.hint.en, fa(q.hint.fa)));
   return card;
 }
 
@@ -213,7 +211,7 @@ function tfItem(q: TfQ, i: number, st: PassageState) {
   const stem = h('div', {class: 'rdstem'}, h('span', {class: 'rdnum2'}, String(i + 1)));
   stem.append(document.createTextNode(q.statement));
   const row = h('div', {class: 'rdtf', style: 'margin-top:7px'});
-  ([['درست / True', true], ['غلط / False', false]] as [string, boolean][]).forEach(([txt, val]) => {
+  ([['True', true], ['False', false]] as [string, boolean][]).forEach(([txt, val]) => {
     const b = h('button', {
       type: 'button', class: st.picks[id] === val ? 'on' : '',
       'aria-pressed': st.picks[id] === val ? 'true' : 'false',
@@ -242,21 +240,21 @@ function essayItem(_s: Strategy, q: EssayQ, i: number, st: PassageState) {
   const id = 'e' + i;
   const card = h('div', {class: 'rditem'});
   const stem = h('div', {class: 'rdstem'}, h('span', {class: 'rdnum2'}, String(i + 1)));
-  stem.append(fa(q.prompt.fa));
-  card.append(stem, h('div', {class: 'rdhint rden'}, q.prompt.en));
+  stem.append(document.createTextNode(q.prompt.en));
+  card.append(stem, h('div', {class: 'rdhint'}, fa(q.prompt.fa)));
 
   const area = h('textarea', {
     class: 'rdarea', rows: '4', spellcheck: 'true',
-    'aria-label': 'پاسخ تو به پرسش ' + (i + 1) + ' / Your answer to question ' + (i + 1),
-    placeholder: 'اینجا بنویس… / Write here…',
+    'aria-label': 'Your answer to question ' + (i + 1),
+    placeholder: 'Write here…',
   });
   (area as HTMLTextAreaElement).value = (st.essays[id] as string) || '';
   const count = h('span', {class: 'rdcount'});
   const aim = q.min_words || 50;
   const tick = () => {
     const n = ((area as HTMLTextAreaElement).value.trim().match(/\S+/g) || []).length;
-    count.textContent = n + ' واژه / words' +
-      (n >= aim ? ' ✓' : ' · هدف ' + aim + '-' + (aim + 30) + ' / aim for ' + aim + '-' + (aim + 30));
+    count.textContent = n + ' words' +
+      (n >= aim ? ' ✓' : ' · aim for ' + aim + '-' + (aim + 30));
     count.classList.toggle('ok', n >= aim);
   };
   area.addEventListener('input', () => {
@@ -265,31 +263,31 @@ function essayItem(_s: Strategy, q: EssayQ, i: number, st: PassageState) {
   });
   tick();
 
-  const showBtn = h('button', {type: 'button', class: 'rdsmall'}, 'جواب نمونه را نشان بده / Show a model answer');
+  const showBtn = h('button', {type: 'button', class: 'rdsmall'}, 'Show a model answer');
   const bar = h('div', {class: 'rdessaybar'}, count, showBtn);
   const tips = h('div', {},
     h('div', {class: 'rdlabel', style: 'margin:4px 0 2px'},
-      fa('جواب خوب چه می‌کند'), h('span', {class: 'rden'}, 'What a good answer does')),
+      'What a good answer does', fa('جواب خوب چه می‌کند')),
     h('ul', {class: 'rdtips'}));
   q.tips.forEach((t) => {
     (tips.lastChild as HTMLElement).append(h('li', {},
-      fa(t.fa, 'tfa'),
-      h('span', {class: 'ten rden'}, t.en)));
+      h('span', {class: 'ten'}, t.en),
+      fa(t.fa, 'tfa')));
   });
 
   const model = h('div', {class: 'rdmodel', hidden: true},
-    h('div', {class: 'lbl'}, fa('جواب نمونه'), h('span', {class: 'rden'}, 'Model answer')),
-    faP(q.model.fa), h('p', {class: 'rden'}, q.model.en));
+    h('div', {class: 'lbl'}, 'Model answer'),
+    h('p', {}, q.model.en), faP(q.model.fa));
 
   showBtn.addEventListener('click', () => {
     const open = model.hidden;
     model.hidden = !open;
-    showBtn.textContent = open ? 'بستن جواب نمونه / Hide the model answer' : 'جواب نمونه را نشان بده / Show a model answer';
+    showBtn.textContent = open ? 'Hide the model answer' : 'Show a model answer';
     patchCur((x) => { x.models[id] = open; });
   });
   if (st.models[id]) {
     model.hidden = false;
-    showBtn.textContent = 'بستن جواب نمونه / Hide the model answer';
+    showBtn.textContent = 'Hide the model answer';
   }
 
   card.append(h('div', {class: 'rdessay', style: 'margin-top:8px'},
@@ -372,51 +370,29 @@ function bankAdd(word: string, faText: string, from: string) {
    Two questions, not a test: the middle band first, up when the answer is
    right, down when it is wrong. A learner who is placed too high gets a
    text that frightens them; one placed too low gets bored and stops. */
-const GOAL_FA: Record<string, string> = {
-  'reading news': 'خواندن خبر',
-  'passing an exam': 'قبولی در آزمون',
-  'reading for study': 'خواندن برای درس',
-  'reading for pleasure': 'خواندن برای لذت',
-};
-const PRESSURE_FA: Record<string, string> = {
-  'relaxed': 'راحت',
-  'a bit of time pressure': 'کمی فشار زمان',
-  'exam and deadline pressure': 'فشار آزمون و مهلت',
-};
-
 function calibCard() {
   const prof = myProfile();
   if (!loopDoc || !(loopDocOr().calibration || []).length) return null;
   if (!prof.level) return calibForm();
   return h('div', {class: 'rdplace'},
     h('div', {class: 'rdplacerow'},
-      h('span', {class: 'rdlevel'}, fa('سطح خواندن تو: '), h('b', {}, prof.level),
-        h('span', {class: 'rden'}, ' · Your reading level: ' + prof.level)),
-      prof.goal ? h('span', {class: 'rdgoal'}, fa('هدف: ' + (GOAL_FA[prof.goal] || prof.goal)),
-        h('span', {class: 'rden'}, ' · goal: ' + prof.goal)) : null,
-      prof.pressure ? h('span', {class: 'rdgoal'}, fa('فشار: ' + (PRESSURE_FA[prof.pressure] || prof.pressure)),
-        h('span', {class: 'rden'}, ' · pressure: ' + prof.pressure)) : null,
+      h('span', {class: 'rdlevel'}, 'Your reading level: ', h('b', {}, prof.level)),
+      prof.goal ? h('span', {class: 'rdgoal'}, 'goal: ' + prof.goal) : null,
+      prof.pressure ? h('span', {class: 'rdgoal'}, 'pressure: ' + prof.pressure) : null,
       h('button', {type: 'button', class: 'rdsmall', onclick: () => {
         loopPatch((all) => { all.profile = {}; });
         renderList();
-      }}, 'بررسی دوباره / Check again')));
+      }}, 'Check again')));
 }
 
 /* The untaken placement: goal, pressure, then the two questions. */
 function calibForm() {
   const card = h('div', {class: 'rdcalib'});
   const draft: {goal: string; pressure: string; step: number; level: string; q: number; done?: boolean} = {goal: '', pressure: '', step: 0, level: '', q: -1};
-  const goals: [string, string, string][] = [
-    ['خواندن خبر', 'reading news', 'news'],
-    ['قبولی در آزمون', 'passing an exam', 'exam'],
-    ['خواندن برای درس', 'reading for study', 'study'],
-    ['خواندن برای لذت', 'reading for pleasure', 'pleasure'],
-  ];
-  const pressures: [string, string, string][] = [
-    ['راحت', 'relaxed', 'low'],
-    ['کمی فشار زمان', 'a bit of time pressure', 'mid'],
-    ['فشار آزمون و مهلت', 'exam and deadline pressure', 'high'],
-  ];
+  const goals = [['reading news', 'news'], ['passing an exam', 'exam'],
+                 ['reading for study', 'study'], ['reading for pleasure', 'pleasure']];
+  const pressures = [['relaxed', 'low'], ['a bit of time pressure', 'mid'],
+                     ['exam and deadline pressure', 'high']];
 
   function finish(level: string) {
     loopPatch((all) => {
@@ -431,7 +407,7 @@ function calibForm() {
     if (!item) { finish('B1'); return; }
     draft.q = index;
     card.replaceChildren(
-      h('div', {class: 'rdcalibstep'}, 'پرسش ' + (index === 1 ? '۱' : '۲') + ' از ۲ / Question ' + (index === 1 ? '1' : '2') + ' of 2'),
+      h('div', {class: 'rdcalibstep'}, 'Question ' + (index === 1 ? '1' : '2') + ' of 2'),
       h('p', {class: 'rdcalibq'}, item.q),
       h('div', {class: 'rdcalibopts'}, item.options.map((opt: string, k: number) =>
         h('button', {type: 'button', class: 'rdopt', onclick: () => {
@@ -453,30 +429,31 @@ function calibForm() {
 
   function stepGoal() {
     card.replaceChildren(
-      h('div', {class: 'rdcalibstep'}, 'مرحلهٔ ۱ · پیش از هر متن / Stage 1 · before any text'),
-      faP('چرا می‌خوانی؟ همین تعیین می‌کند اول چه متن‌هایی به تو برسد.', 'rdcalibq'),
-      h('p', {class: 'rdcalibq rden'}, 'Why are you reading? It decides which texts you get first.'),
-      h('div', {class: 'rdcalibopts'}, goals.map(([labelFa, labelEn, _value]) =>
+      h('div', {class: 'rdcalibstep'}, 'Stage 1 · before any text'),
+      h('p', {class: 'rdcalibq'},
+        'Why are you reading? It decides which texts you get first.'),
+      faP('چرا می‌خوانی؟ همین تعیین می‌کند اول چه متن‌هایی به تو برسد.'),
+      h('div', {class: 'rdcalibopts'}, (goals as [string, string][]).map(([label, _value]) =>
         h('button', {type: 'button', class: 'rdopt', onclick: () => {
-          draft.goal = labelEn;
+          draft.goal = label;
           stepPressure();
-        }}, fa(labelFa), h('span', {class: 'rden'}, labelEn)))));
+        }}, label))));
   }
 
   function stepPressure() {
     card.replaceChildren(
-      h('div', {class: 'rdcalibstep'}, 'مرحلهٔ ۱ · پیش از هر متن / Stage 1 · before any text'),
-      faP('برای خواندن چقدر فشار داری؟', 'rdcalibq'),
-      h('p', {class: 'rdcalibq rden'}, 'How much pressure are you reading under?'),
-      h('div', {class: 'rdcalibopts'}, pressures.map(([labelFa, labelEn, value]) =>
+      h('div', {class: 'rdcalibstep'}, 'Stage 1 · before any text'),
+      h('p', {class: 'rdcalibq'}, 'How much pressure are you reading under?'),
+      faP('برای خواندن چقدر فشار داری؟'),
+      h('div', {class: 'rdcalibopts'}, (pressures as [string, string][]).map(([label, _value]) =>
         h('button', {type: 'button', class: 'rdopt', onclick: () => {
-          draft.pressure = labelEn;
-          draft.level = value;
+          draft.pressure = label;
+          draft.level = _value;
           ask(1);
-        }}, fa(labelFa), h('span', {class: 'rden'}, labelEn)))),
-      faP('خوانندهٔ مضطرب اولش فارسی بیشتر و وقت بیشتری می‌گیرد.', 'rdhints'),
-      h('p', {class: 'rdhints rden'},
-        'A tense reader gets more Persian at first, and more time.'));
+        }}, label))),
+      h('p', {class: 'rdhints'},
+        'A tense reader gets more Persian at first, and more time. ',
+        fa('خوانندهٔ مضطرب اولش فارسی بیشتر و وقت بیشتری می‌گیرد.')));
   }
 
   stepGoal();
@@ -513,27 +490,21 @@ function recommend(exceptKey: string | null): { id: string; r: Passage; s: Strat
   return best;
 }
 
-function recCard(key: string | null, whyFa?: string, whyEn?: string) {
+function recCard(key: string | null, why?: string) {
   const rec = recommend(key);
   if (!rec) return null;
-  const reasonsFa: string[] = [];
-  const reasonsEn: string[] = [];
-  if (rec.overlap) {
-    reasonsFa.push(rec.overlap + ' واژه از بانک تو');
-    reasonsEn.push(rec.overlap + ' word' + (rec.overlap > 1 ? 's' : '') + ' from your bank');
-  }
-  if (rec.dist === 0) { reasonsFa.push('سطح خودت'); reasonsEn.push('your level'); }
-  else if (rec.dist === 1) { reasonsFa.push('یک قدم از سطح تو'); reasonsEn.push('one step from your level'); }
-  if (!rec.finished) { reasonsFa.push('هنوز خوانده نشده'); reasonsEn.push('not read yet'); }
+  const reasons: string[] = [];
+  if (rec.overlap) reasons.push(rec.overlap + ' word' + (rec.overlap > 1 ? 's' : '') + ' from your bank');
+  if (rec.dist === 0) reasons.push('your level');
+  else if (rec.dist === 1) reasons.push('one step from your level');
+  if (!rec.finished) reasons.push('not read yet');
   return h('div', {class: 'rdrec'},
-    h('div', {class: 'rdrecstep'}, fa(whyFa || 'مرحلهٔ ۶ · متن بعدی تو'),
-      h('span', {class: 'rden'}, ' · ' + (whyEn || 'Stage 6 · your next text'))),
-    h('p', {class: 'rdrectitle'}, fa(rec.r.title.fa)),
-    h('p', {class: 'rdrectitle rden'}, rec.r.title.en),
-    h('p', {class: 'rdrecwhy'}, reasonsFa.join(' · ')),
-    reasonsEn.length ? h('p', {class: 'rdrecwhy rden'}, reasonsEn.join(' · ')) : null,
+    h('div', {class: 'rdrecstep'}, why || 'Stage 6 · your next text'),
+    h('p', {class: 'rdrectitle'}, rec.r.title.en),
+    fa(rec.s.title.fa, 'rdrecfa'),
+    h('p', {class: 'rdrecwhy'}, reasons.join(' · ')),
     h('button', {type: 'button', class: 'rdgo', onclick: () => open(rec.id)},
-      'باز کن › / Open it ›'));
+      'Open it ›'));
 }
 
 /* --- the word bank ------------------------------------------------------ */
@@ -541,16 +512,16 @@ function bankCard() {
   const rows = Object.keys(bank());
   const card = h('div', {class: 'rdbank'});
   const head = h('div', {class: 'rdbankhead'},
-    h('b', {}, fa('واژه‌های تو'), h('span', {class: 'rden'}, ' / Your words')),
+    h('b', {}, 'Your words'),
     h('span', {class: 'n'}, rows.length
-      ? rows.length + ' نگه‌داشته‌شده · در متن‌های بعدی برمی‌گردند / kept · they come back in the next texts'
-      : 'واژه‌هایی که هنگام خواندن می‌زنی اینجا می‌آیند / words you tap while reading land here'));
+      ? rows.length + ' kept · they come back in the next texts'
+      : 'words you tap while reading land here'));
   card.append(head);
   if (rows.length) {
     const list = h('div', {class: 'rdbanklist'});
     rows.slice(0, 6).forEach((w) => {
       const row = bank()[w] || ({fa: '', n: 0, from: []} as const);
-      list.append(h('span', {class: 'rdbankword'}, fa(row.fa || '', 'rdbankfa'), h('b', {class: 'rden'}, w)));
+      list.append(h('span', {class: 'rdbankword'}, h('b', {}, w), fa(row.fa || '', 'rdbankfa')));
     });
     card.append(list);
   }
@@ -567,8 +538,8 @@ function showGloss(para: HTMLElement, word: string, faText: string) {
   const old = para.nextElementSibling;
   if (old && old.classList.contains('rdgloss')) old.remove();
   const box = h('div', {class: 'rdgloss', role: 'note'},
-    faP(faText, 'rdglossfa'),
-    h('b', {class: 'rden', dir: 'ltr', lang: 'en'}, word));
+    h('b', {dir: 'ltr', lang: 'en'}, word),
+    faP(faText, 'rdglossfa'));
   para.after(box);
 }
 
@@ -589,7 +560,7 @@ function readBody(s: Strategy, r: Passage, entry: LoopEntry | null, phase: numbe
         const word = h('button', {
           type: 'button',
           class: 'rdw' + (taps[key] ? ' tapped' : ''),
-          'aria-label': 'معنی فارسی ' + part + ' / meaning in Persian',
+          'aria-label': part + ' - meaning in Persian',
         }, part);
         word.addEventListener('click', (ev: MouseEvent) => {
           ev.preventDefault();
@@ -614,41 +585,35 @@ function readBody(s: Strategy, r: Passage, entry: LoopEntry | null, phase: numbe
 function phaseBar(s: Strategy, _r: Passage, _entry: LoopEntry | null, phase: number) {
   const tapped = Object.keys((loopState().taps) || {}).length;
   const bar = h('div', {class: 'rdphase'});
-  const step = (n: number, titleFa: string, titleEn: string, bodyFa: string, bodyEn: string, action: HTMLElement | null) => h('div', {class: 'rdphasestep'},
+  const step = (n: number, title: string, stepBody: string, action: HTMLElement | null) => h('div', {class: 'rdphasestep'},
     h('span', {class: 'rdstepn', 'aria-hidden': 'true'}, String(n)),
-    h('div', {class: 'rdsteptx'},
-      h('b', {}, fa(titleFa), h('span', {class: 'rden'}, ' · ' + titleEn)),
-      bodyFa ? h('span', {class: 'fa', dir: 'rtl', lang: 'fa'}, bodyFa) : null,
-      bodyEn ? h('span', {class: 'rden'}, bodyEn) : null),
+    h('div', {class: 'rdsteptx'}, h('b', {}, title), h('span', {}, stepBody)),
     action || null);
   const go = (n: number) => () => {
     loopSet((x: LoopPassageState) => { x.phase = n; if (n >= 3) { x.done = x.done || {}; x.done.read2 = true; } });
     renderStrategy(s.id);
   };
   if (phase === 0) {
-    bar.append(step(1, 'با کمک بخوان', 'Read with help', '', '',
-      h('button', {type: 'button', class: 'rdgo small', onclick: go(1)}, 'شروع خواندن › / Start reading ›')));
+    bar.append(step(1, 'Read with help', '',
+      h('button', {type: 'button', class: 'rdgo small', onclick: go(1)}, 'Start reading ›')));
   } else if (phase === 1) {
-    bar.append(step(1, 'با کمک بخوان', 'Read with help',
-      tapped + ' واژه تا اینجا باز شد. وقتی متن جا افتاد، دیگر نزن.',
+    bar.append(step(1, 'Read with help',
       tapped + ' word' + (tapped === 1 ? '' : 's') + ' opened so far. ' +
       'When the passage makes sense, stop tapping.',
       h('button', {type: 'button', class: 'rdgo small', onclick: go(2)},
-        'خواندن دوم، بدون کمک › / Second read, no help ›')));
+        'Second read, no help ›')));
   } else if (phase === 2) {
-    bar.append(step(2, 'دوباره بدون کمک بخوان', 'Read it again without help',
-      'همان واژه‌ها، بدون فارسی. معنی را از حافظه بساز - همین خواندن می‌ماند. سؤال‌ها وقتی تمام کنی باز می‌شوند.',
+    bar.append(step(2, 'Read it again without help',
       'Same words, no Persian. Rebuild the meaning from memory - this is the ' +
       'read that sticks. The questions unlock when you finish.',
       h('button', {type: 'button', class: 'rdgo small', onclick: go(3)},
-        'دوباره خواندم ✓ / I read it again ✓')));
+        'I read it again ✓')));
   } else {
-    bar.append(step(3, 'سؤال‌ها باز شدند', 'Questions unlocked',
-      'از آنچه فهمیدی جواب بده، بعد توضیح زیر هر جواب غلط را قبل از رفتن بخوان.',
+    bar.append(step(3, 'Questions unlocked',
       'Answer from what you understood, then read the explanation under any ' +
       'wrong answer before you move on.',
       h('button', {type: 'button', class: 'rdsmall', onclick: go(1)},
-        'یک بار دیگر با کمک بخوان / Read once more with help')));
+        'Read once more with help')));
   }
   return bar;
 }
@@ -658,17 +623,17 @@ function preCard(_s: Strategy, _r: Passage, entry: LoopEntry | null) {
   if (!entry) return null;
   const state = loopState();
   const card = h('div', {class: 'rdpre'},
-    h('div', {class: 'rdlabel'}, fa('پیش از خواندن'), h('span', {class: 'rden'}, 'Before you read')),
+    h('div', {class: 'rdlabel'}, 'Before you read', fa('پیش از خواندن')),
+    h('p', {class: 'rdp'}, entry.purpose.en),
     faP(entry.purpose.fa, 'rdp'),
-    h('p', {class: 'rdp rden'}, entry.purpose.en),
-    faP(entry.background.fa, 'rdp rdprebg'),
-    h('p', {class: 'rdp rdprebg rden'}, entry.background.en));
+    h('p', {class: 'rdp rdprebg'}, entry.background.en),
+    faP(entry.background.fa, 'rdp'));
 
   /* the answer to the background question is the schema the text hangs on,
      so it is kept, not graded */
   const line = h('textarea', {class: 'rdbankline', rows: '2',
-    'aria-label': 'آنچه از قبل می‌دانی / What you already know',
-    placeholder: 'یک خط، به هر زبانی… / One line, in either language…'});
+    'aria-label': 'What you already know',
+    placeholder: 'One line, in either language…'});
   (line as HTMLTextAreaElement).value = (state.before || '');
   line.addEventListener('input', () => loopSet((x: LoopPassageState) => { x.before = (line as HTMLTextAreaElement).value; }));
   card.append(line);
@@ -679,16 +644,16 @@ function preCard(_s: Strategy, _r: Passage, entry: LoopEntry | null) {
       const faText = (entry.gloss || {})[w] || '';
       words.append(h('button', {
         type: 'button', class: 'rdkey',
-        'aria-label': w + ' - ' + (faText || 'معنی ثبت نشده / no meaning recorded'),
+        'aria-label': w + ' - ' + (faText || 'no meaning recorded'),
         onclick: (ev: MouseEvent) => {
           const shown = (ev.currentTarget as HTMLElement).classList.toggle('on');
           (ev.currentTarget as HTMLElement).setAttribute('aria-expanded', shown ? 'true' : 'false');
         },
-      }, faText && h('span', {class: 'rdkeyfa'}, faText),
-        h('b', {class: 'rden'}, w)));
+      }, h('b', {}, w),
+        faText && h('span', {class: 'rdkeyfa'}, faText)));
     });
     card.append(h('div', {class: 'rdlabel', style: 'margin:9px 0 4px'},
-      fa('سه واژهٔ کلیدی'), h('span', {class: 'rden'}, 'Three words worth knowing')), words);
+      'Three words worth knowing', fa('سه واژهٔ کلیدی')), words);
   }
 
   /* The people, places and organisations in the text, listed before it.
@@ -702,7 +667,7 @@ function preCard(_s: Strategy, _r: Passage, entry: LoopEntry | null) {
       const chip = h('button', {
         type: 'button', class: 'rdent' + (off ? ' new' : ''),
         'aria-pressed': off ? 'true' : 'false',
-        title: 'اگر این نام برایت تازه است بزن / Tap if this name is new to you',
+        title: 'Tap if this name is new to you',
       }, name);
       chip.addEventListener('click', () => {
         loopSet((x) => {
@@ -717,12 +682,12 @@ function preCard(_s: Strategy, _r: Passage, entry: LoopEntry | null) {
       chips.append(chip);
     });
     card.append(h('div', {class: 'rdlabel', style: 'margin:9px 0 4px'},
-      fa('نام‌های این متن'), h('span', {class: 'rden'}, 'Names in this text')), chips,
-      faP('روی آن‌هایی که تازه‌اند بزن. این‌ها واژه نیستند؛ فقط باید بدانی '
-         + 'کجای متن‌اند.', 'rdhints'),
-      h('p', {class: 'rdhints rden'},
+      'Names in this text', fa('نام‌های این متن')), chips,
+      h('p', {class: 'rdhints'},
         'Tap the ones that are new. They are not vocabulary - a name needs '
-        + 'no meaning, only a place in the story.'));
+        + 'no meaning, only a place in the story.'),
+      fa('روی آن‌هایی که تازه‌اند بزن. این‌ها واژه نیستند؛ فقط باید بدانی '
+         + 'کجای متن‌اند.'));
   }
   return card;
 }
@@ -732,14 +697,14 @@ function outputCard(_s: Strategy, _r: Passage, entry: LoopEntry | null) {
   if (!entry || !entry.output || !entry.output.en) return null;
   const saved = (loopState().write || {});
   const area = h('textarea', {class: 'rdarea', rows: '3', spellcheck: 'true',
-    'aria-label': 'خلاصهٔ تو از متن / Your summary of the passage',
-    placeholder: 'یک یا دو جمله… / One or two sentences…'});
+    'aria-label': 'Your summary of the passage',
+    placeholder: 'One or two sentences…'});
   (area as HTMLTextAreaElement).value = (saved as {text?: string}).text || '';
   const count = h('span', {class: 'rdcount'});
   const aim = entry.output.min_words || 20;
   const tick = () => {
     const n = ((area as HTMLTextAreaElement).value.trim().match(/\S+/g) || []).length;
-    count.textContent = n + ' واژه / words' + (n >= aim ? ' ✓ ذخیره شد / saved' : ' · هدف ' + aim + '+ / aim for ' + aim + '+');
+    count.textContent = n + ' words' + (n >= aim ? ' ✓ saved' : ' · aim for ' + aim + '+');
     count.classList.toggle('ok', n >= aim);
   };
   area.addEventListener('input', () => {
@@ -753,20 +718,15 @@ function outputCard(_s: Strategy, _r: Passage, entry: LoopEntry | null) {
   const tapped = Object.keys((loopState().taps) || {});
   const proved = tapped.slice(0, 8);
   const card = h('div', {class: 'rdsec rdout'},
-    h('div', {class: 'rdlabel'}, fa('بازگو'), h('span', {class: 'rden'}, 'Say it back')),
+    h('div', {class: 'rdlabel'}, 'Say it back', fa('بازگو')),
+    h('p', {class: 'rdp'}, entry.output.en),
     faP(entry.output.fa, 'rdp'),
-    h('p', {class: 'rdp rden'}, entry.output.en),
     area,
     h('div', {class: 'rdessaybar'}, count),
     tapped.length
-      ? h('div', {},
-          faP('برای متن بعدی نگه داشته شد: ' + proved.join(', ') +
-            (tapped.length > proved.length ? ' و ' + (tapped.length - proved.length) + ' مورد دیگر' : ''), 'rdhints'),
-          h('p', {class: 'rdhints rden'}, 'Kept for your next text: ' + proved.join(', ') +
-            (tapped.length > proved.length ? ' and ' + (tapped.length - proved.length) + ' more' : '')))
-      : h('div', {},
-          faP('در این متن واژه‌ای نزدی - اگر آسان بود اشکالی ندارد.', 'rdhints'),
-          h('p', {class: 'rdhints rden'}, 'No words tapped in this passage - that is fine if it was easy.')));
+      ? h('p', {class: 'rdhints'}, 'Kept for your next text: ' + proved.join(', ') +
+          (tapped.length > proved.length ? ' and ' + (tapped.length - proved.length) + ' more' : ''))
+      : h('p', {class: 'rdhints'}, 'No words tapped in this passage - that is fine if it was easy.'));
   return card;
 }
 
@@ -799,10 +759,9 @@ function check(group: 'blanks' | 'mcq' | 'truefalse') {
       if (!ok && input) input.value = given;   // keep what they wrote; the answer is below
       fb = h('div', {class: 'rdfb'},
         h('span', {class: ok ? 'ok' : 'no'},
-          ok ? '✓ درست / Correct' : '✗ واژه در متن «' +
-                             String(item.answer) + '» است / The word in the passage is "' +
+          ok ? '✓ Correct' : '✗ The word in the passage is "' +
                              String(item.answer) + '"'),
-        ok ? null : faP((item as BagQ).hint.fa), ok ? null : h('p', {class: 'rden'}, (item as BagQ).hint.en));
+        ok ? null : h('p', {}, (item as BagQ).hint.en), ok ? null : fa((item as BagQ).hint.fa));
       const ev = evidence((item as BagQ).para);
       if (ev) fb.append(ev);
     } else if (group === 'mcq') {
@@ -814,11 +773,10 @@ function check(group: 'blanks' | 'mcq' | 'truefalse') {
       });
       fb = h('div', {class: 'rdfb'},
         h('span', {class: ok ? 'ok' : 'no'},
-          ok ? '✓ درست / Correct' : '✗ پاسخ درست ' + 'ABCD'[item.answer as number] +
-                             (given === undefined ? '' : ' است - تو ' +
-                              'ABCD'[given as number] + ' را زدی / The answer is ' +
-                              'ABCD'[item.answer as number] + (given === undefined ? '' : ' — you chose ' + 'ABCD'[given as number]))),
-        faP((item as BagQ).why.fa), h('p', {class: 'rden'}, (item as BagQ).why.en));
+          ok ? '✓ Correct' : '✗ The answer is ' + 'ABCD'[item.answer as number] +
+                             (given === undefined ? '' : ' — you chose ' +
+                              'ABCD'[given as number])),
+        h('p', {}, (item as BagQ).why.en), faP((item as BagQ).why.fa));
       const ev = evidence((item as BagQ).para);
       if (ev) fb.append(ev);
     } else {
@@ -831,8 +789,8 @@ function check(group: 'blanks' | 'mcq' | 'truefalse') {
       });
       fb = h('div', {class: 'rdfb'},
         h('span', {class: ok ? 'ok' : 'no'},
-          ok ? '✓ درست / Correct' : '✗ پاسخ درست ' + (item.answer ? 'درست / True' : 'غلط / False')),
-        faP((item as BagQ).why.fa), h('p', {class: 'rden'}, (item as BagQ).why.en));
+          ok ? '✓ Correct' : '✗ ' + (item.answer ? 'True' : 'False')),
+        h('p', {}, (item as BagQ).why.en), faP((item as BagQ).why.fa));
       const ev = evidence((item as BagQ).para);
       if (ev) fb.append(ev);
     }
@@ -845,7 +803,7 @@ function check(group: 'blanks' | 'mcq' | 'truefalse') {
 
   const btn = body().querySelector('[data-check="' + group + '"]');
   if (btn) {
-    btn.textContent = right + ' از ' + q.length + ' درست / ' + right + ' of ' + q.length + ' correct';
+    btn.textContent = right + ' of ' + q.length + ' correct';
     btn.classList.remove('ghost');
   }
   refreshScore();
@@ -862,8 +820,8 @@ function refreshScore() {
   const r = (s.readings[0] as Passage);
   const all = opening(r as Passage);
   badge.textContent = done
-    ? right + ' از ' + all + ' درست · ' + done + ' از ۳ بررسی‌شده / ' + right + ' of ' + all + ' right · ' + done + ' of 3 checked'
-    : all + ' پرسش قابل پاسخ / ' + all + ' answerable questions';
+    ? right + ' of ' + all + ' right · ' + done + ' of 3 checked'
+    : all + ' answerable questions';
 
   /* Once all three groups have been marked there is a result to show, and
      a next step. Until then the box stays away rather than showing zeros. */
@@ -900,23 +858,22 @@ function refreshScore() {
      from the words this reading actually cost the learner. */
   const here = body();
   if (pct >= 80 && here && !here.querySelector('.rdrec')) {
-    const rec = recCard(_current, 'مرحلهٔ ۶ · متن بعدی برای خواندن', 'Stage 6 · the text to read next');
+    const rec = recCard(_current, 'Stage 6 · the text to read next');
     const foot = here.querySelector('.rdfoot');
     if (rec) foot ? foot.before(rec) : here.append(rec);
   }
 
   box.replaceChildren(
-    h('b', {class: 'fa', dir: 'rtl', lang: 'fa'}, head[1] as string),
-    h('b', {class: 'rden'}, head[0] as string),
+    h('b', {}, head[0] as string),
     h('div', {class: 'rdrows'},
-      h('span', {}, 'جای خالی ' + (sc.blanks ?? 0) + '/' + r.counts.blanks +
-        ' / Fill in the blanks ' + (sc.blanks ?? 0) + '/' + r.counts.blanks),
-      h('span', {}, 'چندگزینه‌ای ' + (sc.mcq ?? 0) + '/' + r.counts.mcq +
-        ' / Multiple choice ' + (sc.mcq ?? 0) + '/' + r.counts.mcq),
-      h('span', {}, 'درست یا غلط ' + (sc.truefalse ?? 0) + '/' + r.counts.truefalse +
-        ' / True or false ' + (sc.truefalse ?? 0) + '/' + r.counts.truefalse)),
-    faP(head[3] as string, 'rdp'),
-    h('p', {class: 'rdp rden'}, head[2] as string));
+      h('span', {}, 'Fill in the blanks ' + (sc.blanks ?? 0) + '/' +
+        r.counts.blanks),
+      h('span', {}, 'Multiple choice ' + (sc.mcq ?? 0) + '/' +
+        r.counts.mcq),
+      h('span', {}, 'True or false ' + (sc.truefalse ?? 0) + '/' +
+        r.counts.truefalse)),
+    h('p', {class: 'rdp'}, head[2] as string),
+    faP(head[3] as string, 'rdp'));
 }
 
 /* ------------------------------------------------------------- detail -- */
@@ -932,38 +889,30 @@ function renderStrategy(id: string) {
 
   wrap.append(h('div', {class: 'rdbar'},
     h('button', {type: 'button', class: 'rdback', onclick: () => { view = 'list'; renderList(); }},
-      '\u2039 همهٔ راهبردها / All strategies'),
+      '\u2039 All strategies'),
     h('span', {class: 'rdscore'})));
 
   wrap.append(h('div', {class: 'rdhero'},
-    h('h4', {}, h('span', {'aria-hidden': 'true'}, s.icon), fa(s.title.fa),
+    h('h4', {}, h('span', {'aria-hidden': 'true'}, s.icon), s.title.en,
       h('span', {class: 'lvl'}, s.level)),
-    h('p', {class: 'rdhero-en rden'}, s.title.en),
+    faP(s.title.fa, 'rdhero-fa'),
     h('div', {class: 'rdherometa'},
-      fa(s.minutes + ' دقیقه درس · یک متن · ' + total(s) + ' پرسش'),
-      h('span', {class: 'rden'}, ' · ' + s.minutes + ' min lesson \u00b7 a passage \u00b7 ' +
-        total(s) + ' questions'))));
+      s.minutes + ' min lesson \u00b7 ' + ' passage \u00b7 ' +
+      total(s) + ' questions')));
 
-  /* what / why / steps */
-  const sec1 = h('div', {class: 'rdsec'},
-    h('div', {class: 'rdlabel'}, fa('چیست'), h('span', {class: 'rden'}, 'What it is')),
-    faP(s.what.fa, 'rdp'), h('p', {class: 'rdp rden'}, s.what.en));
-  const sec2 = h('div', {class: 'rdsec'},
-    h('div', {class: 'rdlabel'}, fa('چرا جواب می‌دهد'), h('span', {class: 'rden'}, 'Why it works')),
-    faP(s.why.fa, 'rdp'), h('p', {class: 'rdp rden'}, s.why.en));
-  const steps = h('ol', {class: 'rdsteps'});
-  s.steps.forEach((step, i) => {
-    steps.append(h('li', {},
-      h('span', {class: 'sn', 'aria-hidden': 'true'}, String(i + 1)),
-      h('span', {class: 'stx'},
-        h('span', {class: 'sfa fa', dir: 'rtl', lang: 'fa'}, step.fa),
-        h('span', {class: 'sen rden'}, step.en))));
-  });
-  const sec3 = h('div', {class: 'rdsec'},
-    h('div', {class: 'rdlabel'}, fa('چطور کار می‌کند'), h('span', {class: 'rden'}, 'How it works')), steps);
-  const secWhen = h('div', {class: 'rdsec'},
-    h('div', {class: 'rdlabel'}, fa('کجا به کار می‌آید'), h('span', {class: 'rden'}, 'When to use it')),
-    faP(s.when.fa, 'rdp'), h('p', {class: 'rdp rden'}, s.when.en));
+  /* One explanation instead of four separate blocks: what it is, why it
+     works, when to use it and how to do it are joined into one flowing text
+     so the lesson is easy to read and not crowded. */
+  const explain: Pair = s.explain && (s.explain.en || s.explain.fa)
+    ? s.explain
+    : {
+        en: [s.what.en, s.why.en, s.when.en, ...s.steps.map((x) => x.en)].filter(Boolean).join(' '),
+        fa: [s.what.fa, s.why.fa, s.when.fa, ...s.steps.map((x) => x.fa)].filter(Boolean).join(' '),
+      };
+  const secLesson = h('div', {class: 'rdsec rdlesson'},
+    h('div', {class: 'rdlabel'}, 'The lesson', fa('درس این راهبرد')),
+    h('p', {class: 'rdp'}, explain.en),
+    faP(explain.fa, 'rdp'));
 
   /* worked example: the text, then the same text read by someone who
      knows the strategy - the second half is what teaches. */
@@ -972,14 +921,14 @@ function renderStrategy(id: string) {
     analysis.append(h('li', {},
       h('span', {class: 'sn', 'aria-hidden': 'true'}, String(i + 1)),
       h('span', {class: 'stx'},
-        h('span', {class: 'sfa fa', dir: 'rtl', lang: 'fa'}, line.fa),
-        h('span', {class: 'sen rden'}, line.en))));
+        h('span', {class: 'sen'}, line.en),
+        h('span', {class: 'sfa fa', dir: 'rtl', lang: 'fa'}, line.fa))));
   });
   const secEx = h('div', {class: 'rdsec'},
-    h('div', {class: 'rdlabel'}, fa('نمونهٔ حل‌شده'), h('span', {class: 'rden'}, 'Worked example')),
+    h('div', {class: 'rdlabel'}, 'Worked example', fa('نمونهٔ حل‌شده')),
     h('div', {class: 'rdexample'}, h('p', {}, s.example.text)),
     h('div', {class: 'rdlabel', style: 'margin:9px 0 5px'},
-      fa('تحلیل گام‌به‌گام'), h('span', {class: 'rden'}, 'Step-by-step analysis')), analysis);
+      'Step-by-step analysis', fa('تحلیل گام‌به‌گام')), analysis);
 
   /* one builder for the three short lists, so their bilingual rhythm is
      identical: English line, Persian line under it, never side by side. */
@@ -987,97 +936,95 @@ function renderStrategy(id: string) {
     const ul = h('ul', {class: 'rdlist2 ' + cls});
     s[field].forEach((row: {en: string; fa: string}) => {
       ul.append(h('li', {}, h('div', {},
-        fa(row.fa), h('span', {class: 'rden'}, row.en))));
+        h('span', {}, row.en), fa(row.fa))));
     });
     return ul;
   };
   const secMis = h('div', {class: 'rdsec'},
-    h('div', {class: 'rdlabel'}, fa('اشتباه‌های رایج'), h('span', {class: 'rden'}, 'Common mistakes')),
+    h('div', {class: 'rdlabel'}, 'Common mistakes', fa('اشتباه‌های رایج')),
     rows('mistakes', 'mistakes'));
   const secTips = h('div', {class: 'rdsec'},
-    h('div', {class: 'rdlabel'}, fa('نکته‌های عملی'), h('span', {class: 'rden'}, 'Practical tips')),
+    h('div', {class: 'rdlabel'}, 'Practical tips', fa('نکته‌های عملی')),
     rows('tips', 'tips'));
   const secCheck = h('div', {class: 'rdsec'},
-    h('div', {class: 'rdlabel'}, fa('چک‌لیست'), h('span', {class: 'rden'}, 'Checklist')),
+    h('div', {class: 'rdlabel'}, 'Checklist', fa('چک‌لیست')),
     rows('checklist', 'checklist'));
 
   /* The lesson is reference, the passage is the reading: the practice block
      goes straight under the hero and the explanation follows it, so nobody
      has to scroll a lesson they already know to reach the text. */
-  const lesson = [sec1, sec2, secWhen, sec3, secEx, secMis, secTips, secCheck];
+  const lesson = [secLesson, secEx, secMis, secTips, secCheck];
 
   const entry = loopEntry(id);
   const phase = (loopState().phase || 0);
   const psg = h('div', {class: 'rdpassage'},
     h('div', {class: 'rdph'},
-      h('b', {}, fa(r.title.fa)),
-      h('span', {class: 'rden'}, r.title.en),
+      h('b', {}, r.title.en),
+      fa(r.title.fa, 'rdph-fa'),
       h('span', {class: 'pill'}, r.level + ' \u00b7 ' + r.words +
-        ' واژه \u00b7 ' + r.minutes + ' دقیقه خواندن / ' + r.words + ' words \u00b7 ' + r.minutes + ' min read')));
+        ' words \u00b7 ' + r.minutes + ' min read')));
   if (r.note && r.note.en) {
-    psg.append(h('div', {class: 'rdnote'}, fa(r.note.fa), h('span', {class: 'rden'}, r.note.en)));
+    psg.append(h('p', {class: 'rdnote'}, r.note.en, ' ', fa(r.note.fa)));
   }
   psg.append(phaseBar(s, r, entry, phase));
   if (phase === 0) {
-    psg.append(faP('متن وقتی باز می‌شود که خواندن اول را شروع کنی - یک بار برای معنی بخوانش، پیش از آنکه سؤال‌ها را ببینی.', 'rdhints'),
-      h('p', {class: 'rdhints rden'},
-        'The passage opens when you start the first read - read it once for '
-        + 'meaning before you meet the questions.'));
+    psg.append(h('p', {class: 'rdhints'},
+      'The passage opens when you start the first read - read it once for '
+      + 'meaning before you meet the questions.'));
   } else {
     psg.append(readBody(s, r, entry, phase === 1 ? 1 : 2));
     if (phase === 2) {
-      psg.append(faP('در این خواندن فارسی نیست. اگر واژه‌ای گم شد، ادامه بده - یک واژهٔ نامفهوم متن را خراب نمی‌کند.', 'rdhints'),
-        h('p', {class: 'rdhints rden'}, 'No Persian in this read. If a ' +
-          'word is lost, keep going - one unclear word is not a broken text.'));
+      psg.append(h('p', {class: 'rdhints'}, 'No Persian in this read. If a ' +
+        'word is lost, keep going - one unclear word is not a broken text.'));
     }
   }
-  const sumBtn = h('button', {type: 'button', class: 'rdsumbtn'}, 'خلاصهٔ فارسی را نشان بده / Show the Persian summary');
+  const sumBtn = h('button', {type: 'button', class: 'rdsumbtn'}, 'Show the Persian summary');
   const sumBox = h('div', {class: 'rdsum', hidden: true},
-    h('div', {class: 'rdlabel'}, fa('خلاصهٔ فارسی'), h('span', {class: 'rden'}, 'In short')),
-    faP(r.summary.fa, 'rdp'),
-    h('p', {class: 'rdp rden'}, r.summary.en));
+    h('div', {class: 'rdlabel'}, 'In short', fa('خلاصهٔ فارسی')),
+    h('p', {class: 'rdp'}, r.summary.en),
+    faP(r.summary.fa, 'rdp'));
   sumBtn.addEventListener('click', () => {
     sumBox.hidden = !sumBox.hidden;
-    sumBtn.textContent = sumBox.hidden ? 'خلاصهٔ فارسی را نشان بده / Show the Persian summary' : 'بستن خلاصه / Hide the summary';
+    sumBtn.textContent = sumBox.hidden ? 'Show the Persian summary' : 'Hide the summary';
   });
   psg.append(sumBtn, sumBox);
   const pre = preCard(s, r, entry);
   if (pre) wrap.append(pre);
   wrap.append(h('div', {class: 'rdsec'},
-    h('div', {class: 'rdlabel'}, fa('متن تمرین'), h('span', {class: 'rden'}, 'Practice reading')),
+    h('div', {class: 'rdlabel'}, 'Practice reading', fa('متن تمرین')),
     psg));
   wrap.append(...lesson);
 
   /* questions: blank, choice, true/false, writing */
   const order = [
-    ['blanks', 'Fill in the blank', 'جای خالی', 'یک واژه یا عبارت از متن', 'a word or phrase from the text'],
-    ['mcq', 'Multiple choice', 'چندگزینه‌ای', 'هر پرسش یک پاسخ درست', 'one right answer each'],
-    ['truefalse', 'True or false', 'درست یا غلط', 'بگو از متن نتیجه می‌شود یا نه', 'say if it follows from the text'],
-    ['essay', 'Write about it', 'نوشتن', 'خودت با جواب نمونه می‌سنجی', 'checked by you, against a model'],
+    ['blanks', 'Fill in the blank', 'جای خالی', 'a word or phrase from the text'],
+    ['mcq', 'Multiple choice', 'چندگزینه‌ای', 'one right answer each'],
+    ['truefalse', 'True or false', 'درست یا غلط', 'say if it follows from the text'],
+    ['essay', 'Write about it', 'نوشتن', 'checked by you, against a model'],
   ];
   /* The quiz opens after the second read, not before it. That delay is the
      point of the loop: answering questions about a text read once, with the
      passage still on screen, tests scrolling, not reading. */
   const questions = phase < 3
     ? h('div', {class: 'rdgate'},
-        h('div', {class: 'rdlabel'}, fa('مرحلهٔ ۴ · درک مطلب'),
-          h('span', {class: 'rden'}, 'Stage 4 · comprehension')),
-        faP('سؤال‌ها بعد از خواندن دوم باز می‌شوند. یک بار با کمک، یک بار ' +
-            'بدون کمک بخوان، بعد از فهمیده‌هایت جواب بده.', 'rdp'),
-        h('p', {class: 'rdp rden'}, 'The questions unlock after the second read. ' +
+        h('div', {class: 'rdlabel'}, 'Stage 4 \u00b7 comprehension',
+          fa('مرحلهٔ ۴ · درک مطلب')),
+        h('p', {class: 'rdp'}, 'The questions unlock after the second read. ' +
           'Read once with help, once without, then answer from what you ' +
           'understood.'),
+        faP('سؤال‌ها بعد از خواندن دوم باز می‌شوند. یک بار با کمک، یک بار ' +
+            'بدون کمک بخوان، بعد از فهمیده‌هایت جواب بده.'),
         h('button', {type: 'button', class: 'rdgo', onclick: () => {
           const bar = body().querySelector('.rdphase');
           if (bar) bar.scrollIntoView({block: 'center', behavior: 'smooth'});
-        }}, 'برو به متن › / Go to the reading ›'))
+        }}, 'Go to the reading ›'))
     : h('div', {class: 'rdqs'});
 
-  if (phase >= 3) (order as [string, string, string, string, string][]).forEach(([group, title, titleFa, subFa, subEn]: [string, string, string, string, string]) => {
+  if (phase >= 3) (order as [string, string, string, string][]).forEach(([group, title, titleFa, sub]: [string, string, string, string]) => {
     const sec = h('div', {class: 'rdsec', 'data-group': group});
     const head = h('div', {class: 'rdqhead'},
-      fa(titleFa), h('b', {class: 'rden'}, title),
-      h('span', {class: 'n'}, r.questions[group as 'blanks' | 'mcq' | 'truefalse' | 'essay'].length + ' \u00b7 ' + subFa + ' / ' + subEn));
+      h('b', {}, title), fa(titleFa),
+      h('span', {class: 'n'}, r.questions[group as 'blanks' | 'mcq' | 'truefalse' | 'essay'].length + ' \u00b7 ' + sub));
     sec.append(head);
     const list = h('div', {class: 'rdq'});
     (r.questions[group as 'blanks' | 'mcq' | 'truefalse' | 'essay'] as unknown[]).forEach((item: unknown, i: number) => {
@@ -1094,7 +1041,7 @@ function renderStrategy(id: string) {
       const btn = h('button', {
         type: 'button', class: 'rdgo ghost', 'data-check': group,
         onclick: () => check(group as 'blanks' | 'mcq' | 'truefalse'),
-      }, 'این پاسخ‌ها را بررسی کن / Check these answers');
+      }, 'Check these answers');
       sec.append(h('div', {style: 'margin-top:9px'}, btn));
       if (st.checked && st.checked[group]) {
         /* repaint in the checked state without re-running the marking twice */
@@ -1121,19 +1068,19 @@ function renderStrategy(id: string) {
     ? Math.round(rightNow * 100 / opening(r)) : null;
   wrap.append(h('div', {class: 'rdresult', hidden: true}));
   if (pctNow !== null && pctNow >= 80) {
-    const rec = recCard(id, 'مرحلهٔ ۶ · متن بعدی برای خواندن', 'Stage 6 · the text to read next');
+    const rec = recCard(id, 'Stage 6 \u00b7 the text to read next');
     if (rec) wrap.append(rec);
   }
   wrap.append(h('div', {class: 'rdfoot'},
     h('button', {type: 'button', class: 'rdgo ghost', onclick: () => {
       patch(id, (x) => { x.picks = {}; x.checked = {}; x.essays = {}; x.models = {}; x.score = {}; });
       renderStrategy(id);
-    }}, 'این متن را از نو کن / Reset this passage'),
+    }}, 'Reset this passage'),
     n < docOr().strategies.length - 1
       ? h('button', {type: 'button', class: 'rdgo', onclick: () => open((docOr().strategies[n + 1] as Strategy).id)},
-          'راهبرد بعدی: ' + (docOr().strategies[n + 1] as Strategy).title.fa + ' / Next strategy: ' + (docOr().strategies[n + 1] as Strategy).title.en + ' \u203a')
+          'Next strategy: ' + (docOr().strategies[n + 1] as Strategy).title.en + ' \u203a')
       : h('button', {type: 'button', class: 'rdgo', onclick: () => { view = 'list'; renderList(); }},
-          'بازگشت به فهرست / Back to the list')));
+          'Back to the list')));
 
   refreshScore();
 }
@@ -1186,8 +1133,8 @@ async function mount() {
   } catch (e) {
     console.error('reading:', e);
     wrap.replaceChildren(h('div', {class: 'rderr'},
-      fa('راهبردهای خواندن خوانده نشد.'),
-      h('span', {class: 'rden'}, ' The reading strategies could not be read.')));
+      'The reading strategies could not be read. ',
+      fa('راهبردهای خواندن خوانده نشد.')));
   }
 }
 

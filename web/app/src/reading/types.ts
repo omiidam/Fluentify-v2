@@ -79,6 +79,9 @@ export interface Strategy {
   why: Pair;
   when: Pair;
   steps: Pair[];
+  /* One flowing explanation for learners: what it is, why it works, when to
+     use it and how to do it in a single bilingual text. */
+  explain?: Pair;
   example: { text: string; steps: Pair[] };
   mistakes: Pair[];
   tips: Pair[];

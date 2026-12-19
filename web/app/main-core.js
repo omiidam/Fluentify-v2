@@ -170,21 +170,13 @@ const loadJSON = (name) => (_json[name] ||= (async () => {
    reader, or the other way round. Sign-in and sign-out drop these entries
    so the next read asks the server again under the new entitlement. */
 const clearJsonCache = (names) => {
-  (names || []).forEach((name) => { delete _json[name]; delete _pendingJSON[name]; });
+  (names || []).forEach((name) => { delete _json[name]; });
 };
 function clearLessonCaches() {
   clearJsonCache(['grammar', 'vocabulary', 'listen_map', 'daily', 'bbc', 'listening']);
   try { if (typeof bbcDocCache !== 'undefined') bbcDocCache = null; } catch (e) {}
 }
 
-const _pendingJSON = {};
-const loadJSONOnce = (name) => {
-  const hit = _pendingJSON[name];
-  if (hit) return hit;
-  const job = loadJSON(name).finally(() => { delete _pendingJSON[name]; });
-  _pendingJSON[name] = job;
-  return job;
-};
 
 /* ----------------------------------------------------------------------------
  * THE LOCAL TUTOR

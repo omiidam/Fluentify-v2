@@ -53,11 +53,6 @@ function getAdminTemplate() {
   }
 }
 
-/* Assets are read once at startup. renderPage() runs two string replaces
-   and a small map lookup per request; it never touches the disk again.
-   A changed asset therefore needs a server restart (the template already
-   behaved this way). One process only: a second process would hold its
-   own copy and would not see an update made by the first. */
 const readAsset = (rel, fallback) => {
   try {
     return fs.readFileSync(path.join(config.ROOT, rel), 'utf8');

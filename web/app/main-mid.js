@@ -2959,48 +2959,6 @@ const LEVELS = [
   ['C1', 'Advanced', 'پیشرفتهٔ بالا'],
   ['C2', 'Mastery', 'تسلط'],
 ];
-const LEVEL_NAME = Object.fromEntries(LEVELS.map(([id, en, fa]) => [id, {en, fa}]));
-
-/* Flat list → sections grouped by level, biggest bands first. */
-function byLevel(items) {
-  const order = LEVELS.map(([id]) => id);
-  const buckets = new Map(order.map((id) => [id, []]));
-  items.forEach((it) => buckets.get(it.level || 'A1').push(it));
-  return order
-    .map((id) => [id, buckets.get(id)])
-    .filter(([, list]) => list.length);
-}
-
-function levelHead(level, count, noun, nounFa) {
-  const head = document.createElement('div');
-  head.className = 'vgroup-head';
-  const name = LEVEL_NAME[level] || {en: level, fa: level};
-  const b = document.createElement('b');
-  b.className = 'lv';
-  b.textContent = level;
-  // The band, then the count in English. The Persian name is its own island
-  // and the Persian noun sits with it, so no line here mixes the two scripts
-  // into one text run: "27 domains · دسته" was a single left-to-right string
-  // with a Persian word dropped in the middle of it.
-  const count_ = document.createElement('span');
-  count_.className = 'count';
-  count_.textContent = count + (noun || '');
-  head.append(
-    b,
-    document.createTextNode(name.en),
-    Object.assign(document.createElement('span'), {className: 'fa', textContent: name.fa}),
-    count_,
-  );
-  if (nounFa) {
-    // the noun only: the count is already on the line in English, and
-    // "27 domains · دسته 27" said the number twice
-    const faCount = document.createElement('span');
-    faCount.className = 'count fa';
-    faCount.textContent = nounFa;
-    head.append(faCount);
-  }
-  return head;
-}
 
 
 

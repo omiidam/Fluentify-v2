@@ -37,6 +37,25 @@ public class MainActivity extends BridgeActivity {
         });
         if (getBridge() != null && getBridge().getWebView() != null) {
             getBridge().getWebView().addJavascriptInterface(new TtsBridge(), "AndroidTTS");
+            getBridge().getWebView().addJavascriptInterface(new AppBridge(), "AndroidApp");
+        }
+    }
+
+    /* The page reads the installed versionName here, so the update check
+       compares against the APK that is actually on the device. */
+    private String versionName() {
+        try {
+            String name = getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
+            return name == null ? "" : name;
+        } catch (Exception e) {
+            return "";
+        }
+    }
+
+    private final class AppBridge {
+        @JavascriptInterface
+        public String version() {
+            return versionName();
         }
     }
 

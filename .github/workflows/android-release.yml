@@ -35,7 +35,10 @@ jobs:
 
       - name: Build the local app and sync Capacitor
         # build-www.js renders the page into www/ with every font and picture,
-        # so the APK opens even when the server is off.
+        # so the APK opens even when the server is off. The page carries the
+        # same versionName the APK gets, so the update check knows this build.
+        env:
+          FLUENTIFY_APP_VERSION: "1.0.${{ github.run_number }}"
         run: npm run android:sync
 
       - name: Set up JDK 21

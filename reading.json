@@ -353,6 +353,10 @@
     "mcq": 4,
     "truefalse": 4,
     "essay": 2
+   },
+   "explain": {
+    "en": "Surveying means looking at a text before you read it properly. In about two minutes, you read the title, the headings, the pictures and the first and last lines to learn what kind of text it is, who wrote it and what it will probably say. This helps because you stop guessing from zero and give the details a place to land. Use it at the start of any text you did not choose: an exam passage, an office letter or a page of instructions. Read the title and name the type of text, look at the headings and small print such as dates and prices, then say in one sentence what you expect to learn and read to check it.",
+    "fa": "بررسی اولیه یعنی پیش از خواندنِ کامل، یک نگاه سریع به متن بیندازی. در حدود دو دقیقه، عنوان، تیترها، تصویر و خط اول و آخر را می‌بینی تا بفهمی با چه نوع متنی روبه‌رویی، چه کسی آن را نوشته و احتمالاً چه چیزی می‌گوید. این کار به تو کمک می‌کند از صفر شروع نکنی و هنگام خواندن دنبال همان چیزی باشی که پیش‌بینی کرده‌ای. هر وقت متنی را خودت انتخاب نکرده‌ای — مثل متن امتحان، نامهٔ اداری یا دستورالعمل — اول همین کار را بکن: عنوان را بخوان و نوع متن را بگو، تیترها و نوشته‌های ریز مثل تاریخ و قیمت را ببین، بعد در یک جمله پیش‌بینی کن چه چیزی یاد می‌گیری و بخوان تا همان را بررسی کنی."
    }
   },
   {
@@ -690,6 +694,10 @@
     "mcq": 4,
     "truefalse": 4,
     "essay": 2
+   },
+   "explain": {
+    "en": "Skimming means reading quickly to get the main idea, not every detail. You read the title, the first sentence of each paragraph and the last paragraph, and you leave the rest for later. This works because reading word by word is slow and makes you forget the beginning of a sentence, while a quick first pass gives you a map of the text. Use it when you have only a minute or two to decide what a text is about: an exam passage, a news story or a long email thread. Read the title and first line, guess the topic in one word, read the first sentence of each paragraph and the whole last paragraph, then say the main idea in one sentence before you go back for details.",
+    "fa": "سُرمه‌کشی یعنی سریع خواندن برای گرفتن ایدهٔ کلی، نه همهٔ جزئیات. عنوان، جملهٔ اول هر پاراگراف و پاراگراف آخر را می‌خوانی و بقیه را برای بعد می‌گذاری. این روش کار می‌کند چون خواندن کلمه‌به‌کلمه کند است و ابتدای جمله را از یاد می‌بری، ولی یک نگاه سریع اول به تو نقشه‌ای از متن می‌دهد. وقتی فقط یک یا دو دقیقه داری تا بفهمی متن دربارهٔ چیست — مثل متن امتحان، یک خبر یا زنجیرهٔ ایمیل‌های طولانی — از این روش استفاده کن: عنوان و خط اول را بخوان، موضوع را با یک کلمه حدس بزن، جملهٔ اول هر پاراگراف و تمام پاراگراف آخر را بخوان، بعد ایدهٔ اصلی را در یک جمله بگو و تازه بعد سراغ جزئیات برو."
    }
   },
   {
@@ -1023,6 +1031,10 @@
     "mcq": 4,
     "truefalse": 4,
     "essay": 2
+   },
+   "explain": {
+    "en": "Scanning means looking for one specific fact without reading every sentence. You keep the thing you need in your mind, such as a year, a name or a price, and move your eyes quickly over the page until you find it. This saves time because you rarely need the whole text to answer one question, and reading everything can make you answer from memory instead of from the text. Use it when a question asks for a date, a number or a person. Underline the exact word you are looking for, move your eyes in a zigzag, and when you find a match read the whole sentence around it. Finally, check the question again so a similar but wrong number does not trick you.",
+    "fa": "اسکن کردن یعنی دنبال یک نکتهٔ مشخص بگردی، بدون اینکه همهٔ جمله‌ها را بخوانی. چیزی را که می‌خواهی در ذهن نگه می‌داری — مثل یک سال، یک نام یا یک قیمت — و چشم را سریع روی صفحه می‌گردانی تا پیدایش کنی. این کار وقت را کم می‌کند، چون برای جواب دادن به یک سؤال به‌ندرت به کل متن نیاز داری و اگر همه‌چیز را بخوانی ممکن است جواب را از حافظه بدهی نه از متن. وقتی سؤال یک تاریخ، عدد یا نام را می‌خواهد از این روش استفاده کن: دقیقاً همان کلمه‌ای را که می‌جویی خط بکش، چشم را زیگزاگ بگردان و وقتی به آن رسیدی تمام جمله‌اش را بخوان. آخرش دوباره سؤال را ببین تا عددی شبیه ولی غلط تو را فریب ندهد."
    }
   },
   {
@@ -1366,6 +1378,10 @@
     "mcq": 4,
     "truefalse": 4,
     "essay": 2
+   },
+   "explain": {
+    "en": "Reading for detail means following separate facts and the links between them. A number without its unit, a cause without its condition or a rule without its exception can lead you to the wrong answer. Careful reading has two steps: first find each fact exactly, then read the connecting words such as \"because\", \"although\", \"unless\" and \"only\" that show how the facts relate. Use it when a question asks for a number, a reason, a condition or a comparison. Turn the question into the kind of answer you need, read the sentence and the sentences around it, underline words like \"only\" or \"unless\", and say the full fact with its condition before you choose.",
+    "fa": "خواندن برای جزئیات یعنی دنبال کردن واقعیت‌های جداگانه و رابطهٔ بین آن‌ها. یک عدد بدون واحدش، یک علت بدون شرطش یا یک قانون بدون استثنایش می‌تواند تو را به جواب غلط برساند. این نوع خواندن دو مرحله دارد: اول هر واقعیت را دقیق پیدا کن، بعد واژه‌های پیوند مثل «because»، «although»، «unless» و «only» را بخوان که می‌گویند این واقعیت‌ها چه ربطی به هم دارند. وقتی سؤال یک عدد، دلیل، شرط یا مقایسه می‌خواهد از این روش استفاده کن: ببین جواب باید چه شکلی باشد، جملهٔ مربوط و جمله‌های قبل و بعدش را بخوان، دور کلمه‌هایی مثل «only» و «unless» خط بکش و پیش از انتخاب، واقعیت را با شرطش در یک جملهٔ کامل بگو."
    }
   },
   {
@@ -1702,6 +1718,10 @@
     "mcq": 4,
     "truefalse": 4,
     "essay": 2
+   },
+   "explain": {
+    "en": "Guessing a word from context means finding its meaning from the words around it instead of using a dictionary. Writers often give a definition, an example, an opposite or a result near a difficult word, and one of these usually explains it. This keeps your reading moving; stopping at every new word makes you tired and breaks the meaning of the paragraph. Use it when you meet an unknown word in a text you can otherwise follow. Read to the end of the sentence, look for clues after words like \"that is\", \"such as\", \"but\" or \"so\", put your guess in place of the word and read the sentence again. Only look the word up if it comes back again or the paragraph stops making sense.",
+    "fa": "حدس زدن معنی واژه از بافت یعنی به‌جای استفاده از فرهنگ لغت، معنی را از کلمه‌های اطرافش بفهمی. نویسنده‌ها معمولاً کنار واژهٔ سخت یک تعریف، مثال، متضاد یا نتیجه می‌آورند و یکی از همین‌ها معمولاً معنی را روشن می‌کند. این کار خواندن را روان نگه می‌دارد؛ اگر روی هر واژهٔ تازه بایستی، خسته می‌شوی و معنی پاراگراف از دستت می‌رود. وقتی در متنی که بقیه‌اش را می‌فهمی به واژهٔ ناآشنایی برخوردی از این روش استفاده کن: تا آخر جمله بخوان، دنبال نشانه‌هایی مثل «that is»، «such as»، «but» و «so» بگرد، حدست را جای واژه بگذار و جمله را دوباره بخوان. فقط اگر واژه دوباره تکرار شد یا کل پاراگراف بی‌معنی شد، معنی‌اش را نگاه کن."
    }
   },
   {
@@ -2033,6 +2053,10 @@
     "mcq": 4,
     "truefalse": 4,
     "essay": 2
+   },
+   "explain": {
+    "en": "Reference words are short words like \"it\", \"this\", \"they\" and \"those\" that replace a noun the writer has already mentioned. They hold a paragraph together, and when we connect one to the wrong noun, the sentence looks easy but we understand the wrong thing. Use this strategy when a paragraph stops making sense even though you know all its words. Find the pronouns, say the real noun aloud in place of each one, and choose by meaning rather than by distance: \"this\" often means the whole sentence before it, not only the last word. Then read the sentence again with the noun inside; if it now makes sense with the text, you have found the right reference.",
+    "fa": "واژه‌های ارجاعی کلمه‌های کوتاهی مثل «it»، «this»، «they» و «those» هستند که جای اسمی را می‌گیرند که نویسنده قبلاً گفته است. همین کلمه‌ها پاراگراف را به هم وصل می‌کنند و اگر آن‌ها را به اسم اشتباه وصل کنیم، جمله ساده به نظر می‌رسد ولی چیز غلطی می‌فهمیم. هر وقت پاراگرافی با اینکه همهٔ کلمه‌هایش را می‌دانی بی‌معنی شد، از این روش استفاده کن: ضمیرها را پیدا کن، جای هر کدام اسم واقعی را بلند بگو و بر اساس معنی انتخاب کن نه فاصله؛ «this» معمولاً یعنی کل جملهٔ قبل، نه فقط آخرین کلمه. بعد جمله را با آن اسم دوباره بخوان؛ اگر با متن جور شد، مرجع درست را پیدا کرده‌ای."
    }
   },
   {
@@ -2361,6 +2385,10 @@
     "mcq": 4,
     "truefalse": 4,
     "essay": 2
+   },
+   "explain": {
+    "en": "An inference is a conclusion the text supports but does not say directly. Writers show feelings and facts through small details instead of naming them, and exam questions often ask what we can conclude or how someone feels. Learning to infer shows that you understood the text, not just its words, and it protects you from answers that repeat the text without meaning anything. Use it when the answer is not written in any single sentence. Answer in your own words first, then find two details that support your idea; one detail is only a guess, two make an inference. Reject any choice that copies the text word for word, because a conclusion is not a quotation.",
+    "fa": "استنتاج یعنی نتیجه‌ای که متن از آن پشتیبانی می‌کند ولی مستقیم آن را نمی‌گوید. نویسنده‌ها احساس‌ها و واقعیت‌ها را با جزئیات کوچک نشان می‌دهند، نه با گفتن مستقیم آن‌ها؛ و سؤال‌های امتحان زیاد می‌پرسند از متن چه می‌توان فهمید یا کسی چه حسی دارد. استنتاج درست نشان می‌دهد که متن را فهمیده‌ای، نه فقط کلمه‌هایش را خوانده‌ای، و جلوی گزینه‌هایی را می‌گیرد که کلمه‌های متن را تکرار می‌کنند ولی معنی‌ای ندارند. وقتی جواب در هیچ جمله‌ای نوشته نشده از این روش استفاده کن: اول با کلمه‌های خودت جواب بده، بعد دو جزئیات پیدا کن که جوابت را پشتیبانی کنند؛ یک جزئیات فقط حدس است، دو جزئیات استنتاج می‌شود. هر گزینه‌ای را که عیناً از متن آمده رد کن، چون استنتاج نقل‌قول نیست."
    }
   },
   {
@@ -2703,6 +2731,10 @@
     "mcq": 4,
     "truefalse": 4,
     "essay": 2
+   },
+   "explain": {
+    "en": "The topic of a paragraph is what it is about, such as \"pocket forests\". The main idea is the full sentence the writer says about that topic, such as \"cities plant them mainly to cool the air\". Everything else, like a temperature or a date, is a supporting detail. Separating the main idea from details helps in summary and title questions, where the wrong answer often repeats many words from the text. Use it whenever a question asks for the main idea, the best title or the writer's purpose. Name the topic in one or two words, find the topic sentence and check that the other sentences support it, then write the idea as a sentence someone could disagree with. If the idea still stands without the numbers, it is a main idea; if it needs the numbers, it was a detail.",
+    "fa": "موضوع یک پاراگراف یعنی دربارهٔ چه چیزی حرف می‌زند، مثل «جنگل‌های کوچک شهری». ایدهٔ اصلی یعنی جملهٔ کاملی که نویسنده دربارهٔ آن موضوع می‌گوید، مثل «شهرها آن‌ها را بیشتر برای خنک کردن هوا می‌کارند». بقیهٔ چیزها مثل یک دما یا یک تاریخ، جزئیات پشتیبان هستند. جدا کردن ایدهٔ اصلی از جزئیات در سؤال‌های خلاصه و عنوان کمک می‌کند، چون جواب غلط معمولاً کلمه‌های زیادی از متن را تکرار می‌کند. هر وقت سؤال ایدهٔ اصلی، بهترین عنوان یا هدف نویسنده را پرسید از این روش استفاده کن: موضوع را در یک یا دو کلمه بگو، جملهٔ موضوع را پیدا کن و ببین جمله‌های دیگر پشتیبانش هستند، بعد ایده را در جمله‌ای بنویس که کسی بتواند با آن مخالفت کند. اگر ایده بدون عددها هم معنی دارد، ایدهٔ اصلی است؛ اگر به عددها نیاز دارد، جزئیات بوده."
    }
   },
   {
@@ -3036,6 +3068,10 @@
     "mcq": 4,
     "truefalse": 4,
     "essay": 2
+   },
+   "explain": {
+    "en": "Signpost words are short linking words like \"however\", \"for example\", \"because\" and \"as a result\" that show how the writer connects ideas. They carry the argument: if you skip them, you get a list of true sentences without knowing which idea the writer supports. Following them also helps you predict what comes next, which makes reading faster. Use this strategy when you understand each sentence but not the whole argument. Underline the linking words, write next to each one what it promises (a contrast, an example, a cause or a result), and predict the sentence after words like \"however\" before you read it. For the writer's own opinion, look at the last paragraph.",
+    "fa": "نشانه‌های متن کلمه‌های کوتاه پیوندی مثل «however»، «for example»، «because» و «as a result» هستند که نشان می‌دهند نویسنده ایده‌ها را چطور به هم وصل می‌کند. همین کلمه‌ها استدلال را حمل می‌کنند: اگر از آن‌ها بگذری، فقط فهرستی از جمله‌های درست داری و نمی‌فهمی نویسنده کدام نظر را قبول دارد. دنبال کردن این نشانه‌ها به تو کمک می‌کند جملهٔ بعد را پیش‌بینی کنی و سریع‌تر بخوانی. وقتی هر جمله را می‌فهمی ولی کل استدلال را نه، از این روش استفاده کن: کلمه‌های پیوندی را خط بکش، کنار هر کدام بنویس چه چیزی وعده می‌دهد (تضاد، مثال، علت یا نتیجه)، و جملهٔ بعد از «however» را قبل از خواندن حدس بزن. برای دیدن نظر خود نویسنده، پاراگراف آخر را بخوان."
    }
   },
   {
@@ -3388,6 +3424,10 @@
     "mcq": 4,
     "truefalse": 4,
     "essay": 2
+   },
+   "explain": {
+    "en": "Paraphrasing means saying one sentence again with new words but the same meaning. Summarizing means shortening a whole text and keeping only its main claim, the two or three supports for it and any limit the writer accepts. Summarizing shows whether you really understood: if you can only repeat the sentences, you have stored the words, not the idea. Use it after a careful read, not during it, especially when making notes or using a source without copying. Close the text and write the main idea in one sentence, add only the two or three points that would be lost, change the grammar as well as the words, and compare with the original to rewrite any copied phrase of four words or more.",
+    "fa": "بازنویسی یعنی یک جمله را با کلمه‌های تازه ولی همان معنی بگویی. خلاصه کردن یعنی کل متن را کوتاه کنی و فقط ادعای اصلی، دو یا سه نکتهٔ مهمی که آن را پشتیبانی می‌کنند و محدودیتی که نویسنده قبول دارد را نگه داری. خلاصه کردن نشان می‌دهد که واقعاً فهمیده‌ای یا نه: اگر فقط بتوانی جمله‌ها را تکرار کنی، کلمه‌ها را حفظ کرده‌ای نه ایده را. بعد از یک خواندن دقیق، نه در میانهٔ آن، از این روش استفاده کن؛ مخصوصاً وقتی می‌خواهی یادداشت برداری کنی یا از منبعی استفاده کنی بدون کپی کردن. متن را ببند و ایدهٔ اصلی را در یک جمله بنویس، فقط دو یا سه نکته‌ای را اضافه کن که بدون متن از دست می‌رفتند، هم کلمه‌ها و هم گرامر را عوض کن و با متن اصلی مقایسه کن تا هر عبارت چهارکلمه‌ای یا بیشترِ کپی‌شده را بازنویسی کنی."
    }
   }
  ]

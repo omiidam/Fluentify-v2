@@ -16,6 +16,18 @@ const Cloud = (() => {
     enabled: false, apiBase: '', version: '1.0.0', platform: 'web',
     environment: 'development', graceDays: 14,
   }, window.CLOUD_CONFIG || {});
+  /* The packaged Android app knows its installed versionName. Prefer it over
+     the page's build-time value so an updated APK never sees a stale version. */
+  function currentVersion() {
+    try {
+      const bridge = window.AndroidApp;
+      if (bridge && typeof bridge.version === 'function') {
+        const v = String(bridge.version() || '').trim();
+        if (v) return v;
+      }
+    } catch (e) { /* not the Android app */ }
+    return CFG.version;
+  }
   /* Read for every call, not frozen at load: the packaged app may find a
      different server address a moment after the page opens. */
   const base = () => (CFG.apiBase || '') + '/api/v1';
@@ -86,7 +98,7 @@ const Cloud = (() => {
     const headers = Object.assign({
       'Accept': 'application/json',
       'X-Fluentify-Platform': CFG.platform,
-      'X-Fluentify-Version': CFG.version,
+      'X-Fluentify-Version': currentVersion(),
       'X-Fluentify-Client': CFG.platform === 'android' ? 'android' : 'web',
     }, opts.headers || {});
     if (opts.body !== undefined) headers['Content-Type'] = 'application/json';
@@ -343,10 +355,11 @@ const Cloud = (() => {
       }
       return 0;
     };
-    const available = cmp(app.latest_version, CFG.version) > 0;
-    const belowMinimum = cmp(app.minimum_version, CFG.version) > 0;
+    const version = currentVersion();
+    const available = cmp(app.latest_version, version) > 0;
+    const belowMinimum = cmp(app.minimum_version, version) > 0;
     const required = belowMinimum || (available && app.update_policy === 'required');
-    return {available, required, current: CFG.version, latest: app.latest_version,
+    return {available, required, current: version, latest: app.latest_version,
             minimum: app.minimum_version, policy: app.update_policy,
             notesEn: app.notes_en, notesFa: app.notes_fa, store: app.store_url};
   }
@@ -468,7 +481,7 @@ const Cloud = (() => {
     card.setAttribute('aria-modal', 'true');
     card.setAttribute('aria-labelledby', 'cug-title');
     card.setAttribute('aria-describedby', 'cug-desc');
-    const version = esc(info.current || CFG.version || '');
+    const version = esc(info.current || currentVersion() || '');
     const minimum = esc(info.minimum || '');
     const latest = esc(info.latest || '');
     const store = String(info.store || '').trim();
@@ -556,14 +569,96 @@ const Cloud = (() => {
     renderChrome();
   }
 
+  function bannerStyle() {
+    if (document.getElementById('cloudbar-style')) return;
+    const style = document.createElement('style');
+    style.id = 'cloudbar-style';
+    style.textContent =
+      '#cloudbar{position:relative;z-index:60;display:flex;flex-direction:column;gap:10px;' +
+      'padding:10px clamp(14px,3.2vw,34px) 0;margin:0;direction:ltr;' +
+      'font-family:Vazirmatn,Inter,system-ui,-apple-system,"Segoe UI",sans-serif}' +
+      '#cloudbar:empty{display:none}' +
+      '.cloud-ann{--ca:#2f5d8a;--ca-soft:rgba(47,93,138,.10);--ca-line:rgba(47,93,138,.26);' +
+      'position:relative;overflow:hidden;display:grid;grid-template-columns:auto minmax(0,1fr) auto;' +
+      'align-items:start;gap:12px;padding:12px 14px 12px 18px;border-radius:16px;' +
+      'border:1px solid var(--ca-line);background:linear-gradient(135deg,' +
+      'var(--surf-1,#fffdf8) 0%,var(--surf-2,#f6f3ea) 55%,var(--ca-soft) 100%);' +
+      'box-shadow:0 10px 28px rgba(15,23,42,.10),inset 0 1px 0 rgba(255,255,255,.65)}' +
+      '.cloud-ann::before{content:"";position:absolute;inset:0 auto 0 0;width:5px;background:var(--ca)}' +
+      '.cloud-ann::after{content:"";position:absolute;right:-34px;bottom:-52px;width:140px;height:140px;' +
+      'border-radius:50%;background:var(--ca-soft);pointer-events:none}' +
+      '.cloud-ann[data-severity="notice"]{--ca:#1f7a6b;--ca-soft:rgba(31,122,107,.10);--ca-line:rgba(31,122,107,.26)}' +
+      '.cloud-ann[data-severity="warning"]{--ca:#b45309;--ca-soft:rgba(180,83,9,.10);--ca-line:rgba(180,83,9,.28)}' +
+      '.cloud-ann[data-severity="maintenance"]{--ca:#8a5a12;--ca-soft:rgba(138,90,18,.10);--ca-line:rgba(138,90,18,.28)}' +
+      '.cloud-ann[data-severity="update"]{--ca:#4b5db8;--ca-soft:rgba(75,93,184,.10);--ca-line:rgba(75,93,184,.26)}' +
+      '.cloud-ann-ico{position:relative;z-index:1;width:38px;height:38px;border-radius:12px;display:grid;' +
+      'place-items:center;color:var(--ca);background:var(--ca-soft);border:1px solid var(--ca-line)}' +
+      '.cloud-ann-ico svg{width:20px;height:20px}' +
+      '.cloud-ann-body{position:relative;z-index:1;min-width:0;display:flex;flex-direction:column;gap:6px}' +
+      '.cloud-ann-langs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 18px;align-items:start}' +
+      '.cloud-ann-langs.solo{grid-template-columns:minmax(0,1fr)}' +
+      '.cloud-ann-en,.cloud-ann-fa{margin:0;font-size:13.5px;color:var(--ink,#1b2336);unicode-bidi:isolate}' +
+      '.cloud-ann-en{grid-column:1;direction:ltr;text-align:left;font-family:Inter,system-ui,sans-serif;' +
+      'font-weight:600;line-height:1.55}' +
+      '.cloud-ann-fa{grid-column:2;direction:rtl;text-align:right;font-family:Vazirmatn,Tahoma,sans-serif;' +
+      'line-height:1.85;border-inline-start:1px solid var(--ca-line);padding-inline-start:18px}' +
+      '.cloud-ann-langs.solo .cloud-ann-fa{grid-column:1;border-inline-start:0;padding-inline-start:0}' +
+      '.cloud-ann-link{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;padding:5px 11px;' +
+      'border-radius:999px;border:1px solid var(--ca-line);background:var(--ca-soft);color:var(--ca);' +
+      'font:700 12px/1.3 Inter,system-ui,sans-serif;text-decoration:none}' +
+      '.cloud-ann-link:hover{filter:brightness(.96)}' +
+      '.cloud-ann-x{position:relative;z-index:1;width:30px;height:30px;border-radius:50%;border:1px solid var(--ca-line);' +
+      'background:var(--surf-1,#fffdf8);color:var(--ink-3,#66708a);cursor:pointer;display:grid;place-items:center;' +
+      'font-size:13px;line-height:1;padding:0;flex:0 0 auto}' +
+      '.cloud-ann-x:hover{color:var(--ca);border-color:var(--ca)}' +
+      'html[data-theme="dark"] .cloud-ann{box-shadow:0 10px 28px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.05)}' +
+      'html[data-theme="dark"] .cloud-ann::before{filter:brightness(1.35)}' +
+      'html[data-theme="dark"] .cloud-ann-en,html[data-theme="dark"] .cloud-ann-fa{color:var(--ink,#e8ecf6)}' +
+      'html[data-theme="dark"] .cloud-ann-x{background:var(--surf-1,#171d2a);color:var(--ink-3,#a6b0c6)}' +
+      '@media (max-width:640px){.cloud-ann-langs{grid-template-columns:minmax(0,1fr);gap:6px}' +
+      '.cloud-ann-fa{grid-column:1;text-align:right;border-inline-start:0;padding-inline-start:0;' +
+      'border-top:1px solid var(--ca-line);padding-top:6px}' +
+      '.cloud-ann{padding:11px 12px 11px 16px;gap:10px}}';
+    document.head.appendChild(style);
+  }
+
+  const ANN_ICON = {
+    info: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.4"/><path d="M12 11v5.2M12 7.9h.01"/></svg>',
+    notice: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4a1.4 1.4 0 0 0 1.4 1.4H8l4.6 3.3V5.3L8 8.6H5.4A1.4 1.4 0 0 0 4 10Z"/><path d="M16.2 8.6a4.6 4.6 0 0 1 0 6.8M18.6 6a8 8 0 0 1 0 12"/></svg>',
+    warning: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4.2 21 19.4H3L12 4.2Z"/><path d="M12 9.6v4.6M12 16.8h.01"/></svg>',
+    maintenance: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14.4 6.2 3.4 3.4M13 7.6l-6.7 6.7a2.4 2.4 0 1 0 3.4 3.4l6.7-6.7"/><path d="m16.5 3.5 1.6 2.7 3 .5-2.2 2.2.5 3-2.7-1.5-2.7 1.5.5-3L12 6.7l3-.5 1.5-2.7Z"/></svg>',
+    update: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.8v10.4"/><path d="m8.2 10.6 3.8 3.8 3.8-3.8"/><path d="M5 18.8h14"/></svg>',
+  };
+
+  function annCard(o) {
+    const severity = ['info', 'notice', 'warning', 'maintenance', 'update'].includes(o.severity)
+      ? o.severity : 'info';
+    const en = String(o.en || '').trim();
+    const fa = String(o.fa || '').trim();
+    if (!en && !fa) return '';
+    const both = en && fa;
+    return '<article class="cloud-ann" data-severity="' + esc(severity) + '">' +
+      '<span class="cloud-ann-ico">' + (ANN_ICON[severity] || ANN_ICON.info) + '</span>' +
+      '<div class="cloud-ann-body">' +
+        '<div class="cloud-ann-langs' + (both ? '' : ' solo') + '">' +
+          (en ? '<p class="cloud-ann-en" dir="ltr" lang="en">' + esc(en) + '</p>' : '') +
+          (fa ? '<p class="cloud-ann-fa" dir="rtl" lang="fa">' + esc(fa) + '</p>' : '') +
+        '</div>' +
+        (o.store ? '<a class="cloud-ann-link" href="' + esc(o.store) + '" target="_blank" ' +
+          'rel="noopener noreferrer">به‌روزرسانی / Update</a>' : '') +
+      '</div>' +
+      (o.dismiss ? '<button type="button" class="cloud-ann-x" data-cloud-dismiss="' + esc(o.dismiss) + '" ' +
+        'aria-label="بستن اطلاعیه / Dismiss announcement" title="بستن / Dismiss">✕</button>' : '') +
+      '</article>';
+  }
+
   function ensureBanner() {
     if (banner && document.body.contains(banner)) return banner;
+    bannerStyle();
     banner = document.createElement('div');
     banner.id = 'cloudbar';
     banner.setAttribute('role', 'status');
     banner.setAttribute('aria-live', 'polite');
-    banner.style.cssText = 'position:relative;z-index:60;display:flex;flex-direction:column;gap:6px;' +
-      'padding:0;margin:0;font:13px/1.45 system-ui,sans-serif';
     const anchor = document.querySelector('header') || document.querySelector('.topbar') ||
       document.body.firstElementChild;
     if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(banner, anchor.nextSibling);
@@ -582,28 +677,23 @@ const Cloud = (() => {
       if (b && b.maintenance && b.maintenance.enabled) {
         const en = b.maintenance.message_en || 'Fluentify is in maintenance. Offline lessons still work.';
         const fa = b.maintenance.message_fa || '';
-        rows.push({cls: 'maintenance', html: '<b>Maintenance</b> — ' + esc(en) +
-          (fa ? ' <bdi dir="rtl" lang="fa">' + esc(fa) + '</bdi>' : '')});
+        rows.push(annCard({severity: 'maintenance', en: en, fa: fa}));
       }
       if (empty && empty.available && !empty.required) {
-        const text = 'Version ' + empty.latest + ' is available.';
-        rows.push({cls: 'update', html: esc(text) + (empty.store ?
-          ' <a href="' + esc(empty.store) + '" target="_blank" rel="noopener noreferrer" ' +
-          'style="color:inherit;font-weight:700">Update</a>' : '')});
+        rows.push(annCard({
+          severity: 'update',
+          en: 'Version ' + empty.latest + ' is available.',
+          fa: 'نسخهٔ ' + empty.latest + ' آماده است.',
+          store: empty.store,
+        }));
       }
-      dueAnnouncements().forEach((a) => rows.push({
-        cls: a.severity,
-        html: '<span>' + esc(a.message_en) + '</span>' +
-          (a.message_fa ? ' <bdi dir="rtl" lang="fa">' + esc(a.message_fa) + '</bdi>' : '') +
-          ' <button type="button" data-cloud-dismiss="' + esc(a.id) + '" ' +
-          'aria-label="Dismiss" style="border:0;background:transparent;cursor:pointer;' +
-          'font:inherit;opacity:.7">✕</button>',
-      }));
-      const colors = {maintenance: '#8a5a12', update: '#3f5f8a', warning: '#a5413b',
-                      notice: '#3f5f8a', info: '#3f5f8a', updateNotice: '#3f5f8a'};
-      box.innerHTML = rows.map((r) =>
-        '<div style="padding:7px 14px;color:#fff;background:' +
-        (colors[r.cls] || '#3f5f8a') + '">' + r.html + '</div>').join('');
+      dueAnnouncements().forEach((a) => rows.push(annCard({
+        severity: a.severity,
+        en: a.message_en,
+        fa: a.message_fa,
+        dismiss: a.id,
+      })));
+      box.innerHTML = rows.join('');
       box.querySelectorAll('[data-cloud-dismiss]').forEach((button) =>
         button.addEventListener('click', () => dismiss(button.dataset.cloudDismiss)));
       if (updateGate) inertBackground();

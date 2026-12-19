@@ -32,19 +32,13 @@ const LABELS: Record<string, string> = {
   Practice: 'تمرین',
   Exam: 'آزمون',
   Result: 'نتیجه',
-  'In context': 'در بافت',
-  'The pattern': 'الگو',
-  'Persian contrast': 'تفاوت با فارسی',
-  'Common mistakes': 'اشتباه‌های رایج',
-  Premium: 'ویژه',
-  'Quick check': 'بررسی سریع',
 };
 
 const KIND_LABEL: Record<string, string> = {
-  fix: 'این جمله را درست کن / Correct this sentence',
-  translate: 'به انگلیسی ترجمه کن / Translate into English',
-  order: 'واژه‌ها را به ترتیب بچین / Put the words in order',
-  choose: 'جملهٔ درست را انتخاب کن / Choose the correct sentence',
+  fix: 'Correct this sentence',
+  translate: 'Translate into English',
+  order: 'Put the words in order',
+  choose: 'Choose the correct sentence',
   gap: '',
 };
 
@@ -98,8 +92,8 @@ function TopBar({ back, titleEn, titleFa, meta, onBack }: {
     <div className="stbar vbar">
       <button type="button" className="rdback vback" onClick={onBack}>{'‹ '}{back}</button>
       <div className="vhead">
-        {titleFa ? <Fa text={titleFa} cls="vhead-fa" /> : null}
-        <b className="rden">{titleEn}</b>
+        <b>{titleEn}</b>
+        {titleFa ? <Fa text={titleFa} /> : null}
       </div>
       {meta ? <span className="vlevel">{meta}</span> : null}
     </div>
@@ -110,8 +104,8 @@ function Section({ title, children }: { title: string; children: React.ReactNode
   return (
     <div className="rdsec vnode">
       <div className="rdlabel">
-        {LABELS[title] ? <Fa text={LABELS[title]!} cls="rdlabel-fa" /> : null}
-        <span className="rden">{title}</span>
+        {title}
+        {LABELS[title] ? <Fa text={LABELS[title]!} /> : null}
       </div>
       {children}
     </div>
@@ -128,7 +122,7 @@ function DashboardCard({ book, onOpen }: { book: GrammarBook; onOpen: (t: Gramma
     <div className="gdash">
       {d.due.length ? (
         <div className="gdash-due">
-          <span className="gdash-lab"><Fa text="برای مرور" /> <span className="rden">Due for review</span></span>
+          <span className="gdash-lab">Due for review</span>
           {d.due.map(({ id, topic }) => (
             <button
               key={id}
@@ -136,7 +130,7 @@ function DashboardCard({ book, onOpen }: { book: GrammarBook; onOpen: (t: Gramma
               className="gdash-chip"
               onClick={() => onOpen(topic)}
             >
-              {(topic.gid || '') + ' '}<Fa text={topic.title_fa} /> <span className="rden">{topic.title_en}</span>
+              {(topic.gid || '') + ' ' + topic.title_en}
             </button>
           ))}
           {d.dueTotal > 4 ? <span className="gdash-more">{'+' + (d.dueTotal - 4)}</span> : null}
@@ -146,8 +140,7 @@ function DashboardCard({ book, onOpen }: { book: GrammarBook; onOpen: (t: Gramma
         <div className="gdash-weak">
           {d.tags.map(({ tag, n }) => (
             <div className="gdash-line" key={tag}>
-              <Fa text={'این هفته ' + n + ' بار «' + tag + '» را از دست دادی.'} />
-              <span className="rden">{' · You have missed ' + tag + ' ' + n + (n === 1 ? ' time' : ' times') + ' this week.'}</span>
+              {'You have missed ' + tag + ' ' + n + (n === 1 ? ' time' : ' times') + ' this week.'}
             </div>
           ))}
         </div>
@@ -157,29 +150,29 @@ function DashboardCard({ book, onOpen }: { book: GrammarBook; onOpen: (t: Gramma
           {d.pctFirst !== null ? (
             <div className="gdash-fig">
               <b>{d.pctFirst + '%'}</b>
+              <span>first attempt</span>
               <em><Fa text="تلاش اول" /></em>
-              <span className="rden">first attempt</span>
             </div>
           ) : null}
           {d.seen7 ? (
             <div className="gdash-fig">
               <b>{d.held7 + ' / ' + d.seen7}</b>
+              <span>held at 7 days</span>
               <em><Fa text="یادآوری هفتگی" /></em>
-              <span className="rden">held at 7 days</span>
             </div>
           ) : null}
           {d.seen21 ? (
             <div className="gdash-fig">
               <b>{d.held21 + ' / ' + d.seen21}</b>
+              <span>held at 21 days</span>
               <em><Fa text="یادآوری ۲۱ روزه" /></em>
-              <span className="rden">held at 21 days</span>
             </div>
           ) : null}
           {d.perLesson ? (
             <div className="gdash-fig">
               <b>{d.perLesson}</b>
+              <span>per lesson</span>
               <em><Fa text="هر درس" /></em>
-              <span className="rden">per lesson</span>
             </div>
           ) : null}
         </div>
@@ -193,13 +186,13 @@ function DashboardCard({ book, onOpen }: { book: GrammarBook; onOpen: (t: Gramma
 function RefFormCard({ r, i }: { r: Pair; i: number }) {
   const f = splitForm(r);
   return (
-    <div className="gref-form">
-      <div className="gref-formk">
-        {f.faLabel ? <em><Fa text={f.faLabel} cls="gref-formk-fa" /></em> : null}
-        <span className="rden" dir="ltr" lang="en">{f.label || 'Form ' + (i + 1)}</span>
+    <div className="gref-form" dir="ltr">
+      <div className="gref-formk" dir="ltr" lang="en">
+        {f.label || 'Form ' + (i + 1)}
+        {f.faLabel ? <em><Fa text={f.faLabel} /></em> : null}
       </div>
+      <div className="gref-forme" dir="ltr" lang="en">{f.body}</div>
       {f.faBody ? <Fa text={f.faBody} cls="gref-fat" /> : null}
-      <div className="gref-forme rden" dir="ltr" lang="en">{f.body}</div>
     </div>
   );
 }
@@ -209,8 +202,8 @@ function RefStepHead({ n, en, fa }: { n: number; en: string; fa: string }) {
     <div className="gref-h">
       <span className="gref-n" aria-hidden="true">{n}</span>
       <div className="gref-ht">
+        <b>{en}</b>
         <Fa text={fa} cls="gref-htf" />
-        <b className="rden">{en}</b>
       </div>
     </div>
   );
@@ -226,20 +219,20 @@ function Pager({ at, total, labels, onGo }: {
         type="button"
         className="gstart ghost"
         disabled={at === 0}
-        aria-label="صفحهٔ قبل / The page before"
+        aria-label="The page before"
         onClick={() => onGo(Math.max(0, at - 1))}
       >
-        {'\u2039 ' + (at > 0 ? labels[at - 1] : 'قبلی / Previous')}
+        {'\u2039 ' + (at > 0 ? labels[at - 1] : 'Previous')}
       </button>
       <span className="gnote gpager-n" aria-hidden="true">{`${at + 1} / ${total}`}</span>
       <button
         type="button"
         className="gstart ghost"
         disabled={at === total - 1}
-        aria-label="صفحهٔ بعد / The next page"
+        aria-label="The next page"
         onClick={() => onGo(Math.min(total - 1, at + 1))}
       >
-        {(at < total - 1 ? labels[at + 1] : 'پایان / End') + ' \u203a'}
+        {(at < total - 1 ? labels[at + 1] : 'End') + ' \u203a'}
       </button>
     </div>
   );
@@ -256,15 +249,15 @@ function LessonView({ book, topic, onStart, onBack }: {
   const quick = useMemo(() => book.items(topic, 'quick'), [book, topic]);
   const exam = topic.exam || [];
   const due = book.isDue(topic);
-  const meta = [topic.gid, topic.level, (topic.minutes || 3) + ' دقیقه / min']
+  const meta = [topic.gid, topic.level, (topic.minutes || 3) + ' min']
     .filter(Boolean).join(' · ');
   if (topic.locked) {
-    return (<><TopBar back="دستور زبان / Grammar" titleEn={topic.title_en} titleFa={topic.title_fa} meta={meta} onBack={onBack} />
+    return (<><TopBar back="Grammar" titleEn={topic.title_en} titleFa={topic.title_fa} meta={meta} onBack={onBack} />
       <Section title="Premium"><div className="gex"><div className="gcard">
+        <p><b>This lesson is locked for free accounts.</b></p>
         <p className="fa" dir="rtl" lang="fa">این درس برای حساب رایگان قفل است.</p>
-        <p className="rden"><b>This lesson is locked for free accounts.</b></p>
-        <div className="gacts"><button type="button" className="gstart" onClick={askPremium}>ارتقا به ویژه / Go Premium</button>
-        <button type="button" className="gstart ghost" onClick={onBack}>بازگشت / Back</button></div>
+        <div className="gacts"><button type="button" className="gstart" onClick={askPremium}>Go Premium</button>
+        <button type="button" className="gstart ghost" onClick={onBack}>Back</button></div>
       </div></div></Section></>);
   }
   const pattern = (topic.structure || [])[0];
@@ -274,16 +267,10 @@ function LessonView({ book, topic, onStart, onBack }: {
   const refEx = (topic.examples || []).filter((r) => r && r.en);
   const remember = topic.tip?.en ? topic.tip : null;
   const count = [
-    refForms.length ? refForms.length + ' ساختار' : '',
-    refWhen.length ? refWhen.length + ' کاربرد' : '',
-    refEx.length ? refEx.length + ' نمونه' : '',
-  ].filter(Boolean).join(' · ') + (refForms.length || refWhen.length || refEx.length
-    ? ' / ' + [
-      refForms.length ? refForms.length + ' forms' : '',
-      refWhen.length ? refWhen.length + ' uses' : '',
-      refEx.length ? refEx.length + ' examples' : '',
-    ].filter(Boolean).join(' · ')
-    : '');
+    refForms.length ? refForms.length + ' forms' : '',
+    refWhen.length ? refWhen.length + ' uses' : '',
+    refEx.length ? refEx.length + ' examples' : '',
+  ].filter(Boolean).join(' · ');
   let stop = 0;
   const nextStop = () => { stop += 1; return stop; };
 
@@ -298,39 +285,39 @@ function LessonView({ book, topic, onStart, onBack }: {
     'practice',
   ].filter(Boolean);
   const titles: Record<string, string> = {
-    context: 'در بافت / In context',
-    pattern: 'الگو / The pattern',
-    contrast: 'تفاوت با فارسی / Persian contrast',
-    mistakes: 'اشتباه‌های رایج / Common mistakes',
-    practice: 'تمرین / Practice',
+    context: 'In context',
+    pattern: 'The pattern',
+    contrast: 'Persian contrast',
+    mistakes: 'Common mistakes',
+    practice: 'Practice',
   };
   const at = Math.max(0, Math.min(page, keys.length - 1));
   const on = (key: string) => keys[at] === key;
 
   return (
     <>
-      <TopBar back="دستور زبان / Grammar" titleEn={topic.title_en} titleFa={topic.title_fa} meta={meta} onBack={onBack} />
+      <TopBar back="Grammar" titleEn={topic.title_en} titleFa={topic.title_fa} meta={meta} onBack={onBack} />
 
       {on('context') && (topic.scene?.en || (topic.context || []).length) ? (
         <Section title="In context">
           <div className="gctx">
             {topic.scene?.en ? (
               <>
+                <p className="gctx-scene" dir="ltr" lang="en">{plain(topic.scene.en)}</p>
                 {topic.scene.fa ? <p className="gctx-scenef"><Fa text={plain(topic.scene.fa)} /></p> : null}
-                <p className="gctx-scene rden" dir="ltr" lang="en">{plain(topic.scene.en)}</p>
               </>
             ) : null}
             {(topic.context || []).slice(0, 3).map((c, i) => (
               <div className="gctx-r" key={i}>
+                <p className="gctx-s" dir="ltr" lang="en">{plain(c.en)}</p>
                 {c.fa ? <p className="gctx-f"><Fa text={plain(c.fa)} /></p> : null}
-                <p className="gctx-s rden" dir="ltr" lang="en">{plain(c.en)}</p>
               </div>
             ))}
           </div>
         <details className="gref vnode">
           <summary className="gref-s">
-            <b className="gref-st"><Fa text="مرجع" /> <span className="rden">Reference</span></b>
-            <span className="gref-sd">ساختارها · کاربردها · نمونه‌ها / forms · uses · examples</span>
+            <b className="gref-st">Reference</b>
+            <span className="gref-sd">forms · uses · examples</span>
           </summary>
           <div className="gref-b">
             {count ? <p className="gref-lead"><b className="gref-count">{count}</b></p> : null}
@@ -352,7 +339,7 @@ function LessonView({ book, topic, onStart, onBack }: {
                       <span className="gref-rn" />
                       <div className="gref-rb">
                         {r.fa ? <p className="gref-fat2" dir="rtl" lang="fa"><Bi text={noMark(r.fa)} /></p> : null}
-                        <p className="gref-en gref-ex rden" dir="ltr" lang="en"><Marked text={r.en} /></p>
+                        <p className="gref-en gref-ex" dir="ltr" lang="en"><Marked text={r.en} /></p>
                       </div>
                     </div>
                   ))}
@@ -367,8 +354,8 @@ function LessonView({ book, topic, onStart, onBack }: {
                     <div className="gref-row" key={r.en}>
                       <span className="gref-rn">{i + 1}</span>
                       <div className="gref-rb">
+                        <p className="gref-en" dir="ltr" lang="en"><Marked text={r.en} /></p>
                         {r.fa ? <Fa text={noMark(r.fa)} cls="gref-fat" /> : null}
-                        <p className="gref-en rden" dir="ltr" lang="en"><Marked text={r.en} /></p>
                       </div>
                     </div>
                   ))}
@@ -383,8 +370,8 @@ function LessonView({ book, topic, onStart, onBack }: {
                     <div className="gref-row" key={r.en}>
                       <span className="gref-rn">{i + 1}</span>
                       <div className="gref-rb">
+                        <p className="gref-en gref-quote" dir="ltr" lang="en"><Marked text={r.en} /></p>
                         {r.fa ? <Fa text={noMark(r.fa)} cls="gref-fat" /> : null}
-                        <p className="gref-en gref-quote rden" dir="ltr" lang="en"><Marked text={r.en} /></p>
                       </div>
                     </div>
                   ))}
@@ -395,8 +382,8 @@ function LessonView({ book, topic, onStart, onBack }: {
               <div className="gref-step" data-kind="tip">
                 <RefStepHead n={nextStop()} en="Remember" fa="نکته" />
                 <div className="gref-tip">
+                  <p className="gref-en" dir="ltr" lang="en"><Marked text={remember.en} /></p>
                   {remember.fa ? <Fa text={noMark(remember.fa)} cls="gref-fat" /> : null}
-                  <p className="gref-en rden" dir="ltr" lang="en"><Marked text={remember.en} /></p>
                 </div>
               </div>
             ) : null}
@@ -415,14 +402,14 @@ function LessonView({ book, topic, onStart, onBack }: {
                  question, and every lesson starts from a different one. */
               return (
                 <div className="gpat-head">
-                  {head.label || head.faLabel ? (
-                    <div className="gpat-lab">
-                      {head.faLabel ? <em dir="rtl" lang="fa"><Fa text={head.faLabel} /></em> : null}
-                      {head.label ? <span className="rden" dir="ltr" lang="en">{head.label}</span> : null}
+                  {head.label ? (
+                    <div className="gpat-lab" dir="ltr" lang="en">
+                      {head.label}
+                      {head.faLabel ? <em dir="rtl" lang="fa">{head.faLabel}</em> : null}
                     </div>
                   ) : null}
+                  <div className="gpat-f" dir="ltr" lang="en">{head.body}</div>
                   {head.faBody ? <div className="gpat-ff"><Fa text={head.faBody} /></div> : null}
-                  <div className="gpat-f rden" dir="ltr" lang="en">{head.body}</div>
                 </div>
               );
             })() : null}
@@ -430,7 +417,7 @@ function LessonView({ book, topic, onStart, onBack }: {
               <p className="gpat-nf2" dir="rtl" lang="fa"><Bi text={plain(topic.tip.fa)} /></p>
             ) : null}
             {topic.tip?.en ? (
-              <p className="gpat-en2 rden" dir="ltr" lang="en">{plain(topic.tip.en)}</p>
+              <p className="gpat-en2" dir="ltr" lang="en">{plain(topic.tip.en)}</p>
             ) : null}
           </div>
         </Section>
@@ -441,8 +428,9 @@ function LessonView({ book, topic, onStart, onBack }: {
           <div className="gwarn">
             <span className="gwarn-i">{'\u26a0'}</span>
             <div className="gwarn-b">
-              {topic.contrast.fa ? <p className="gwarn-f2" dir="rtl" lang="fa">{plain(topic.contrast.fa)}</p> : null}
-              {topic.contrast.en ? <p className="gwarn-t rden" dir="ltr" lang="en">{plain(topic.contrast.en)}</p> : null}
+              {topic.contrast.fa ? <p className="gwarn-f2" dir="rtl" lang="fa">{plain(topic.contrast.fa)}</p> : (
+                <p className="gwarn-t" dir="ltr" lang="en">{plain(topic.contrast.en)}</p>
+              )}
             </div>
           </div>
           {(topic.contrast.pairs || []).filter((x) => x && x.fa && x.en).length ? (
@@ -450,13 +438,12 @@ function LessonView({ book, topic, onStart, onBack }: {
               {(topic.contrast.pairs || []).filter((x) => x && x.fa && x.en).map((x, i) => (
                 <div className="gpair" key={i} dir="ltr">
                   <div className="gpair-fa"><Fa text={plain(x.fa)} /></div>
+                  {x.literal ? <div className="gpair-x" dir="ltr" lang="en">{'\u2717 ' + plain(x.literal)}</div> : null}
+                  <div className="gpair-ok" dir="ltr" lang="en">{'\u2713 ' + plain(x.en)}</div>
                   {x.why?.fa ? (
                     <p className="gpair-yf2" dir="rtl" lang="fa">{plain(x.why.fa)}</p>
-                  ) : null}
-                  {x.literal ? <div className="gpair-x" dir="ltr" lang="en">{'\u2717 ' + plain(x.literal)}</div> : null}
-                  <div className="gpair-ok rden" dir="ltr" lang="en">{'\u2713 ' + plain(x.en)}</div>
-                  {x.why?.en ? (
-                    <p className="gpair-y rden" dir="ltr" lang="en">{plain(x.why.en)}</p>
+                  ) : x.why?.en ? (
+                    <p className="gpair-y" dir="ltr" lang="en">{plain(x.why.en)}</p>
                   ) : null}
                 </div>
               ))}
@@ -472,10 +459,10 @@ function LessonView({ book, topic, onStart, onBack }: {
               <div className="gmis-r" key={i} dir="ltr">
                 <div className="gmis-w" dir="ltr" lang="en">{'\u274c ' + m.wrong}</div>
                 <div className="gmis-a" dir="ltr" lang="en">{'\u2705 ' + m.right}</div>
-                {m.why?.fa || m.why?.en ? (
+                {m.why?.en ? (
                   <>
+                    <p className="gmis-y" dir="ltr" lang="en">{plain(m.why.en)}</p>
                     {m.why.fa ? <p className="gmis-yf"><Fa text={plain(m.why.fa)} /></p> : null}
-                    {m.why.en ? <p className="gmis-y rden" dir="ltr" lang="en">{plain(m.why.en)}</p> : null}
                   </>
                 ) : null}
                 {m.tag ? <span className="gmis-tag">{m.tag}</span> : null}
@@ -490,10 +477,10 @@ function LessonView({ book, topic, onStart, onBack }: {
         <div className="gex">
           <div className="gacts">
             <button type="button" className="gstart" onClick={() => onStart('practice')}>
-              {'\u270f\ufe0f تمرین — ' + drill.length + ' مورد / Practice — ' + drill.length + ' items'}
+              {'\u270f\ufe0f Practice — ' + drill.length + ' items'}
             </button>
             <button type="button" className="gstart ghost" onClick={() => onStart('quick')}>
-              {'\u26a1 بررسی سریع — ' + quick.length + ' / Quick check — ' + quick.length}
+              {'\u26a1 Quick check — ' + quick.length}
             </button>
             {exam.length ? (
               <button
@@ -502,14 +489,14 @@ function LessonView({ book, topic, onStart, onBack }: {
                 disabled={!book.unlocked(topic)}
                 onClick={book.unlocked(topic) ? () => onStart('exam') : undefined}
               >
-                {'🎓 آزمون — ' + exam.length + ' پرسش / Exam — ' + exam.length + ' questions'}
+                {'🎓 Exam — ' + exam.length + ' questions'}
               </button>
             ) : null}
           </div>
           <div className="gnote">
             {due
-              ? 'برای امروز مرور لازم است — بررسی سریع بعدی را ثبت می‌کند. / Due for review today — the quick check books the next one.'
-              : 'بررسی سریع در روزهای ۱، ۳، ۷ و ۲۱ برمی‌گردد. یک غلط آن را از نو شروع می‌کند. / The quick check comes back at 1, 3, 7 and 21 days. A miss restarts it.'}
+              ? 'Due for review today — the quick check books the next one.'
+              : 'The quick check comes back at 1, 3, 7 and 21 days. A miss restarts it.'}
           </div>
         </div>
         </Section>
@@ -565,8 +552,7 @@ function DrillView({ book, topic, stage, list, onLesson, onFinish }: {
 
   const total = list.length;
   const q = list[i];
-  const labelEn = stage === 'exam' ? 'Exam' : stage === 'quick' ? 'Quick check' : 'Practice';
-  const labelFa = stage === 'exam' ? 'آزمون' : stage === 'quick' ? 'بررسی سریع' : 'تمرین';
+  const label = stage === 'exam' ? 'Exam' : stage === 'quick' ? 'Quick check' : 'Practice';
 
   if (!q) return null;
 
@@ -581,12 +567,12 @@ function DrillView({ book, topic, stage, list, onLesson, onFinish }: {
       book.noteMiss(q.tag);
     }
     if (ok) {
-      setFeedback({ kind: 'ok', text: '\u2705 درست / Correct' });
+      setFeedback({ kind: 'ok', text: '\u2705 Correct' });
     } else {
       setFeedback({
         kind: 'no',
-        text: (gaveUp ? '💡 پاسخ: ' : '\u274c کامل نه — پاسخ: ') + (q.a || []).join(' / ') +
-          (q.why?.fa ? ' — ' + q.why.fa : '') + (q.why?.en ? ' / ' + q.why.en : ''),
+        text: (gaveUp ? '💡 Answer: ' : '\u274c Not quite — answer: ') + (q.a || []).join(' / ') +
+          (q.why?.en ? ' — ' + q.why.en : ''),
       });
     }
   };
@@ -599,8 +585,8 @@ function DrillView({ book, topic, stage, list, onLesson, onFinish }: {
       setFeedback({
         kind: 'warn',
         text: q.kind === 'order'
-          ? 'اول واژه‌ها را بچین. / Put the words in order first.'
-          : 'اول پاسخ را بنویس. / Type an answer first.',
+          ? 'Put the words in order first. / اول واژه‌ها را بچین.'
+          : 'Type an answer first. / اول پاسخ را بنویس.',
       });
       return;
     }
@@ -624,10 +610,8 @@ function DrillView({ book, topic, stage, list, onLesson, onFinish }: {
 
   return (
     <>
-      <TopBar back={topic.title_fa + ' / ' + topic.title_en}
-        titleFa={labelFa + ' · ' + (i + 1) + ' / ' + total}
-        titleEn={labelEn + ' · ' + (i + 1) + ' / ' + total} onBack={onLesson} />
-      <Section title={labelEn}>
+      <TopBar back={topic.title_en} titleEn={label + ' · ' + (i + 1) + ' / ' + total} titleFa={topic.title_fa} onBack={onLesson} />
+      <Section title={label}>
         <div className="gex">
           <div className="gprogress">
             <i style={{ width: Math.round((i / total) * 100) + '%' }} />
@@ -638,23 +622,23 @@ function DrillView({ book, topic, stage, list, onLesson, onFinish }: {
 
             {q.kind === 'order' && (q.chips || []).length ? (
               <>
-                <div className="gorder" role="group" aria-label="جملهٔ تو / Your sentence">
+                <div className="gorder" role="group" aria-label="Your sentence">
                   {!picked.length ? (
-                    <span className="gorder-h">واژه‌ها را به ترتیب بزن / Tap the words in order</span>
+                    <span className="gorder-h">Tap the words in order — واژه‌ها را به ترتیب بزن</span>
                   ) : null}
                   {picked.map((k, at) => (
                     <button
                       key={at}
                       type="button"
                       className="gchip word placed"
-                      aria-label={q.chips![k] + ' — برای برگرداندن بزن / tap to take it back'}
+                      aria-label={q.chips![k] + ' — tap to take it back'}
                       onClick={() => { if (!answered) setPicked((p) => p.filter((_, x) => x !== at)); }}
                     >
                       {q.chips![k]}
                     </button>
                   ))}
                 </div>
-                <div className="gchips" role="group" aria-label="واژه‌ها برای چیدن / Words to put in order">
+                <div className="gchips" role="group" aria-label="Words to put in order">
                   {q.chips!.map((w, k) => {
                     const used = picked.indexOf(k) >= 0;
                     return (
@@ -695,22 +679,19 @@ function DrillView({ book, topic, stage, list, onLesson, onFinish }: {
                   <div className="gq"><Fa text={q.q?.fa || ''} /></div>
                 ) : q.kind === 'gap' ? (
                   <>
-                    {q.q?.fa ? <div className="gqfa"><Fa text={q.q.fa} /></div> : null}
                     <BlankQuestion text={q.q?.en || ''} />
+                    {q.q?.fa ? <div className="gqfa"><Fa text={q.q.fa} /></div> : null}
                   </>
                 ) : (
-                  <>
-                    {q.q?.fa ? <div className="gqfa"><Fa text={q.q.fa} /></div> : null}
-                    <div className="gq">{q.show || q.q?.en || ''}</div>
-                  </>
+                  <div className="gq">{q.show || ''}</div>
                 )}
                 <input
                   className="ginput"
                   type="text"
                   autoComplete="off"
                   spellCheck={false}
-                  placeholder="پاسخ را بنویس… / Type the answer…"
-                  aria-label="پاسخ / Answer"
+                  placeholder="Type the answer… / پاسخ را بنویس…"
+                  aria-label="Answer"
                   value={typed}
                   disabled={answered}
                   onChange={(e) => setTyped(e.target.value)}
@@ -734,12 +715,12 @@ function DrillView({ book, topic, stage, list, onLesson, onFinish }: {
             <div className="gacts">
               {!answered ? (
                 <>
-                  <button type="button" className="gstart" onClick={checkTyped}>بررسی / Check</button>
-                  <button type="button" className="gskip" onClick={() => settle(false, true)}>نمایش پاسخ / Show the answer</button>
+                  <button type="button" className="gstart" onClick={checkTyped}>Check</button>
+                  <button type="button" className="gskip" onClick={() => settle(false, true)}>Show the answer</button>
                 </>
               ) : (
                 <button type="button" className="gstart" onClick={next} autoFocus>
-                  {i + 1 === total ? 'پایان / Finish' : 'بعدی / Next'}
+                  {i + 1 === total ? 'Finish' : 'Next'}
                 </button>
               )}
             </div>
@@ -765,49 +746,37 @@ function ResultView({ book, topic, stage, score, total, booked, onLesson, onAgai
   void book;
   const percent = total ? Math.round((score / total) * 100) : 0;
   const perfect = score === total && total > 0;
-  const titleEn = stage === 'exam' ? 'Exam result' : stage === 'quick' ? 'Quick check result' : 'Practice result';
-  const titleFa = stage === 'exam' ? 'نتیجهٔ آزمون' : stage === 'quick' ? 'نتیجهٔ بررسی سریع' : 'نتیجهٔ تمرین';
-  let messageFa = '';
-  let messageEn = '';
+  const title = stage === 'exam' ? 'Exam result' : stage === 'quick' ? 'Quick check result' : 'Practice result';
+  let message = '';
   if (stage === 'quick') {
     const rec = booked?.rec;
     const days = rec ? Math.max(1, Math.round((rec.due - Date.now()) / 864e5)) : 1;
-    messageFa = perfect
-      ? 'همه را یادت آمد. بررسی بعدی در ' + days + ' روز دیگر.'
-      : 'این بار نگه نداشتی — درس فردا برمی‌گردد و تمرینش پایین است.';
-    messageEn = perfect
+    message = perfect
       ? 'All recalled. Next check in ' + days + (days === 1 ? ' day' : ' days') + '.'
       : 'Not held this time — the lesson comes back tomorrow, and the drill is below.';
   } else if (stage === 'practice') {
-    messageFa = perfect
-      ? 'بی‌غلط — آزمون باز شد.'
-      : 'همهٔ پاسخ‌ها باید در یک دور درست باشند. دوباره امتحان کن تا آزمون باز شود.';
-    messageEn = perfect
+    message = perfect
       ? 'Clean run — the exam is unlocked.'
       : 'Every answer has to be right in one run. Try again to open the exam.';
   } else {
-    messageFa = percent >= 80
-      ? 'آزمون تمام شد — نتیجهٔ قوی.'
-      : 'آزمون تمام شد. درس را دوباره بخوان، بعد تمرین را انجام بده.';
-    messageEn = percent >= 80
+    message = percent >= 80
       ? 'Exam complete — a strong result.'
       : 'Exam complete. Read the lesson again, then run the practice.';
   }
   return (
     <>
-      <TopBar back={topic.title_fa + ' / ' + topic.title_en} titleEn={titleEn} titleFa={titleFa} meta={score + ' / ' + total} onBack={onLesson} />
+      <TopBar back={topic.title_en} titleEn={title} titleFa={topic.title_fa} meta={score + ' / ' + total} onBack={onLesson} />
       <Section title="Result">
         <div className="gex">
           <div className="gcard gres">
             <div className="gscore">{score + ' / ' + total}</div>
             <div className="gpercent">{percent + '%'}</div>
-            <div className="gresultmsg"><Fa text={messageFa} /></div>
-            <div className="gresultmsg rden">{messageEn}</div>
+            <div className="gresultmsg">{message}</div>
             <div className="gacts">
-              <button type="button" className="gstart ghost" onClick={onAgain}>دوباره امتحان کن / Try again</button>
-              <button type="button" className="gstart ghost" onClick={onLesson}>بازگشت به درس / Back to the lesson</button>
+              <button type="button" className="gstart ghost" onClick={onAgain}>Try again</button>
+              <button type="button" className="gstart ghost" onClick={onLesson}>Back to the lesson</button>
               {stage === 'practice' && perfect && (topic.exam || []).length ? (
-                <button type="button" className="gstart" onClick={onExam}>{'🎓 شروع آزمون / Start the exam'}</button>
+                <button type="button" className="gstart" onClick={onExam}>{'🎓 Start the exam'}</button>
               ) : null}
             </div>
           </div>
@@ -944,8 +913,8 @@ function Shelf({ book, at, onGo, onOpen, onStart }: {
           <div className="glevel" key={lv}>
             <div className="glevel-head">
               {lv + ' · '}
-              <b className="fa" dir="rtl" lang="fa">{band ? band[1] : lv}</b>
-              <span className="rden">{band ? band[0] : lv}</span>
+              <b>{band ? band[0] : lv}</b>
+              {band ? <span className="fa">{band[1]}</span> : null}
               <span className="count">{rows.length}</span>
             </div>
             <div className="gtopic">
@@ -957,40 +926,40 @@ function Shelf({ book, at, onGo, onOpen, onStart }: {
                     <button
                       type="button"
                       className="gmain"
-                      title={t.title_fa + ' — ' + t.title_en}
-                      aria-label={t.locked ? `${t.title_fa} — ویژه / Premium` : t.title_fa + ' / ' + t.title_en}
+                      title={t.title_en + ' — ' + t.title_fa}
+                      aria-label={t.locked ? `${t.title_en} — Premium` : t.title_en}
                       onClick={() => { if (t.locked) { askPremium(); return; } onOpen(t); }}
                     >
                       <span className="gb-top">
                         <span className="gb-lv">{lv}</span>
-                        {t.locked ? (<span className="lockbadge" aria-hidden="true">{LOCK_SVG}<span>ویژه / Premium</span></span>) : (<span className="gb-open">{'\u203a'}</span>)}
+                        {t.locked ? (<span className="lockbadge" aria-hidden="true">{LOCK_SVG}<span>Premium</span></span>) : (<span className="gb-open">{'\u203a'}</span>)}
                       </span>
+                      <span className="gb-t">{t.title_en}</span>
                       <span className="fa gb-fa">{t.title_fa}</span>
-                      <span className="gb-t rden">{t.title_en}</span>
-                      {t.locked ? <span className="fa">{'\u0642\u0641\u0644 \u0627\u0633\u062a / Locked'}</span> : null}
+                      {t.locked ? <span className="fa">{'\u0642\u0641\u0644 \u0627\u0633\u062a'}</span> : null}
                     </button>
                     <div className="gacts" data-nosearch="1">
                       <button
                         type="button"
                         className="go"
-                        title={n + ' پرسش تمرین — ' + t.title_fa + ' / ' + n + ' practice questions — ' + t.title_en}
-                        aria-label={'تمرین ' + t.title_fa + ' / Practice ' + t.title_en}
+                        title={n + ' practice questions — ' + t.title_en}
+                        aria-label={'Practice ' + t.title_en}
                         onClick={() => { if (t.locked) { askPremium(); return; } onStart(t, 'practice'); }}
                       >
-                        {'تمرین ' + n + ' / Practice ' + n}
+                        {'Practice ' + n}
                       </button>
                       <button
                         type="button"
                         className={'go exam' + (open ? '' : ' locked')}
                         title={
                           open
-                            ? (t.exam_n || 0) + ' پرسش آزمون — ' + t.title_fa + ' / ' + (t.exam_n || 0) + ' exam questions — ' + t.title_en
-                            : (t.exam_n || 0) + ' پرسش آزمون (قفل است — اول تمرین را تمام کن) / ' + (t.exam_n || 0) + ' exam questions (locked — finish the practice first)'
+                            ? (t.exam_n || 0) + ' exam questions — ' + t.title_en
+                            : (t.exam_n || 0) + ' exam questions (locked — finish the practice first)'
                         }
-                        aria-label={'آزمون ' + t.title_fa + ' / Exam ' + t.title_en}
+                        aria-label={'Exam ' + t.title_en}
                         onClick={() => { if (t.locked) { askPremium(); return; } onStart(t, open ? 'exam' : 'practice'); }}
                       >
-                        {'آزمون ' + (t.exam_n || 0) + ' / Exam ' + (t.exam_n || 0)}
+                        {'Exam ' + (t.exam_n || 0)}
                       </button>
                     </div>
                   </div>

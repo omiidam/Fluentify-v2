@@ -319,6 +319,13 @@
       rgba(10,16,26,.30) 45%, rgba(10,16,26,.86) 100%);
   }
   .phero-copy { width: 100%; padding: 13px 16px 12px; color: var(--on-fill); }
+  /* Home's panel is RTL: keep the English title on the left and the Persian
+     title on the right, like the two halves of the section headings. */
+  #hpanel .phero-copy {
+    direction: ltr; text-align: left; display: flex; align-items: baseline;
+    justify-content: space-between; flex-wrap: wrap; gap: 2px 16px;
+  }
+  #hpanel .phero-fa { margin: 2px 0 0 auto; text-align: right; direction: rtl; }
   .phero-title {
     margin: 2px 0 0; font-family: var(--font-display); font-size: 19px;
     font-weight: 700; line-height: 1.2; text-shadow: 0 1px 12px rgba(8,12,20,.35);
@@ -3469,6 +3476,15 @@
 
   .rdsec { border-top: 1px dashed var(--line); padding-top: 9px; }
   .rdsec:first-of-type { border-top: none; padding-top: 0; }
+  /* The single strategy lesson: one calm card instead of four crowded blocks. */
+  .rdsec.rdlesson {
+    background: var(--surf-1); border: 1px solid rgba(47,107,79,.22);
+    border-radius: 13px; padding: 12px 14px 13px;
+  }
+  .rdsec.rdlesson .rdlabel { color: var(--leaf); }
+  .rdsec.rdlesson .rdlabel .fa { color: var(--leaf); }
+  .rdsec.rdlesson .rdp { font-size: 13px; line-height: 1.7; }
+  .rdsec.rdlesson .rdp.fa { line-height: 2.2; color: var(--ink-1); }
   .rdlabel {
     display: flex; align-items: baseline; gap: 6px;
     font-size: 10px; letter-spacing: .09em; text-transform: uppercase;
@@ -15944,230 +15960,3 @@
   .tokcard { background: var(--surf-1) !important; }
   .authcard { background: var(--surf-2) !important; }
   .hsig-path { background: color-mix(in srgb, var(--user2) 82%, #000) !important; }
-
-/* ---- Persian first in Reading, Stories and Grammar -----------------------
-   Every explanation, label and card in these three sections opens in Persian,
-   with the English line under it as secondary text. The target English text
-   (the reading passage, the story sentences, the drill sentences) keeps its
-   own left-to-right line; only the bilingual explanation order changed. */
-#rdpanel .rden, #stpanel .rden, #gpanel .rden {
-  color: var(--muted);
-  font-weight: 400;
-  letter-spacing: 0;
-  text-transform: none;
-}
-
-/* ---- Reading ---- */
-#rdpanel .rdlabel .fa, #stpanel .rdlabel .fa, #gpanel .rdlabel .fa {
-  color: var(--ink); font-weight: 700; font-size: 11px;
-  letter-spacing: 0; text-transform: none;
-}
-#rdpanel .rdlabel .rden, #stpanel .rdlabel .rden, #gpanel .rdlabel .rden {
-  color: var(--muted); font-weight: 700; font-size: 9.5px;
-  letter-spacing: .08em; text-transform: uppercase;
-}
-#rdpanel .rdhero h4 .fa, #stpanel .rdhero h4 .fa {
-  color: var(--ink); font-weight: 700;
-}
-#rdpanel .rdhero-en, #stpanel .rdhero-en {
-  margin: 3px 0 0; font-size: 11.5px; line-height: 1.5;
-}
-#rdpanel .rdp.fa, #stpanel .rdp.fa {
-  color: var(--ink-1); font-size: 12.8px; line-height: 2.05; margin-top: 0;
-}
-#rdpanel .rdp.rden, #stpanel .rdp.rden {
-  margin-top: 3px; font-size: 11.5px; line-height: 1.65;
-}
-#rdpanel .rdsteps .sfa, #stpanel .rdsteps .sfa {
-  display: block; color: var(--ink-1); font-size: 12.5px; line-height: 2;
-}
-#rdpanel .rdsteps .sen.rden, #stpanel .rdsteps .sen.rden {
-  display: block; color: var(--muted); font-size: 11.5px;
-  line-height: 1.55; margin-top: 2px;
-}
-#rdpanel .rdlist2 li .fa, #stpanel .rdlist2 li .fa {
-  color: var(--ink-1); font-size: 12px; line-height: 1.9;
-}
-#rdpanel .rdlist2 li .rden, #stpanel .rdlist2 li .rden {
-  display: block; color: var(--muted); font-size: 11px;
-  line-height: 1.55; margin-top: 2px;
-}
-#rdpanel .rdnote .fa, #stpanel .rdnote .fa {
-  color: var(--ink-1); font-style: normal; font-size: 11.5px; line-height: 1.8;
-}
-#rdpanel .rdhints.fa, #stpanel .rdhints.fa {
-  color: var(--ink-2); font-size: 11.5px; line-height: 1.9;
-}
-#rdpanel .rdhint .fa, #stpanel .rdhint .fa { color: var(--ink-2); }
-#rdpanel .rdfb .fa, #stpanel .rdfb .fa {
-  color: var(--ink-1); font-size: 12px; line-height: 2.05;
-}
-#rdpanel .rdfb p.rden, #stpanel .rdfb p.rden {
-  color: var(--muted); font-size: 11.5px; margin-top: 3px;
-}
-#rdpanel .rdmodel .lbl .fa, #stpanel .rdmodel .lbl .fa {
-  color: var(--leaf); text-transform: none; letter-spacing: 0;
-}
-#rdpanel .rdmodel p.fa, #stpanel .rdmodel p.fa {
-  color: var(--ink-1); margin-top: 0;
-}
-#rdpanel .rdmodel p.rden, #stpanel .rdmodel p.rden {
-  color: var(--muted); font-size: 11.5px; margin-top: 3px;
-}
-#rdpanel .rdtips .tfa, #stpanel .rdtips .tfa {
-  display: block; color: var(--ink-1); font-size: 11.5px; line-height: 1.9;
-}
-#rdpanel .rdtips .ten.rden, #stpanel .rdtips .ten.rden {
-  display: block; color: var(--muted); font-size: 11px; margin-top: 2px;
-}
-#rdpanel .rdrecstep .fa, #stpanel .rdrecstep .fa { color: var(--ink-1); }
-#rdpanel .rdrecfa, #stpanel .rdrecfa {
-  color: var(--ink); font-size: 12.5px; font-weight: 600;
-}
-#rdpanel .rdrec .rdrectitle.rden, #stpanel .rdrec .rdrectitle.rden {
-  font-family: inherit; font-size: 11.5px; color: var(--muted);
-  font-weight: 400; margin-top: 2px;
-}
-#rdpanel .rdrecwhy + .rdrecwhy { margin-top: 2px; }
-#rdpanel .rdbankhead .rden, #stpanel .rdbankhead .rden { font-size: 10.5px; }
-#rdpanel .rdbankword .rden, #stpanel .rdbankword .rden { font-size: 11px; }
-#rdpanel .rdglossfa, #stpanel .rdglossfa {
-  color: var(--ink); font-size: 12.5px; line-height: 2; margin-bottom: 3px;
-}
-#rdpanel .rdgloss .rden, #stpanel .rdgloss .rden {
-  display: block; color: var(--muted); font-size: 11.5px;
-}
-#rdpanel .rdph b .fa, #stpanel .rdph b .fa { color: var(--ink); }
-#rdpanel .rdph .rden, #stpanel .rdph .rden {
-  font-size: 11.5px; color: var(--muted);
-}
-#rdpanel .rdsum .rdp.fa, #stpanel .rdsum .rdp.fa {
-  display: block; margin-top: 2px; line-height: 2.05;
-}
-#rdpanel .rdresult b.fa, #stpanel .rdresult b.fa {
-  display: block; font-size: 13px; color: var(--ink);
-}
-#rdpanel .rdresult b.rden, #stpanel .rdresult b.rden {
-  display: block; font-size: 11px; font-weight: 500; margin-top: 2px;
-}
-#rdpanel .rdcalibstep, #stpanel .rdcalibstep { line-height: 1.6; }
-#rdpanel .rdcalibopts .rden, #stpanel .rdcalibopts .rden {
-  display: block; font-size: 11px; margin-top: 2px;
-}
-#rdpanel .rdlevel .rden, #rdpanel .rdgoal .rden { font-size: 10.5px; }
-
-/* ---- Stories ---- */
-#stpanel .stch .fa {
-  display: block; color: var(--ink); font-size: 13.5px;
-  font-weight: 600; line-height: 1.8;
-}
-#stpanel .stch .rden {
-  display: block; color: var(--muted); font-size: 11.5px;
-  margin-top: 2px; line-height: 1.5;
-}
-#stpanel .sts .fa {
-  color: var(--ink); font-size: 13.5px; line-height: 1.95;
-  margin-top: 0;
-}
-#stpanel .sts .en.rden {
-  display: block; color: var(--muted); font-size: 12px;
-  line-height: 1.7; margin-top: 4px;
-}
-#stpanel .stv .m .fa { color: var(--ink); font-weight: 600; }
-#stpanel .stv .w.rden {
-  color: var(--ink-1); font-size: 13px; margin-top: 2px;
-}
-#stpanel .stv .ex.fa {
-  color: var(--ink-1); font-size: 12px; line-height: 1.9;
-  margin-top: 5px;
-}
-#stpanel .stv .ex.rden {
-  color: var(--muted); font-size: 11px; line-height: 1.65;
-  margin-top: 2px;
-}
-#stpanel .stempty .fa, #stpanel .stempty p.fa { color: var(--ink-1); }
-#stpanel .stcu .fa { color: var(--ink-2); }
-
-/* ---- Grammar ---- */
-#gpanel .vhead .fa { font-size: 14px; color: var(--ink); font-weight: 700; }
-#gpanel .vhead b.rden {
-  font-family: inherit; font-size: 11.5px; font-weight: 500;
-  color: var(--muted);
-}
-#gpanel .vlevel { letter-spacing: .02em; }
-#gpanel .gdash-lab .fa { color: var(--ink-1); }
-#gpanel .gdash-line .fa { color: var(--ink-1); font-size: 12px; line-height: 1.8; }
-#gpanel .gdash-line .rden { font-size: 10.8px; }
-#gpanel .gdash-fig em { order: 1; color: var(--ink-1); font-size: 11px; }
-#gpanel .gdash-fig span { order: 2; font-size: 10px; }
-#gpanel .gkind {
-  letter-spacing: 0; text-transform: none; font-size: 11px; line-height: 1.6;
-}
-#gpanel .gctx-f {
-  color: var(--ink-1); font-size: 12.8px; line-height: 1.95;
-  margin-bottom: 2px;
-}
-#gpanel .gctx-s.rden { color: var(--ink-3); font-size: 13.5px; }
-#gpanel .gctx-scenef {
-  color: var(--ink-1); margin: 0 0 8px; font-size: 13px; line-height: 1.9;
-}
-#gpanel .gctx-scene.rden { color: var(--ink-3); font-size: 14px; }
-#gpanel .gpat-ff {
-  margin-top: 0; margin-bottom: 4px; color: var(--ink-1); font-size: 12.8px;
-}
-#gpanel .gpat-f.rden { color: var(--ink-3); font-size: 12.2px; }
-#gpanel .gpat-lab { text-transform: none; letter-spacing: 0; }
-#gpanel .gpat-lab em { color: var(--ink); font-size: 11.5px; }
-#gpanel .gpat-lab .rden { color: var(--muted); font-size: 9.6px; }
-#gpanel .gpat-nf2 { color: var(--ink-1); margin-bottom: 3px; }
-#gpanel .gpat-en2.rden { color: var(--muted); margin-top: 3px; }
-#gpanel .gwarn-f2 { color: var(--ink-1); margin-bottom: 4px; }
-#gpanel .gwarn-t.rden { color: var(--ink-3); margin-top: 3px; }
-#gpanel .gpair-fa { color: var(--ink); font-weight: 600; }
-#gpanel .gpair-ok.rden { color: var(--ink-3); }
-#gpanel .gpair-yf2 { color: var(--ink-1); margin-top: 5px; }
-#gpanel .gpair-y.rden { color: var(--muted); margin-top: 2px; }
-#gpanel .gmis-yf {
-  color: var(--ink-1); font-size: 11.8px; line-height: 1.9; margin-top: 4px;
-}
-#gpanel .gmis-y.rden { color: var(--muted); margin-top: 3px; }
-#gpanel .gref-htf {
-  color: var(--ink); font-weight: 700; font-size: 13px; line-height: 1.5;
-}
-#gpanel .gref-ht b.rden {
-  font-size: 11.5px; font-weight: 500; color: var(--muted); margin-top: 1px;
-}
-#gpanel .gref-formk { text-transform: none; letter-spacing: 0; }
-#gpanel .gref-formk em {
-  color: var(--ink); font-size: 11.5px; margin-top: 0; margin-bottom: 2px;
-}
-#gpanel .gref-formk .rden { color: var(--muted); font-size: 9.8px; }
-#gpanel .gref-fat {
-  color: var(--ink-1); font-size: 12px; line-height: 1.9; margin-top: 0;
-}
-#gpanel .gref-forme.rden { color: var(--ink-2); font-size: 11.8px; margin-top: 4px; }
-#gpanel .gref-fat2 { color: var(--ink-1); }
-#gpanel .gref-ex.rden { color: var(--muted); margin-top: 4px; }
-#gpanel .gref-en.rden { color: var(--muted); font-size: 11.8px; }
-#gpanel .gref-fat + .gref-en { margin-top: 4px; }
-#gpanel .gref-tip .gref-fat { margin-top: 0; }
-#gpanel .gref-tip .gref-en { margin-top: 4px; }
-#gpanel #gtopics .glevel-head .fa {
-  font-size: 11px; letter-spacing: 0; text-transform: none;
-}
-#gpanel #gtopics .glevel-head .rden { font-size: 9.5px; letter-spacing: .05em; }
-#gpanel #gtopics .gmain .fa.gb-fa {
-  color: var(--ink); font-size: 13px; font-weight: 700;
-  line-height: 1.5; text-align: right;
-}
-#gpanel #gtopics .gb-t.rden {
-  font-family: inherit; font-size: 11px; font-weight: 500;
-  line-height: 1.45; color: var(--muted);
-}
-#gpanel .gresultmsg .fa {
-  display: block; color: var(--ink-1); font-size: 12.8px; line-height: 2;
-}
-#gpanel .gresultmsg.rden {
-  margin-top: 2px; color: var(--muted); font-size: 11.5px; line-height: 1.65;
-}
-#gpanel .gfeedback { white-space: normal; line-height: 1.8; }

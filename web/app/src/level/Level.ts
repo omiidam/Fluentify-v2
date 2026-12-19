@@ -642,17 +642,6 @@ export function createLevel(ports: LevelPorts): LevelApi {
            <span>${touched ? 'Continue the assessment' : 'Start the assessment'}${touched ? '<small>Your place is saved</small>' : ''}</span>${ARROW}</button>
          ${touched ? `<button class="lv-btn ghost" data-act="restart">Start over</button>` : ''}`;
 
-    /* A result saved before this bank had interaction and mediation has no
-       entry for them. Reading `.band` off that absence threw during a paint,
-       which on the phone is a blank panel - so the row falls back to "not
-       measured by that attempt" instead of assuming every skill is there. */
-    const skills = bank().skills.map((s) => `<div class="lv-skillrow" data-band="${result && s.assessed && result.skills && result.skills[s.id] ? bandKey((result.skills[s.id] as SkillResultLike).band) : 'none'}">
-        <span class="lv-skname">${esc(s.title.en)}
-          <small dir="rtl" lang="fa">${esc(s.title.fa)}</small></span>
-        <span class="lv-skself">${s.assessed ? (result && result.skills && !(result.skills[s.id] as SkillResultLike | undefined) ? 'added since that attempt' : 'measured') : 'practice only'}</span>
-        <span class="lv-skev">${esc(s.blurb.en)}</span>
-      </div>`).join('');
-
     const hist = history.length > 1
       ? `<div class="lv-hist"><h4>Earlier assessments</h4>${history.slice(1, 7).map((h) => `
           <div class="lv-histrow" data-band="${bandKey(h.overall)}">
@@ -670,8 +659,6 @@ export function createLevel(ports: LevelPorts): LevelApi {
         ${hero}
         <div class="lv-actions">${actions}</div>
       </section>
-      <div class="lv-sectiontitle">What gets measured</div>
-      <div class="lv-game">${skills}</div>
       ${hist}
     </div>`;
   }
