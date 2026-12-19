@@ -662,6 +662,60 @@ const Panels = (() => {
      or going to Chat - must not also land on Home. */
   let hold = false;
 
+  /* Sections that show a short loading state before their content appears.
+     From Uiverse.io by Nawsome - https://uiverse.io/Nawsome/spicy-wolverine-85
+     MIT License, Copyright (c) Nawsome */
+  const LOADER_PANELS = new Set([
+    'lpanel', 'vpanel', 'gpanel', 'fpanel', 'rdpanel', 'bpanel', 'stpanel'
+  ]);
+  const LOADER_MS = 2000;
+  const LOADER_HTML =
+    '<div class="secload" aria-hidden="true">' +
+      '<div class="secload__bar"></div><div class="secload__bar"></div>' +
+      '<div class="secload__bar"></div><div class="secload__bar"></div>' +
+      '<div class="secload__bar"></div><div class="secload__ball"></div>' +
+    '</div>';
+  let sectionLoader = null;
+
+  function stopSectionLoader() {
+    if (!sectionLoader) return;
+    clearTimeout(sectionLoader.timer);
+    if (sectionLoader.el && sectionLoader.el.parentNode) {
+      sectionLoader.el.parentNode.removeChild(sectionLoader.el);
+    }
+    if (sectionLoader.panel) {
+      sectionLoader.panel.classList.remove('sec-loading');
+      sectionLoader.panel.removeAttribute('aria-busy');
+    }
+    sectionLoader = null;
+  }
+
+  function startSectionLoader(panel) {
+    stopSectionLoader();
+    const app = panel.closest('.app') || document.querySelector('.app');
+    if (!app) return;
+    const header = app.querySelector(':scope > header');
+    const el = document.createElement('div');
+    el.className = 'secload-host';
+    el.setAttribute('role', 'status');
+    el.setAttribute('aria-live', 'polite');
+    el.setAttribute('aria-label', 'Loading section');
+    el.style.top = (header ? header.offsetHeight : 0) + 'px';
+    el.innerHTML = LOADER_HTML;
+    app.appendChild(el);
+    panel.classList.add('sec-loading');
+    panel.setAttribute('aria-busy', 'true');
+    const state = { el: el, panel: panel, timer: 0 };
+    sectionLoader = state;
+    state.timer = setTimeout(() => {
+      if (sectionLoader !== state) return;
+      if (state.el && state.el.parentNode) state.el.parentNode.removeChild(state.el);
+      state.panel.classList.remove('sec-loading');
+      state.panel.removeAttribute('aria-busy');
+      sectionLoader = null;
+    }, LOADER_MS);
+  }
+
   const CLOSE_ICON =
     '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" ' +
     'stroke-width="2" stroke-linecap="round" aria-hidden="true">' +
@@ -842,6 +896,7 @@ const Panels = (() => {
     const tile = document.getElementById(TILES[panelId]);
 
     if (!wantOpen) {
+      stopSectionLoader();
       try { ScrollMemory.save(panelId); } catch (e) {}
       panel.classList.remove('open');
       tile?.classList.remove('on');
@@ -894,6 +949,8 @@ const Panels = (() => {
     tile?.classList.add('on');
     tile?.setAttribute('aria-expanded', 'true');
     openId = panelId;
+    if (LOADER_PANELS.has(panelId)) startSectionLoader(panel);
+    else stopSectionLoader();
     /* The one place visibility changes is the one place that can say where the
        learner is. A renderer killed mid-lesson reloads the page, and the boot
        asks this record (only on ?recover=1) to put them back in the section. */

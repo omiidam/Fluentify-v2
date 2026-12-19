@@ -861,6 +861,105 @@
   .app.section #composer { display: none; }
   /* gets its own flex layout below, so it is not listed here */
   @keyframes fade { from { opacity: 0; transform: translateY(-4px); } }
+
+  /* Section opening loader.
+     From Uiverse.io by Nawsome - https://uiverse.io/Nawsome/spicy-wolverine-85
+     MIT License, Copyright (c) Nawsome */
+  .secload-host {
+    position: absolute; left: 0; right: 0; bottom: 0; z-index: 6;
+    display: flex; align-items: center; justify-content: center;
+    background: linear-gradient(180deg, var(--surf-1) 0%, var(--surf-2) 55%, var(--surf-2) 100%);
+    animation: secload-fade .18s ease;
+  }
+  @keyframes secload-fade { from { opacity: 0; } }
+  .secload { position: relative; width: 75px; height: 100px; }
+  .secload__bar {
+    position: absolute; bottom: 0; width: 10px; height: 50%;
+    background: rgb(0, 0, 0); transform-origin: center bottom;
+    box-shadow: 1px 1px 0 rgba(0, 0, 0, 0.2);
+  }
+  .secload__bar:nth-child(1) {
+    left: 0px; transform: scale(1, 0.2);
+    -webkit-animation: secload-barUp1 4s infinite; animation: secload-barUp1 4s infinite;
+  }
+  .secload__bar:nth-child(2) {
+    left: 15px; transform: scale(1, 0.4);
+    -webkit-animation: secload-barUp2 4s infinite; animation: secload-barUp2 4s infinite;
+  }
+  .secload__bar:nth-child(3) {
+    left: 30px; transform: scale(1, 0.6);
+    -webkit-animation: secload-barUp3 4s infinite; animation: secload-barUp3 4s infinite;
+  }
+  .secload__bar:nth-child(4) {
+    left: 45px; transform: scale(1, 0.8);
+    -webkit-animation: secload-barUp4 4s infinite; animation: secload-barUp4 4s infinite;
+  }
+  .secload__bar:nth-child(5) {
+    left: 60px; transform: scale(1, 1);
+    -webkit-animation: secload-barUp5 4s infinite; animation: secload-barUp5 4s infinite;
+  }
+  .secload__ball {
+    position: absolute; bottom: 10px; left: 0; width: 10px; height: 10px;
+    background: rgb(44, 143, 255); border-radius: 50%;
+    -webkit-animation: secload-ball 4s infinite; animation: secload-ball 4s infinite;
+  }
+  html[data-theme="dark"] .secload__bar { background: #e8ecf6; box-shadow: 1px 1px 0 rgba(255, 255, 255, 0.2); }
+  @media (prefers-color-scheme: dark) {
+    html:not([data-theme="light"]) .secload__bar { background: #e8ecf6; box-shadow: 1px 1px 0 rgba(255, 255, 255, 0.2); }
+  }
+  @keyframes secload-ball {
+    0% { transform: translate(0, 0); }
+    5% { transform: translate(8px, -14px); }
+    10% { transform: translate(15px, -10px); }
+    17% { transform: translate(23px, -24px); }
+    20% { transform: translate(30px, -20px); }
+    27% { transform: translate(38px, -34px); }
+    30% { transform: translate(45px, -30px); }
+    37% { transform: translate(53px, -44px); }
+    40% { transform: translate(60px, -40px); }
+    50% { transform: translate(60px, 0); }
+    57% { transform: translate(53px, -14px); }
+    60% { transform: translate(45px, -10px); }
+    67% { transform: translate(37px, -24px); }
+    70% { transform: translate(30px, -20px); }
+    77% { transform: translate(22px, -34px); }
+    80% { transform: translate(15px, -30px); }
+    87% { transform: translate(7px, -44px); }
+    90% { transform: translate(0, -40px); }
+    100% { transform: translate(0, 0); }
+  }
+  @-webkit-keyframes secload-ball {
+    0% { -webkit-transform: translate(0, 0); }
+    5% { -webkit-transform: translate(8px, -14px); }
+    10% { -webkit-transform: translate(15px, -10px); }
+    17% { -webkit-transform: translate(23px, -24px); }
+    20% { -webkit-transform: translate(30px, -20px); }
+    27% { -webkit-transform: translate(38px, -34px); }
+    30% { -webkit-transform: translate(45px, -30px); }
+    37% { -webkit-transform: translate(53px, -44px); }
+    40% { -webkit-transform: translate(60px, -40px); }
+    50% { -webkit-transform: translate(60px, 0); }
+    57% { -webkit-transform: translate(53px, -14px); }
+    60% { -webkit-transform: translate(45px, -10px); }
+    67% { -webkit-transform: translate(37px, -24px); }
+    70% { -webkit-transform: translate(30px, -20px); }
+    77% { -webkit-transform: translate(22px, -34px); }
+    80% { -webkit-transform: translate(15px, -30px); }
+    87% { -webkit-transform: translate(7px, -44px); }
+    90% { -webkit-transform: translate(0, -40px); }
+    100% { -webkit-transform: translate(0, 0); }
+  }
+  @-webkit-keyframes secload-barUp1 { 0%, 40% { -webkit-transform: scale(1, 0.2); } 50%, 90% { -webkit-transform: scale(1, 1); } 100% { -webkit-transform: scale(1, 0.2); } }
+  @keyframes secload-barUp1 { 0%, 40% { transform: scale(1, 0.2); } 50%, 90% { transform: scale(1, 1); } 100% { transform: scale(1, 0.2); } }
+  @-webkit-keyframes secload-barUp2 { 0%, 40% { -webkit-transform: scale(1, 0.4); } 50%, 90% { -webkit-transform: scale(1, 0.8); } 100% { -webkit-transform: scale(1, 0.4); } }
+  @keyframes secload-barUp2 { 0%, 40% { transform: scale(1, 0.4); } 50%, 90% { transform: scale(1, 0.8); } 100% { transform: scale(1, 0.4); } }
+  @-webkit-keyframes secload-barUp3 { 0%, 100% { -webkit-transform: scale(1, 0.6); } }
+  @keyframes secload-barUp3 { 0%, 100% { transform: scale(1, 0.6); } }
+  @-webkit-keyframes secload-barUp4 { 0%, 40% { -webkit-transform: scale(1, 0.8); } 50%, 90% { -webkit-transform: scale(1, 0.4); } 100% { -webkit-transform: scale(1, 0.8); } }
+  @keyframes secload-barUp4 { 0%, 40% { transform: scale(1, 0.8); } 50%, 90% { transform: scale(1, 0.4); } 100% { transform: scale(1, 0.8); } }
+  @-webkit-keyframes secload-barUp5 { 0%, 40% { -webkit-transform: scale(1, 1); } 50%, 90% { -webkit-transform: scale(1, 0.2); } 100% { -webkit-transform: scale(1, 1); } }
+  @keyframes secload-barUp5 { 0%, 40% { transform: scale(1, 1); } 50%, 90% { transform: scale(1, 0.2); } 100% { transform: scale(1, 1); } }
+
   /* A section's title is the page's title now, not a label on a band: at
      13px it named a strip of the screen, and on a full page that reads as a
      caption someone forgot to finish. */
