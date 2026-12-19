@@ -629,6 +629,10 @@ const SectionPreload = (() => {
       '<div class="secload__bar"></div><div class="secload__ball"></div>' +
     '</div>';
   let seq = 0;
+  /* Loaded once per app run. After a successful first open, the section stays
+     ready until the app is opened again. A failed first try is not marked, so
+     the next open tries the server again. */
+  const loaded = new Set();
 
   function showLoader(panelId) {
     const app = document.querySelector('.app');
@@ -668,14 +672,16 @@ const SectionPreload = (() => {
     const panel = document.getElementById(panelId);
     const files = SECTION_FILES[panelId];
     if (!panel || !files) return true;
+    /* Already loaded in this app run: open at once, no loader, no new request. */
+    if (loaded.has(panelId)) return true;
     const token = ++seq;
     panel.dataset.secloadToken = String(token);
     clear(panelId);
     panel.classList.add('sec-loading');
     showLoader(panelId);
     const names = [...new Set(files)];
-    /* Drop the old in-page copy first. The section must use the fresh server
-       response, never a copy from local storage or a previous open. */
+    /* Drop the old in-page copy before the first real server load, so this
+       section cannot show local or stale data when the server is down. */
     if (typeof clearJsonCache === 'function') clearJsonCache(names);
     const request = (async () => {
       const controller = typeof AbortController === 'function' ? new AbortController() : null;
@@ -685,6 +691,7 @@ const SectionPreload = (() => {
           [name, await fetchFresh(name, controller ? controller.signal : undefined)]));
         if (panel.dataset.secloadToken !== String(token)) return false;
         rows.forEach(([name, data]) => primeJSON(name, data));
+        loaded.add(panelId);
         return true;
       } catch (e) {
         return false;
