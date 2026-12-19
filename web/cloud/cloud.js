@@ -53,6 +53,10 @@ const Cloud = (() => {
   let updateGate = null;
   let gateKeydown = null;
   let gateSignature = '';
+  let annTimer = 0;
+  let annPaused = false;
+  let annIndex = 0;
+  let annCount = 0;
 
   class CloudError extends Error {
     constructor(code, message, status) {
@@ -575,51 +579,80 @@ const Cloud = (() => {
     const style = document.createElement('style');
     style.id = 'cloudbar-style';
     style.textContent =
-      '#cloudbar{position:relative;z-index:60;display:flex;flex-direction:column;gap:10px;' +
-      'padding:10px clamp(14px,3.2vw,34px) 0;margin:0;direction:ltr;' +
-      'font-family:Vazirmatn,Inter,system-ui,-apple-system,"Segoe UI",sans-serif}' +
+      '#cloudbar{position:relative;z-index:60;padding:10px clamp(14px,3.2vw,34px) 0;margin:0;' +
+      'direction:ltr;font-family:Vazirmatn,Inter,system-ui,-apple-system,"Segoe UI",sans-serif}' +
       '#cloudbar:empty{display:none}' +
-      '.cloud-ann{--ca:#2f5d8a;--ca-soft:rgba(47,93,138,.10);--ca-line:rgba(47,93,138,.26);' +
-      'position:relative;overflow:hidden;display:grid;grid-template-columns:auto minmax(0,1fr) auto;' +
-      'align-items:start;gap:12px;padding:12px 14px 12px 18px;border-radius:16px;' +
-      'border:1px solid var(--ca-line);background:linear-gradient(135deg,' +
-      'var(--surf-1,#fffdf8) 0%,var(--surf-2,#f6f3ea) 55%,var(--ca-soft) 100%);' +
-      'box-shadow:0 10px 28px rgba(15,23,42,.10),inset 0 1px 0 rgba(255,255,255,.65)}' +
-      '.cloud-ann::before{content:"";position:absolute;inset:0 auto 0 0;width:5px;background:var(--ca)}' +
-      '.cloud-ann::after{content:"";position:absolute;right:-34px;bottom:-52px;width:140px;height:140px;' +
+      '.cloud-ann-shell{position:relative;overflow:hidden;border-radius:18px;' +
+      'border:1px solid var(--line,#ddd5c2);' +
+      'background:linear-gradient(135deg,var(--surf-1,#fffdf8) 0%,var(--surf-2,#f6f3ea) 100%);' +
+      'box-shadow:0 14px 32px -20px rgba(15,23,42,.42),0 4px 14px rgba(15,23,42,.06),' +
+      'inset 0 1px 0 rgba(255,255,255,.7)}' +
+      '.cloud-ann-vp{overflow:hidden;width:100%}' +
+      '.cloud-ann-track{display:flex;width:100%;will-change:transform;' +
+      'transition:transform .65s cubic-bezier(.22,.8,.25,1)}' +
+      '.cloud-ann{--ca:#2563eb;--ca2:#38bdf8;--ca-soft:rgba(37,99,235,.10);--ca-line:rgba(37,99,235,.28);' +
+      'position:relative;flex:0 0 100%;min-width:0;overflow:hidden;display:grid;' +
+      'grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;' +
+      'padding:14px 14px 15px 20px;background:linear-gradient(135deg,transparent 0%,var(--ca-soft) 100%)}' +
+      '.cloud-ann::before{content:"";position:absolute;inset:0 auto 0 0;width:4px;' +
+      'background:linear-gradient(180deg,var(--ca),var(--ca2))}' +
+      '.cloud-ann::after{content:"";position:absolute;right:-38px;top:-64px;width:150px;height:150px;' +
       'border-radius:50%;background:var(--ca-soft);pointer-events:none}' +
-      '.cloud-ann[data-severity="notice"]{--ca:#1f7a6b;--ca-soft:rgba(31,122,107,.10);--ca-line:rgba(31,122,107,.26)}' +
-      '.cloud-ann[data-severity="warning"]{--ca:#b45309;--ca-soft:rgba(180,83,9,.10);--ca-line:rgba(180,83,9,.28)}' +
-      '.cloud-ann[data-severity="maintenance"]{--ca:#8a5a12;--ca-soft:rgba(138,90,18,.10);--ca-line:rgba(138,90,18,.28)}' +
-      '.cloud-ann[data-severity="update"]{--ca:#4b5db8;--ca-soft:rgba(75,93,184,.10);--ca-line:rgba(75,93,184,.26)}' +
-      '.cloud-ann-ico{position:relative;z-index:1;width:38px;height:38px;border-radius:12px;display:grid;' +
-      'place-items:center;color:var(--ca);background:var(--ca-soft);border:1px solid var(--ca-line)}' +
-      '.cloud-ann-ico svg{width:20px;height:20px}' +
-      '.cloud-ann-body{position:relative;z-index:1;min-width:0;display:flex;flex-direction:column;gap:6px}' +
-      '.cloud-ann-langs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 18px;align-items:start}' +
+      '.cloud-ann[data-severity="notice"]{--ca:#0d9488;--ca2:#2dd4bf;--ca-soft:rgba(13,148,136,.10);--ca-line:rgba(13,148,136,.28)}' +
+      '.cloud-ann[data-severity="warning"]{--ca:#d97706;--ca2:#fbbf24;--ca-soft:rgba(217,119,6,.11);--ca-line:rgba(217,119,6,.30)}' +
+      '.cloud-ann[data-severity="maintenance"]{--ca:#b45309;--ca2:#f59e0b;--ca-soft:rgba(180,83,9,.11);--ca-line:rgba(180,83,9,.30)}' +
+      '.cloud-ann[data-severity="update"]{--ca:#6d28d9;--ca2:#a78bfa;--ca-soft:rgba(109,40,217,.10);--ca-line:rgba(109,40,217,.28)}' +
+      '.cloud-ann-ico{position:relative;z-index:1;width:36px;height:36px;border-radius:12px;display:grid;' +
+      'place-items:center;color:#fff;background:linear-gradient(135deg,var(--ca),var(--ca2));' +
+      'box-shadow:0 8px 18px -8px var(--ca),inset 0 1px 0 rgba(255,255,255,.38)}' +
+      '.cloud-ann-ico svg{width:19px;height:19px}' +
+      '.cloud-ann-body{position:relative;z-index:1;min-width:0;display:flex;flex-direction:column;gap:7px}' +
+      '.cloud-ann-langs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 16px;align-items:start}' +
       '.cloud-ann-langs.solo{grid-template-columns:minmax(0,1fr)}' +
-      '.cloud-ann-en,.cloud-ann-fa{margin:0;font-size:13.5px;color:var(--ink,#1b2336);unicode-bidi:isolate}' +
+      '.cloud-ann-en,.cloud-ann-fa{margin:0;font-size:13px;color:var(--ink,#1b2336);unicode-bidi:isolate}' +
       '.cloud-ann-en{grid-column:1;direction:ltr;text-align:left;font-family:Inter,system-ui,sans-serif;' +
       'font-weight:600;line-height:1.55}' +
       '.cloud-ann-fa{grid-column:2;direction:rtl;text-align:right;font-family:Vazirmatn,Tahoma,sans-serif;' +
-      'line-height:1.85;border-inline-start:1px solid var(--ca-line);padding-inline-start:18px}' +
+      'line-height:1.8;border-inline-start:1px solid var(--ca-line);padding-inline-start:16px}' +
       '.cloud-ann-langs.solo .cloud-ann-fa{grid-column:1;border-inline-start:0;padding-inline-start:0}' +
       '.cloud-ann-link{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;padding:5px 11px;' +
-      'border-radius:999px;border:1px solid var(--ca-line);background:var(--ca-soft);color:var(--ca);' +
-      'font:700 12px/1.3 Inter,system-ui,sans-serif;text-decoration:none}' +
-      '.cloud-ann-link:hover{filter:brightness(.96)}' +
+      'border-radius:999px;border:0;background:linear-gradient(135deg,var(--ca),var(--ca2));color:#fff;' +
+      'font:700 11.5px/1.3 Inter,system-ui,sans-serif;text-decoration:none;' +
+      'box-shadow:0 6px 14px -8px var(--ca)}' +
+      '.cloud-ann-link:hover{filter:brightness(1.06);transform:translateY(-1px)}' +
       '.cloud-ann-x{position:relative;z-index:1;width:30px;height:30px;border-radius:50%;border:1px solid var(--ca-line);' +
-      'background:var(--surf-1,#fffdf8);color:var(--ink-3,#66708a);cursor:pointer;display:grid;place-items:center;' +
-      'font-size:13px;line-height:1;padding:0;flex:0 0 auto}' +
-      '.cloud-ann-x:hover{color:var(--ca);border-color:var(--ca)}' +
-      'html[data-theme="dark"] .cloud-ann{box-shadow:0 10px 28px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.05)}' +
-      'html[data-theme="dark"] .cloud-ann::before{filter:brightness(1.35)}' +
+      'background:rgba(255,255,255,.72);color:var(--ca);cursor:pointer;display:grid;place-items:center;' +
+      'font-size:13px;line-height:1;padding:0;flex:0 0 auto;box-shadow:0 2px 8px rgba(15,23,42,.06)}' +
+      '.cloud-ann-x:hover{color:var(--ca);border-color:var(--ca);background:#fff}' +
+      '.cloud-ann-nav{position:relative;z-index:2;display:flex;align-items:center;gap:10px;' +
+      'padding:0 14px 10px 20px}' +
+      '.cloud-ann-bar{flex:1 1 auto;height:3px;border-radius:999px;background:rgba(47,93,138,.12);overflow:hidden}' +
+      '.cloud-ann-bar i{display:block;width:100%;height:100%;border-radius:inherit;' +
+      'background:linear-gradient(90deg,#2563eb,#38bdf8);transform-origin:left;transform:scaleX(0);' +
+      'animation:cloudAnnBar 5.5s linear forwards}' +
+      '.cloud-ann-shell.is-paused .cloud-ann-bar i{animation-play-state:paused}' +
+      '@keyframes cloudAnnBar{to{transform:scaleX(1)}}' +
+      '.cloud-ann-dots{display:flex;align-items:center;gap:5px;flex:0 0 auto}' +
+      '.cloud-ann-dot{width:7px;height:7px;padding:0;border:0;border-radius:999px;' +
+      'background:rgba(47,93,138,.24);cursor:pointer;transition:width .25s,background .25s}' +
+      '.cloud-ann-dot.on{width:18px;background:linear-gradient(90deg,#2563eb,#38bdf8)}' +
+      '.cloud-ann-dot:focus-visible{outline:2px solid var(--focus,#3c405b);outline-offset:2px}' +
+      'html[data-theme="dark"] .cloud-ann-shell{border-color:var(--line,#2a3346);' +
+      'box-shadow:0 14px 32px -20px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.06)}' +
       'html[data-theme="dark"] .cloud-ann-en,html[data-theme="dark"] .cloud-ann-fa{color:var(--ink,#e8ecf6)}' +
-      'html[data-theme="dark"] .cloud-ann-x{background:var(--surf-1,#171d2a);color:var(--ink-3,#a6b0c6)}' +
-      '@media (max-width:640px){.cloud-ann-langs{grid-template-columns:minmax(0,1fr);gap:6px}' +
+      'html[data-theme="dark"] .cloud-ann-x{background:rgba(255,255,255,.08);color:var(--ca);box-shadow:none}' +
+      'html[data-theme="dark"] .cloud-ann-x:hover{background:rgba(255,255,255,.16)}' +
+      'html[data-theme="dark"] .cloud-ann-bar{background:rgba(255,255,255,.10)}' +
+      'html[data-theme="dark"] .cloud-ann-dot{background:rgba(255,255,255,.22)}' +
+      '@media (max-width:640px){.cloud-ann{grid-template-columns:auto minmax(0,1fr) auto;' +
+      'align-items:start;gap:10px;padding:11px 11px 12px 15px}' +
+      '.cloud-ann-ico{width:32px;height:32px;border-radius:10px}' +
+      '.cloud-ann-ico svg{width:17px;height:17px}' +
+      '.cloud-ann-langs{grid-template-columns:minmax(0,1fr);gap:5px}' +
       '.cloud-ann-fa{grid-column:1;text-align:right;border-inline-start:0;padding-inline-start:0;' +
-      'border-top:1px solid var(--ca-line);padding-top:6px}' +
-      '.cloud-ann{padding:11px 12px 11px 16px;gap:10px}}';
+      'border-top:1px solid var(--ca-line);padding-top:5px}}' +
+      '@media (prefers-reduced-motion:reduce){.cloud-ann-track{transition:none}' +
+      '.cloud-ann-bar i{animation:none;transform:scaleX(1)}}';
     document.head.appendChild(style);
   }
 
@@ -667,6 +700,54 @@ const Cloud = (() => {
     return banner;
   }
 
+  function stopAnnTimer() {
+    if (annTimer) { clearInterval(annTimer); annTimer = 0; }
+  }
+
+  function paintAnn(box, index) {
+    const track = box.querySelector('[data-ann-track]');
+    if (!track || !annCount) return;
+    annIndex = ((index % annCount) + annCount) % annCount;
+    track.style.transform = 'translate3d(' + (-annIndex * 100) + '%,0,0)';
+    track.querySelectorAll('.cloud-ann').forEach((slide, i) => {
+      slide.setAttribute('aria-hidden', i === annIndex ? 'false' : 'true');
+    });
+    box.querySelectorAll('[data-ann-go]').forEach((dot, i) => {
+      const on = i === annIndex;
+      dot.classList.toggle('on', on);
+      if (on) dot.setAttribute('aria-current', 'true');
+      else dot.removeAttribute('aria-current');
+    });
+    const bar = box.querySelector('[data-ann-bar]');
+    if (bar) {
+      bar.style.animation = 'none';
+      void bar.offsetWidth;
+      bar.style.animation = '';
+    }
+  }
+
+  function startAnnTimer(box) {
+    stopAnnTimer();
+    if (annCount <= 1) return;
+    annTimer = setInterval(() => {
+      if (annPaused || document.hidden || !document.body.contains(box)) return;
+      paintAnn(box, annIndex + 1);
+    }, 5500);
+  }
+
+  function wireAnnPause(box) {
+    if (box._annWired) return;
+    box._annWired = true;
+    const pause = () => { annPaused = true; box.classList.add('is-paused'); };
+    const resume = () => { annPaused = false; box.classList.remove('is-paused'); };
+    box.addEventListener('mouseenter', pause);
+    box.addEventListener('mouseleave', resume);
+    box.addEventListener('focusin', pause);
+    box.addEventListener('focusout', () => setTimeout(() => {
+      if (!box.contains(document.activeElement)) resume();
+    }, 0));
+  }
+
   function renderChrome() {
     if (!document.body) return;
     try {
@@ -694,9 +775,47 @@ const Cloud = (() => {
         fa: a.message_fa,
         dismiss: a.id,
       })));
-      box.innerHTML = rows.join('');
-      box.querySelectorAll('[data-cloud-dismiss]').forEach((button) =>
-        button.addEventListener('click', () => dismiss(button.dataset.cloudDismiss)));
+      const html = rows.length
+        ? '<div class="cloud-ann-shell"><div class="cloud-ann-vp"><div class="cloud-ann-track" data-ann-track>' +
+          rows.join('') +
+          '</div></div>' +
+          (rows.length > 1
+            ? '<div class="cloud-ann-nav"><div class="cloud-ann-bar"><i data-ann-bar></i></div>' +
+              '<div class="cloud-ann-dots" aria-label="Announcements">' +
+              rows.map((_, i) => '<button type="button" class="cloud-ann-dot" data-ann-go="' + i +
+                '" aria-label="Announcement ' + (i + 1) + ' of ' + rows.length + '"></button>').join('') +
+              '</div></div>'
+            : '') +
+          '</div>'
+        : '';
+      if (box._html !== html) {
+        box._html = html;
+        box.innerHTML = html;
+        stopAnnTimer();
+        annPaused = false;
+        box.classList.remove('is-paused');
+        if (!rows.length) {
+          annCount = 0;
+          annIndex = 0;
+        } else {
+          annCount = rows.length;
+          if (annIndex >= annCount) annIndex = annCount - 1;
+          box.querySelectorAll('[data-cloud-dismiss]').forEach((button) =>
+            button.addEventListener('click', () => {
+              annPaused = false;
+              box.classList.remove('is-paused');
+              dismiss(button.dataset.cloudDismiss);
+            }));
+          box.querySelectorAll('[data-ann-go]').forEach((button) =>
+            button.addEventListener('click', () => {
+              paintAnn(box, Number(button.dataset.annGo));
+              startAnnTimer(box);
+            }));
+          wireAnnPause(box);
+          paintAnn(box, annIndex);
+          startAnnTimer(box);
+        }
+      }
       if (updateGate) inertBackground();
     } catch (e) { /* the banner must never take the page down */ }
   }
