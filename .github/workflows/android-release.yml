@@ -3,10 +3,12 @@ name: Build Android Release APK
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - 'release.json'
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   release:
@@ -14,6 +16,8 @@ jobs:
     steps:
       - name: Check out
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
@@ -25,21 +29,21 @@ jobs:
         run: npm ci
 
       - name: Point the app at the server
-        # Set the repository variable ANDROID_SERVER_URL to your domain, for
-        # example https://fluentify.example.com. Without it the app uses
-        # http://localhost:8765, which is the server on the phone itself.
-        # The app can change this address at run time (tap Server).
         env:
           SERVER_URL: ${{ vars.ANDROID_SERVER_URL }}
         run: node scripts/set-server.js "${SERVER_URL:-http://localhost:8765}"
 
+      - name: Set the release version
+        run: |
+          set -euo pipefail
+          VERSION_NAME="1.0.${GITHUB_RUN_NUMBER:-0}"
+          VERSION_CODE=$(node -e "console.log(Math.min(2100000000, Math.max(1, Math.floor((Date.now() - 1735689600000) / 1000))))")
+          echo "VERSION_NAME=$VERSION_NAME" >> "$GITHUB_ENV"
+          echo "VERSION_CODE=$VERSION_CODE" >> "$GITHUB_ENV"
+          echo "Release version: $VERSION_NAME ($VERSION_CODE)"
+
       - name: Build the local app and sync Capacitor
-        # build-www.js renders the page into www/ with every font and picture,
-        # so the APK opens even when the server is off. The page carries the
-        # same versionName the APK gets, so the update check knows this build.
-        env:
-          FLUENTIFY_APP_VERSION: "1.0.${{ github.run_number }}"
-        run: npm run android:sync
+        run: FLUENTIFY_APP_VERSION="$VERSION_NAME" npm run android:sync
 
       - name: Set up JDK 21
         uses: actions/setup-java@v4
@@ -50,7 +54,7 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Make the release keystore
+      - name: Configure the release keystore
         env:
           KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
@@ -58,41 +62,38 @@ jobs:
           KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           set -euo pipefail
-          KEYSTORE="$RUNNER_TEMP/fluentify-release.keystore"
-          if [ -n "${KEYSTORE_BASE64:-}" ]; then
-            echo "$KEYSTORE_BASE64" | base64 -d > "$KEYSTORE"
-            STORE_PASS="$KEYSTORE_PASSWORD"
-            ALIAS="${KEY_ALIAS:-fluentify}"
-            KEY_PASS="${KEY_PASSWORD:-$KEYSTORE_PASSWORD}"
-            {
-              printf 'storeFile=%s\n' "$KEYSTORE"
-              printf 'storePassword=%s\n' "$STORE_PASS"
-              printf 'keyAlias=%s\n' "$ALIAS"
-              printf 'keyPassword=%s\n' "$KEY_PASS"
-            } > android/keystore.properties
-          else
-            # Use the stable upload key committed in android/keystore so every
-            # build keeps the same signature. Generating a new key per run made
-            # Android reject each update as a package conflict.
-            rm -f android/keystore.properties
+          missing=""
+          [ -n "${KEYSTORE_BASE64:-}" ] || missing="$missing ANDROID_KEYSTORE_BASE64"
+          [ -n "${KEYSTORE_PASSWORD:-}" ] || missing="$missing ANDROID_KEYSTORE_PASSWORD"
+          [ -n "${KEY_ALIAS:-}" ] || missing="$missing ANDROID_KEY_ALIAS"
+          [ -n "${KEY_PASSWORD:-}" ] || missing="$missing ANDROID_KEY_PASSWORD"
+          if [ -n "$missing" ]; then
+            echo "::error::Missing GitHub repository secrets:$missing"
+            echo "Add them in Settings -> Secrets and variables -> Actions before building."
+            exit 1
           fi
+          KEYSTORE="$RUNNER_TEMP/fluentify-release.keystore"
+          printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$KEYSTORE"
+          {
+            printf 'storeFile=%s\n' "$KEYSTORE"
+            printf 'storePassword=%s\n' "$KEYSTORE_PASSWORD"
+            printf 'keyAlias=%s\n' "$KEY_ALIAS"
+            printf 'keyPassword=%s\n' "$KEY_PASSWORD"
+          } > android/keystore.properties
+          keytool -list -keystore "$KEYSTORE" -storepass "$KEYSTORE_PASSWORD" -alias "$KEY_ALIAS" >/dev/null
+          echo "Release keystore is valid."
 
       - name: Build the release APK and app bundle
         working-directory: android
         run: |
           set -o pipefail
           chmod +x gradlew
-          # versionCode is a timestamp set by build.gradle, so every run is
-          # higher than the last. The APK is for direct install; the AAB is
-          # for Google Play.
-          VERSION_NAME="1.0.${GITHUB_RUN_NUMBER:-0}"
-          # Retry the build when a download fails with a temporary server
-          # error such as HTTP 429 from Maven Central.
           for attempt in 1 2 3; do
             echo "Gradle build attempt $attempt of 3"
             if ./gradlew --no-daemon --build-cache --parallel --stacktrace \
               --init-script gradle/maven-mirror.init.gradle \
               -PfluentifyVersionName="$VERSION_NAME" \
+              -PfluentifyVersionCode="$VERSION_CODE" \
               assembleRelease bundleRelease 2>&1 | tee /tmp/gradle-release.log; then
               exit 0
             fi
@@ -110,16 +111,58 @@ jobs:
           path: /tmp/gradle-release.log
           if-no-files-found: warn
 
-      - name: Upload the release APK
+      - name: Upload the release APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: fluentify-release-apk
           path: android/app/build/outputs/apk/release/*.apk
           if-no-files-found: error
 
-      - name: Upload the release bundle
+      - name: Upload the release bundle artifact
         uses: actions/upload-artifact@v4
         with:
           name: fluentify-release-bundle
           path: android/app/build/outputs/bundle/release/*.aab
           if-no-files-found: error
+
+      - name: Publish GitHub Release and release metadata
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          TAG="v${VERSION_NAME}"
+          APK=$(ls android/app/build/outputs/apk/release/*.apk | head -n 1)
+          cp "$APK" "$RUNNER_TEMP/app-release.apk"
+          URL="https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/app-release.apk"
+          SHA=$(sha256sum "$RUNNER_TEMP/app-release.apk" | awk '{print $1}')
+          SIZE=$(stat -c%s "$RUNNER_TEMP/app-release.apk")
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$RUNNER_TEMP/app-release.apk" --clobber
+          else
+            gh release create "$TAG" "$RUNNER_TEMP/app-release.apk" \
+              --title "Fluentify ${VERSION_NAME}" \
+              --notes "Fluentify ${VERSION_NAME} signed Android release."
+          fi
+          VERSION_NAME="$VERSION_NAME" VERSION_CODE="$VERSION_CODE" DOWNLOAD_URL="$URL" \
+            SHA="$SHA" SIZE="$SIZE" node -e '
+              const fs = require("fs");
+              fs.writeFileSync("release.json", JSON.stringify({
+                platform: "android",
+                channel: "stable",
+                version_name: process.env.VERSION_NAME,
+                version_code: Number(process.env.VERSION_CODE),
+                minimum_version: "1.0.0",
+                update_policy: "recommended",
+                download_url: process.env.DOWNLOAD_URL,
+                sha256: process.env.SHA,
+                file_size: Number(process.env.SIZE),
+                notes_en: "Fluentify " + process.env.VERSION_NAME + " is available.",
+                notes_fa: "\u0646\u0633\u062e\u0647\u0654 " + process.env.VERSION_NAME + " \u0622\u0645\u0627\u062f\u0647 \u0627\u0633\u062a."
+              }, null, 2) + "\n");
+            '
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add release.json
+          git commit -m "Publish Android release ${VERSION_NAME} [skip ci]"
+          git pull --rebase origin main
+          git push origin HEAD:main

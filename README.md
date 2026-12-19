@@ -75,6 +75,36 @@ npm run android:sync
 builds the release APK on every push to `main`. Set the repository variable
 `ANDROID_SERVER_URL` to your domain so the APK points at the right server.
 
+## Updates after `git pull`
+
+`server/index.js` is a small supervisor. It runs `server/app.js` and watches
+Git `HEAD` and `release.json`. After you run `git pull origin main` on the
+server, it restarts the app process cleanly within a few seconds.
+
+On every push to `main`, the GitHub workflow:
+
+1. builds a signed release APK with one permanent key from GitHub secrets
+   (`ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`,
+   `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`); the workflow fails if any
+   secret is missing
+2. sets a `versionCode` from the current time, so every new APK is higher
+   than the last one and installs over the old app
+3. creates a GitHub Release with the APK link
+4. commits `release.json` with the version and APK link
+
+When the server pulls `release.json`, the server publishes that release in
+its database. The in-app update banner then shows the new version and links
+to the APK.
+
+All builds use one key from those secrets. The keystore file and its password
+are not stored in Git. If your phone has an APK signed with a different old
+key, uninstall that old APK one time, then install the new one. Later updates
+install over it.
+
+Google Play Protect can still warn about any app installed from a browser
+instead of Google Play. A stable key and a release build reduce the warning,
+but only Google Play distribution removes it for all users.
+
 ## Assets
 
 Everything the page shows comes from this server or from the APK:
