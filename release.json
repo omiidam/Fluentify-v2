@@ -1,0 +1,13 @@
+{
+  "platform": "android",
+  "channel": "stable",
+  "version_name": "1.0.34",
+  "version_code": 62004223,
+  "minimum_version": "1.0.0",
+  "update_policy": "recommended",
+  "download_url": "https://github.com/omiidam/Fluentify-v2/releases/download/v1.0.34/app-release.apk",
+  "sha256": "a25b6232f3dfe5cbf2b002ab007a03424ef4ce9624f50e8829e3039a8d85e2c6",
+  "file_size": 13880799,
+  "notes_en": "Fluentify 1.0.34 is available.",
+  "notes_fa": "نسخهٔ 1.0.34 آماده است."
+}
