@@ -144,7 +144,7 @@ jobs:
                 version_name: process.env.VERSION_NAME,
                 version_code: Number(process.env.VERSION_CODE),
                 minimum_version: "1.0.0",
-                update_policy: "recommended",
+                update_policy: "required",
                 download_url: process.env.DOWNLOAD_URL,
                 sha256: process.env.SHA,
                 file_size: Number(process.env.SIZE),

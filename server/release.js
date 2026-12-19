@@ -42,7 +42,7 @@ function publishFromMetadata(force = false) {
   const channel = ['development', 'beta', 'stable'].includes(meta.channel)
     ? meta.channel : 'stable';
   const policy = ['optional', 'recommended', 'required'].includes(meta.update_policy)
-    ? meta.update_policy : 'recommended';
+    ? meta.update_policy : 'required';
   const versionName = String(meta.version_name).trim().slice(0, 40);
   const minimum = String(meta.minimum_version || '1.0.0').slice(0, 40);
   const downloadUrl = String(meta.download_url || '').slice(0, 500);
