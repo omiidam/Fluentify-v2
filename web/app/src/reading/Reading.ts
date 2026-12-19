@@ -8,7 +8,7 @@
  * search wiring arrive through the reading ports.
  */
 import { fa, faP, h, shelfCard, skeleton } from './dom';
-import type { BlankQ, EssayQ, LoopDoc, LoopProfile, LoopEntry, LoopPassageState, LoopStore, McqQ, Pair, Passage, PassageState, ReadingDoc, ReadingPorts, ReadingStore, Strategy, TfQ } from './types';
+import type { BlankQ, EssayQ, LoopDoc, LoopProfile, LoopEntry, LoopPassageState, LoopStore, McqQ, Passage, PassageState, ReadingDoc, ReadingPorts, ReadingStore, Strategy, TfQ } from './types';
 
 export interface ReadingApi {
   mount(): Promise<void>;
@@ -895,24 +895,13 @@ function renderStrategy(id: string) {
   wrap.append(h('div', {class: 'rdhero'},
     h('h4', {}, h('span', {'aria-hidden': 'true'}, s.icon), s.title.en,
       h('span', {class: 'lvl'}, s.level)),
-    faP(s.title.fa, 'rdhero-fa'),
-    h('div', {class: 'rdherometa'},
-      s.minutes + ' min lesson \u00b7 ' + ' passage \u00b7 ' +
-      total(s) + ' questions')));
+    faP(s.title.fa, 'rdhero-fa')));
 
-  /* One explanation instead of four separate blocks: what it is, why it
-     works, when to use it and how to do it are joined into one flowing text
-     so the lesson is easy to read and not crowded. */
-  const explain: Pair = s.explain && (s.explain.en || s.explain.fa)
-    ? s.explain
-    : {
-        en: [s.what.en, s.why.en, s.when.en, ...s.steps.map((x) => x.en)].filter(Boolean).join(' '),
-        fa: [s.what.fa, s.why.fa, s.when.fa, ...s.steps.map((x) => x.fa)].filter(Boolean).join(' '),
-      };
+  /* One short explanation instead of four separate blocks. */
   const secLesson = h('div', {class: 'rdsec rdlesson'},
     h('div', {class: 'rdlabel'}, 'The lesson', fa('درس این راهبرد')),
-    h('p', {class: 'rdp'}, explain.en),
-    faP(explain.fa, 'rdp'));
+    h('p', {class: 'rdp'}, s.explain.en),
+    faP(s.explain.fa, 'rdp'));
 
   /* worked example: the text, then the same text read by someone who
      knows the strategy - the second half is what teaches. */
@@ -1121,21 +1110,36 @@ async function loadLoop() {
    dimensions, a spinner and four shimmering slabs, the same language the
    stories shelf uses. */
 
-async function mount() {
-  const wrap = body();
-  if (!wrap || wrap.dataset.ready) { if (doc) view === 'list' ? renderList() : renderStrategy(view); return; }
-  wrap.replaceChildren(skeleton('Opening the strategies', 'راهبردها باز می‌شوند…'));
-  try {
-    await load();
-    await loadLoop();
-    wrap.dataset.ready = '1';
-    view === 'list' ? renderList() : renderStrategy(view);
-  } catch (e) {
-    console.error('reading:', e);
-    wrap.replaceChildren(h('div', {class: 'rderr'},
-      'The reading strategies could not be read. ',
-      fa('راهبردهای خواندن خوانده نشد.')));
-  }
+let mounting: Promise<void> | null = null;
+function mount(): Promise<void> {
+  /* One paint per open: a second call while the first read is still in
+     flight joins that read instead of replacing the panel again. */
+  if (mounting) return mounting;
+  const run = (async () => {
+    const wrap = body();
+    if (!wrap || wrap.dataset.ready) { if (doc) view === 'list' ? renderList() : renderStrategy(view); return; }
+    /* Only draw the wait when the read is slow: a cached local read finishes
+       before this timer, so the list appears without a skeleton flash. */
+    const timer = setTimeout(() => {
+      wrap.replaceChildren(skeleton('Opening the strategies', 'راهبردها باز می‌شوند…'));
+    }, 120);
+    try {
+      await load();
+      await loadLoop();
+      clearTimeout(timer);
+      wrap.dataset.ready = '1';
+      view === 'list' ? renderList() : renderStrategy(view);
+    } catch (e) {
+      clearTimeout(timer);
+      console.error('reading:', e);
+      wrap.replaceChildren(h('div', {class: 'rderr'},
+        'The reading strategies could not be read. ',
+        fa('راهبردهای خواندن خوانده نشد.')));
+    }
+  })();
+  mounting = run;
+  run.finally(() => { if (mounting === run) mounting = null; });
+  return run;
 }
 
   return { mount, load, open, renderList };

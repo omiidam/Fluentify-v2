@@ -708,27 +708,15 @@ const Panels = (() => {
     close.addEventListener('click', () => toggle(panelId));
     tools.appendChild(close);
 
-    /* The banner, before the header row: the picture is the first thing a
-       section shows. Its name is copied from the panel's own heading, so a
-       section renamed in the markup is renamed here too, and the row itself
-       is decoration - the heading above still names the panel. Listen uses
-       the same banner as the rest: one cover, two lines of name. */
+    /* The banner, before the header row: the picture alone is the first thing
+       a section shows. The heading in the header row still names the panel. */
     const heroSrc = HERO_IMG[panelId];
     if (heroSrc) {
-      const words = (h3.textContent || '').split('\u2014');
-      const en = (words[0] || '').trim();
-      const fa = (words[1] || '').trim();
       const hero = document.createElement('div');
       hero.className = 'phero';
       hero.setAttribute('aria-hidden', 'true');
       hero.innerHTML = '<img class="phero-art" alt="" loading="lazy" decoding="async" ' +
-        'src="' + heroSrc + '"><div class="phero-copy">' +
-        '<p class="phero-title">' + en + '</p>' +
-        /* No dir here: the Persian run keeps its own shaping, and the line
-           sits at the same left edge as the English above it, the way
-           Listen's cover stacks its two lines. */
-        (fa ? '<p class="phero-fa" lang="fa">' + fa + '</p>' : '') +
-        '</div>';
+        'src="' + heroSrc + '">';
       panel.insertBefore(hero, head);
     }
 

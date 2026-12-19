@@ -1076,14 +1076,27 @@
     const d = await api("/announcements", {force: !!force});
     $("annlist").innerHTML = table(["پیام", "شدت", "مخاطب", "فعال", ""],
       d.announcements.map((a) => [esc(a.message_en), esc(a.severity), esc(faAud(a.audience)),
-        yn(a.active), '<button class="act ghost sm" data-ann="' + esc(a.id) +
-        '" data-active="' + (a.active ? "0" : "1") + '">' + (a.active ? "پنهان کردن" : "نمایش دادن") + "</button>"]));
+        yn(a.active), '<div class="btnrow">' +
+        '<button class="act ghost sm" type="button" data-ann="' + esc(a.id) +
+        '" data-active="' + (a.active ? "0" : "1") + '">' + (a.active ? "پنهان کردن" : "نمایش دادن") + '</button>' +
+        '<button class="act ghost sm" type="button" data-ann-del="' + esc(a.id) + '">حذف</button>' +
+        '</div>']));
     document.querySelectorAll("[data-ann]").forEach((b) =>
       b.addEventListener("click", async () => {
         busyButton(b, true);
         try { await api("/announcements/" + encodeURIComponent(b.dataset.ann),
           {method: "PATCH", body: {active: b.dataset.active === "1"}});
           msg("اطلاعیه به‌روز شد.", true); await loadAnnouncements(true); } catch (e) { msg(e.message); busyButton(b, false); }
+      }));
+    document.querySelectorAll("[data-ann-del]").forEach((b) =>
+      b.addEventListener("click", async () => {
+        if (!confirm("این اطلاعیه برای همیشه حذف شود؟")) return;
+        busyButton(b, true, "در حال حذف…");
+        try {
+          await api("/announcements/" + encodeURIComponent(b.dataset.annDel), {method: "DELETE"});
+          msg("اطلاعیه حذف شد.", true);
+          await loadAnnouncements(true);
+        } catch (e) { msg(e.message); busyButton(b, false); }
       }));
   }
   LOADERS.announce = loadAnnouncements;
@@ -1125,6 +1138,7 @@
             (r.update_policy === "required" ? "optional" : "required") +
             '" data-rel-id="' + esc(r.id) + '">' +
             (r.update_policy === "required" ? "اختیاری" : "الزامی") + '</button>' +
+          '<button class="act ghost sm" type="button" data-rel-del="' + esc(r.id) + '">حذف</button>' +
         '</div>',
       ]));
     document.querySelectorAll("[data-rel-status]").forEach((b) =>
@@ -1144,6 +1158,16 @@
           await api("/releases/" + encodeURIComponent(b.dataset.relId),
             {method: "PATCH", body: {update_policy: b.dataset.relPolicy}});
           msg("سیاست به‌روزرسانی به‌روز شد.", true);
+          await loadReleases(true);
+        } catch (e) { msg(e.message); busyButton(b, false); }
+      }));
+    document.querySelectorAll("[data-rel-del]").forEach((b) =>
+      b.addEventListener("click", async () => {
+        if (!confirm("این نسخه برای همیشه حذف شود؟")) return;
+        busyButton(b, true, "در حال حذف…");
+        try {
+          await api("/releases/" + encodeURIComponent(b.dataset.relDel), {method: "DELETE"});
+          msg("نسخه حذف شد.", true);
           await loadReleases(true);
         } catch (e) { msg(e.message); busyButton(b, false); }
       }));

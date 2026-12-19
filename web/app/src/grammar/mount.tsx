@@ -179,7 +179,8 @@ export function mountGrammar(
     },
     refresh() { paint(); },
     async load() {
-      try { await loadTopics(); } catch { /* panel stays empty offline */ }
+      /* The shelf is read once per session: later opens repaint, no refetch. */
+      try { await ensureLoaded(); } catch { /* panel stays empty offline */ }
       paint();
     },
     list() { return book.shelfRows(); },

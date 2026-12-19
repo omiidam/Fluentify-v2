@@ -318,26 +318,11 @@
     background: linear-gradient(180deg, rgba(10,16,26,.04) 0%,
       rgba(10,16,26,.30) 45%, rgba(10,16,26,.86) 100%);
   }
-  .phero-copy { width: 100%; padding: 13px 16px 12px; color: var(--on-fill); }
-  /* Home's panel is RTL: keep the English title on the left and the Persian
-     title on the right, like the two halves of the section headings. */
-  #hpanel .phero-copy {
-    direction: ltr; text-align: left; display: flex; align-items: baseline;
-    justify-content: space-between; flex-wrap: wrap; gap: 2px 16px;
-  }
-  #hpanel .phero-fa { margin: 2px 0 0 auto; text-align: right; direction: rtl; }
-  .phero-title {
-    margin: 2px 0 0; font-family: var(--font-display); font-size: 19px;
-    font-weight: 700; line-height: 1.2; text-shadow: 0 1px 12px rgba(8,12,20,.35);
-  }
-  .phero-fa { margin: 1px 0 0; font-size: 12.5px; line-height: 1.5; opacity: .92; }
   /* A child's pages keep their own picture language: same rule as the rest of
      the kids band, which hides everything adult. */
   body.kids .phero { display: none; }
   @media (max-width: 560px) {
     .phero { min-height: 124px; border-radius: 14px; margin-bottom: 10px; }
-    .phero-title { font-size: 16.5px; }
-    .phero-copy { padding: 11px 13px 10px; }
   }  .phead h3 { flex: 1 1 auto; margin: 0; min-width: 0; }
   /* The search and the way out are one row: a pill with the glass inside it,
      and the close button beside it at the same height. Before this the search
@@ -3427,7 +3412,6 @@
     color: var(--ink); display: flex; align-items: center; gap: 7px; flex-wrap: wrap;
   }
   .rdhero .rdhero-fa { font-size: 12.5px; color: var(--leaf); margin-top: 3px; }
-  .rdherometa { font-size: 10.5px; color: var(--muted); margin-top: 3px; }
 
   /* --- worked example, mistakes, tips, checklist --- */
   .rdexample {

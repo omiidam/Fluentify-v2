@@ -291,9 +291,8 @@ body.kids #hometoggle, body.kids #chattoggle { display: none !important; }
    leaves with the transcript when a dashboard section opens. */
 .chathead {
   flex: none; display: flex; align-items: center; gap: 11px;
-  padding: 10px clamp(14px, 2.4vw, 24px) 9px;
-  border-bottom: 1px solid var(--line); background: var(--surf-2);
-  margin: 0 16px;
+  padding: 10px clamp(14px, 2.4vw, 24px) 6px;
+  background: transparent; border-bottom: 0; margin: 0;
 }
 .chathead .chstate { flex: none; display: inline-flex; align-items: center; gap: 5px; padding: 4px 8px; border-radius: 999px; background: var(--surf-1); border: 1px solid var(--line); font-size: 9px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: var(--green-ink); }
 .chathead .chstate i { width: 6px; height: 6px; border-radius: 50%; background: var(--leaf); }

@@ -869,6 +869,15 @@ router.patch('/admin/announcements/:id', (req, res) => {
   return ok(res, { id: row.id, active: !!active });
 });
 
+router.delete('/admin/announcements/:id', (req, res) => {
+  const admin = requireAdmin(req);
+  const row = db.prepare('SELECT id FROM announcements WHERE id = ?').get(req.params.id);
+  if (!row) throw new ApiError(404, 'announcement_not_found', 'No such announcement.');
+  db.prepare('DELETE FROM announcements WHERE id = ?').run(row.id);
+  audit(admin.id, admin.email, 'announcement.delete', row.id, {}, clientIp(req));
+  return ok(res, { id: row.id, deleted: true });
+});
+
 router.get('/admin/releases', (req, res) => {
   requireAdmin(req);
   return ok(res, { releases: db.prepare('SELECT * FROM releases ORDER BY version_code DESC').all() });
@@ -902,6 +911,15 @@ router.patch('/admin/releases/:id', (req, res) => {
     id: row.id, status, update_policy: policy, minimum_version: minVersion,
     download_url: downloadUrl, notes_en: notesEn, notes_fa: notesFa,
   });
+});
+
+router.delete('/admin/releases/:id', (req, res) => {
+  const admin = requireAdmin(req);
+  const row = db.prepare('SELECT id FROM releases WHERE id = ?').get(req.params.id);
+  if (!row) throw new ApiError(404, 'release_not_found', 'No such release.');
+  db.prepare('DELETE FROM releases WHERE id = ?').run(row.id);
+  audit(admin.id, admin.email, 'release.delete', row.id, {}, clientIp(req));
+  return ok(res, { id: row.id, deleted: true });
 });
 
 router.post('/admin/releases', (req, res) => {

@@ -1357,6 +1357,9 @@ export function createHome(ports: HomePorts, studyPlan: StudyPlanApi, masteryApi
     if (seenThisSession()) return;
     if (gateUp()) return;
     if (ports.panelsOpen() !== 'hpanel') return;
+    /* Already on screen: refresh must not paint the same card again. */
+    const host = document.getElementById('hplan');
+    if (host && !host.hidden) return;
     showPlan(s);
   }
 
@@ -1621,12 +1624,8 @@ export function createHome(ports: HomePorts, studyPlan: StudyPlanApi, masteryApi
          panel, so `land(false)` found a panel already open and skipped Home,
          which left the plan waiting on a later refresh. */
       land(true);
-      /* The card is built from the level the learner already has, so it does
-         not wait for the dashboard's own reads: it opens half a second after
-         the loading page, over a page that is still filling in. */
-      if (!seenThisSession()) {
-        try { showPlan(lastData); } catch { /* the shell is not ready yet */ }
-      }
+      /* The plan is painted once, by refresh() through maybePlan(). Painting
+         it here as well made the card appear and then reload a moment later. */
     };
     /* Polled, not event-only: the boot may leave before this listener is in
        place, and an event missed once left the card waiting for the safety

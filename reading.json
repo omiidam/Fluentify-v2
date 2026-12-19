@@ -20,36 +20,6 @@
     "en": "Two minutes on the title, the headings and the shape, and you know what kind of text you are holding.",
     "fa": "دو دقیقه روی عنوان، تیترها و شکل متن، و می‌دانی چه نوع متنی در دست داری."
    },
-   "what": {
-    "en": "Surveying is looking at a text as an object before you read a single full sentence. You read the title, the subtitle, the headings, any picture or caption, the first and last line, and you decide three things: what kind of text this is (a guide, a report, a story, a notice), who wrote it for whom, and what it is probably going to tell you. Then you predict. Those predictions are what make the real reading fast, because you are checking guesses instead of discovering everything from zero.",
-    "fa": "بررسی اولیه (survey) یعنی پیش از خواندن حتی یک جملهٔ کامل، به متن مثل یک شیء نگاه کنی: عنوان، زیرعنوان، تیترها، تصویر و زیرنویس، خط اول و آخر را بخوانی و سه چیز را تعیین کنی: این چه نوع متنی است (راهنما، گزارش، داستان، اطلاعیه)، چه کسی برای چه کسی نوشته، و احتمالاً چه چیزی به تو می‌گوید. بعد پیش‌بینی می‌کنی. همین پیش‌بینی‌ها خواندن واقعی را سریع می‌کنند، چون دیگر از صفر کشف نمی‌کنی؛ حدس‌هایت را می‌سنجی."
-   },
-   "why": {
-    "en": "A reader who knows what a text is for reads it differently. A guide is scanned for the section you need; a report is read for its conclusion; a story is read in order. Two minutes of surveying tells you which of those you are doing, and stops the commonest waste in reading: treating a list of rules as if it were an argument and looking for a point it never makes.",
-    "fa": "خواننده‌ای که می‌داند متن برای چه نوشته شده، جور دیگری می‌خواند. راهنما را برای پیدا کردن بخش لازم اسکن می‌کنی؛ گزارش را برای نتیجه‌اش می‌خوانی؛ داستان را به ترتیب. دو دقیقه بررسی می‌گوید کدام‌یک را انجام می‌دهی و جلوی رایج‌ترین هدررفت خواندن را می‌گیرد: برخورد با فهرست قوانین مثل یک استدلال و گشتن دنبال نتیجه‌ای که هرگز نمی‌آید."
-   },
-   "when": {
-    "en": "At the start of any text you did not choose yourself: an exam passage, a letter from an office, a page of instructions, a website you have just landed on.",
-    "fa": "در شروع هر متنی که خودت انتخابش نکرده‌ای: متن امتحان، نامهٔ اداری، صفحهٔ دستورالعمل، یا سایتی که تازه بازش کرده‌ای."
-   },
-   "steps": [
-    {
-     "en": "Read the title and subtitle and say the genre out loud: notice, guide, report, review, story.",
-     "fa": "عنوان و زیرعنوان را بخوان و نوع متن را بلند بگو: اطلاعیه، راهنما، گزارش، نقد، داستان."
-    },
-    {
-     "en": "List the headings in order. They are the author's own plan of the text, printed for you.",
-     "fa": "تیترها را به ترتیب بنویس. آن‌ها نقشهٔ خود نویسنده از متن‌اند که برای تو چاپ شده است."
-    },
-    {
-     "en": "Look for the small print: a date, a price, a name, a phone number. They tell you who the text is for and how official it is.",
-     "fa": "نوشته‌های ریز را ببین: تاریخ، قیمت، نام، شمارهٔ تلفن. همین‌ها می‌گویند متن برای چه کسی و چقدر رسمی است."
-    },
-    {
-     "en": "Predict in one sentence what you expect to learn, then read to check that sentence.",
-     "fa": "در یک جمله پیش‌بینی کن چه چیزی یاد می‌گیری، بعد بخوان تا همان جمله را بسنجی."
-    }
-   ],
    "example": {
     "text": "HILLTOWN SWIMMING POOL — winter schedule. From October 1 the pool opens at 7 am on weekdays and 8 am on weekends. Lanes 1-3 are reserved for clubs before 9 am. The learner pool is closed for repairs until November 12; lessons move to the main pool. Prices: adult $5.20, under-16 $2.60, family $12.",
     "steps": [
@@ -355,8 +325,8 @@
     "essay": 2
    },
    "explain": {
-    "en": "Surveying means looking at a text before you read it properly. In about two minutes, you read the title, the headings, the pictures and the first and last lines to learn what kind of text it is, who wrote it and what it will probably say. This helps because you stop guessing from zero and give the details a place to land. Use it at the start of any text you did not choose: an exam passage, an office letter or a page of instructions. Read the title and name the type of text, look at the headings and small print such as dates and prices, then say in one sentence what you expect to learn and read to check it.",
-    "fa": "بررسی اولیه یعنی پیش از خواندنِ کامل، یک نگاه سریع به متن بیندازی. در حدود دو دقیقه، عنوان، تیترها، تصویر و خط اول و آخر را می‌بینی تا بفهمی با چه نوع متنی روبه‌رویی، چه کسی آن را نوشته و احتمالاً چه چیزی می‌گوید. این کار به تو کمک می‌کند از صفر شروع نکنی و هنگام خواندن دنبال همان چیزی باشی که پیش‌بینی کرده‌ای. هر وقت متنی را خودت انتخاب نکرده‌ای — مثل متن امتحان، نامهٔ اداری یا دستورالعمل — اول همین کار را بکن: عنوان را بخوان و نوع متن را بگو، تیترها و نوشته‌های ریز مثل تاریخ و قیمت را ببین، بعد در یک جمله پیش‌بینی کن چه چیزی یاد می‌گیری و بخوان تا همان را بررسی کنی."
+    "en": "Surveying means taking a quick look at a text before reading it. Check the title, headings, pictures and first and last lines to guess the type of text and what it says. Use it at the start of any text you did not choose. Read the title and headings, guess the topic in one sentence, then read to confirm it.",
+    "fa": "بررسی اولیه یعنی پیش از خواندنِ کامل، نگاه سریعی به متن بیندازی. عنوان، تیترها، تصویر و خط اول و آخر را ببین تا نوع متن و موضوع کلی‌اش را حدس بزنی. هر وقت متنی را خودت انتخاب نکرده‌ای، اول همین کار را بکن: عنوان و تیترها را بخوان، موضوع را در یک جمله حدس بزن، بعد بخوان تا درست بودنش را ببینی."
    }
   },
   {
@@ -371,36 +341,6 @@
     "en": "Read the first and last sentence of every paragraph before you read any of them slowly.",
     "fa": "پیش از خواندنِ آرام، جملهٔ اول و آخر هر پاراگراف را بخوان."
    },
-   "what": {
-    "en": "Skimming is reading for the shape of a text, not its details. You look at the title, the first sentence of each paragraph and the last paragraph, and you deliberately skip everything else, asking one question: what is this text about, and what does the writer want me to think about it? You finish in a minute or two, with a map in your head instead of a pile of sentences.",
-    "fa": "سُرمه‌کشی (skim) یعنی خواندن برای فهمیدنِ شمای کلی متن، نه جزئیات. عنوان، جملهٔ اول هر پاراگراف و پاراگراف آخر را می‌خوانی و بقیه را عمداً رد می‌کنی و فقط یک سؤال داری: این متن دربارهٔ چیست و نویسنده می‌خواهد من چه فکری بکنم؟ در یکی دو دقیقه تمام می‌شود و به‌جای تپه‌ای از جمله، یک نقشهٔ کلی از متن در ذهنت داری."
-   },
-   "why": {
-    "en": "Reading word by word in a second language is slow, and slow reading loses the thread: by the end of a long sentence you have forgotten how it started. Skimming first gives the details a place to land, so the second, careful read is faster than reading once, slowly, would have been.",
-    "fa": "کلمه‌به‌کلمه خواندن در زبان دوم کند است و در خواندنِ کند رشتهٔ کلام از دست می‌رود: تا آخر یک جملهٔ بلند، ابتدایش را فراموش کرده‌ای. اگر اول سُرمه‌کشی کنی، جزئیات جایی برای نشستن پیدا می‌کنند و خواندنِ دقیقِ بعدی از یک بار خواندنِ آرام هم سریع‌تر می‌شود."
-   },
-   "when": {
-    "en": "You have two minutes to decide whether a text is worth reading: an exam passage, a news article, an email thread with forty replies.",
-    "fa": "دو دقیقه وقت داری تصمیم بگیری آیا یک متن ارزش خواندن دارد یا نه: متن امتحان، یک خبر، یا زنجیرهٔ ایمیلی با چهل جواب."
-   },
-   "steps": [
-    {
-     "en": "Read the title and the first line. Guess the topic in one word.",
-     "fa": "عنوان و خط اول را بخوان. موضوع را با یک کلمه حدس بزن."
-    },
-    {
-     "en": "Read only the first sentence of each paragraph and the whole of the last one.",
-     "fa": "فقط جملهٔ اول هر پاراگراف و تمام پاراگراف آخر را بخوان."
-    },
-    {
-     "en": "Say the main idea to yourself in one sentence. If you cannot, you have not found it yet - look again at the last paragraph, where writers usually say what they actually think.",
-     "fa": "ایدهٔ اصلی را با یک جمله برای خودت بگو. اگر نمی‌توانی، یعنی هنوز پیدایش نکرده‌ای؛ دوباره پاراگراف آخر را ببین، چون نویسنده معمولاً آنجا نظر واقعی‌اش را می‌گوید."
-    },
-    {
-     "en": "Only now read the details, with that sentence as a hook.",
-     "fa": "حالا و فقط حالا جزئیات را بخوان، با همان جمله به‌عنوان قلاب."
-    }
-   ],
    "example": {
     "text": "Pontevedra banned cars from its center in 1999. Shop owners expected to lose customers. Instead, sales rose, because people who walk stop and look in windows. Twenty years later the center has no traffic and no empty shops. Other cities have come to copy the model, but few have banned cars outright: the political cost is too high. The mayor says the trick was never calling it a ban on cars.",
     "steps": [
@@ -696,8 +636,8 @@
     "essay": 2
    },
    "explain": {
-    "en": "Skimming means reading quickly to get the main idea, not every detail. You read the title, the first sentence of each paragraph and the last paragraph, and you leave the rest for later. This works because reading word by word is slow and makes you forget the beginning of a sentence, while a quick first pass gives you a map of the text. Use it when you have only a minute or two to decide what a text is about: an exam passage, a news story or a long email thread. Read the title and first line, guess the topic in one word, read the first sentence of each paragraph and the whole last paragraph, then say the main idea in one sentence before you go back for details.",
-    "fa": "سُرمه‌کشی یعنی سریع خواندن برای گرفتن ایدهٔ کلی، نه همهٔ جزئیات. عنوان، جملهٔ اول هر پاراگراف و پاراگراف آخر را می‌خوانی و بقیه را برای بعد می‌گذاری. این روش کار می‌کند چون خواندن کلمه‌به‌کلمه کند است و ابتدای جمله را از یاد می‌بری، ولی یک نگاه سریع اول به تو نقشه‌ای از متن می‌دهد. وقتی فقط یک یا دو دقیقه داری تا بفهمی متن دربارهٔ چیست — مثل متن امتحان، یک خبر یا زنجیرهٔ ایمیل‌های طولانی — از این روش استفاده کن: عنوان و خط اول را بخوان، موضوع را با یک کلمه حدس بزن، جملهٔ اول هر پاراگراف و تمام پاراگراف آخر را بخوان، بعد ایدهٔ اصلی را در یک جمله بگو و تازه بعد سراغ جزئیات برو."
+    "en": "Skimming means reading fast to get the main idea, not every detail. Read the title, the first sentence of each paragraph and the last paragraph, then say the main idea in one sentence. This gives you a map of the text, so the details are easier to follow. Use it when you have a minute to see what a passage or a long email is about.",
+    "fa": "سُرمه‌کشی یعنی سریع خواندن برای گرفتن ایدهٔ کلی، نه همهٔ جزئیات. عنوان، جملهٔ اول هر پاراگراف و پاراگراف آخر را بخوان و ایدهٔ اصلی را در یک جمله بگو. این کار نقشهٔ متن را به تو می‌دهد و فهم جزئیات را راحت‌تر می‌کند. وقتی یک دقیقه وقت داری تا بفهمی یک متن یا ایمیل طولانی دربارهٔ چیست، از این روش استفاده کن."
    }
   },
   {
@@ -712,36 +652,6 @@
     "en": "Move your eyes over the page looking for one thing: a name, a number, a date.",
     "fa": "چشمت را روی صفحه بگردان و فقط یک چیز را بجوی: یک نام، یک عدد، یک تاریخ."
    },
-   "what": {
-    "en": "Scanning is the opposite of skimming: you already know what you need, and you are not reading sentences at all. You hold the target in your mind - 'the year the first library opened' - and let your eye jump down the page in a zigzag until it catches it. Numbers, capital letters and quotation marks are the landmarks that make this fast.",
-    "fa": "اسکن کردن نقطهٔ مقابل سُرمه‌کشی است: می‌دانی چه می‌خواهی و اصلاً جمله نمی‌خوانی. هدف را در ذهن نگه می‌داری — «سال افتتاح اولین کتابخانه» — و چشم را زیگزاگ روی صفحه پایین می‌بری تا به آن برسد. عددها، حروف بزرگ و علامت‌های نقل‌قول نشانه‌هایی‌اند که این کار را سریع می‌کنند."
-   },
-   "why": {
-    "en": "In an exam, or on a website, you rarely need the whole text; you need one fact in it. Reading everything first is how a two-minute task turns into ten minutes, and how you answer a question from memory instead of from the page.",
-    "fa": "در امتحان یا در یک سایت، به‌ندرت کل متن را لازم داری؛ یک نکته در آن لازم داری. خواندنِ همه‌چیز از اول، کاری دو دقیقه‌ای را ده دقیقه‌ای می‌کند و باعث می‌شود جواب را از حافظه بدهی، نه از متن."
-   },
-   "when": {
-    "en": "A question names a year, a price or a person, and the answer is somewhere on the page but you have no time to read all of it.",
-    "fa": "سؤالی یک سال، یک قیمت یا یک نام را می‌آورد و جواب جایی در صفحه است، ولی وقت نداری همه‌اش را بخوانی."
-   },
-   "steps": [
-    {
-     "en": "Read the question and underline the exact words you are hunting for: usually a name, a number or a date.",
-     "fa": "سؤال را بخوان و دقیقاً همان کلمه‌ای را که می‌جویی خط بکش؛ معمولاً یک نام، یک عدد یا یک تاریخ است."
-    },
-    {
-     "en": "Sweep the page in a zigzag, not line by line, and stop only when a shape matches: 4 followed by million, a capital letter.",
-     "fa": "صفحه را زیگزاگ بگرد، نه خط‌به‌خط، و فقط وقتی متوقف شو که شکلی با آنچه می‌خواهی جور باشد: ۴ و بعد واژهٔ میلیون، یا یک حرف بزرگ."
-    },
-    {
-     "en": "When you land on it, read that whole sentence - the answer usually needs one word on either side.",
-     "fa": "وقتی به آن رسیدی، تمام آن جمله را بخوان؛ جواب معمولاً یک کلمه قبل یا بعد از آن را هم لازم دارد."
-    },
-    {
-     "en": "Check the question again: a wrong year that looks right is the commonest scanning mistake.",
-     "fa": "دوباره سؤال را ببین؛ سالی که درست به نظر می‌رسد ولی غلط است، رایج‌ترین خطای اسکن کردن است."
-    }
-   ],
    "example": {
     "text": "The bridge opened in March 2018 after four years of work and cost 61 million euros. Its designer, Elena Ferraro, had proposed a cheaper wooden version in 2011, which the council rejected twice. The current span is 240 meters, the longest in the region, and carries 19,000 vehicles a day. Repairs in 2023 closed it for eleven weeks.",
     "steps": [
@@ -1033,8 +943,8 @@
     "essay": 2
    },
    "explain": {
-    "en": "Scanning means looking for one specific fact without reading every sentence. You keep the thing you need in your mind, such as a year, a name or a price, and move your eyes quickly over the page until you find it. This saves time because you rarely need the whole text to answer one question, and reading everything can make you answer from memory instead of from the text. Use it when a question asks for a date, a number or a person. Underline the exact word you are looking for, move your eyes in a zigzag, and when you find a match read the whole sentence around it. Finally, check the question again so a similar but wrong number does not trick you.",
-    "fa": "اسکن کردن یعنی دنبال یک نکتهٔ مشخص بگردی، بدون اینکه همهٔ جمله‌ها را بخوانی. چیزی را که می‌خواهی در ذهن نگه می‌داری — مثل یک سال، یک نام یا یک قیمت — و چشم را سریع روی صفحه می‌گردانی تا پیدایش کنی. این کار وقت را کم می‌کند، چون برای جواب دادن به یک سؤال به‌ندرت به کل متن نیاز داری و اگر همه‌چیز را بخوانی ممکن است جواب را از حافظه بدهی نه از متن. وقتی سؤال یک تاریخ، عدد یا نام را می‌خواهد از این روش استفاده کن: دقیقاً همان کلمه‌ای را که می‌جویی خط بکش، چشم را زیگزاگ بگردان و وقتی به آن رسیدی تمام جمله‌اش را بخوان. آخرش دوباره سؤال را ببین تا عددی شبیه ولی غلط تو را فریب ندهد."
+    "en": "Scanning means looking for one fact, like a date, a name or a price, without reading every sentence. Hold the word you need in your mind and move your eyes quickly until you find it, then read the whole sentence around it. Use it when a question asks for a specific detail. Check the question again so a similar wrong number does not trick you.",
+    "fa": "اسکن کردن یعنی دنبال یک نکتهٔ مشخص مثل تاریخ، نام یا قیمت بگردی، بدون خواندن همهٔ جمله‌ها. کلمه‌ای را که می‌خواهی در ذهن نگه دار، چشم را سریع بگردان تا پیدایش کنی و بعد تمام جملهٔ دور آن را بخوان. وقتی سؤال یک جزئیات مشخص می‌خواهد از این روش استفاده کن و آخرش دوباره سؤال را ببین تا عددی شبیه ولی غلط تو را فریب ندهد."
    }
   },
   {
@@ -1049,36 +959,6 @@
     "en": "Careful reading is not slow reading. It is reading with a question in mind and a check after every fact.",
     "fa": "خواندن دقیق یعنی خواندن کند نیست؛ یعنی خواندن با یک سؤال در ذهن و بررسی بعد از هر واقعیت."
    },
-   "what": {
-    "en": "Reading for detail means tracking individual facts and the links between them. Most wrong answers in detailed reading come from sentences that are true on their own but have been separated from the one that controls them: a number without its unit, a cause without its condition, a rule without its exception. Careful reading, then, has two moves. First you fix each fact exactly - what, how much, compared with what. Then you read the connecting words that say how the facts relate: because, although, unless, only, still. The second move is what turns a list of facts into comprehension.",
-    "fa": "خواندن برای جزئیات یعنی دنبال کردن واقعیت‌های جداگانه و پیوندهای میان آن‌ها. بیشتر جواب‌های غلط در این نوع خواندن از جمله‌هایی می‌آید که تنهایی درست‌اند ولی از جمله‌ای که آن‌ها را کنترل می‌کند جدا شده‌اند: عددی بدون واحدش، علتی بدون شرطش، قانونی بدون استثنایش. پس خواندن دقیق دو حرکت دارد. اول هر واقعیت را مو‌به‌مو تثبیت می‌کنی: چه، چه مقداری، در مقایسه با چه. بعد واژه‌های پیوند را می‌خوانی که می‌گویند این واقعیت‌ها چه نسبتی دارند: because، although، unless، only، still. حرکت دوم همان چیزی است که فهرست واقعیت‌ها را به فهم تبدیل می‌کند."
-   },
-   "why": {
-    "en": "Exams and real documents both hide their answer in a relationship. 'The equipment cost 1.4 million euros' is easy; 'the equipment cost 1.4 million and pays for itself in nine years, but only if the neighbor keeps producing heat' is the sentence you actually have to understand. Detailed reading is the habit of not stopping at the first half.",
-    "fa": "هم امتحان و هم اسناد واقعی جواب را در یک رابطه پنهان می‌کنند. «تجهیزات ۱٫۴ میلیون یورو هزینه داشت» ساده است؛ «تجهیزات ۱٫۴ میلیون هزینه داشت و در نه سال جبران می‌شود، ولی فقط اگر همسایه تولید گرما را ادامه دهد» همان جمله‌ای است که واقعاً باید بفهمی. خواندن دقیق، عادت نایستادن در نیمهٔ اول است."
-   },
-   "when": {
-    "en": "When the question asks for a number, a condition, a reason or a comparison - and when the text is a report, a contract, a set of instructions or an exam passage with several facts close together.",
-    "fa": "وقتی سؤال یک عدد، یک شرط، یک دلیل یا یک مقایسه می‌خواهد؛ و وقتی متن گزارش، قرارداد، دستورالعمل یا متن امتحانی با چند واقعیت نزدیک به هم است."
-   },
-   "steps": [
-    {
-     "en": "Turn the question into the shape of its answer: a temperature, a percentage, a length of time.",
-     "fa": "سؤال را به شکل جوابش برگردان: یک دما، یک درصد، یک مدت زمان."
-    },
-    {
-     "en": "Find the sentence, then read the one before and the one after it. Detail questions are usually answered across two sentences.",
-     "fa": "جمله را پیدا کن، بعد جملهٔ قبل و بعدش را بخوان. سؤال‌های جزئیات معمولاً در دو جمله جواب داده می‌شوند."
-    },
-    {
-     "en": "Circle the qualifier: only, unless, at least, up to, compared with. Most traps live in that word.",
-     "fa": "دور قید شرط خط بکش: only، unless، at least، up to، compared with. بیشتر تله‌ها در همان کلمه‌اند."
-    },
-    {
-     "en": "Say the fact back in a full sentence with its condition attached before you choose.",
-     "fa": "پیش از انتخاب، واقعیت را در یک جملهٔ کامل و همراه با شرطش بازگو کن."
-    }
-   ],
    "example": {
     "text": "The library closes at six on weekdays, except during exam weeks, when it stays open until ten. Students may borrow eight books at a time; staff may borrow twelve. Renewals are free twice, after which a fee of 40 pence a day applies.",
     "steps": [
@@ -1380,8 +1260,8 @@
     "essay": 2
    },
    "explain": {
-    "en": "Reading for detail means following separate facts and the links between them. A number without its unit, a cause without its condition or a rule without its exception can lead you to the wrong answer. Careful reading has two steps: first find each fact exactly, then read the connecting words such as \"because\", \"although\", \"unless\" and \"only\" that show how the facts relate. Use it when a question asks for a number, a reason, a condition or a comparison. Turn the question into the kind of answer you need, read the sentence and the sentences around it, underline words like \"only\" or \"unless\", and say the full fact with its condition before you choose.",
-    "fa": "خواندن برای جزئیات یعنی دنبال کردن واقعیت‌های جداگانه و رابطهٔ بین آن‌ها. یک عدد بدون واحدش، یک علت بدون شرطش یا یک قانون بدون استثنایش می‌تواند تو را به جواب غلط برساند. این نوع خواندن دو مرحله دارد: اول هر واقعیت را دقیق پیدا کن، بعد واژه‌های پیوند مثل «because»، «although»، «unless» و «only» را بخوان که می‌گویند این واقعیت‌ها چه ربطی به هم دارند. وقتی سؤال یک عدد، دلیل، شرط یا مقایسه می‌خواهد از این روش استفاده کن: ببین جواب باید چه شکلی باشد، جملهٔ مربوط و جمله‌های قبل و بعدش را بخوان، دور کلمه‌هایی مثل «only» و «unless» خط بکش و پیش از انتخاب، واقعیت را با شرطش در یک جملهٔ کامل بگو."
+    "en": "Reading for detail means finding exact facts and the links between them. A number without its unit or a cause without its condition can lead to a wrong answer. Use it when a question asks for a number, a reason, a condition or a comparison. Read the sentence and its neighbours, underline words like \"only\", \"unless\" and \"although\", and say the full fact before you choose.",
+    "fa": "خواندن برای جزئیات یعنی پیدا کردن واقعیت‌های دقیق و رابطهٔ بین آن‌ها. یک عدد بدون واحدش یا یک علت بدون شرطش می‌تواند تو را به جواب غلط برساند. وقتی سؤال یک عدد، دلیل، شرط یا مقایسه می‌خواهد، جملهٔ مربوط و جمله‌های کنارش را بخوان، دور کلمه‌هایی مثل «only»، «unless» و «although» خط بکش و پیش از انتخاب، واقعیت را کامل بگو."
    }
   },
   {
@@ -1396,36 +1276,6 @@
     "en": "Stop at an unknown word, look at the words around it, and carry on without a dictionary.",
     "fa": "روی واژهٔ ناشناس توقف کن، کلمه‌های اطرافش را ببین و بدون فرهنگ لغت ادامه بده."
    },
-   "what": {
-    "en": "Context clues are the words a writer puts next to a hard word so you can work out what it means: a definition, an example, an opposite, or a cause and its result. Three of these cover most cases. You do not need the Persian translation; you need enough meaning to keep reading, and then a guess you can check when the word comes back.",
-    "fa": "نشانه‌های بافت همان کلمه‌هایی هستند که نویسنده کنار واژهٔ دشوار می‌گذارد تا معنی‌اش را بفهمی: یک تعریف، یک مثال، یک متضاد، یا یک علت و نتیجه. تقریباً همهٔ موارد با همین سه‌تا حل می‌شود. تو به ترجمهٔ فارسی نیاز نداری؛ به اندازه‌ای معنی نیاز داری که خواندن را ادامه بدهی و بعد وقتی واژه دوباره آمد، حدست را بسنجی."
-   },
-   "why": {
-    "en": "Stopping at every unknown word is what makes reading in English exhausting: ten stops on a page and you have lost the argument and your patience. A context guess costs ten seconds, keeps the meaning in motion, and is usually right - and when it is wrong, the text corrects you a line later.",
-    "fa": "توقف روی هر واژهٔ ناشناس همان چیزی است که خواندن انگلیسی را خسته‌کننده می‌کند: ده توقف در یک صفحه و هم رشتهٔ مطلب و هم حوصله‌ات از دست می‌رود. حدس زدن از بافت ده ثانیه وقت می‌گیرد، معنی را در جریان نگه می‌دارد و معمولاً هم درست است؛ و اگر غلط باشد، متن یک خط بعد خودش تصحیحش می‌کند."
-   },
-   "when": {
-    "en": "You meet an unfamiliar word in a text you otherwise follow, and stopping now would cost you the paragraph.",
-    "fa": "به واژه‌ای ناشناس می‌رسی در متنی که بقیه‌اش را می‌فهمی، و توقف در همین نقطه پاراگراف را از دستت می‌برد."
-   },
-   "steps": [
-    {
-     "en": "Read to the end of the sentence first. Half of all context clues sit after the word, not before it.",
-     "fa": "اول تا آخر جمله بخوان. نصف نشانه‌های بافت بعد از واژه می‌آیند، نه قبل از آن."
-    },
-    {
-     "en": "Look for one of four signals: a definition after a dash or 'that is', an example after 'such as', an opposite after 'but', or a result after 'so'.",
-     "fa": "دنبال یکی از چهار نشانه بگرد: تعریف بعد از خط تیره یا «that is»، مثال بعد از «such as»، متضاد بعد از «but»، یا نتیجه بعد از «so»."
-    },
-    {
-     "en": "Replace the word with your guess and read the sentence again. If it still makes sense, keep going; do not stop to be sure.",
-     "fa": "واژه را با حدست عوض کن و جمله را دوباره بخوان. اگر هنوز معنی می‌دهد، ادامه بده و برای مطمئن شدن توقف نکن."
-    },
-    {
-     "en": "Only look the word up if it comes back a third time or if the whole paragraph now makes no sense.",
-     "fa": "فقط اگر واژه برای بار سوم برگشت یا کل پاراگراف بی‌معنی شد، معنی‌اش را نگاه کن."
-    }
-   ],
    "example": {
     "text": "The village shop was failing. Then the owner began to stock small, cheap things people forget at the supermarket - a single battery, one candle, half a loaf - and trade began to burgeon. Within a year she had hired two assistants and opened a second till.",
     "steps": [
@@ -1720,8 +1570,8 @@
     "essay": 2
    },
    "explain": {
-    "en": "Guessing a word from context means finding its meaning from the words around it instead of using a dictionary. Writers often give a definition, an example, an opposite or a result near a difficult word, and one of these usually explains it. This keeps your reading moving; stopping at every new word makes you tired and breaks the meaning of the paragraph. Use it when you meet an unknown word in a text you can otherwise follow. Read to the end of the sentence, look for clues after words like \"that is\", \"such as\", \"but\" or \"so\", put your guess in place of the word and read the sentence again. Only look the word up if it comes back again or the paragraph stops making sense.",
-    "fa": "حدس زدن معنی واژه از بافت یعنی به‌جای استفاده از فرهنگ لغت، معنی را از کلمه‌های اطرافش بفهمی. نویسنده‌ها معمولاً کنار واژهٔ سخت یک تعریف، مثال، متضاد یا نتیجه می‌آورند و یکی از همین‌ها معمولاً معنی را روشن می‌کند. این کار خواندن را روان نگه می‌دارد؛ اگر روی هر واژهٔ تازه بایستی، خسته می‌شوی و معنی پاراگراف از دستت می‌رود. وقتی در متنی که بقیه‌اش را می‌فهمی به واژهٔ ناآشنایی برخوردی از این روش استفاده کن: تا آخر جمله بخوان، دنبال نشانه‌هایی مثل «that is»، «such as»، «but» و «so» بگرد، حدست را جای واژه بگذار و جمله را دوباره بخوان. فقط اگر واژه دوباره تکرار شد یا کل پاراگراف بی‌معنی شد، معنی‌اش را نگاه کن."
+    "en": "Guessing from context means working out a new word from the words around it instead of stopping for a dictionary. Writers often put a definition, an example or an opposite near a hard word to explain it. Use it when a new word appears in a text you can otherwise follow. Read the whole sentence, look for clues, and put your guess in place of the word. Look it up only if it repeats or the paragraph stops making sense.",
+    "fa": "حدس زدن از بافت یعنی معنی واژهٔ ناآشنا را از کلمه‌های اطرافش بفهمی، نه اینکه برای فرهنگ لغت بایستی. نویسنده‌ها معمولاً کنار واژهٔ سخت یک تعریف، مثال یا متضاد می‌آورند که معنی را روشن می‌کند. وقتی در متنی که بقیه‌اش را می‌فهمی واژهٔ تازه‌ای دیدی، تا آخر جمله بخوان، دنبال نشانه‌ها بگرد، حدست را جای واژه بگذار و جمله را دوباره بخوان. فقط اگر واژه تکرار شد یا پاراگراف بی‌معنی شد، معنی‌اش را نگاه کن."
    }
   },
   {
@@ -1736,36 +1586,6 @@
     "en": "It, this, they, those - every one of them points back at something. Find it or lose the sentence.",
     "fa": "it، this، they، those — هر کدام به چیزی برمی‌گردند. پیدایش کن، وگرنه جمله را از دست می‌دهی."
    },
-   "what": {
-    "en": "English hates repeating a noun, so it replaces it: 'the programme' becomes 'it', 'the cities that copied it' becomes 'those', a whole clause becomes 'this'. These words are what holds a paragraph together, and they are where comprehension quietly breaks: you read a correct sentence and understand the wrong thing, because you attached 'it' to the nearest noun instead of the right one.",
-    "fa": "انگلیسی از تکرار اسم خوشش نمی‌آید، پس جایش می‌گذارد: «the program» می‌شود it، «شهرهایی که از آن کپی کردند» می‌شود those، و یک بند کامل می‌شود this. همین واژه‌ها پاراگراف را به هم می‌چسبانند و دقیقاً همان جایی هستند که فهم بی‌صدا می‌شکند: جملهٔ درست را می‌خوانی و چیز اشتباهی می‌فهمی، چون it را به نزدیک‌ترین اسم چسبانده‌ای، نه به اسم درست."
-   },
-   "why": {
-    "en": "A pronoun is a promise that the writer has already told you what it means. When a paragraph stops making sense, the answer is almost never vocabulary - it is one 'it' pointing at the wrong thing. Naming the referent out loud, in your own words, is the fastest repair there is.",
-    "fa": "ضمیر یعنی نویسنده قبلاً گفته چه چیزی را می‌گوید. وقتی یک پاراگراف بی‌معنی می‌شود، جواب تقریباً هیچ‌وقت واژه نیست؛ یک it است که به چیز اشتباهی اشاره می‌کند. بلند گفتنِ مرجع با کلمات خودت، سریع‌ترین تعمیر ممکن است."
-   },
-   "when": {
-    "en": "A paragraph stops making sense although you know every word in it. Nine times out of ten a pronoun is pointing at the wrong noun.",
-    "fa": "پاراگرافی بی‌معنی می‌شود هرچند همهٔ کلمه‌هایش را می‌دانی. نه بار از ده بار یک ضمیر به اسم اشتباهی اشاره می‌کند."
-   },
-   "steps": [
-    {
-     "en": "Circle every pronoun in the paragraph: it, this, they, them, those, he, she, which.",
-     "fa": "همهٔ ضمیرهای پاراگراف را دور بزن: it، this، they، them، those، he، she، which."
-    },
-    {
-     "en": "Say the noun out loud in place of the pronoun. 'It has run for fifty years' -> 'the Sunday road closure has run for fifty years.'",
-     "fa": "جای ضمیر، اسم را بلند بگو. «it پنجاه سال ادامه داشته» ← «بستن خیابان در یکشنبه‌ها پنجاه سال ادامه داشته»."
-    },
-    {
-     "en": "If two nouns could fit, choose by meaning, not by distance: 'this' usually means the whole previous sentence, not its last word.",
-     "fa": "اگر دو اسم جور درمی‌آید، با معنی انتخاب کن نه با فاصله: this معمولاً یعنی کل جملهٔ قبل، نه آخرین کلمهٔ آن."
-    },
-    {
-     "en": "Check the sentence with your noun inside. If it now says something true about the passage, you have the right referent.",
-     "fa": "جمله را با اسمِ خودت بسنج. اگر حالا چیزی درست دربارهٔ متن می‌گوید، مرجع را درست پیدا کرده‌ای."
-    }
-   ],
    "example": {
     "text": "The council voted to close the market on Sundays. This surprised nobody who had seen the empty stalls, but it angered the traders, who had asked for a later opening instead. They collected 4,000 signatures in a week.",
     "steps": [
@@ -2055,8 +1875,8 @@
     "essay": 2
    },
    "explain": {
-    "en": "Reference words are short words like \"it\", \"this\", \"they\" and \"those\" that replace a noun the writer has already mentioned. They hold a paragraph together, and when we connect one to the wrong noun, the sentence looks easy but we understand the wrong thing. Use this strategy when a paragraph stops making sense even though you know all its words. Find the pronouns, say the real noun aloud in place of each one, and choose by meaning rather than by distance: \"this\" often means the whole sentence before it, not only the last word. Then read the sentence again with the noun inside; if it now makes sense with the text, you have found the right reference.",
-    "fa": "واژه‌های ارجاعی کلمه‌های کوتاهی مثل «it»، «this»، «they» و «those» هستند که جای اسمی را می‌گیرند که نویسنده قبلاً گفته است. همین کلمه‌ها پاراگراف را به هم وصل می‌کنند و اگر آن‌ها را به اسم اشتباه وصل کنیم، جمله ساده به نظر می‌رسد ولی چیز غلطی می‌فهمیم. هر وقت پاراگرافی با اینکه همهٔ کلمه‌هایش را می‌دانی بی‌معنی شد، از این روش استفاده کن: ضمیرها را پیدا کن، جای هر کدام اسم واقعی را بلند بگو و بر اساس معنی انتخاب کن نه فاصله؛ «this» معمولاً یعنی کل جملهٔ قبل، نه فقط آخرین کلمه. بعد جمله را با آن اسم دوباره بخوان؛ اگر با متن جور شد، مرجع درست را پیدا کرده‌ای."
+    "en": "Reference words like \"it\", \"this\", \"they\" and \"those\" replace a noun the writer has already mentioned. If you connect one to the wrong noun, the sentence looks easy but means something else. Use this when a paragraph stops making sense even though you know every word. Find the pronouns, say the real noun aloud in place of each one, and choose by meaning: \"this\" often means the whole sentence before it.",
+    "fa": "واژه‌های ارجاعی مثل «it»، «this»، «they» و «those» جای اسمی را می‌گیرند که نویسنده قبلاً گفته است. اگر آن‌ها را به اسم اشتباه وصل کنی، جمله ساده به نظر می‌رسد ولی معنی اشتباهی می‌دهد. هر وقت پاراگراف با اینکه همهٔ کلمه‌هایش را می‌دانی بی‌معنی شد، ضمیرها را پیدا کن، جای هر کدام اسم واقعی را بلند بگو و بر اساس معنی انتخاب کن؛ «this» معمولاً یعنی کل جملهٔ قبل."
    }
   },
   {
@@ -2071,36 +1891,6 @@
     "en": "The writer does not say it. What do the details let you conclude?",
     "fa": "نویسنده صریحاً نمی‌گوید. جزئیات به تو اجازه می‌دهند چه نتیجه‌ای بگیری؟"
    },
-   "what": {
-    "en": "An inference is a conclusion the text supports but does not state. Nobody writes 'he was poor' if they can write 'he counted the coins twice'. Exam questions ask for this constantly - 'what can we conclude', 'how does the narrator feel', 'what does this suggest' - and the answer is never a quotation. It is a sentence you write yourself and then defend with two details from the page.",
-    "fa": "استنتاج نتیجه‌ای است که متن از آن پشتیبانی می‌کند ولی آن را نمی‌گوید. کسی نمی‌نویسد «فقیر بود» وقتی می‌تواند بنویسد «سکه‌ها را دو بار شمرد». سؤال‌های امتحانی مدام همین را می‌خواهند — «چه می‌توان نتیجه گرفت»، «احساس راوی چیست»، «این چه چیزی را نشان می‌دهد» — و جواب هیچ‌وقت نقل‌قول نیست. جواب جمله‌ای است که خودت می‌نویسی و با دو جزئیات از متن از آن دفاع می‌کنی."
-   },
-   "why": {
-    "en": "A correct inference is the only proof that you understood rather than decoded. It also protects you from the commonest exam trap: an option that repeats the words of the passage and means nothing.",
-    "fa": "استنتاجِ درست تنها مدرکی است که نشان می‌دهد فهمیده‌ای، نه اینکه فقط واژه‌ها را خوانده‌ای. همچنین از رایج‌ترین دام امتحان حفظت می‌کند: گزینه‌ای که کلمه‌های متن را تکرار می‌کند و هیچ معنایی ندارد."
-   },
-   "when": {
-    "en": "The question asks how someone felt, what they intended, or what can be concluded - and the answer is nowhere in the words.",
-    "fa": "سؤال می‌پرسد کسی چه حسی داشت، چه قصدی داشت، یا چه می‌توان نتیجه گرفت؛ و جواب در هیچ کلمه‌ای نیست."
-   },
-   "steps": [
-    {
-     "en": "Answer first, then find the evidence. Reading the options before you have a view is how wrong answers get chosen.",
-     "fa": "اول جواب بده، بعد شاهد پیدا کن. خواندن گزینه‌ها پیش از داشتن نظر، همان راهی است که جواب غلط انتخاب می‌شود."
-    },
-    {
-     "en": "Ask 'what would have to be true for the writer to say this?'",
-     "fa": "بپرس «چه چیزی باید درست باشد که نویسنده این را بگوید؟»"
-    },
-    {
-     "en": "Find two details that point the same way. One is a guess; two is an inference.",
-     "fa": "دو جزئیات پیدا کن که به یک جهت اشاره کنند. یکی حدس است؛ دو تا استنتاج."
-    },
-    {
-     "en": "Reject any option that is quoted word for word from the passage: an inference is never a quotation.",
-     "fa": "هر گزینه‌ای را که عیناً از متن نقل شده رد کن؛ استنتاج هیچ‌وقت نقل‌قول نیست."
-    }
-   ],
    "example": {
     "text": "My father read the letter twice, folded it along the same crease, and put it back in the envelope. 'Good news?' my mother asked. 'They want an answer by Friday,' he said, and went to make tea.",
     "steps": [
@@ -2387,8 +2177,8 @@
     "essay": 2
    },
    "explain": {
-    "en": "An inference is a conclusion the text supports but does not say directly. Writers show feelings and facts through small details instead of naming them, and exam questions often ask what we can conclude or how someone feels. Learning to infer shows that you understood the text, not just its words, and it protects you from answers that repeat the text without meaning anything. Use it when the answer is not written in any single sentence. Answer in your own words first, then find two details that support your idea; one detail is only a guess, two make an inference. Reject any choice that copies the text word for word, because a conclusion is not a quotation.",
-    "fa": "استنتاج یعنی نتیجه‌ای که متن از آن پشتیبانی می‌کند ولی مستقیم آن را نمی‌گوید. نویسنده‌ها احساس‌ها و واقعیت‌ها را با جزئیات کوچک نشان می‌دهند، نه با گفتن مستقیم آن‌ها؛ و سؤال‌های امتحان زیاد می‌پرسند از متن چه می‌توان فهمید یا کسی چه حسی دارد. استنتاج درست نشان می‌دهد که متن را فهمیده‌ای، نه فقط کلمه‌هایش را خوانده‌ای، و جلوی گزینه‌هایی را می‌گیرد که کلمه‌های متن را تکرار می‌کنند ولی معنی‌ای ندارند. وقتی جواب در هیچ جمله‌ای نوشته نشده از این روش استفاده کن: اول با کلمه‌های خودت جواب بده، بعد دو جزئیات پیدا کن که جوابت را پشتیبانی کنند؛ یک جزئیات فقط حدس است، دو جزئیات استنتاج می‌شود. هر گزینه‌ای را که عیناً از متن آمده رد کن، چون استنتاج نقل‌قول نیست."
+    "en": "An inference is a conclusion the text supports but does not say directly. Writers show feelings through details, and exam questions often ask what we can conclude or how someone feels. Use it when the answer is not written in any sentence: answer in your own words first, then find two details that support it. Reject any choice copied word for word from the text.",
+    "fa": "استنتاج یعنی نتیجه‌ای که متن از آن پشتیبانی می‌کند ولی مستقیم نمی‌گوید. نویسنده‌ها احساس‌ها را با جزئیات کوچک نشان می‌دهند و سؤال‌های امتحان زیاد می‌پرسند از متن چه می‌فهمی یا کسی چه حسی دارد. وقتی جواب در هیچ جمله‌ای نیست، اول با کلمه‌های خودت جواب بده، بعد دو جزئیات پیدا کن که پشتیبانش باشند. گزینه‌ای را که عیناً از متن آمده رد کن."
    }
   },
   {
@@ -2403,36 +2193,6 @@
     "en": "A paragraph says one thing and proves it. Learning to hear the difference is the whole skill.",
     "fa": "هر پاراگراف یک چیز می‌گوید و آن را اثبات می‌کند. یاد گرفتن شنیدن این تفاوت، تمام مهارت است."
    },
-   "what": {
-    "en": "The topic of a paragraph is what it is about: pocket forests. The main idea is what the paragraph says about that topic: cities plant them mainly because they cool the air. Everything else - a temperature in degrees, a date, a named botanist - is a supporting detail, and its job is to make the main idea believable. A topic is a noun or a phrase; a main idea is a full sentence that somebody could disagree with. That test is the fastest one there is: if nobody could argue with your sentence, it is a topic, not an idea.",
-    "fa": "موضوع یک پاراگراف چیزی است که دربارهٔ آن حرف می‌زند: جنگل‌های جیبی. ایدهٔ اصلی چیزی است که پاراگراف دربارهٔ آن موضوع می‌گوید: شهرها اصولاً آن‌ها را می‌کارند چون هوا را خنک می‌کنند. بقیهٔ چیزها - دمایی بر حسب درجه، یک تاریخ، نام یک گیاه‌شناس - جزئیات پشتیبان‌اند و کارشان باورپذیر کردن ایدهٔ اصلی است. موضوع یک اسم یا عبارت است؛ ایدهٔ اصلی یک جملهٔ کامل که کسی می‌تواند با آن مخالفت کند. همین آزمون سریع‌ترین است: اگر هیچ‌کس نتواند با جملهٔ تو مخالفت کند، آن جمله موضوع است، نه ایده."
-   },
-   "why": {
-    "en": "Almost every summary question, title question and 'what is the passage mainly about' question is testing this one distinction. Readers who cannot separate the two pick the answer that repeats the most words from the text, which is usually a detail, and usually correct in itself - which is what makes it a good trap.",
-    "fa": "تقریباً هر سؤال خلاصه، سؤال عنوان و سؤال «متن اصلاً دربارهٔ چیست» همین یک تفکیک را می‌سنجد. خواننده‌ای که نمی‌تواند این دو را جدا کند، گزینه‌ای را انتخاب می‌کند که بیشترین کلمه‌های متن را تکرار می‌کند؛ که معمولاً یک جزئیات است و خودش هم درست است - و همین آن را به تلهٔ خوبی تبدیل می‌کند."
-   },
-   "when": {
-    "en": "Whenever a question asks for the main idea, the best title, the writer's purpose or a summary - and whenever you are taking notes and need one line per paragraph instead of ten.",
-    "fa": "هر وقت سؤالی ایدهٔ اصلی، بهترین عنوان، هدف نویسنده یا خلاصه را می‌پرسد؛ و هر وقت یادداشت برمی‌داری و به‌جای ده خط، یک خط برای هر پاراگراف می‌خواهی."
-   },
-   "steps": [
-    {
-     "en": "Name the topic in one or two words. Wrong answers often share the topic, so the topic alone decides nothing.",
-     "fa": "موضوع را در یک یا دو کلمه نام ببر. جواب‌های غلط هم معمولاً همان موضوع را دارند، پس موضوع تنها چیزی را تعیین نمی‌کند."
-    },
-    {
-     "en": "Find the topic sentence - usually first, sometimes last - and check that the other sentences support it rather than continue it.",
-     "fa": "جملهٔ موضوع را پیدا کن - معمولاً اول، گاهی آخر - و بسنج که جمله‌های دیگر پشتیبانی‌اش می‌کنند یا ادامه‌اش می‌دهند."
-    },
-    {
-     "en": "Write the idea as a sentence somebody could disagree with. 'Pocket forests are small' fails; 'cities plant them for heat' passes.",
-     "fa": "ایده را به‌صورت جمله‌ای بنویس که کسی بتواند مخالفت کند. «جنگل‌های جیبی کوچک‌اند» رد می‌شود؛ «شهرها آن‌ها را برای گرما می‌کارند» قبول می‌شود."
-    },
-    {
-     "en": "Cover the details and check the idea still stands. If it needs the numbers to make sense, it was a detail.",
-     "fa": "جزئیات را بپوشان و ببین ایده هنوز سرپاست. اگر برای معنی داشتن به عددها نیاز دارد، جزئیات بوده."
-    }
-   ],
    "example": {
     "text": "Many hospitals now clean their corridors at night. The change began in 2018, when a study found that daytime cleaning disturbed patients' sleep and slowed recovery. Night shifts cost eleven percent more in wages, but the same study estimated that faster recovery saved more than that difference.",
     "steps": [
@@ -2733,8 +2493,8 @@
     "essay": 2
    },
    "explain": {
-    "en": "The topic of a paragraph is what it is about, such as \"pocket forests\". The main idea is the full sentence the writer says about that topic, such as \"cities plant them mainly to cool the air\". Everything else, like a temperature or a date, is a supporting detail. Separating the main idea from details helps in summary and title questions, where the wrong answer often repeats many words from the text. Use it whenever a question asks for the main idea, the best title or the writer's purpose. Name the topic in one or two words, find the topic sentence and check that the other sentences support it, then write the idea as a sentence someone could disagree with. If the idea still stands without the numbers, it is a main idea; if it needs the numbers, it was a detail.",
-    "fa": "موضوع یک پاراگراف یعنی دربارهٔ چه چیزی حرف می‌زند، مثل «جنگل‌های کوچک شهری». ایدهٔ اصلی یعنی جملهٔ کاملی که نویسنده دربارهٔ آن موضوع می‌گوید، مثل «شهرها آن‌ها را بیشتر برای خنک کردن هوا می‌کارند». بقیهٔ چیزها مثل یک دما یا یک تاریخ، جزئیات پشتیبان هستند. جدا کردن ایدهٔ اصلی از جزئیات در سؤال‌های خلاصه و عنوان کمک می‌کند، چون جواب غلط معمولاً کلمه‌های زیادی از متن را تکرار می‌کند. هر وقت سؤال ایدهٔ اصلی، بهترین عنوان یا هدف نویسنده را پرسید از این روش استفاده کن: موضوع را در یک یا دو کلمه بگو، جملهٔ موضوع را پیدا کن و ببین جمله‌های دیگر پشتیبانش هستند، بعد ایده را در جمله‌ای بنویس که کسی بتواند با آن مخالفت کند. اگر ایده بدون عددها هم معنی دارد، ایدهٔ اصلی است؛ اگر به عددها نیاز دارد، جزئیات بوده."
+    "en": "The topic is what a paragraph is about, like \"pocket forests\". The main idea is the full sentence the writer says about it, like \"cities plant them mainly to cool the air\". Other things like a temperature or a date are details. Use this when a question asks for the main idea, the best title or the writer's purpose. Name the topic, find the topic sentence, and write the idea as a sentence someone could disagree with.",
+    "fa": "موضوع یعنی پاراگراف دربارهٔ چه چیزی حرف می‌زند، مثل «جنگل‌های کوچک شهری». ایدهٔ اصلی یعنی جملهٔ کاملی که نویسنده دربارهٔ آن می‌گوید، مثل «شهرها آن‌ها را بیشتر برای خنک کردن هوا می‌کارند». بقیهٔ چیزها مثل یک دما یا تاریخ، جزئیات هستند. وقتی سؤال ایدهٔ اصلی، بهترین عنوان یا هدف نویسنده را می‌پرسد، موضوع را بگو، جملهٔ موضوع را پیدا کن و ایده را در جمله‌ای بنویس که کسی بتواند با آن مخالفت کند."
    }
   },
   {
@@ -2749,36 +2509,6 @@
     "en": "However, yet, for example, consequently - the small words that tell you what the next sentence is doing.",
     "fa": "however، yet، for example، consequently — کلمه‌های کوچکی که می‌گویند جملهٔ بعد چه کاری می‌کند."
    },
-   "what": {
-    "en": "Academic and journalistic English is built out of links: a claim, a contrast, an example, a result, a limitation. The links are short words and they carry the argument. If you skip them you get a list of true statements with no idea which one the writer believes, and you answer 'what is the writer's attitude' wrongly every time.",
-    "fa": "انگلیسی آکادمیک و روزنامه‌ای از پیوندها ساخته می‌شود: یک ادعا، یک تضاد، یک مثال، یک نتیجه، یک محدودیت. این پیوندها واژه‌های کوتاهی هستند و خودِ استدلال را حمل می‌کنند. اگر از آن‌ها بگذری، فهرستی از جمله‌های درست داری بی‌آنکه بدانی نویسنده کدام را باور دارد، و سؤال «نگرش نویسنده چیست» را هر بار غلط جواب می‌دهی."
-   },
-   "why": {
-    "en": "These words are the cheapest marks in any reading test. 'However' tells you the next sentence will disagree with the last one, so you can predict it before reading it - and prediction is what makes reading fast enough to finish an exam.",
-    "fa": "این واژه‌ها ارزان‌ترین امتیازهای هر آزمون خواندن‌اند. «However» می‌گوید جملهٔ بعد با جملهٔ قبل مخالف است، پس می‌توانی پیش از خواندنش پیش‌بینی‌اش کنی؛ و پیش‌بینی همان چیزی است که خواندن را آن‌قدر سریع می‌کند تا امتحان تمام شود."
-   },
-   "when": {
-    "en": "You are reading an article, a report or an exam text and you can follow every sentence but not the argument.",
-    "fa": "مقاله، گزارش یا متن امتحانی می‌خوانی و هر جمله را می‌فهمی ولی استدلال را نه."
-   },
-   "steps": [
-    {
-     "en": "Underline every linking word in the passage before answering anything. There are usually five or six.",
-     "fa": "پیش از پاسخ دادن، همهٔ واژه‌های پیوند را در متن خط بکش. معمولاً پنج شش‌تا هستند."
-    },
-    {
-     "en": "Write what each one promises: contrast, example, cause, result, limitation.",
-     "fa": "کنار هر کدام بنویس چه چیزی وعده می‌دهد: تضاد، مثال، علت، نتیجه، محدودیت."
-    },
-    {
-     "en": "Before you read the sentence after 'however', predict it. Then check yourself - being wrong is how the habit forms.",
-     "fa": "پیش از خواندن جملهٔ بعد از «however» آن را پیش‌بینی کن، بعد خودت را بسنج؛ اشتباه شدن همان راهی است که این عادت ساخته می‌شود."
-    },
-    {
-     "en": "Use the last paragraph for the writer's own position: it almost always starts with 'However' or 'Still' or a limitation.",
-     "fa": "برای فهم موضع خود نویسنده از پاراگراف آخر استفاده کن؛ تقریباً همیشه با «However» یا «Still» یا یک محدودیت شروع می‌شود."
-    }
-   ],
    "example": {
     "text": "Remote work raises productivity. However, the studies that show this were mostly done with experienced staff. For example, one trial found a 13 percent gain among engineers with five years' experience. Consequently, the result may not travel to a first job.",
     "steps": [
@@ -3070,8 +2800,8 @@
     "essay": 2
    },
    "explain": {
-    "en": "Signpost words are short linking words like \"however\", \"for example\", \"because\" and \"as a result\" that show how the writer connects ideas. They carry the argument: if you skip them, you get a list of true sentences without knowing which idea the writer supports. Following them also helps you predict what comes next, which makes reading faster. Use this strategy when you understand each sentence but not the whole argument. Underline the linking words, write next to each one what it promises (a contrast, an example, a cause or a result), and predict the sentence after words like \"however\" before you read it. For the writer's own opinion, look at the last paragraph.",
-    "fa": "نشانه‌های متن کلمه‌های کوتاه پیوندی مثل «however»، «for example»، «because» و «as a result» هستند که نشان می‌دهند نویسنده ایده‌ها را چطور به هم وصل می‌کند. همین کلمه‌ها استدلال را حمل می‌کنند: اگر از آن‌ها بگذری، فقط فهرستی از جمله‌های درست داری و نمی‌فهمی نویسنده کدام نظر را قبول دارد. دنبال کردن این نشانه‌ها به تو کمک می‌کند جملهٔ بعد را پیش‌بینی کنی و سریع‌تر بخوانی. وقتی هر جمله را می‌فهمی ولی کل استدلال را نه، از این روش استفاده کن: کلمه‌های پیوندی را خط بکش، کنار هر کدام بنویس چه چیزی وعده می‌دهد (تضاد، مثال، علت یا نتیجه)، و جملهٔ بعد از «however» را قبل از خواندن حدس بزن. برای دیدن نظر خود نویسنده، پاراگراف آخر را بخوان."
+    "en": "Signpost words like \"however\", \"for example\", \"because\" and \"as a result\" show how the writer connects ideas. They carry the argument: without them you have true sentences but you miss the writer's point. Following them also helps you predict what comes next. Use this when you understand each sentence but not the whole argument. Underline the linking words, note what each one promises, and predict the sentence after \"however\".",
+    "fa": "نشانه‌های متن مثل «however»، «for example»، «because» و «as a result» نشان می‌دهند نویسنده ایده‌ها را چطور به هم وصل می‌کند. همین کلمه‌ها استدلال را حمل می‌کنند؛ بدون آن‌ها جمله‌های درست را داری ولی منظور نویسنده را نمی‌فهمی. وقتی هر جمله را می‌فهمی ولی کل استدلال را نه، کلمه‌های پیوندی را خط بکش، کنار هر کدام بنویس چه چیزی وعده می‌دهد و جملهٔ بعد از «however» را قبل از خواندن حدس بزن."
    }
   },
   {
@@ -3086,40 +2816,6 @@
     "en": "If your summary could have been written without the text, you have not read it yet.",
     "fa": "اگر خلاصه‌ات را می‌شد بدون خواندن متن نوشت، هنوز نخوانده‌ای."
    },
-   "what": {
-    "en": "A paraphrase restates one sentence at roughly the same length, with new words: same meaning, different surface. A summary compresses a whole text and keeps only what a reader who has not seen it needs: the central claim, the two or three supports that carry it, and the limit the writer admits. The two skills combine. You paraphrase sentence by sentence, then throw away every sentence that only supports another one, which is how a four-hundred-word article becomes sixty words that still say something a reader could argue with.",
-    "fa": "بازنویسی (paraphrase) یک جمله را با همان طول تقریبی و واژه‌های تازه بیان می‌کند: همان معنی، سطحی متفاوت. خلاصه (summary) کل متن را فشرده می‌کند و فقط چیزی را نگه می‌دارد که خوانندهٔ ناآشنا لازم دارد: ادعای مرکزی، دو یا سه پشتوانه‌ای که آن را حمل می‌کنند، و محدودیتی که نویسنده می‌پذیرد. این دو مهارت با هم کار می‌کنند. جمله‌به‌جمله بازنویسی می‌کنی، بعد هر جمله‌ای را که فقط پشتیبان جملهٔ دیگری است دور می‌ریزی؛ این‌طور یک مقالهٔ چهارصد کلمه‌ای شصت کلمه می‌شود که هنوز چیزی می‌گوید که کسی می‌تواند با آن مخالفت کند."
-   },
-   "why": {
-    "en": "Summarizing is how you find out whether you understood. A reader who can only repeat the sentences has stored the words, not the argument. It is also the skill most examined: summary questions, note-completion, 'which sentence best expresses...' and every academic task you will meet later are the same operation in different clothes.",
-    "fa": "خلاصه کردن راهی است که می‌فهمی آیا فهمیدی یا نه. خواننده‌ای که فقط می‌تواند جمله‌ها را تکرار کند، واژه‌ها را ذخیره کرده، نه استدلال را. همچنین این مهارت بیشترین کاربرد امتحانی را دارد: سؤال خلاصه، تکمیل یادداشت، «کدام جمله بهتر بیان می‌کند...» و هر تکلیف دانشگاهی بعدی، همان عملیات با لباس دیگری است."
-   },
-   "when": {
-    "en": "After a careful read, not during it - and whenever you need notes you can actually revise from, or have to use a source without copying its words.",
-    "fa": "بعد از خواندن دقیق، نه در حین آن؛ و هر وقت یادداشتی می‌خواهی که واقعاً بشود از آن مرور کرد، یا باید از منبعی استفاده کنی بدون کپی کردن واژه‌هایش."
-   },
-   "steps": [
-    {
-     "en": "Write the main idea of the text in one sentence, closed book. That sentence is the spine of the summary.",
-     "fa": "با کتاب بسته، ایدهٔ اصلی متن را در یک جمله بنویس. همان جمله ستون فقرات خلاصه است."
-    },
-    {
-     "en": "List the two or three points that would be lost without the text. Two is usually enough; five is a rewrite.",
-     "fa": "دو یا سه نکته‌ای را که بدون متن از دست می‌رفت فهرست کن. دو تا معمولاً کافی است؛ پنج تا یعنی بازنویسی."
-    },
-    {
-     "en": "Change the grammar, not just the vocabulary: a noun becomes a verb, active becomes passive, two short sentences become one.",
-     "fa": "گرامر را عوض کن، نه فقط واژه‌ها را: اسم فعل شود، معلوم مجهول، دو جملهٔ کوتاه یکی."
-    },
-    {
-     "en": "Compare with the original for copied phrases of four words or more, and rewrite any you find.",
-     "fa": "با متن اصلی مقایسه کن و هر عبارت چهارکلمه‌ای یا بیشترِ کپی‌شده را بازنویسی کن."
-    },
-    {
-     "en": "Check the length and the meaning: shorter than the original, and no fact added that the writer did not say.",
-     "fa": "طول و معنی را بسنج: کوتاه‌تر از متن اصلی، و بدون هیچ واقعیتی که نویسنده نگفته."
-    }
-   ],
    "example": {
     "text": "The city's bike scheme lost money for six years. Last spring the council stopped replacing stolen bikes and began charging visitors a small daily fee instead. Use doubled within a season, and for the first time the scheme covered its own repairs.",
     "steps": [
@@ -3426,8 +3122,8 @@
     "essay": 2
    },
    "explain": {
-    "en": "Paraphrasing means saying one sentence again with new words but the same meaning. Summarizing means shortening a whole text and keeping only its main claim, the two or three supports for it and any limit the writer accepts. Summarizing shows whether you really understood: if you can only repeat the sentences, you have stored the words, not the idea. Use it after a careful read, not during it, especially when making notes or using a source without copying. Close the text and write the main idea in one sentence, add only the two or three points that would be lost, change the grammar as well as the words, and compare with the original to rewrite any copied phrase of four words or more.",
-    "fa": "بازنویسی یعنی یک جمله را با کلمه‌های تازه ولی همان معنی بگویی. خلاصه کردن یعنی کل متن را کوتاه کنی و فقط ادعای اصلی، دو یا سه نکتهٔ مهمی که آن را پشتیبانی می‌کنند و محدودیتی که نویسنده قبول دارد را نگه داری. خلاصه کردن نشان می‌دهد که واقعاً فهمیده‌ای یا نه: اگر فقط بتوانی جمله‌ها را تکرار کنی، کلمه‌ها را حفظ کرده‌ای نه ایده را. بعد از یک خواندن دقیق، نه در میانهٔ آن، از این روش استفاده کن؛ مخصوصاً وقتی می‌خواهی یادداشت برداری کنی یا از منبعی استفاده کنی بدون کپی کردن. متن را ببند و ایدهٔ اصلی را در یک جمله بنویس، فقط دو یا سه نکته‌ای را اضافه کن که بدون متن از دست می‌رفتند، هم کلمه‌ها و هم گرامر را عوض کن و با متن اصلی مقایسه کن تا هر عبارت چهارکلمه‌ای یا بیشترِ کپی‌شده را بازنویسی کنی."
+    "en": "Paraphrasing means saying a sentence again with new words but the same meaning. Summarizing means shortening a whole text and keeping only its main claim and two or three supports. It shows whether you really understood: if you can only repeat sentences, you stored words, not ideas. Use it after a careful read, especially for notes or a source you should not copy. Close the text, write the main idea in one sentence, and change the grammar as well as the words.",
+    "fa": "بازنویسی یعنی یک جمله را با کلمه‌های تازه ولی همان معنی بگویی. خلاصه کردن یعنی کل متن را کوتاه کنی و فقط ادعای اصلی و دو یا سه نکتهٔ پشتیبان را نگه داری. خلاصه کردن نشان می‌دهد واقعاً فهمیده‌ای یا نه: اگر فقط بتوانی جمله‌ها را تکرار کنی، کلمه‌ها را حفظ کرده‌ای نه ایده را. بعد از یک خواندن دقیق، مخصوصاً برای یادداشت برداشتن، متن را ببند، ایدهٔ اصلی را در یک جمله بنویس و هم کلمه‌ها و هم گرامر را عوض کن."
    }
   }
  ]

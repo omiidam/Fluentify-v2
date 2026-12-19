@@ -257,24 +257,37 @@ async function load() {
    a book whose page turns in three dimensions, a spinner and four shimmering
    slabs where the cards will land. */
 
-async function mount() {
-  const wrap = body();
-  if (!wrap) return;
-  if (wrap.dataset.ready) {
-    if (doc) { view === 'list' ? renderList() : renderStory(view); }
-    return;
-  }
-  wrap.replaceChildren(skeleton('Opening the stories', 'داستان‌ها باز می‌شوند…'));
-  try {
-    await load();
-    wrap.dataset.ready = '1';
-    view === 'list' ? renderList() : renderStory(view);
-  } catch (e) {
-    console.error('stories:', e);
-    wrap.replaceChildren(h('div', {class: 'rderr'},
-      'The stories could not be read. ',
-      fa('\u062f\u0627\u0633\u062a\u0627\u0646\u200c\u0647\u0627 \u062e\u0648\u0627\u0646\u062f\u0647 \u0646\u0634\u062f.')));
-  }
+let mounting: Promise<void> | null = null;
+function mount(): Promise<void> {
+  /* One paint per open: a second call joins the read already in flight. */
+  if (mounting) return mounting;
+  const run = (async () => {
+    const wrap = body();
+    if (!wrap) return;
+    if (wrap.dataset.ready) {
+      if (doc) { view === 'list' ? renderList() : renderStory(view); }
+      return;
+    }
+    /* Draw the wait only when the read is slow, not on a local cache hit. */
+    const timer = setTimeout(() => {
+      wrap.replaceChildren(skeleton('Opening the stories', 'داستان‌ها باز می‌شوند…'));
+    }, 120);
+    try {
+      await load();
+      clearTimeout(timer);
+      wrap.dataset.ready = '1';
+      view === 'list' ? renderList() : renderStory(view);
+    } catch (e) {
+      clearTimeout(timer);
+      console.error('stories:', e);
+      wrap.replaceChildren(h('div', {class: 'rderr'},
+        'The stories could not be read. ',
+        fa('\u062f\u0627\u0633\u062a\u0627\u0646\u200c\u0647\u0627 \u062e\u0648\u0627\u0646\u062f\u0647 \u0646\u0634\u062f.')));
+    }
+  })();
+  mounting = run;
+  run.finally(() => { if (mounting === run) mounting = null; });
+  return run;
 }
 
 /* Escape is the one key a panel reader expects to work. */

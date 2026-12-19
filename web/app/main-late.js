@@ -1,19 +1,10 @@
 /* ---- the sections ----
- * Every one is read here rather than on first open. The loader is on screen
- * anyway, so the reads are close to free where the user can see them, and a
- * panel that opens instantly is worth more than a boot that returns a few
- * hundred milliseconds sooner. Each step reports itself, so the bar counts
- * real work instead of animating a fixed fiction.
- *
- * The last two are the heavy ones and the ones that used to be deferred: the
- * word index is about 450 KB and feeds the chips in Sentences, the catalog
- * is about a megabyte and feeds the Listen tab. Deferring them saved time
- * nobody was waiting on and made those two sections feel broken.
+ * Every section reads its own data the moment it opens, and keeps it for the
+ * rest of the session. Only the first screen's own controls (the daily
+ * practice hooks and the stickers) start here; Home and Account are the two
+ * sections allowed to read at boot. Nothing is warmed in the background.
  */
 async function loadAllSections() {
-  /* The first screen starts only its controls and the small stickers. Panel
-     data (Today, Weekly, Grammar, Listening, Vocabulary, BBC and the rest)
-     reads on first open, or in the idle warm below after the boot is gone. */
   const first = [
     loadDaily,
     () => Stickers.load(),
@@ -25,47 +16,6 @@ async function loadAllSections() {
     Boot.step(++done, first.length);
   }));
 }
-
-/* The sections that are not the first screen. They are read after
-   fluentify:boot-done, one at a time, in an idle slot, so a slow file never
-   holds the loader and never blocks a tap. */
-function loadLaterSections() {
-  /* Every panel reads its own data when it opens. This list is only a warm
-     cache for a page that has sat idle for a long time. BBC waits for its tab
-     click; path and stories wait for their panels. */
-  const later = [
-    () => (typeof window.loadGrammar === 'function' ? window.loadGrammar() : Promise.resolve()),
-    loadPhrases,
-    loadListening,
-  ];
-  const idle = (fn) => new Promise((resolve) => {
-    const go = () => Promise.resolve().then(fn).catch(() => {}).finally(resolve);
-    if ('requestIdleCallback' in window) requestIdleCallback(go, {timeout: 8000});
-    else setTimeout(go, 1000);
-  });
-  later.reduce((chain, fn) => chain.then(() => idle(fn)), Promise.resolve())
-    .then(() => {
-      /* Home showed its fallback recommendation while these were absent. */
-      try {
-        const hp = document.getElementById('hpanel');
-        if (window.Home && hp && hp.classList.contains('open')) window.Home.refresh(true);
-      } catch (e) { /* Home is optional */ }
-    });
-}
-
-let laterStarted = false;
-function startLaterSections() {
-  if (laterStarted) return;
-  laterStarted = true;
-  loadLaterSections();
-}
-/* A long idle delay. Opening a panel loads that panel at once instead. */
-const LATER_IDLE_MS = 30000;
-if (document.body.dataset.boot === 'done') setTimeout(startLaterSections, LATER_IDLE_MS);
-else document.addEventListener('fluentify:boot-done', () => setTimeout(startLaterSections, LATER_IDLE_MS), {once: true});
-/* A boot that never dispatches (an old build, a failed script) still gets
-   the rest of the app after the ceiling. */
-setTimeout(startLaterSections, LATER_IDLE_MS + 3000);
 
 loadAllSections().finally(() => Boot.ready());
 
