@@ -18,6 +18,7 @@ import type {
   LevelItem,
   LevelPorts,
   LevelResult,
+  SkillResult,
   Pair,
   WritingMark,
   WritingResult,
@@ -104,6 +105,69 @@ export function createLevel(ports: LevelPorts): LevelApi {
   const write = (k: string, v: unknown): void => {
     try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* full */ }
   };
+  /* Results saved before the adaptive route carry only band, share and asked
+     per skill, with no right or total counts. Fill in the counts so the report
+     never prints undefined; the stored copy is left unchanged. */
+  function normalizeResult(raw: LevelResult | null): LevelResult | null {
+    if (!raw || typeof raw !== 'object') return null;
+    const hasCurrent = Number.isFinite(Number(raw.total)) && Number.isFinite(Number(raw.questions));
+    if (hasCurrent && !raw.legacy) return raw;
+    const rawSkills = raw.skills && typeof raw.skills === 'object' ? raw.skills : {};
+    const skills: Record<string, SkillResult> = {};
+    let objRight = 0;
+    let objTotal = 0;
+    Object.keys(rawSkills).forEach((id) => {
+      const src = rawSkills[id];
+      if (!src || !src.band) return;
+      const shareNum = Number.isFinite(Number(src.share)) ? Number(src.share) : 0;
+      const askedNum = Number(src.asked);
+      const totalNum = Number(src.total);
+      const hasAsked = Number.isFinite(askedNum) && askedNum > 0;
+      const hasTotal = Number.isFinite(totalNum) && totalNum > 0;
+      const base = hasTotal ? totalNum : hasAsked ? askedNum : 0;
+      const right = Number.isFinite(Number(src.right))
+        ? Number(src.right) : Math.round((shareNum / 100) * base);
+      const total = base;
+      const asked = hasAsked ? askedNum : base;
+      const conf = ['high', 'medium', 'low'].includes(String(src.confidence))
+        ? String(src.confidence) : '';
+      const isWriting = id === 'writing';
+      if (!isWriting) { objRight += right; objTotal += total; }
+      skills[id] = Object.assign({}, src, {
+        band: src.band,
+        bands: Array.isArray(src.bands) ? src.bands : [],
+        right: right,
+        total: total,
+        asked: asked,
+        share: shareNum,
+        scored: src.scored || (isWriting ? 'rubric' : undefined),
+        se: Number.isFinite(Number(src.se)) ? Number(src.se) : 0,
+        confidence: conf,
+        margin: Number.isFinite(Number(src.margin)) ? Number(src.margin) : 0,
+      }) as SkillResult;
+    });
+    const share = objTotal ? Math.round((objRight / objTotal) * 100) : 0;
+    return Object.assign({}, raw, {
+      skills: skills,
+      right: objRight,
+      total: objTotal,
+      asked: objTotal,
+      earned: objRight,
+      outOf: objTotal,
+      share: share,
+      questions: objTotal,
+      paper: objTotal,
+      route: raw.route || '',
+      stoppedEarly: false,
+      completion: raw.completion || 'complete',
+      se: 0,
+      confidence: raw.confidence || '',
+      margin: 0,
+      legacy: true,
+    }) as LevelResult;
+  }
+  const readResult = (): LevelResult | null =>
+    normalizeResult(read<LevelResult | null>(KEY.result, null));
   const faLine = (text: string, cls?: string): string =>
     `<p class="lv-fa${cls ? ' ' + cls : ''}" dir="rtl" lang="fa">${esc(text)}</p>`;
 
@@ -611,7 +675,7 @@ export function createLevel(ports: LevelPorts): LevelApi {
     '</div>';
 
   function renderIntro(): void {
-    const result = read<LevelResult | null>(KEY.result, null);
+    const result = readResult();
     const history = read<LevelResult[]>(KEY.history, []);
     const resumed = read<LevelAttempt | null>(KEY.attempt, null);
     const touched = resumable(resumed) && !result;
@@ -989,6 +1053,7 @@ export function createLevel(ports: LevelPorts): LevelApi {
   /* ---------------------------------------------------------------- report */
 
   function confidenceChip(skill: SkillResultLike): string {
+    if (!skill.confidence) return '';
     const words: Record<string, string> = {high: 'high confidence', medium: 'moderate confidence', low: 'low confidence'};
     return `<span class="lv-conf c-${skill.confidence}">${words[skill.confidence] || skill.confidence}` +
       (skill.margin ? ' · ±1 band' : '') + `</span>`;
@@ -1020,8 +1085,9 @@ export function createLevel(ports: LevelPorts): LevelApi {
   }
 
   function renderResult(): void {
-    const result = read<LevelResult | null>(KEY.result, null);
+    const result = readResult();
     if (!result) { view = 'intro'; renderIntro(); return; }
+    const legacy = Boolean(result.legacy);
     const history = read<{at: string; overall: string; skills?: unknown}[]>(KEY.history, []);
     const prev = history[1] || null;
 
@@ -1133,7 +1199,7 @@ export function createLevel(ports: LevelPorts): LevelApi {
 
     body().innerHTML = `<div class="lv-wrap">
       <section class="lv-hero" data-band="${bandKey(result.overall)}">
-        <div class="lv-eyebrow"><span class="lv-mark">${TICK}</span><span>Report · ${fmtDate(result.at)}${durLabel(result.minutes)} · ${result.questions} answered</span></div>
+        <div class="lv-eyebrow"><span class="lv-mark">${TICK}</span><span>Report · ${fmtDate(result.at)}${durLabel(result.minutes)} · ${legacy ? 'fixed paper' : `${result.questions} answered`}</span></div>
         <div class="lv-bigband" style="margin-top:4px">
           <div class="lv-disc" aria-hidden="true">${bandLabel(result.overall)}</div>
           <div>
@@ -1145,11 +1211,12 @@ export function createLevel(ports: LevelPorts): LevelApi {
         ${ladder(result.overall)}
         <div class="lv-insight">
           <span><b>Score</b> ${askedLine}</span>
-          <span><b>Confidence</b> ${confWord}${result.margin ? ' · ±1 band' : ''}</span>
+          <span><b>Confidence</b> ${legacy ? 'not recorded' : `${confWord}${result.margin ? ' · ±1 band' : ''}`}</span>
           <span><b>Based on</b> ${measured.length} of ${bank().blueprint.assessed.length} measured skills. Speaking is not assessed.</span>
           ${prev ? `<span><b>Last time</b> ${fmtDate(prev.at)} · ${bandLabel(prev.overall)}${delta
             ? ` (${delta > 0 ? '+' : ''}${delta} band${Math.abs(delta) === 1 ? '' : 's'})` : ' (no change)'}</span>` : ''}
-          <span><b>Completed</b> ${result.completion === 'complete' ? `all ${result.paper} questions in your route` : `${result.questions} of ${result.paper} questions in your route`}${result.completion !== 'complete' ? ' — unanswered questions count as wrong, so the level is provisional' : ''}</span>
+          <span><b>Completed</b> ${legacy ? 'on the earlier fixed paper, before the adaptive route'
+            : `${result.completion === 'complete' ? `all ${result.paper} questions in your route` : `${result.questions} of ${result.paper} questions in your route`}${result.completion !== 'complete' ? ' — unanswered questions count as wrong, so the level is provisional' : ''}`}</span>
         </div>
       </section>
 
@@ -1171,9 +1238,11 @@ export function createLevel(ports: LevelPorts): LevelApi {
         <b>How far the paper went</b>
         <div class="lv-route">${routeBar(result.bands || bank().blueprint.bands, (result.bands || []).length - 1)}</div>
         <p>${esc(routeSentence(result))}</p>
-        ${faLine(result.stoppedEarly
-          ? 'برگه تا جایی بالا رفت که شواهد پشتیبانی کرد؛ سطح‌های بازنشده سنجیده نشده‌اند و ادعا هم نمی‌شوند.'
-          : 'برگه تمام مسیر را پیمود چون پاسخ‌ها از بالا رفتن پشتیبانی کرد.')}
+        ${faLine(legacy
+          ? 'این گزارش پیش از مسیر سازگار است؛ با برگهٔ ثابت قبلی نمره‌دهی شد.'
+          : result.stoppedEarly
+            ? 'برگه تا جایی بالا رفت که شواهد پشتیبانی کرد؛ سطح‌های بازنشده سنجیده نشده‌اند و ادعا هم نمی‌شوند.'
+            : 'برگه تمام مسیر را پیمود چون پاسخ‌ها از بالا رفتن پشتیبانی کرد.')}
       </div>
 
       <div class="lv-sectiontitle">Skill profile</div>
@@ -1432,7 +1501,7 @@ export function createLevel(ports: LevelPorts): LevelApi {
     aiPollTimer = setTimeout(tick, 8000);
   }
   function resumeAiPolling(): void {
-    const result = read<LevelResult | null>(KEY.result, null);
+    const result = readResult();
     if (!result) return;
     const pending = read<{id?: string; at?: string} | null>(AI_PENDING_KEY, null);
     if (!pending || pending.at !== result.at) return;
@@ -1502,7 +1571,7 @@ export function createLevel(ports: LevelPorts): LevelApi {
 
   function paintBadge(): void {
     const badge = document.getElementById('lvlbadge');
-    const result = read<LevelResult | null>(KEY.result, null);
+    const result = readResult();
     if (!badge) return;
     if (result && result.overall) {
       badge.textContent = bandKey(result.overall);
@@ -1732,7 +1801,7 @@ export function createLevel(ports: LevelPorts): LevelApi {
       else if (kind === 'finish') finish();
       else if (kind === 'result') { view = 'result'; render(); }
       else if (kind === 'certificate') {
-        const result = read<LevelResult | null>(KEY.result, null);
+        const result = readResult();
         if (!result) return;
         const band = bank().bands.find((b) => b.id === bandKey(result.overall)) || bank().bands[0] || {id: '', name: {en: '', fa: ''}, can: {en: '', fa: ''}};
         ports.certificate({

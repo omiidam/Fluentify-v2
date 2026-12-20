@@ -273,4 +273,6 @@ export interface LevelResult {
   se: number;
   confidence: string;
   margin: number;
+  /* Set in memory when an older fixed-paper result is read back. */
+  legacy?: boolean;
 }
