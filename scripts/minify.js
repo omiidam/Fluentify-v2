@@ -68,8 +68,12 @@ function minifyCss(css) {
     out += ch;
     i += 1;
   }
+  /* Keep the space before a pseudo-class colon: in "body:not(.kids) :is(...)"
+     it is the descendant combinator. Only trim space after a colon that
+     follows a property name. */
   return out
-    .replace(/\s*([{};:,>])\s*/g, '$1')
+    .replace(/\s*([{};,>])\s*/g, '$1')
+    .replace(/([a-zA-Z-]):\s+/g, '$1:')
     .replace(/;}/g, '}')
     .trim() + '\n';
 }

@@ -172,47 +172,47 @@
     --boot-fill-glow: rgba(150, 200, 90, .35);
     /* the title page at night: the same book, a field of ink, and every wash
        pulled down to a tint so the gold is the only light source */
-    --bm-sky: #070d1f;
-    --bm-sky-2: #0a1a2e;
-    --bm-sky-3: #08202b;
-    --bm-wash-1: rgba(90, 70, 160, .55);
-    --bm-wash-2: rgba(20, 137, 127, .45);
-    --bm-wash-3: rgba(59, 125, 216, .30);
-    --bm-orb-1: rgba(90, 69, 160, .55);
-    --bm-orb-2: rgba(19, 137, 127, .45);
-    --bm-orb-3: rgba(59, 125, 216, .30);
-    --bm-orb-4: rgba(217, 191, 140, .16);
-    --bm-geo-line: rgba(150, 190, 255, .09);
-    --bm-ink: #eef3fb;
-    --bm-glass: rgba(255, 255, 255, .10);
-    --bm-glass-2: rgba(255, 255, 255, .05);
-    --bm-glass-line: rgba(255, 255, 255, .16);
-    --bm-glass-inner: rgba(255, 255, 255, .07);
-    --bm-glass-edge: rgba(255, 255, 255, .35);
-    --bm-glass-shadow: rgba(0, 0, 0, .70);
-    --bm-brand-a: #ffffff;
-    --bm-brand-b: #e9d6ad;
-    --bm-brand-c: #b99b64;
-    --bm-tag: #c4d2e6;
-    --bm-gold-line-strong: rgba(217, 191, 140, .70);
-    --bm-gold-bright: #ffffff;
-    --bm-msg: #dbe6f5;
-    --bm-count: #ffffff;
-    --bm-count-bg: linear-gradient(180deg, var(--surf-1), var(--surf-2));
-    --bm-count-line: var(--line2);
-    --bm-count-edge: var(--edge-light);
-    --bm-track: rgba(255, 255, 255, .10);
-    --bm-track-shade: rgba(0, 0, 0, .50);
-    --bm-tile: rgba(255, 255, 255, .16);
-    --bm-tile-line: rgba(255, 255, 255, .22);
-    --bm-tile-edge: rgba(255, 255, 255, .40);
-    --bm-tile-ink: #eef3fb;
-    --bm-tile-gold: #d9bf8c;
-    --bm-tile-blue: #6fb4ff;
-    --bm-fill-a: #4f8f5f;
-    --bm-fill-b: #9cc45a;
-    --bm-fill-c: #e8c87c;
-    --bm-fill-glow: rgba(150, 200, 90, .45);
+    --bm-sky: #0B0D12;
+    --bm-sky-2: #0B0D12;
+    --bm-sky-3: #10131A;
+    --bm-wash-1: transparent;
+    --bm-wash-2: transparent;
+    --bm-wash-3: transparent;
+    --bm-orb-1: transparent;
+    --bm-orb-2: transparent;
+    --bm-orb-3: transparent;
+    --bm-orb-4: transparent;
+    --bm-geo-line: rgba(255, 255, 255, .04);
+    --bm-ink: #F1F0F3;
+    --bm-glass: #151923;
+    --bm-glass-2: #151923;
+    --bm-glass-line: rgba(255, 255, 255, .07);
+    --bm-glass-inner: rgba(255, 255, 255, .04);
+    --bm-glass-edge: rgba(255, 255, 255, .10);
+    --bm-glass-shadow: rgba(0, 0, 0, .45);
+    --bm-brand-a: #F1F0F3;
+    --bm-brand-b: #E6BF73;
+    --bm-brand-c: #C99A45;
+    --bm-tag: #9698A5;
+    --bm-gold-line-strong: rgba(255, 255, 255, .12);
+    --bm-gold-bright: #F1F0F3;
+    --bm-msg: #9698A5;
+    --bm-count: #F1F0F3;
+    --bm-count-bg: #151923;
+    --bm-count-line: rgba(255, 255, 255, .07);
+    --bm-count-edge: rgba(255, 255, 255, .10);
+    --bm-track: rgba(255, 255, 255, .07);
+    --bm-track-shade: rgba(0, 0, 0, .40);
+    --bm-tile: #151923;
+    --bm-tile-line: rgba(255, 255, 255, .07);
+    --bm-tile-edge: rgba(255, 255, 255, .10);
+    --bm-tile-ink: #F1F0F3;
+    --bm-tile-gold: #E6BF73;
+    --bm-tile-blue: #9DB7F5;
+    --bm-fill-a: #3E5485;
+    --bm-fill-b: #5B78B5;
+    --bm-fill-c: #9DB7F5;
+    --bm-fill-glow: rgba(91, 120, 181, .40);
     --bm-trail: rgba(217, 191, 140, .65);
     --bm-dust-a: rgba(170, 205, 255, .60);
     --bm-dust-b: rgba(217, 191, 140, .60);
@@ -394,12 +394,18 @@
   }
   html:not([data-theme="dark"]):not([data-band="kids"]) .boot-adult { background-image: var(--grad-page); background-attachment: fixed; }
   html[data-theme="dark"]:not([data-band="kids"]) .boot-adult {
-    background-color: var(--bm-sky);
+    background-color: #0B0D12;
     background-image:
-      radial-gradient(120% 90% at 50% 110%, var(--bm-wash-2) 0%, transparent 55%),
-      radial-gradient(80% 70% at 12% 8%, var(--bm-wash-1) 0%, transparent 60%),
-      radial-gradient(70% 60% at 92% 20%, var(--bm-wash-3) 0%, transparent 60%),
-      linear-gradient(180deg, var(--bm-sky) 0%, var(--bm-sky-2) 60%, var(--bm-sky-3) 100%);
+      radial-gradient(80% 60% at 50% 0%, rgba(130, 150, 190, .12), transparent 62%),
+      linear-gradient(170deg, #0E1219 0%, #0B0D12 52%, #080A0E 100%);
+  }
+  html[data-theme="dark"]:not([data-band="kids"]) .bm-orb,
+  html[data-theme="dark"]:not([data-band="kids"]) .bm-grain { display: none; }
+  html[data-theme="dark"]:not([data-band="kids"]) .bm-glass {
+    background: linear-gradient(158deg, #1B202B 0%, #131720 100%);
+    background-image: linear-gradient(158deg, #1B202B 0%, #131720 100%);
+    border-color: rgba(255, 255, 255, 0.07);
+    box-shadow: none;
   }
 
   /* ---- the field ------------------------------------------------------- */
@@ -1049,5 +1055,5 @@
 
 
   /* solid boot card, no blur */
-  .bm-glass { background: var(--surf-1) !important; }
+  html:not([data-theme="dark"]) .bm-glass { background: var(--surf-1) !important; }
   *, *::before, *::after { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }

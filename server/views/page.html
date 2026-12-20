@@ -32,6 +32,8 @@
       if (who && (who.band === 'kids' || (who.age && who.age < 15))) { dark = false; kid = true; }
     } catch (e) {}
     document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', dark ? '#0B0D12' : '#f7f1e0');
     /* And the boot screen is painted in the child's own style on the very
        first frame: the reading of the account that decides the theme also
        decides whether the loading page is a card with three labelled tiles or

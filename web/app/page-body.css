@@ -15969,7 +15969,7 @@
 
   }
 
-  /* ---- the dark reader: graphite glazed with the same section colours ---- */
+  /* ---- the dark reader: neutral foundation, flat surfaces ---- */
   :root[data-theme="dark"] body:not(.kids) #vpanel { --sect: var(--dk-sect-v); }
   :root[data-theme="dark"] body:not(.kids) #gpanel { --sect: var(--dk-sect-g); }
   :root[data-theme="dark"] body:not(.kids) #lpanel { --sect: var(--dk-sect-l); }
@@ -15986,80 +15986,382 @@
   :root[data-theme="dark"] body:not(.kids) #wqpanel { --sect: var(--dk-sect-wq); }
   :root[data-theme="dark"] body:not(.kids) #prpanel { --sect: var(--dk-sect-pr); }
 
-  :root[data-theme="dark"] body:not(.kids) :is(#vpanel, #vpanel.open, #gpanel, #gpanel.open, #lpanel, #lpanel.open, #fpanel, #fpanel.open, #npanel, #npanel.open, #dpanel, #dpanel.open, #rpanel, #rpanel.open, #stpanel, #stpanel.open, #bpanel, #bpanel.open, #rdpanel, #rdpanel.open, #pathpanel, #pathpanel.open, #lvlpanel, #lvlpanel.open, #acpanel, #acpanel.open, #wqpanel, #wqpanel.open, #prpanel, #prpanel.open) {
-    background-image:
-      radial-gradient(135% 66% at 102% 0%, color-mix(in srgb, var(--sect) 34%, transparent), transparent 66%),
-      radial-gradient(90% 44% at 0% 0%, color-mix(in srgb, var(--sect) 14%, transparent), transparent 64%),
-      linear-gradient(180deg, color-mix(in srgb, var(--sect) 10%, transparent) 0%, transparent 62%);
-    --surf-1: color-mix(in srgb, var(--sect) 7%, var(--dk-anchor-1));
-    --surf-2: color-mix(in srgb, var(--sect) 5%, var(--dk-anchor-2));
-    --surf-3: color-mix(in srgb, var(--sect) 4%, var(--dk-anchor-3));
-    --raise: color-mix(in srgb, var(--sect) 6%, var(--dk-anchor-raise));
-    border-bottom: 1px solid color-mix(in srgb, var(--sect) 22%, transparent);
-
-  }
-  :root[data-theme="dark"] body:not(.kids) :is(
-    #vpanel .vlcol, #vpanel .vlcard,
-    #gpanel .gcard, #gpanel .gdash,
-    #lpanel .lr,
-    #fpanel .jn-card, #fpanel .jn-hero,
-    #npanel .ncard,
-    #rpanel .rcard,
-    #pathpanel .pcard,
-    #acpanel .ac-block, #acpanel .ac-hero, #acpanel .ac-fact,
-    #prpanel .prcard) {
-    background-image:
-      linear-gradient(180deg, rgba(255, 255, 255, .05), rgba(255, 255, 255, 0) 48%),
-      linear-gradient(158deg, color-mix(in srgb, var(--sect) 17%, transparent) 0%,
-        color-mix(in srgb, var(--sect) 6%, transparent) 100%);
-    border-color: color-mix(in srgb, var(--sect) 24%, var(--line2));
-
-  }
-
-  /* the bar and the frame take the same cool-to-warm glaze, faintly, so the
-     dark theme is lit rather than merely dim */
-  :root[data-theme="dark"] body:not(.kids) header {
-    background-image: linear-gradient(110deg,
-      rgba(122, 162, 226, .13) 0%, rgba(226, 200, 132, .09) 52%, rgba(226, 146, 74, .13) 100%);
-    border-bottom: 1px solid rgba(226, 200, 132, .18);
-  }
-  /* Home is the one page that is not one section: it gets all three stops at
-     once, faintly, so the dashboard still looks like the whole reader */
-  :root[data-theme="dark"] body:not(.kids) #hpanel,
-  :root[data-theme="dark"] body:not(.kids) #hpanel.open {
-    background-image:
-      radial-gradient(90% 60% at 4% 0%, rgba(142, 196, 122, .13), transparent 60%),
-      radial-gradient(80% 50% at 100% 0%, rgba(238, 208, 128, .11), transparent 62%),
-      radial-gradient(90% 50% at 86% 100%, rgba(234, 154, 92, .10), transparent 64%);
+  /* The page, the frame, the panels, the toolbar: neutral foundation. */
+  :root[data-theme="dark"] body:not(.kids) :is(#vpanel, #vpanel.open, #gpanel, #gpanel.open, #lpanel, #lpanel.open, #fpanel, #fpanel.open, #npanel, #npanel.open, #dpanel, #dpanel.open, #rpanel, #rpanel.open, #stpanel, #stpanel.open, #bpanel, #bpanel.open, #rdpanel, #rdpanel.open, #pathpanel, #pathpanel.open, #lvlpanel, #lvlpanel.open, #acpanel, #acpanel.open, #wqpanel, #wqpanel.open, #prpanel, #prpanel.open, #hpanel, #hpanel.open) {
+    background: var(--dk-grad-bg);
+    --surf-1: var(--dk-card);
+    --surf-2: var(--dk-card);
+    --surf-3: var(--dk-bg);
+    --raise: var(--dk-elevated);
+    --card: var(--dk-card);
+    --paper: var(--dk-bg);
+    border-bottom: 1px solid var(--line);
   }
   :root[data-theme="dark"] body:not(.kids) .app {
-    background-image: linear-gradient(168deg,
-      rgba(122, 162, 226, .07) 0%, rgba(122, 162, 226, 0) 38%, rgba(226, 146, 74, .08) 100%);
+    background: var(--dk-grad-bg);
+    border-color: var(--line);
+    box-shadow: none;
   }
-  :root[data-theme="dark"] body:not(.kids) .tools .hbtn:nth-of-type(3n+1) {
-    background-image: linear-gradient(150deg, rgba(130, 190, 120, .16), rgba(90, 130, 80, .06));
+  :root[data-theme="dark"] body:not(.kids) .app::after { display: none; }
+  :root[data-theme="dark"] body:not(.kids) header {
+    background: var(--dk-grad-sidebar);
+    border-bottom: 1px solid var(--line);
   }
-  :root[data-theme="dark"] body:not(.kids) .tools .hbtn:nth-of-type(3n+2) {
-    background-image: linear-gradient(150deg, rgba(226, 198, 110, .16), rgba(160, 140, 70, .06));
+  :root[data-theme="dark"] body:not(.kids) header h1 { color: var(--dk-text); }
+  :root[data-theme="dark"] body:not(.kids) header h1.wmf::before,
+  :root[data-theme="dark"] body:not(.kids) header h1.wmf::after { display: none; }
+  :root[data-theme="dark"] body:not(.kids) .avatar {
+    background: var(--dk-grad-card);
+    border: 1px solid var(--line);
   }
+  :root[data-theme="dark"] body:not(.kids) * {
+    scrollbar-color: rgba(255,255,255,.16) transparent;
+  }
+  :root[data-theme="dark"] body:not(.kids) *::-webkit-scrollbar {
+    width: 9px;
+    height: 9px;
+  }
+  :root[data-theme="dark"] body:not(.kids) *::-webkit-scrollbar-thumb {
+    background: rgba(255,255,255,.16);
+    border-radius: 8px;
+    border: 2px solid transparent;
+    background-clip: padding-box;
+  }
+  :root[data-theme="dark"] body:not(.kids) *::-webkit-scrollbar-track { background: transparent; }
+  :root[data-theme="dark"] body:not(.kids) .tools .hbtn,
+  :root[data-theme="dark"] body:not(.kids) .tools .hbtn:nth-of-type(3n+1),
+  :root[data-theme="dark"] body:not(.kids) .tools .hbtn:nth-of-type(3n+2),
   :root[data-theme="dark"] body:not(.kids) .tools .hbtn:nth-of-type(3n) {
-    background-image: linear-gradient(150deg, rgba(232, 150, 90, .16), rgba(150, 96, 50, .06));
+    background: var(--dk-grad-card);
+    border-color: var(--line);
+    box-shadow: none;
   }
-
-  :root:not([data-theme="dark"]) body:not(.kids) #actoggle:not(.on):not([aria-expanded="true"]) {
-    border-color: rgba(196, 142, 20, .28);
+  :root[data-theme="dark"] body:not(.kids) .tools .hbtn:hover {
+    background: var(--dk-grad-elevated);
+    border-color: var(--line2);
   }
-  :root[data-theme="dark"] body:not(.kids) #actoggle {
-
-  }
-  :root[data-theme="dark"] body:not(.kids) #actoggle.on,
-  :root[data-theme="dark"] body:not(.kids) #actoggle[aria-expanded="true"] {
+  :root[data-theme="dark"] body:not(.kids) .tools .hbtn.on,
+  :root[data-theme="dark"] body:not(.kids) .tools .hbtn[aria-expanded="true"] {
+    background: var(--dk-grad-primary);
+    background-image: var(--dk-grad-primary);
     border-color: transparent;
-    background-image:
-      linear-gradient(180deg, rgba(255,255,255,.10), rgba(255,255,255,0) 58%),
-      linear-gradient(150deg, var(--fill-navy3), var(--fill-navy) 60%, var(--fill-navy2));
     color: var(--on-fill);
+  }
+  :root[data-theme="dark"] body:not(.kids) .tools .hbtn.on i,
+  :root[data-theme="dark"] body:not(.kids) .tools .hbtn.on span,
+  :root[data-theme="dark"] body:not(.kids) .tools .hbtn[aria-expanded="true"] i,
+  :root[data-theme="dark"] body:not(.kids) .tools .hbtn[aria-expanded="true"] span { color: var(--on-fill); }
 
+  /* Transcript and composer. */
+  :root[data-theme="dark"] body:not(.kids) .msg.bot {
+    background: var(--dk-grad-card);
+    border-color: var(--line);
+    color: var(--dk-text);
+  }
+  :root[data-theme="dark"] body:not(.kids) .msg.user {
+    background: linear-gradient(140deg, #2C3A58 0%, #232F49 100%);
+    border: 1px solid var(--line2);
+    color: var(--dk-text);
+  }
+  :root[data-theme="dark"] body:not(.kids) .msg.user b,
+  :root[data-theme="dark"] body:not(.kids) .msg.user strong {
+    color: var(--dk-text);
+    background: rgba(255,255,255,.12);
+  }
+  :root[data-theme="dark"] body:not(.kids) form {
+    background: var(--dk-grad-bg);
+    border-top: 1px solid var(--line);
+  }
+  :root[data-theme="dark"] body:not(.kids) .messageBox {
+    background: var(--dk-grad-card);
+    border-color: var(--line2);
+  }
+  :root[data-theme="dark"] body:not(.kids) .messageBox:focus-within { border-color: var(--focus); }
+  :root[data-theme="dark"] body:not(.kids) .player {
+    background: var(--dk-grad-card);
+    border-color: var(--line);
+  }
+  :root[data-theme="dark"] body:not(.kids) .prdrawer {
+    background: var(--dk-grad-elevated);
+    background-image: var(--dk-grad-elevated);
+    border-color: var(--line2);
+  }
+  :root[data-theme="dark"] body:not(.kids) .jump,
+  :root[data-theme="dark"] body:not(.kids) .prfab,
+  :root[data-theme="dark"] body:not(.kids) .prfab[aria-expanded="true"] {
+    background: var(--dk-grad-primary);
+    background-image: var(--dk-grad-primary);
+    color: var(--on-fill);
+    border-color: var(--line2);
+  }
+  :root[data-theme="dark"] body:not(.kids) .prdmark {
+    background: var(--dk-grad-primary);
+    background-image: var(--dk-grad-primary);
+  }
+  :root[data-theme="dark"] body:not(.kids) .secload-host {
+    background: var(--dk-grad-bg);
+  }
+  :root[data-theme="dark"] body:not(.kids) .secload-offline {
+    background: var(--dk-grad-card);
+    border-color: var(--line2);
+  }
+  :root[data-theme="dark"] body:not(.kids) .secload-offline .secload-retry {
+    background: var(--dk-grad-primary);
+    background-image: var(--dk-grad-primary);
+    color: var(--on-fill);
+  }
+
+  /* Sign in and account. */
+  :root[data-theme="dark"] body:not(.kids) .auth {
+    background: var(--dk-grad-bg);
+  }
+  :root[data-theme="dark"] body:not(.kids) .authcard {
+    background: var(--dk-grad-elevated) !important;
+    background-image: var(--dk-grad-elevated) !important;
+    border-color: var(--line2);
+  }
+  :root[data-theme="dark"] body:not(.kids) .authhero {
+    background: var(--dk-grad-sidebar);
+    border-bottom: 1px solid var(--line);
+    color: var(--dk-text);
+  }
+  :root[data-theme="dark"] body:not(.kids) .authhero::after { display: none; }
+  :root[data-theme="dark"] body:not(.kids) .authbadge {
+    background: var(--dk-grad-card);
+  }
+  :root[data-theme="dark"] body:not(.kids) .authtabs {
+    background: var(--dk-grad-bg);
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+  :root[data-theme="dark"] body:not(.kids) .authtab.on {
+    background: var(--dk-grad-card);
+    color: var(--dk-text);
+    box-shadow: inset 0 0 0 1px var(--line2);
+  }
+  :root[data-theme="dark"] body:not(.kids) .authlink {
+    color: var(--focus);
+  }
+  :root[data-theme="dark"] body:not(.kids) .authlink:hover {
+    color: var(--dk-text);
+  }
+  :root[data-theme="dark"] body:not(.kids) .authfield input {
+    background: linear-gradient(180deg, #0E1219 0%, #0B0D12 100%);
+    border-color: var(--line);
+  }
+  :root[data-theme="dark"] body:not(.kids) .authsubmit {
+    background: var(--dk-grad-primary);
+    background-image: var(--dk-grad-primary);
+    border-color: transparent;
+    color: var(--on-fill);
+  }
+  :root[data-theme="dark"] body:not(.kids) #acpanel .ac-hero {
+    background: var(--dk-grad-elevated);
+    background-image: var(--dk-grad-elevated);
+    border-color: var(--line2);
+  }
+  :root[data-theme="dark"] body:not(.kids) #acpanel .ac-face {
+    background: var(--dk-grad-card);
+    border-color: var(--line2);
+  }
+  :root[data-theme="dark"] body:not(.kids) #acpanel .ac-ver-tag {
+    background: var(--dk-grad-elevated);
+    color: var(--dk-text);
+    box-shadow: inset 0 0 0 1px var(--line2);
+  }
+  :root[data-theme="dark"] body:not(.kids) #acpanel .ac-ico {
+    background: var(--dk-grad-elevated);
+    color: var(--dk-text);
+  }
+
+  /* Flat cards inside every section. */
+  :root[data-theme="dark"] body:not(.kids) :is(
+    #vpanel .vlcol, #vpanel .vlcard, #vpanel .vword, #vpanel .vfull,
+    #vpanel .vldlg, #vpanel .vldom, #vpanel .vldline, #vpanel .vlctx, #vpanel .vex-card,
+    #gpanel .gcard, #gpanel .gdash,
+    #lpanel .lr, #lpanel .lhead,
+    #fpanel .jn-card, #fpanel .jn-sport, #fpanel .jn-stage, #fpanel .wdetail,
+    #fpanel .tr-card.jn-entry,
+    #gpanel .gpager, #vpanel .vex-hero, #stpanel .rdhero,
+    #npanel .ncard, #npanel .ngram,
+    #rpanel .rcard,
+    #pathpanel .pcard, #pathpanel .plv,
+    #acpanel .ac-block, #acpanel .ac-fact,
+    #prpanel .prcard, #prpanel .wqcard, #prpanel .wqhead,
+    #lvlpanel .lv-skillrow, #lvlpanel .lv-cando li, #lvlpanel .lv-note-card pre,
+    #lvlpanel .lv-scenario, #lvlpanel .lv-bigband,
+    #dpanel .dcard, #rdpanel .rdcard, #stpanel .stcard,
+    #domains .vbtn, #gtopics .gbtn) {
+    background: var(--dk-grad-card);
+    border-color: var(--line);
+  }
+  :root[data-theme="dark"] body:not(.kids) #domains .vbtn::after,
+  :root[data-theme="dark"] body:not(.kids) #gtopics .gbtn::after { display: none; }
+  :root[data-theme="dark"] body:not(.kids) #prpanel .prcard::before,
+  :root[data-theme="dark"] body:not(.kids) #prpanel .wqcard::before { background: var(--line2); }
+  :root[data-theme="dark"] body:not(.kids) .wqico {
+    background: var(--dk-grad-elevated);
+    border-color: var(--line);
+    color: var(--ink-2);
+  }
+
+  /* Elevated heroes keep a dark gradient. */
+  :root[data-theme="dark"] body:not(.kids) :is(
+    #fpanel .jn-hero, #lvlpanel .lv-hero, #lvlpanel .lv-hero[data-band="PRE"],
+    #prpanel .wq-hero) {
+    background: var(--dk-grad-elevated);
+    background-image: var(--dk-grad-elevated);
+    border-color: var(--line2);
+  }
+  :root[data-theme="dark"] body:not(.kids) #lvlpanel .lv-bigband[data-band="PRE"] .lv-disc {
+    background: var(--dk-grad-card);
+    color: var(--dk-text);
+  }
+
+  /* Primary buttons take the controlled brighter gradient. */
+  :root[data-theme="dark"] body:not(.kids) #lvlpanel .lv-btn,
+  :root[data-theme="dark"] body:not(.kids) #lvlpanel .lv-cta {
+    background: var(--dk-grad-primary);
+    background-image: var(--dk-grad-primary);
+    border-color: transparent;
+    color: var(--on-fill);
+  }
+  :root[data-theme="dark"] body:not(.kids) #lvlpanel .lv-cta small {
+    opacity: .9;
+    color: var(--on-fill);
+  }
+  :root[data-theme="dark"] body:not(.kids) #lvlpanel .lv-btn.ghost,
+  :root[data-theme="dark"] body:not(.kids) .lv-btn.ghost {
+    background: var(--dk-grad-card);
+    border-color: var(--line2);
+    color: var(--ink-2);
+  }
+  :root[data-theme="dark"] body:not(.kids) .lv-btn {
+    background: var(--dk-grad-primary);
+    background-image: var(--dk-grad-primary);
+    border-color: transparent;
+    color: var(--on-fill);
+  }
+  :root[data-theme="dark"] body:not(.kids) #lvlpanel .lv-foot {
+    background: var(--dk-grad-card);
+    border-top: 1px solid var(--line);
+  }
+  :root[data-theme="dark"] body:not(.kids) #pathpanel .path-btn {
+    background: var(--dk-grad-primary);
+    background-image: var(--dk-grad-primary);
+    border-color: transparent;
+    color: var(--on-fill);
+  }
+  :root[data-theme="dark"] body:not(.kids) #pathpanel .path-btn:hover {
+    background: var(--dk-grad-primary-hover);
+    background-image: var(--dk-grad-primary-hover);
+  }
+  :root[data-theme="dark"] body:not(.kids) #pathpanel .path-btn.ghost {
+    background: var(--dk-grad-card);
+    border-color: var(--line2);
+    color: var(--ink-2);
+  }
+  :root[data-theme="dark"] body:not(.kids) #pathpanel .path-btn[disabled] {
+    background: var(--dk-grad-card);
+    border-color: var(--line);
+    color: var(--muted);
+  }
+  :root[data-theme="dark"] body:not(.kids) #npanel .nbtn {
+    background: var(--dk-grad-primary);
+    background-image: var(--dk-grad-primary);
+    border-color: transparent;
+    color: var(--on-fill);
+  }
+  :root[data-theme="dark"] body:not(.kids) #rpanel .rtab.on {
+    background: var(--dk-grad-primary);
+    background-image: var(--dk-grad-primary);
+    border-color: transparent;
+    color: var(--on-fill);
+  }
+  :root[data-theme="dark"] body:not(.kids) #rpanel .rbtn.know {
+    background: #2E5D4B;
+    background-image: none;
+    border-color: transparent;
+    color: var(--dk-text);
+  }
+  :root[data-theme="dark"] body:not(.kids) #rpanel .rbtn.again {
+    background: #5B3336;
+    background-image: none;
+    border-color: transparent;
+    color: var(--dk-text);
+  }
+  :root[data-theme="dark"] body:not(.kids) #rpanel .rbtn.play {
+    background: var(--dk-grad-card);
+    border-color: var(--line);
+    color: var(--ink-2);
+  }
+
+  /* Active chips, steps and small badges that used a light accent fill. */
+  :root[data-theme="dark"] body:not(.kids) .rdcard.done .rdnum,
+  :root[data-theme="dark"] body:not(.kids) .rdstepn {
+    background: var(--leaf);
+    color: #0B0D12;
+  }
+  :root[data-theme="dark"] body:not(.kids) .rdgo {
+    background: var(--dk-grad-primary);
+    background-image: var(--dk-grad-primary);
+    border-color: transparent;
+    color: var(--on-fill);
+  }
+  :root[data-theme="dark"] body:not(.kids) .nwtok.on {
+    background: var(--gold);
+    border-color: var(--gold);
+    color: #0B0D12;
+  }
+  :root[data-theme="dark"] body:not(.kids) #npanel .nempty-steps i {
+    background: var(--dk-grad-primary);
+    background-image: var(--dk-grad-primary);
+    color: var(--on-fill);
+  }
+  :root[data-theme="dark"] body:not(.kids) #prpanel .wq-opt.on .wq-letter,
+  :root[data-theme="dark"] body:not(.kids) .wq-opt.on .wq-letter {
+    background: var(--dk-grad-primary);
+    background-image: var(--dk-grad-primary);
+    color: var(--on-fill);
+  }
+  :root[data-theme="dark"] body:not(.kids) #fpanel .jn-primary {
+    background: var(--dk-grad-primary);
+    background-image: var(--dk-grad-primary);
+    border-color: transparent;
+    color: var(--on-fill);
+  }
+  :root[data-theme="dark"] body:not(.kids) #lvlpanel .lv-opt.on .lv-od {
+    background: var(--dk-grad-primary);
+    background-image: var(--dk-grad-primary);
+    border-color: transparent;
+    color: var(--on-fill);
+  }
+  :root[data-theme="dark"] body:not(.kids) #lvlpanel .lv-play.on {
+    background: var(--dk-grad-primary);
+    background-image: var(--dk-grad-primary);
+    color: var(--on-fill);
+  }
+  :root[data-theme="dark"] body:not(.kids) #lvlpanel .lv-rstep.now,
+  :root[data-theme="dark"] body:not(.kids) #lvlpanel .lv-crumb.on {
+    background: var(--dk-grad-primary);
+    background-image: var(--dk-grad-primary);
+    border-color: transparent;
+    color: var(--on-fill);
+  }
+  :root[data-theme="dark"] body:not(.kids) #pathpanel .plv-current .plv-badge {
+    background: var(--dk-grad-primary);
+    background-image: var(--dk-grad-primary);
+    color: var(--on-fill);
+  }
+  :root[data-theme="dark"] body:not(.kids) #dpanel .dtick.on {
+    background: var(--dk-grad-elevated);
+    border-color: var(--line2);
+    color: var(--dk-text);
+  }
+
+  /* Low-level guidance is a card on the dark foundation. */
+  :root[data-theme="dark"] body:not(.kids) .lowguide {
+    background: var(--dk-grad-card);
+    border-color: var(--line);
   }
   /* ---- the low-end glass ------------------------------------------------
      Measured on the shipped page: with every backdrop-filter removed the

@@ -409,105 +409,97 @@
   }
 
   /* ---- the dark block ----------------------------------------------------
-     The dark theme is the loading page's own night: deep indigo rather than
-     graphite, a violet aurora under it, rose and amber in the corners, and
-     gold along every rim. The loading page draws the sky the app opens on, so
-     the app is drawn in that sky - one family of colours from the first frame
-     to the last, instead of a purple picture handing over to a grey screen.
-
-     Three rules still hold from the previous ladder:
-
-       1. Surfaces are near-black, never black. #000 with cream type is the
-          halation complaint - the letters bleed into the field - and a theme
-          chosen for tired eyes at 1am should not be the one that glares.
-       2. Accents are lifted rather than darkened. A deep indigo that reads as
-          text on cream is invisible on indigo, so every ink here is the pale
-          version of its own family.
-       3. Shadows are dropped and edges are drawn instead. On an indigo field a
-          shadow shows nothing; a one-pixel gold rim shows everything, so
-          --line, --line2 and --edge-light do the work the shadows do in light.
+     A neutral dark foundation for the adult app: #0B0D12 base, #10131A
+     chrome, #151923 cards, #F1F0F3 text and #9698A5 muted text. Surfaces
+     use subtle neutral gradients to separate layers without adding colour.
      */
   [data-theme="dark"] {
-    --base: #120d2b;
-    --bg1: #120d2b; --bg2: #171036; --bg3: #1c1442;
-    --panel: rgba(13, 9, 30, .92); --panel2: #241b4a;
-    --text: #f2edff; --muted: #b8ace0; --dim: #9a8ec4;
-    --bot: #292053;
-    --paper: #120d2b; --paper2: #1c1442; --card: #2a2056;
-    --ink: #f6f1ff; --navy: #bcc7ff; --navy2: #d2daff;
-    --gold: #f2c66e; --gold2: #d9a94f; --gold-soft: #3a2f1c;
-    --sand: #2e2748; --sand2: #38305a;
-    --ice: #232a52; --ice2: #2c3464; --ice-ink: #a8b8ff;
-    --success: #8fe0c0; --red: #ff9a95;
-    /* The same five, in the night's own inks: violet, rose, periwinkle, amber
-       and mint, the five the loading page paints its sky with. */
+    --dk-bg: #0B0D12;
+    --dk-sidebar: #10131A;
+    --dk-card: #151923;
+    --dk-elevated: #1A1F2B;
+    --dk-text: #F1F0F3;
+    --dk-muted: #9698A5;
+    --dk-border: rgba(255,255,255,0.07);
+    --dk-border-2: rgba(255,255,255,0.12);
+    --dk-grad-bg: linear-gradient(168deg, #0E1219 0%, #0B0D12 52%, #080A0E 100%);
+    --dk-grad-sidebar: linear-gradient(180deg, #141925 0%, #10131A 62%, #0E1118 100%);
+    --dk-grad-card: linear-gradient(158deg, #181D28 0%, #131720 100%);
+    --dk-grad-elevated: linear-gradient(158deg, #202634 0%, #171C27 55%, #131720 100%);
+    --dk-grad-primary: linear-gradient(135deg, #475E92 0%, #2E3E61 100%);
+    --dk-grad-primary-hover: linear-gradient(135deg, #5570AB 0%, #384B74 100%);
+
+    --base: #0B0D12;
+    --bg1: #0B0D12; --bg2: #0B0D12; --bg3: #0D1118;
+    --panel: rgba(11, 13, 18, .94); --panel2: #151923;
+    --text: #F1F0F3; --muted: #9698A5; --dim: #9698A5;
+    --bot: #151923;
+    --paper: #0B0D12; --paper2: #10131A; --card: #151923;
+    --ink: #F1F0F3; --navy: #C7D0E4; --navy2: #D9DEEC;
+    --gold: #E6BF73; --gold2: #C99A45; --gold-soft: #151923;
+    --sand: #151923; --sand2: #1A1F2B;
+    --ice: #171C26; --ice2: #1C222E; --ice-ink: #B5C4E0;
+    --success: #7FD6B0; --red: #F08A8A;
     --wm-1: #b98cff; --wm-2: #e48ad0; --wm-3: #8fb0ff; --wm-4: #f2c66e;
     --wm-5: #ff9ec6;
-    --teal: #8fd8e8; --cyan: #8fd0f5; --violet: #c4a6ff;
-    --indigo: #b6b2ff; --amber: #f0c06a; --rose: #f4a6c6;
-    --leaf: #8fe0c0; --leaf-soft: #16283a;
-    --rv-again: #ff9a95; --rv-hard: #f0c06a;
-    --rv-good: #8fe0c0; --rv-easy: #b6b2ff;
-    --user1: #5a44a8; --user2: #4f3b9c; --user3: #6b52c4;
-    --line: rgba(196, 176, 255, 0.14);
-    --line2: rgba(196, 176, 255, 0.22);
-    /* a shadow in dark mode is a depth cue that costs nothing and shows
-       nothing: it is kept only where a floating element needs to sit off the
-       page, and tuned to near-black rather than warm brown */
-    --shadow: 0 40px 100px rgba(6, 2, 18, .66);
+    --teal: #8FD8E8; --cyan: #8FD0F5; --violet: #C4B4F2;
+    --indigo: #B2BAF7; --amber: #E6BF73; --rose: #EFAFCB;
+    --leaf: #8FD8B5; --leaf-soft: #17241F;
+    --rv-again: #F08A8A; --rv-hard: #E6BF73;
+    --rv-good: #8FD8B5; --rv-easy: #B2BAF7;
+    --user1: #2A3754; --user2: #2A3754; --user3: #2A3754;
+    --line: rgba(255,255,255,0.07);
+    --line2: rgba(255,255,255,0.12);
+    --shadow: 0 24px 60px rgba(0, 0, 0, .45);
 
-    --surf-1: #2a2056; --surf-2: #241b4a; --surf-3: #1d1540;
-    --surf-4: #191236; --surf-5: #161030; --surf-6: #130e2a;
-    --chat-bg: #100c22;
-    --raise: #332861;
-    --raise-2: #3b2f70;
-    --line-soft: #2b2152;
-    --line-strong: #4a3c7e;
-    --spell-bad: #ff8a80;
-    --spell-ctx: #f0c06a;
-    /* the rim light: gold above, violet below, the two the loading page's
-       glass picks up from its own sky */
-    --edge-light: rgba(255, 236, 205, .10);
-    --lift: rgba(255, 255, 255, .06);
-    --lift-soft: rgba(255, 255, 255, .04);
-    --lift-warm: rgba(255, 215, 160, .05);
-    --glint: rgba(255, 240, 210, .10);
-    --glint-soft: rgba(255, 240, 210, .06);
-    --tile-bot: linear-gradient(150deg, var(--gold-soft), var(--sand));
-    --tile-bot-edge: rgba(242, 198, 110, .42);
-    --ink-1: #f7f2ff; --ink-2: #e4dcf8; --ink-3: #c8bce8;
-    --ink-4: #ab9fd0; --ink-5: #9a8dc0;
-    --on-fill: #fffaf0;
-    --gold-ink: #f6cf82; --green-ink: #8fe0c0; --red-ink: #ff9a95;
-    --pink-ink: #f7b0cf; --purple-ink: #cbbcf2; --blue-ink: #9fb6ff;
-    --navy-ink: #bcc7ff; --indigo-ink: #b6b2ff; --rose-ink: #f4a6c6;
-    --violet-ink: #c4a6ff;
+    --surf-1: #151923; --surf-2: #151923; --surf-3: #0B0D12;
+    --surf-4: #10131A; --surf-5: #1A1F2B; --surf-6: #10131A;
+    --chat-bg: #0B0D12;
+    --raise: #1A1F2B;
+    --raise-2: #1E2431;
+    --line-soft: rgba(255,255,255,0.05);
+    --line-strong: rgba(255,255,255,0.18);
+    --spell-bad: #F08A8A;
+    --spell-ctx: #E6BF73;
+    --edge-light: rgba(255,255,255,0.10);
+    --lift: rgba(255,255,255,.04);
+    --lift-soft: rgba(255,255,255,.025);
+    --lift-warm: rgba(255,255,255,.03);
+    --glint: rgba(255,255,255,.08);
+    --glint-soft: rgba(255,255,255,.04);
+    --tile-bot: #1A1F2B;
+    --tile-bot-edge: rgba(255,255,255,.12);
+    --ink-1: #F1F0F3; --ink-2: #D7D9E2; --ink-3: #B6B8C4;
+    --ink-4: #9698A5; --ink-5: #858795;
+    --on-fill: #F5F6FA;
+    --gold-ink: #E6BF73; --green-ink: #8FD8B5; --red-ink: #F09A95;
+    --pink-ink: #EFAFCB; --purple-ink: #C4B4F2; --blue-ink: #9DB7F5;
+    --navy-ink: #B8C6E8; --indigo-ink: #B2BAF7; --rose-ink: #EFAFCB;
+    --violet-ink: #C4B4F2;
     --soil-1: #3d2f21; --soil-2: #5e4830;
     --ac-1: #14b8a6; --ac-2: #f97316; --ac-3: #6366f1; --ac-4: #ec4899;
     --ac-5: #8b5cf6; --ac-6: #0ea5e9; --ac-7: #22c55e; --ac-8: #d97706;
-    --book-berry: #f4a6c6; --book-berry-wash: #2c1e33;
-    --book-jade: #8fe0c0; --book-jade-wash: #172a2c;
-    --book-coral: #ffb08a; --book-coral-wash: #2e2130;
-    --book-sky: #9fc0f2; --book-sky-wash: #1a2340;
-    --book-violet: #c6a8f2; --book-violet-wash: #231d3a;
-    --band-a1: #8fe0c0; --band-a2: #8fc8f2; --band-b1: #a6e0a0;
-    --band-b2: #f0c06a; --band-c1: #c4a6ff; --band-pre: #ffa6c6;
-    --band-a1-soft: #14283a; --band-a2-soft: #172440; --band-b1-soft: #182a34;
-    --band-b2-soft: #2a2319; --band-c1-soft: #241c44; --band-pre-soft: #2e1e30;
-    /* The same ghost, read against indigo: the white is barely off-white so
-       it does not glare, and the violet carries the glow on its own. */
-    --ghost-body: #fbf7ff; --ghost-line: #c9a8ff; --ghost-ink: #9a7bd0;
-    --ghost-halo: rgba(201, 168, 255, .5);
-    --fill-navy: #3b2a6e; --fill-navy2: #2c1f56; --fill-navy3: #4a3585;
-    --fill-slate: #3a3166; --fill-slate2: #2b2350;
-    --fill-red: #8a3a4e;
-    --send-1: #5a44a8; --send-2: #463386;
-    --wash-amber: #2e2540; --wash-rose: #2f2342; --wash-ice: #212a4a;
-    --wash-leaf: #1e2a46; --wash-violet: #262048; --wash-slate: #221d40;
-    --gold-line: #f2c66e;
-    --focus: #c9a8ff;
+    --book-berry: #EFAFCB; --book-berry-wash: #221A22;
+    --book-jade: #8FD8B5; --book-jade-wash: #172421;
+    --book-coral: #F2B08F; --book-coral-wash: #241C1D;
+    --book-sky: #9DB7F5; --book-sky-wash: #171D2B;
+    --book-violet: #C4B4F2; --book-violet-wash: #1E1B2A;
+    --band-a1: #8FD8B5; --band-a2: #8FC8F2; --band-b1: #A6D8A0;
+    --band-b2: #E6BF73; --band-c1: #C4B4F2; --band-pre: #EFAFCB;
+    --band-a1-soft: #16221F; --band-a2-soft: #17202C; --band-b1-soft: #18231F;
+    --band-b2-soft: #241F16; --band-c1-soft: #1E1B2A; --band-pre-soft: #241B22;
+    --ghost-body: #F1F0F3; --ghost-line: #8AA4D6; --ghost-ink: #96A9CE;
+    --ghost-halo: rgba(138, 164, 214, .4);
+    --fill-navy: #475E92; --fill-navy2: #2E3E61; --fill-navy3: #5570AB;
+    --fill-slate: #2E3E61; --fill-slate2: #283451;
+    --fill-red: #8A3D3D;
+    --send-1: #475E92; --send-2: #2E3E61;
+    --wash-amber: #151923; --wash-rose: #151923; --wash-ice: #151923;
+    --wash-leaf: #151923; --wash-violet: #151923; --wash-slate: #151923;
+    --gold-line: #E6BF73;
+    --focus: #8AA4D6;
     --mask: #000000;
-    --btn-fill: #4a3590;
+    --btn-fill: #475E92;
     --doc-paper: #fffdf6; --doc-paper2: #fdf8ea;
     --doc-glow: rgba(255,255,255,.92);
     --doc-paper-top: #ffffff; --doc-plate: #fffdf7;
@@ -520,11 +512,10 @@
 
     color-scheme: dark;
 
-    /* the dark half of the section glass: anchors and per-section colours */
-    --dk-anchor-1: #2a2056;
-    --dk-anchor-2: #241b4a;
-    --dk-anchor-3: #1d1540;
-    --dk-anchor-raise: #332861;
+    --dk-anchor-1: #151923;
+    --dk-anchor-2: #151923;
+    --dk-anchor-3: #0B0D12;
+    --dk-anchor-raise: #1A1F2B;
     --dk-sect-v: #c4a6ff;
     --dk-sect-g: #d9b86a;
     --dk-sect-l: #f2c66e;
@@ -540,9 +531,6 @@
     --dk-sect-ac: #f6cf82;
     --dk-sect-wq: #dcb968;
     --dk-sect-pr: #b6d9a0;
-
-  }
-
   }
   /* Chrome speaks in the rounded display face; the transcript keeps the
      handwritten one. Mixing the two everywhere made the buttons look like
@@ -616,21 +604,13 @@
      continuation rather than a change of scene. Only the dark theme is
      answered here; the light theme keeps the warm field above. */
   [data-theme="dark"] .backdrop::before {
-    background:
-      radial-gradient(64% 54% at 6% -6%, rgba(140, 86, 255, .42), transparent 70%),
-      radial-gradient(56% 48% at 98% 2%, rgba(255, 140, 96, .26), transparent 72%),
-      radial-gradient(72% 58% at 52% 108%, rgba(196, 120, 255, .40), transparent 70%),
-      linear-gradient(168deg, var(--bg3) 0%, var(--bg2) 52%, var(--bg1) 100%);
+    background: var(--dk-grad-bg);
+    animation: none;
   }
-  /* the lit rim above the header is gold in the night picture, not cream */
-  [data-theme="dark"] .backdrop::after {
-    background: radial-gradient(70% 100% at 50% 0%,
-                rgba(242, 198, 110, .14), transparent 68%);
-  }
-  [data-theme="dark"] .vignette {
-    background: radial-gradient(120% 90% at 50% 42%,
-                transparent 55%, rgba(70, 30, 120, .32) 100%);
-  }
+  [data-theme="dark"] .backdrop::after { display: none; }
+  [data-theme="dark"] .vignette { display: none; }
+  [data-theme="dark"] .grain { display: none; }
+  [data-theme="dark"] .orb { display: none; }
 
   /* Grounds the composer instead of letting the gradient run flat to the edge. */
   .vignette {

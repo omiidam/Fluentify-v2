@@ -1105,3 +1105,95 @@ body.hplan-open #hpanel { overflow: hidden; }
   .hstat3 { padding: 8px 9px; }
   .hstat3 b { font-size: 12.5px; }
 }
+
+/* ---- dark theme: subtle neutral gradients for cards -------------------- */
+:root[data-theme="dark"] body:not(.kids) .hcard,
+:root[data-theme="dark"] body:not(.kids) .hcard.hskills-card,
+:root[data-theme="dark"] body:not(.kids) .hcard.hweek,
+:root[data-theme="dark"] body:not(.kids) .hslip,
+:root[data-theme="dark"] body:not(.kids) .hach {
+  background: var(--dk-grad-card);
+  border-color: var(--line);
+  box-shadow: none;
+}
+:root[data-theme="dark"] body:not(.kids) .hrec {
+  background: var(--dk-grad-elevated);
+  background-image: var(--dk-grad-elevated);
+  border-color: var(--line2);
+}
+:root[data-theme="dark"] body:not(.kids) .hsig {
+  background: var(--dk-grad-elevated);
+  background-image: var(--dk-grad-elevated);
+  border: 1px solid var(--line2);
+  color: var(--dk-text);
+}
+:root[data-theme="dark"] body:not(.kids) .hsig-art {
+  background: linear-gradient(160deg, rgba(255,255,255,.06) 0%, rgba(255,255,255,.02) 100%);
+  border-color: var(--line2);
+}
+:root[data-theme="dark"] body:not(.kids) .hsig-cta {
+  background: var(--dk-grad-primary);
+  background-image: var(--dk-grad-primary);
+  border: 1px solid var(--line2);
+  color: var(--on-fill);
+}
+:root[data-theme="dark"] body:not(.kids) .hsig-cta:hover {
+  background: var(--dk-grad-primary-hover);
+  background-image: var(--dk-grad-primary-hover);
+}
+:root[data-theme="dark"] body:not(.kids) .hplan-card {
+  background: var(--dk-grad-elevated);
+  background-image: var(--dk-grad-elevated);
+  border-color: var(--line2);
+  box-shadow: none;
+}
+:root[data-theme="dark"] body:not(.kids) .hplan-card::before { display: none; }
+:root[data-theme="dark"] body:not(.kids) .hplan-item {
+  background: var(--dk-grad-card);
+  border-color: var(--line);
+}
+:root[data-theme="dark"] body:not(.kids) .hplan-item:hover {
+  background: var(--dk-grad-elevated);
+  border-color: var(--line2);
+}
+:root[data-theme="dark"] body:not(.kids) .hplan-row.is-first .hplan-item {
+  background: var(--dk-grad-elevated);
+  border-color: var(--line2);
+}
+:root[data-theme="dark"] body:not(.kids) .hplan-glass { background: rgba(0, 0, 0, .38); }
+:root[data-theme="dark"] body:not(.kids) .hcontinue,
+:root[data-theme="dark"] body:not(.kids) .hdue {
+  background: var(--dk-grad-card);
+  border-color: var(--line);
+}
+:root[data-theme="dark"] body:not(.kids) .hcontinue-go {
+  background: var(--dk-grad-primary);
+  background-image: var(--dk-grad-primary);
+  border-color: transparent;
+  color: var(--on-fill);
+}
+:root[data-theme="dark"] body:not(.kids) .hdue .hcontinue-go {
+  background: var(--dk-grad-card);
+  border-color: var(--line2);
+  color: var(--dk-text);
+}
+:root[data-theme="dark"] body:not(.kids) .hbtn.primary {
+  background: var(--dk-grad-primary);
+  background-image: var(--dk-grad-primary);
+  border-color: transparent;
+  color: var(--on-fill);
+}
+:root[data-theme="dark"] body:not(.kids) .hbtn.primary:hover {
+  background: var(--dk-grad-primary-hover);
+  background-image: var(--dk-grad-primary-hover);
+}
+:root[data-theme="dark"] body:not(.kids) .hskel {
+  background: var(--dk-grad-card);
+  animation: none;
+}
+:root[data-theme="dark"] body:not(.kids) .hsbar i {
+  background: var(--fill-navy3);
+}
+:root[data-theme="dark"] body:not(.kids) .hsbar.practice i {
+  background: var(--gold2);
+}

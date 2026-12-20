@@ -180,3 +180,34 @@ body.kids .seedplus{display:none}
   .mkt-wallet-grid{grid-template-columns:1fr 1fr}
   .mkt-wallet-cell:last-child{grid-column:1/-1}
 }
+/* ---- dark theme: subtle neutral market cards, one elevated wallet ------ */
+:root[data-theme="dark"] body:not(.kids) .mkt-wallet{
+  background:var(--dk-grad-elevated);
+  background-image:var(--dk-grad-elevated);
+  border-color:var(--line2);
+  box-shadow:none;
+}
+:root[data-theme="dark"] body:not(.kids) .mkt-wallet::after{display:none;}
+:root[data-theme="dark"] body:not(.kids) :is(
+  .mkt-block-premium, .mkt-block-tokens, .mkt-hero-premium, .mkt-hero-tokens,
+  .mkt-plan, .mkt-pack, .mkt-plan.is-best, .mkt-pack.is-best){
+  background:var(--dk-grad-card);
+  border-color:var(--line);
+}
+:root[data-theme="dark"] body:not(.kids) .mkt-plan.is-best,
+:root[data-theme="dark"] body:not(.kids) .mkt-pack.is-best{
+  border-color:var(--line2);
+}
+:root[data-theme="dark"] body:not(.kids) .mkt-block-premium::before,
+:root[data-theme="dark"] body:not(.kids) .mkt-block-tokens::before,
+:root[data-theme="dark"] body:not(.kids) .mkt-plan.is-best::before,
+:root[data-theme="dark"] body:not(.kids) .mkt-pack.is-best::before{display:none;}
+:root[data-theme="dark"] body:not(.kids) .mkt-ico{
+  background:var(--dk-grad-elevated);
+  border-color:var(--line);
+}
+:root[data-theme="dark"] body:not(.kids) .mkt-best{
+  background:var(--gold);
+  background-image:none;
+  color:#0B0D12;
+}

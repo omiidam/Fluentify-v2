@@ -3279,7 +3279,7 @@ const LEVELS = [
    the device is set to, and gets it without a flash (the head script). */
 const Theme = (() => {
   const KEY = 'fluentify.theme';
-  const META = {light: '#f7f1e0', dark: '#12141a'};
+  const META = {light: '#f7f1e0', dark: '#0B0D12'};
 
   function current() {
     return document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
