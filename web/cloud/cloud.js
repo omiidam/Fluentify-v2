@@ -579,78 +579,126 @@ const Cloud = (() => {
     const style = document.createElement('style');
     style.id = 'cloudbar-style';
     style.textContent =
-      '#cloudbar{position:relative;z-index:60;padding:10px clamp(14px,3.2vw,34px) 0;margin:0;' +
+      '#cloudbar{position:relative;z-index:60;padding:12px clamp(14px,3.2vw,34px) 0;margin:0;' +
       'direction:ltr;font-family:Vazirmatn,Inter,system-ui,-apple-system,"Segoe UI",sans-serif}' +
       '#cloudbar:empty{display:none}' +
-      '.cloud-ann-shell{position:relative;overflow:hidden;border-radius:18px;' +
-      'border:1px solid var(--line,#ddd5c2);' +
-      'background:linear-gradient(135deg,var(--surf-1,#fffdf8) 0%,var(--surf-2,#f6f3ea) 100%);' +
-      'box-shadow:0 14px 32px -20px rgba(15,23,42,.42),0 4px 14px rgba(15,23,42,.06),' +
-      'inset 0 1px 0 rgba(255,255,255,.7)}' +
+      '.cloud-ann-shell{position:relative;overflow:hidden;border-radius:20px;' +
+      'border:1px solid var(--line2,rgba(43,48,73,.2));' +
+      'background:radial-gradient(130% 180% at 100% 0%,rgba(255,255,255,.65),transparent 55%),' +
+      'linear-gradient(135deg,var(--surf-1,#fffdf8) 0%,var(--surf-2,#f6f3ea) 100%);' +
+      'box-shadow:0 20px 44px -28px rgba(15,23,42,.5),0 4px 14px rgba(15,23,42,.05),' +
+      'inset 0 1px 0 rgba(255,255,255,.75)}' +
       '.cloud-ann-vp{overflow:hidden;width:100%}' +
       '.cloud-ann-track{display:flex;width:100%;will-change:transform;' +
       'transition:transform .65s cubic-bezier(.22,.8,.25,1)}' +
-      '.cloud-ann{--ca:#2563eb;--ca2:#38bdf8;--ca-soft:rgba(37,99,235,.10);--ca-line:rgba(37,99,235,.28);' +
+      '.cloud-ann{--ca:#2f4f9e;--ca2:#5b82dc;--ca-ink:#27407f;--ca-soft:rgba(47,79,158,.08);--ca-line:rgba(47,79,158,.22);' +
       'position:relative;flex:0 0 100%;min-width:0;overflow:hidden;display:grid;' +
-      'grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;' +
-      'padding:14px 14px 15px 20px;background:linear-gradient(135deg,transparent 0%,var(--ca-soft) 100%)}' +
+      'grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:16px;' +
+      'padding:18px 18px 18px 24px;' +
+      'background:linear-gradient(100deg,var(--ca-soft) 0%,transparent 40%)}' +
       '.cloud-ann::before{content:"";position:absolute;inset:0 auto 0 0;width:4px;' +
       'background:linear-gradient(180deg,var(--ca),var(--ca2))}' +
-      '.cloud-ann::after{content:"";position:absolute;right:-38px;top:-64px;width:150px;height:150px;' +
+      '.cloud-ann::after{content:"";position:absolute;right:-44px;top:-72px;width:170px;height:170px;' +
       'border-radius:50%;background:var(--ca-soft);pointer-events:none}' +
-      '.cloud-ann[data-severity="notice"]{--ca:#0d9488;--ca2:#2dd4bf;--ca-soft:rgba(13,148,136,.10);--ca-line:rgba(13,148,136,.28)}' +
-      '.cloud-ann[data-severity="warning"]{--ca:#d97706;--ca2:#fbbf24;--ca-soft:rgba(217,119,6,.11);--ca-line:rgba(217,119,6,.30)}' +
-      '.cloud-ann[data-severity="maintenance"]{--ca:#b45309;--ca2:#f59e0b;--ca-soft:rgba(180,83,9,.11);--ca-line:rgba(180,83,9,.30)}' +
-      '.cloud-ann[data-severity="update"]{--ca:#6d28d9;--ca2:#a78bfa;--ca-soft:rgba(109,40,217,.10);--ca-line:rgba(109,40,217,.28)}' +
-      '.cloud-ann-ico{position:relative;z-index:1;width:36px;height:36px;border-radius:12px;display:grid;' +
-      'place-items:center;color:#fff;background:linear-gradient(135deg,var(--ca),var(--ca2));' +
-      'box-shadow:0 8px 18px -8px var(--ca),inset 0 1px 0 rgba(255,255,255,.38)}' +
-      '.cloud-ann-ico svg{width:19px;height:19px}' +
-      '.cloud-ann-body{position:relative;z-index:1;min-width:0;display:flex;flex-direction:column;gap:7px}' +
-      '.cloud-ann-langs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 16px;align-items:start}' +
+      '.cloud-ann[data-severity="notice"]{--ca:#0d7a70;--ca2:#2cc0ad;--ca-ink:#0a5f57;--ca-soft:rgba(13,122,112,.09);--ca-line:rgba(13,122,112,.24)}' +
+      '.cloud-ann[data-severity="warning"]{--ca:#b45309;--ca2:#f0a63a;--ca-ink:#8a3f06;--ca-soft:rgba(180,83,9,.10);--ca-line:rgba(180,83,9,.26)}' +
+      '.cloud-ann[data-severity="maintenance"]{--ca:#9a4a12;--ca2:#e08a2e;--ca-ink:#7a390b;--ca-soft:rgba(154,74,18,.10);--ca-line:rgba(154,74,18,.26)}' +
+      '.cloud-ann[data-severity="update"]{--ca:#5b3fc4;--ca2:#9276ec;--ca-ink:#4930a3;--ca-soft:rgba(91,63,196,.09);--ca-line:rgba(91,63,196,.24)}' +
+      '.cloud-ann-ico{position:relative;z-index:1;width:44px;height:44px;border-radius:14px;display:grid;' +
+      'place-items:center;color:#fff;background:linear-gradient(145deg,var(--ca),var(--ca2));' +
+      'box-shadow:0 10px 22px -10px var(--ca),inset 0 1px 0 rgba(255,255,255,.35)}' +
+      '.cloud-ann-ico svg{width:22px;height:22px}' +
+      '.cloud-ann-body{position:relative;z-index:1;min-width:0;display:flex;flex-direction:column;gap:10px}' +
+      '.cloud-ann-meta{display:flex;align-items:center;gap:10px;flex-wrap:wrap}' +
+      '.cloud-ann-tag{display:inline-flex;align-items:center;gap:7px;padding:3px 10px 3px 9px;border-radius:999px;' +
+      'border:1px solid var(--ca-line);background:var(--ca-soft);color:var(--ca-ink);' +
+      'font:700 11px/1.5 Inter,Vazirmatn,system-ui,sans-serif;letter-spacing:.01em}' +
+      '.cloud-ann-tag::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--ca);' +
+      'box-shadow:0 0 0 3px var(--ca-soft);flex:0 0 auto}' +
+      '.cloud-ann-langs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}' +
       '.cloud-ann-langs.solo{grid-template-columns:minmax(0,1fr)}' +
-      '.cloud-ann-en,.cloud-ann-fa{margin:0;font-size:13px;color:var(--ink,#1b2336);unicode-bidi:isolate}' +
-      '.cloud-ann-en{grid-column:1;direction:ltr;text-align:left;font-family:Inter,system-ui,sans-serif;' +
-      'font-weight:600;line-height:1.55}' +
-      '.cloud-ann-fa{grid-column:2;direction:rtl;text-align:right;font-family:Vazirmatn,Tahoma,sans-serif;' +
-      'line-height:1.8;border-inline-start:1px solid var(--ca-line);padding-inline-start:16px}' +
-      '.cloud-ann-langs.solo .cloud-ann-fa{grid-column:1;border-inline-start:0;padding-inline-start:0}' +
-      '.cloud-ann-link{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;padding:5px 11px;' +
+      '.cloud-ann-col{display:flex;flex-direction:column;gap:4px;min-width:0}' +
+      '.cloud-ann-col + .cloud-ann-col{border-left:1px solid var(--ca-line);padding-left:20px;margin-left:20px}' +
+      '.cloud-ann-lang{display:inline-flex;align-items:center;font:700 9.5px/1.2 Inter,system-ui,sans-serif;' +
+      'letter-spacing:.14em;text-transform:uppercase;color:var(--ca)}' +
+      '.cloud-ann-lang.fa{font:700 10.5px/1.2 Vazirmatn,Tahoma,sans-serif;letter-spacing:0}' +
+      '.cloud-ann-en,.cloud-ann-fa{margin:0;color:var(--ink,#1b2336);unicode-bidi:isolate}' +
+      '.cloud-ann-en{direction:ltr;text-align:left;font:600 14px/1.55 Inter,system-ui,sans-serif;letter-spacing:-.005em}' +
+      '.cloud-ann-fa{direction:rtl;text-align:right;font:500 13.5px/1.85 Vazirmatn,Tahoma,sans-serif;color:var(--ink-2,#3f4a6b)}' +
+      '.cloud-ann-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}' +
+      '.cloud-ann-link{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;padding:7px 14px;' +
       'border-radius:999px;border:0;background:linear-gradient(135deg,var(--ca),var(--ca2));color:#fff;' +
-      'font:700 11.5px/1.3 Inter,system-ui,sans-serif;text-decoration:none;' +
-      'box-shadow:0 6px 14px -8px var(--ca)}' +
+      'font:700 11.5px/1.25 Inter,Vazirmatn,system-ui,sans-serif;text-decoration:none;' +
+      'box-shadow:0 8px 18px -10px var(--ca);transition:transform .15s,filter .15s}' +
+      '.cloud-ann-link svg{width:13px;height:13px;flex:0 0 auto}' +
       '.cloud-ann-link:hover{filter:brightness(1.06);transform:translateY(-1px)}' +
-      '.cloud-ann-x{position:relative;z-index:1;width:30px;height:30px;border-radius:50%;border:1px solid var(--ca-line);' +
-      'background:rgba(255,255,255,.72);color:var(--ca);cursor:pointer;display:grid;place-items:center;' +
-      'font-size:13px;line-height:1;padding:0;flex:0 0 auto;box-shadow:0 2px 8px rgba(15,23,42,.06)}' +
-      '.cloud-ann-x:hover{color:var(--ca);border-color:var(--ca);background:#fff}' +
-      '.cloud-ann-nav{position:relative;z-index:2;display:flex;align-items:center;gap:10px;' +
-      'padding:0 14px 10px 20px}' +
-      '.cloud-ann-bar{flex:1 1 auto;height:3px;border-radius:999px;background:rgba(47,93,138,.12);overflow:hidden}' +
+      '.cloud-ann-link:focus-visible{outline:2px solid var(--focus,#3c405b);outline-offset:2px}' +
+      '.cloud-ann-x{position:relative;z-index:1;width:32px;height:32px;border-radius:50%;' +
+      'border:1px solid var(--line2,rgba(43,48,73,.2));background:rgba(255,255,255,.7);color:var(--ink-3,#55607e);' +
+      'cursor:pointer;display:grid;place-items:center;padding:0;flex:0 0 auto;' +
+      'box-shadow:0 2px 8px rgba(15,23,42,.05);transition:background .15s,color .15s,border-color .15s}' +
+      '.cloud-ann-x svg{width:13px;height:13px}' +
+      '.cloud-ann-x:hover{background:#fff;color:var(--ink,#2b3049);border-color:var(--line-strong,#cfc1a4)}' +
+      '.cloud-ann-x:focus-visible{outline:2px solid var(--focus,#3c405b);outline-offset:2px}' +
+      '.cloud-ann-nav{position:relative;display:flex;align-items:center;gap:10px;' +
+      'padding:8px 14px 9px 20px;border-top:1px solid var(--line,rgba(43,48,73,.1));' +
+      'background:linear-gradient(180deg,transparent,rgba(15,23,42,.025))}' +
+      '.cloud-ann-stat{flex:1 1 auto;display:flex;align-items:center;gap:12px;min-width:0}' +
+      '.cloud-ann-bar{flex:1 1 auto;height:3px;border-radius:999px;background:rgba(47,93,138,.13);overflow:hidden}' +
       '.cloud-ann-bar i{display:block;width:100%;height:100%;border-radius:inherit;' +
-      'background:linear-gradient(90deg,#2563eb,#38bdf8);transform-origin:left;transform:scaleX(0);' +
+      'background:linear-gradient(90deg,var(--accent,#3c405b),var(--accent2,#4a4fa0));transform-origin:left;transform:scaleX(0);' +
       'animation:cloudAnnBar 5.5s linear forwards}' +
       '.cloud-ann-shell.is-paused .cloud-ann-bar i{animation-play-state:paused}' +
       '@keyframes cloudAnnBar{to{transform:scaleX(1)}}' +
       '.cloud-ann-dots{display:flex;align-items:center;gap:5px;flex:0 0 auto}' +
-      '.cloud-ann-dot{width:7px;height:7px;padding:0;border:0;border-radius:999px;' +
-      'background:rgba(47,93,138,.24);cursor:pointer;transition:width .25s,background .25s}' +
-      '.cloud-ann-dot.on{width:18px;background:linear-gradient(90deg,#2563eb,#38bdf8)}' +
+      '.cloud-ann-dot{width:14px;height:4px;padding:0;border:0;border-radius:999px;' +
+      'background:rgba(47,93,138,.22);cursor:pointer;transition:width .25s,background .25s}' +
+      '.cloud-ann-dot.on{width:24px;background:linear-gradient(90deg,var(--accent,#3c405b),var(--accent2,#4a4fa0))}' +
       '.cloud-ann-dot:focus-visible{outline:2px solid var(--focus,#3c405b);outline-offset:2px}' +
-      'html[data-theme="dark"] .cloud-ann-shell{border-color:var(--line,#2a3346);' +
-      'box-shadow:0 14px 32px -20px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.06)}' +
-      'html[data-theme="dark"] .cloud-ann-en,html[data-theme="dark"] .cloud-ann-fa{color:var(--ink,#e8ecf6)}' +
-      'html[data-theme="dark"] .cloud-ann-x{background:rgba(255,255,255,.08);color:var(--ca);box-shadow:none}' +
-      'html[data-theme="dark"] .cloud-ann-x:hover{background:rgba(255,255,255,.16)}' +
+      '.cloud-ann-step{width:28px;height:28px;border-radius:50%;border:1px solid var(--line2,rgba(43,48,73,.2));' +
+      'background:var(--surf-1,#fffdf8);color:var(--ink-2,#3f4a6b);display:grid;place-items:center;padding:0;' +
+      'cursor:pointer;flex:0 0 auto;transition:background .15s,border-color .15s,color .15s}' +
+      '.cloud-ann-step svg{width:14px;height:14px}' +
+      '.cloud-ann-step:hover{background:var(--surf-2,#fff);border-color:var(--line-strong,#cfc1a4);color:var(--ink,#2b3049)}' +
+      '.cloud-ann-step:focus-visible{outline:2px solid var(--focus,#3c405b);outline-offset:2px}' +
+      '.cloud-ann-count{font:700 11px/1 Inter,system-ui,sans-serif;color:var(--dim,#5b6478);' +
+      'letter-spacing:.04em;white-space:nowrap;font-variant-numeric:tabular-nums;flex:0 0 auto}' +
+      'html[data-theme="dark"] .cloud-ann-shell{border-color:var(--line2,rgba(255,255,255,.12));' +
+      'background:radial-gradient(130% 180% at 100% 0%,rgba(255,255,255,.055),transparent 55%),' +
+      'linear-gradient(135deg,#1a1f2c 0%,#141821 55%,#11141c 100%);' +
+      'box-shadow:0 24px 48px -30px rgba(0,0,0,.9),inset 0 1px 0 rgba(255,255,255,.06)}' +
+      'html[data-theme="dark"] .cloud-ann{background:linear-gradient(100deg,rgba(255,255,255,.045) 0%,transparent 40%)}' +
+      'html[data-theme="dark"] .cloud-ann[data-severity="info"]{--ca-ink:#c2d3f6}' +
+      'html[data-theme="dark"] .cloud-ann[data-severity="notice"]{--ca-ink:#9be7dc}' +
+      'html[data-theme="dark"] .cloud-ann[data-severity="warning"]{--ca-ink:#f6c886}' +
+      'html[data-theme="dark"] .cloud-ann[data-severity="maintenance"]{--ca-ink:#f2b47b}' +
+      'html[data-theme="dark"] .cloud-ann[data-severity="update"]{--ca-ink:#cfc0fb}' +
+      'html[data-theme="dark"] .cloud-ann-en{color:var(--ink,#e8ecf6)}' +
+      'html[data-theme="dark"] .cloud-ann-fa{color:var(--ink-2,#d7d9e2)}' +
+      'html[data-theme="dark"] .cloud-ann-lang{color:var(--ca2)}' +
+      'html[data-theme="dark"] .cloud-ann-x{background:rgba(255,255,255,.05);border-color:var(--line2,rgba(255,255,255,.12));' +
+      'color:var(--ink-2,#d7d9e2);box-shadow:none}' +
+      'html[data-theme="dark"] .cloud-ann-x:hover{background:rgba(255,255,255,.12);color:#fff}' +
+      'html[data-theme="dark"] .cloud-ann-nav{background:rgba(255,255,255,.02)}' +
       'html[data-theme="dark"] .cloud-ann-bar{background:rgba(255,255,255,.10)}' +
-      'html[data-theme="dark"] .cloud-ann-dot{background:rgba(255,255,255,.22)}' +
+      'html[data-theme="dark"] .cloud-ann-dot{background:rgba(255,255,255,.2)}' +
+      'html[data-theme="dark"] .cloud-ann-step{background:rgba(255,255,255,.05);border-color:var(--line2,rgba(255,255,255,.12));' +
+      'color:var(--ink-2,#d7d9e2)}' +
+      'html[data-theme="dark"] .cloud-ann-step:hover{background:rgba(255,255,255,.12);color:#fff}' +
       '@media (max-width:640px){.cloud-ann{grid-template-columns:auto minmax(0,1fr) auto;' +
-      'align-items:start;gap:10px;padding:11px 11px 12px 15px}' +
-      '.cloud-ann-ico{width:32px;height:32px;border-radius:10px}' +
-      '.cloud-ann-ico svg{width:17px;height:17px}' +
-      '.cloud-ann-langs{grid-template-columns:minmax(0,1fr);gap:5px}' +
-      '.cloud-ann-fa{grid-column:1;text-align:right;border-inline-start:0;padding-inline-start:0;' +
-      'border-top:1px solid var(--ca-line);padding-top:5px}}' +
+      'align-items:start;gap:10px;padding:13px 12px 13px 16px}' +
+      '.cloud-ann-ico{width:36px;height:36px;border-radius:11px}' +
+      '.cloud-ann-ico svg{width:18px;height:18px}' +
+      '.cloud-ann-body{gap:8px}' +
+      '.cloud-ann-langs{grid-template-columns:minmax(0,1fr)}' +
+      '.cloud-ann-col + .cloud-ann-col{border-left:0;padding-left:0;margin-left:0;' +
+      'border-top:1px solid var(--ca-line);padding-top:8px;margin-top:8px}' +
+      '.cloud-ann-en{font-size:13px}' +
+      '.cloud-ann-fa{font-size:12.5px}' +
+      '.cloud-ann-x{width:28px;height:28px}' +
+      '.cloud-ann-nav{padding:7px 10px 8px 16px;gap:8px}' +
+      '.cloud-ann-stat{gap:9px}' +
+      '.cloud-ann-step{width:26px;height:26px}}' +
       '@media (prefers-reduced-motion:reduce){.cloud-ann-track{transition:none}' +
       '.cloud-ann-bar i{animation:none;transform:scaleX(1)}}';
     document.head.appendChild(style);
@@ -664,6 +712,18 @@ const Cloud = (() => {
     update: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.8v10.4"/><path d="m8.2 10.6 3.8 3.8 3.8-3.8"/><path d="M5 18.8h14"/></svg>',
   };
 
+  const ANN_LABEL = {
+    info: 'Information · اطلاعیه',
+    notice: 'Notice · اطلاعیه',
+    warning: 'Warning · هشدار',
+    maintenance: 'Maintenance · نگهداری',
+    update: 'Update · به‌روزرسانی',
+  };
+  const ANN_ARROW = {
+    prev: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14.5 6-6 6 6 6"/></svg>',
+    next: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9.5 6 6 6-6 6"/></svg>',
+  };
+
   function annCard(o) {
     const severity = ['info', 'notice', 'warning', 'maintenance', 'update'].includes(o.severity)
       ? o.severity : 'info';
@@ -674,15 +734,24 @@ const Cloud = (() => {
     return '<article class="cloud-ann" data-severity="' + esc(severity) + '">' +
       '<span class="cloud-ann-ico">' + (ANN_ICON[severity] || ANN_ICON.info) + '</span>' +
       '<div class="cloud-ann-body">' +
+        '<div class="cloud-ann-meta"><span class="cloud-ann-tag">' +
+          esc(ANN_LABEL[severity] || ANN_LABEL.info) + '</span></div>' +
         '<div class="cloud-ann-langs' + (both ? '' : ' solo') + '">' +
-          (en ? '<p class="cloud-ann-en" dir="ltr" lang="en">' + esc(en) + '</p>' : '') +
-          (fa ? '<p class="cloud-ann-fa" dir="rtl" lang="fa">' + esc(fa) + '</p>' : '') +
+          (en ? '<div class="cloud-ann-col"><span class="cloud-ann-lang">EN</span>' +
+            '<p class="cloud-ann-en" dir="ltr" lang="en">' + esc(en) + '</p></div>' : '') +
+          (fa ? '<div class="cloud-ann-col"><span class="cloud-ann-lang fa">فا</span>' +
+            '<p class="cloud-ann-fa" dir="rtl" lang="fa">' + esc(fa) + '</p></div>' : '') +
         '</div>' +
-        (o.store ? '<a class="cloud-ann-link" href="' + esc(o.store) + '" target="_blank" ' +
-          'rel="noopener noreferrer">به‌روزرسانی / Update</a>' : '') +
+        (o.store ? '<div class="cloud-ann-actions"><a class="cloud-ann-link" href="' + esc(o.store) + '" target="_blank" ' +
+          'rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" ' +
+          'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10"/>' +
+          '<path d="m8 10.5 4 4 4-4"/><path d="M5 19h14"/></svg>' +
+          '<span>Download update · دریافت نسخه</span></a></div>' : '') +
       '</div>' +
       (o.dismiss ? '<button type="button" class="cloud-ann-x" data-cloud-dismiss="' + esc(o.dismiss) + '" ' +
-        'aria-label="بستن اطلاعیه / Dismiss announcement" title="بستن / Dismiss">✕</button>' : '') +
+        'aria-label="بستن اطلاعیه / Dismiss announcement" title="بستن / Dismiss">' +
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" ' +
+        'stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>' : '') +
       '</article>';
   }
 
@@ -724,6 +793,8 @@ const Cloud = (() => {
       void bar.offsetWidth;
       bar.style.animation = '';
     }
+    const count = box.querySelector('[data-ann-count]');
+    if (count) count.textContent = (annIndex + 1) + ' / ' + annCount;
   }
 
   function startAnnTimer(box) {
@@ -780,11 +851,17 @@ const Cloud = (() => {
           rows.join('') +
           '</div></div>' +
           (rows.length > 1
-            ? '<div class="cloud-ann-nav"><div class="cloud-ann-bar"><i data-ann-bar></i></div>' +
+            ? '<div class="cloud-ann-nav">' +
+              '<button type="button" class="cloud-ann-step" data-ann-step="-1" ' +
+              'aria-label="Previous announcement · اطلاعیهٔ قبلی">' + ANN_ARROW.prev + '</button>' +
+              '<div class="cloud-ann-stat"><div class="cloud-ann-bar"><i data-ann-bar></i></div>' +
               '<div class="cloud-ann-dots" aria-label="Announcements">' +
               rows.map((_, i) => '<button type="button" class="cloud-ann-dot" data-ann-go="' + i +
                 '" aria-label="Announcement ' + (i + 1) + ' of ' + rows.length + '"></button>').join('') +
-              '</div></div>'
+              '</div></div>' +
+              '<span class="cloud-ann-count" data-ann-count aria-hidden="true"></span>' +
+              '<button type="button" class="cloud-ann-step" data-ann-step="1" ' +
+              'aria-label="Next announcement · اطلاعیهٔ بعدی">' + ANN_ARROW.next + '</button></div>'
             : '') +
           '</div>'
         : '';
@@ -809,6 +886,11 @@ const Cloud = (() => {
           box.querySelectorAll('[data-ann-go]').forEach((button) =>
             button.addEventListener('click', () => {
               paintAnn(box, Number(button.dataset.annGo));
+              startAnnTimer(box);
+            }));
+          box.querySelectorAll('[data-ann-step]').forEach((button) =>
+            button.addEventListener('click', () => {
+              paintAnn(box, annIndex + Number(button.dataset.annStep));
               startAnnTimer(box);
             }));
           wireAnnPause(box);
