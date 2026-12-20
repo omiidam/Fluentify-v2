@@ -62,9 +62,20 @@ function fitMessages(messages, budget) {
   return out;
 }
 
+/* A deployment can set the gateway in the environment instead of the admin
+   panel. This is the same ArvanCloud pair the older server used. The admin
+   panel still wins when it holds a complete, enabled setting. */
+function envSettings() {
+  const base = String(process.env.ARVAN_AI_ENDPOINT || process.env.AI_BASE_URL || '').trim();
+  const key = String(process.env.ARVAN_AI_API_KEY || process.env.AI_API_KEY || '').trim();
+  const model = String(process.env.ARVAN_AI_MODEL || process.env.AI_MODEL || '').trim();
+  if (!base || !key || !model) return null;
+  return { enabled: 1, base_url: base, model: model, api_key: key };
+}
+
 function settings() {
   const row = db.prepare('SELECT * FROM ai_settings WHERE id = 1').get();
-  return row || {
+  const defaults = row || {
     enabled: 0, base_url: '', model: '', api_key: '', temperature: 0.7,
     // 12 s default: a normal gateway answer lands in 1-4 s. The old 30 s
     // default made learners stare at a spinner before the local tutor
@@ -72,6 +83,11 @@ function settings() {
     input_tokens: DEFAULT_INPUT_TOKENS, max_tokens: DEFAULT_OUTPUT_TOKENS,
     timeout_ms: 12000, system_prompt: '', extra_headers: '{}',
   };
+  const env = envSettings();
+  if (env && !(defaults.enabled && defaults.base_url && defaults.model)) {
+    return Object.assign({}, defaults, env);
+  }
+  return defaults;
 }
 
 /* Accepts a base such as https://api.openai.com/v1, a full

@@ -784,10 +784,20 @@ const Panels = (() => {
     const note = document.createElement('div');
     note.className = 'secload-offline';
     note.setAttribute('role', 'alert');
+    note.setAttribute('dir', 'rtl');
+    note.setAttribute('lang', 'fa');
     note.innerHTML =
-      '<p lang="en">Could not load this section. Check your network and make sure the server is running, then open the section again.</p>' +
-      '<p lang="fa" dir="rtl">این بخش بارگذاری نشد. اتصال شبکه را بررسی کنید و مطمئن شوید سرور در حال اجرا است، سپس دوباره این بخش را باز کنید.</p>' +
-      '<button type="button" class="act sm secload-retry">تلاش دوباره / Try again</button>';
+      '<div class="secload-offline__icon" aria-hidden="true">' +
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" ' +
+        'stroke-linecap="round" stroke-linejoin="round">' +
+        '<path d="M12 20h.01"/><path d="M8.5 16.5a5 5 0 0 1 7 0"/>' +
+        '<path d="M5 13a10 10 0 0 1 14 0"/>' +
+        '<path d="M2 9.5a15 15 0 0 1 20 0"/>' +
+        '<path d="M3 3l18 18"/></svg>' +
+      '</div>' +
+      '<h4 class="secload-offline__title">بخش بارگذاری نشد</h4>' +
+      '<p class="secload-offline__text">اتصال شبکه را بررسی کنید و مطمئن شوید سرور در حال اجرا است، سپس دوباره تلاش کنید.</p>' +
+      '<button type="button" class="act sm secload-retry">تلاش دوباره</button>';
     const retry = note.querySelector('.secload-retry');
     if (retry) retry.addEventListener('click', () => {
       const panelId = panel.id;
