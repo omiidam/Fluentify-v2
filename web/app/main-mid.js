@@ -1176,9 +1176,8 @@ const Panels = (() => {
     const app = document.querySelector('.app');
     if (app) {
       app.classList.toggle('section', !!openId);
-      /* Announcements live on the Home dashboard only; hide them on every
-         other section (and on the bare chat view). */
-      app.classList.toggle('home', openId === 'hpanel' || openId === null);
+      /* Announcements live on the Home dashboard only. */
+      app.classList.toggle('home', openId === 'hpanel');
     }
   }
 

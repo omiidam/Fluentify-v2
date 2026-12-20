@@ -762,10 +762,18 @@ const Cloud = (() => {
     banner.id = 'cloudbar';
     banner.setAttribute('role', 'status');
     banner.setAttribute('aria-live', 'polite');
-    const anchor = document.querySelector('header') || document.querySelector('.topbar') ||
-      document.body.firstElementChild;
-    if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(banner, anchor.nextSibling);
-    else document.body.prepend(banner);
+    /* The banner belongs to the Home dashboard: it is painted inside the
+       Home panel so it scrolls with that page and is never seen on Chat or
+       any other section. */
+    const host = document.getElementById('hpanel');
+    if (host) {
+      host.insertBefore(banner, host.firstChild);
+    } else {
+      const anchor = document.querySelector('header') || document.querySelector('.topbar') ||
+        document.body.firstElementChild;
+      if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(banner, anchor.nextSibling);
+      else document.body.prepend(banner);
+    }
     return banner;
   }
 
