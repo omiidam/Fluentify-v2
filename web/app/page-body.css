@@ -871,6 +871,9 @@
     background: linear-gradient(180deg, var(--surf-1) 0%, var(--surf-2) 55%, var(--surf-2) 100%);
     animation: secload-fade .18s ease;
   }
+  /* Announcements are a Home-dashboard element. Hide the banner on every
+     other section (and on the bare chat view) so it never overlaps a loader. */
+  .app:not(.home) #cloudbar { display: none !important; }
   .sec-unavailable > :not(.phead):not(.secload-offline) { display: none !important; }
   .sec-loading > :not(.phead) { display: none !important; }
   .secload-offline {

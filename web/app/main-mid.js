@@ -1174,7 +1174,12 @@ const Panels = (() => {
      it rather than from a list of fifteen panel ids that must stay in step. */
   function paintShell() {
     const app = document.querySelector('.app');
-    if (app) app.classList.toggle('section', !!openId);
+    if (app) {
+      app.classList.toggle('section', !!openId);
+      /* Announcements live on the Home dashboard only; hide them on every
+         other section (and on the bare chat view). */
+      app.classList.toggle('home', openId === 'hpanel' || openId === null);
+    }
   }
 
   function toggle(panelId, hook) {
@@ -1207,6 +1212,7 @@ const Panels = (() => {
         e.preventDefault(); first.focus();
       }
     });
+    paintShell();
   }
 
   function onClose(panelId, fn) {
