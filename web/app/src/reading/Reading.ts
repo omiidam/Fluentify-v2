@@ -109,8 +109,6 @@ function rdCard(s: Strategy, i: number) {
     level: s.level,
     titleEn: s.title.en,
     titleFa: s.title.fa,
-    blurbEn: s.blurb.en,
-    blurbFa: s.blurb.fa,
     meta: s.minutes + ' min · ' + total(s) + ' ' + label(total(s)),
     state: status,
     cta: 'Start',
