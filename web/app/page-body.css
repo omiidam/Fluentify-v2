@@ -866,7 +866,7 @@
      From Uiverse.io by Nawsome - https://uiverse.io/Nawsome/spicy-wolverine-85
      MIT License, Copyright (c) Nawsome */
   .secload-host {
-    position: absolute; inset: 0; z-index: 6;
+    position: absolute; inset: 0; z-index: 120;
     display: flex; align-items: center; justify-content: center;
     background: linear-gradient(180deg, var(--surf-1) 0%, var(--surf-2) 55%, var(--surf-2) 100%);
     animation: secload-fade .18s ease;
