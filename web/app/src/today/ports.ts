@@ -9,6 +9,8 @@
 import type { Catalog, Store } from './types';
 
 export interface TodayPorts {
+  /** One-tap save to the review line (window.Review.button). */
+  bookmark?(entry: { en: string; fa?: string; level?: string }): HTMLElement | null;
   /** daily.json: one word, one expression, one conversation per day. */
   catalog(): Promise<Catalog>;
   /** The device's local date as YYYY-MM-DD. */

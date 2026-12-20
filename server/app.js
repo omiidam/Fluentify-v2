@@ -135,7 +135,9 @@ app.get('/app/:file', (req, res, next) => {
   }
   const rel = APP_FILES[name];
   if (!rel) return next();
-  const full = path.join(config.ROOT, rel);
+  /* Prefer the minified copy when the build script has made one. */
+  const min = path.join(config.ROOT, 'web', 'min', rel.replace(/^web\//, ''));
+  const full = fs.existsSync(min) ? min : path.join(config.ROOT, rel);
   if (!fs.existsSync(full)) return next();
   let body = appFileCache.get(name);
   if (body === undefined) {

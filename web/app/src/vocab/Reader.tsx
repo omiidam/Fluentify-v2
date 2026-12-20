@@ -6,7 +6,7 @@
  */
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { book, useVocab, type From } from './store';
-import { ports, readExamples, speak } from './ports';
+import { ports, readExamplesFor, speak } from './ports';
 import type { Domain, Example, Pair, UseEntry } from './types';
 import { Bar, Fa } from './parts';
 
@@ -212,7 +212,7 @@ export function WordPage({ dom, pair, from }: { dom: Domain; pair: Pair; from: F
     }).catch(() => {
       if (live) setSenses([]);
     });
-    readExamples().then((doc) => {
+    readExamplesFor(pair[0]).then((doc) => {
       if (!live) return;
       const record = doc.words[String(pair[0]).toLowerCase()];
       setExamples((record?.examples ?? []).filter((e) => e && e.en));
@@ -314,7 +314,7 @@ export function ExamplesPage({ dom, pair, from }: { dom: Domain; pair: Pair; fro
 
   useEffect(() => {
     let live = true;
-    readExamples().then((doc) => {
+    readExamplesFor(pair[0]).then((doc) => {
       if (!live) return;
       const found = doc.words[String(pair[0]).toLowerCase()] ?? null;
       setRecord(found);

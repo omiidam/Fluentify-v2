@@ -93,6 +93,8 @@ interface HomeData {
   goal: {minutes: number};
   study: {total: number; today: number; streak: number};
   activity: Set<string>;
+  last: {panel: string; en: string; fa: string; title: string; titleFa: string} | null;
+  due: number;
 }
 
 interface WeekStats {
@@ -291,6 +293,43 @@ export function createHome(ports: HomePorts, studyPlan: StudyPlanApi, masteryApi
       return api.stats(api.read(), api.keyOf(new Date())).total;
     } catch {
       return 0;
+    }
+  }
+
+  function reviewDue(): number {
+    try {
+      const api = masteryApi();
+      if (!api || !api.stats) return 0;
+      return api.stats(api.read(), api.keyOf(new Date())).due;
+    } catch {
+      return 0;
+    }
+  }
+
+  const LAST_LABELS: Record<string, [string, string]> = {
+    lpanel: ['Listen', 'شنیدن'], vpanel: ['Vocabulary', 'واژگان'],
+    gpanel: ['Grammar', 'دستور زبان'], fpanel: ['Say', 'گفتن'],
+    rdpanel: ['Reading', 'خواندن'], stpanel: ['Stories', 'داستان'],
+    bpanel: ['Books', 'کتاب‌ها'], dpanel: ['Today', 'لغت امروز'],
+    rpanel: ['Review', 'مرور'], pathpanel: ['Learning path', 'مسیر یادگیری'],
+    lvlpanel: ['Level check', 'سنجش سطح'],
+  };
+
+  /* The last study section the learner opened, written by Panels.set. */
+  function lastOpened(): HomeData['last'] {
+    try {
+      const raw = localStorage.getItem('fluentify.last.section.v1');
+      if (!raw) return null;
+      const rec = JSON.parse(raw) || {};
+      const panel = String(rec.panel || '');
+      if (!panel || panel === 'hpanel') return null;
+      const lab = LAST_LABELS[panel];
+      const en = String(rec.en || (lab ? lab[0] : panel));
+      const fa = String(rec.fa || (lab ? lab[1] : panel));
+      const title = String(rec.title_en || rec.title_fa || '');
+      return {panel, en, fa, title, titleFa: String(rec.title_fa || '')};
+    } catch {
+      return null;
     }
   }
 
@@ -669,6 +708,39 @@ export function createHome(ports: HomePorts, studyPlan: StudyPlanApi, masteryApi
       '</small></div></div>' +
       (editingGoal ? goalForm(s) : '') +
       quiz + '</section>';
+  }
+
+  /* Today's goal, minutes done and streak, always visible at the top. */
+  function statsStrip(s: HomeData): string {
+    const todayMin = Math.floor(s.study.today / 60);
+    const cells: [string, string][] = [
+      ['هدف امروز', goalLabel(s.goal.minutes)],
+      ['دقیقه امروز', todayMin + ' از ' + s.goal.minutes],
+      ['روز پیاپی', s.streak.current + ' روز'],
+    ];
+    return '<div class="hstats3" role="list" aria-label="پیشرفت امروز">' +
+      cells.map(([k, v]) => '<div class="hstat3" role="listitem"><span>' + esc(k) +
+        '</span><b>' + esc(v) + '</b></div>').join('') + '</div>';
+  }
+
+  /* Continue where you left off, and today's due review count. */
+  function quickCards(s: HomeData): string {
+    let html = '<div class="hquick">';
+    if (s.last) {
+      const title = s.last.titleFa || s.last.title;
+      html += '<section class="hcontinue">' +
+        '<span class="hcontinue-k">ادامه از جایی که ماندی</span>' +
+        '<b>' + esc(s.last.fa) + ' <small dir="ltr" lang="en">' + esc(s.last.en) + '</small></b>' +
+        (title ? '<span class="hcontinue-lesson">' + esc(title) + '</span>' : '') +
+        '<button type="button" class="hcontinue-go" data-home="panel" data-panel="' +
+        esc(s.last.panel) + '">ادامه ←</button></section>';
+    }
+    html += '<section class="hdue">' +
+      '<span class="hcontinue-k">مرور امروز</span>' +
+      '<b>' + s.due + (s.due === 1 ? ' مورد برای مرور' : ' مورد برای مرور') + '</b>' +
+      '<button type="button" class="hcontinue-go" data-home="panel" data-panel="rpanel">' +
+      (s.due ? 'شروع مرور ←' : 'دیدن مرور ←') + '</button></section>';
+    return html + '</div>';
   }
 
   function goalForm(s: HomeData): string {
@@ -1410,11 +1482,13 @@ export function createHome(ports: HomePorts, studyPlan: StudyPlanApi, masteryApi
         goal: goalRow,
         study: ports.study().stats(),
         activity: dates,
+        last: lastOpened(),
+        due: reviewDue(),
       };
       lastData = data;
       /* Two columns, in reading order: the path the plan picks, then the
          evidence that it is working. They stack on a phone. */
-      const html = '<div class="hwrap">' + hero(data) +
+      const html = '<div class="hwrap">' + hero(data) + statsStrip(data) + quickCards(data) +
         '<div class="hgrid2">' +
           '<section class="hcol hcol-path">' +
             '<div class="hsec"><span class="hsec-n" aria-hidden="true">01</span>' +
@@ -1591,6 +1665,9 @@ export function createHome(ports: HomePorts, studyPlan: StudyPlanApi, masteryApi
   function init(): void {
     const box = body();
     if (!box) return;
+    window.addEventListener('fluentify:review-changed', () => {
+      if (ports.panelsOpen() === 'hpanel') void refresh(true);
+    });
 
       /* One close, two jobs: the Chat tile has to come back, and a plan card
          must not outlive the page it belongs to. The plan itself is kept. */

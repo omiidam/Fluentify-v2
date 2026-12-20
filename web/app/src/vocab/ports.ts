@@ -35,6 +35,8 @@ export interface VocabPorts {
   json<T>(name: string): Promise<T>;
   /** The dictionary record for one word, or null when it is not listed. */
   senses(word: string): Promise<SensesRecord | null>;
+  /** One word record from a detail file (vocab_examples, vocab_use, ...). */
+  detail?(name: string, word: string): Promise<Record<string, unknown> | null>;
   mastery?: MasteryPort;
   speak?(text: string): void;
   /** Case- and diacritic-folding search, the one the shelf always used. */
@@ -124,6 +126,15 @@ export function readUse(): Promise<UseDoc> {
 export function readExamples(): Promise<ExamplesDoc> {
   examplesRead = examplesRead ?? examplesOnce();
   return examplesRead;
+}
+
+/** Only one word's examples: the 1.2 MB file is not read on a section open. */
+export function readExamplesFor(word: string): Promise<ExamplesDoc> {
+  const key = String(word ?? '').trim().toLowerCase();
+  if (!key || !ports().detail) return readExamples();
+  return ports().detail?.('vocab_examples', key).then((record) => ({
+    words: record ? { [key]: record } : {},
+  } as unknown as ExamplesDoc)).catch(() => ({ words: {} } as unknown as ExamplesDoc)) ?? Promise.resolve({ words: {} } as unknown as ExamplesDoc);
 }
 
 export function readCollocations(): Promise<CollocationDoc> {

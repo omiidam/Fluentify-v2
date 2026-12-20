@@ -614,7 +614,7 @@ const Motion = (() => {
 const SectionPreload = (() => {
   const SECTION_FILES = {
     lpanel: ['listen_map', 'phrases', 'daily'],
-    vpanel: ['vocabulary', 'vocab_use', 'vocab_examples', 'collocations', 'senses'],
+    vpanel: ['vocabulary', 'vocab_use', 'collocations'],
     gpanel: ['grammar'],
     fpanel: ['journeys', 'travel'],
     rdpanel: ['reading', 'reading_loop'],
@@ -763,6 +763,42 @@ const Panels = (() => {
     lpanel: 'brand/listen/hero.webp',
     hpanel: 'brand/hero/home.webp',
   };
+  /* Short Persian-first guidance for Pre-A1 and A1 learners. The cards are in
+     every study panel, and CSS shows them only when body.low-level is set. */
+  const LOW_GUIDES = {
+    lpanel: ['گوش کن، بعد تکرار کن', 'هر درس را دو بار بشنو. اگر معنی را نفهمیدی، متن انگلیسی را ببین و عجله نکن.', 'Listen twice, then repeat.'],
+    vpanel: ['واژه‌ها را یکی‌یکی یاد بگیر', 'روی واژه بزن تا تلفظ را بشنوی. معنی فارسی را بخوان و مثال را ببین.', 'Tap a word to hear it.'],
+    gpanel: ['دستور زبان را ساده یاد بگیر', 'درس را بخوان و بعد تمرین را انجام بده. اگر اشتباه کردی، دوباره امتحان کن.', 'Read, then practice.'],
+    fpanel: ['جمله‌ها را بلند بگو', 'روی جمله بزن و بشنو. بعد با صدای بلند تکرار کن. واژه‌ها را ذخیره کن تا مرور شوند.', 'Tap to hear, then say it.'],
+    rdpanel: ['اول متن را بخوان', 'متن را سریع بخوان و بعد سؤال‌ها را جواب بده. اگر واژه‌ای را نمی‌دانی، معنی‌اش را ببین.', 'Read first, then answer.'],
+    stpanel: ['داستان را جمله‌به‌جمله بخوان', 'زیر هر جمله معنی فارسی است. واژه‌های مهم را با علامت ذخیره کن تا بعداً مرور کنی.', 'Read one sentence at a time.'],
+    bpanel: ['کتاب را درس‌به‌درس بخوان', 'اول واژه‌های درس را ببین، بعد مثال‌ها را گوش کن و تکرار کن.', 'Study one lesson at a time.'],
+  };
+  function paintLowLevel() {
+    let low = false;
+    try {
+      const raw = localStorage.getItem('fluentify.level.v2.result');
+      if (raw) {
+        const data = JSON.parse(raw);
+        const res = (data && data.result) || data || {};
+        const band = String(res.overall || res.band || '').toUpperCase();
+        low = band === 'PRE' || band === 'PRE-A1' || band === 'A1';
+      }
+    } catch (e) { low = false; }
+    document.body.classList.toggle('low-level', low);
+    return low;
+  }
+  function loadHero(panel) {
+    if (!panel) return;
+    const img = panel.querySelector('.phero-art');
+    if (!img || img.getAttribute('src')) return;
+    const base = img.getAttribute('data-hero') || '';
+    if (!base) return;
+    const stem = base.replace(/\.webp$/i, '');
+    img.srcset = stem + '-480.webp 480w, ' + base + ' 800w';
+    img.sizes = '(max-width: 640px) 100vw, 800px';
+    img.src = base;
+  }
   let openId = null;
   let openToken = 0;
   const OPEN_HOOKS = {};
@@ -865,9 +901,21 @@ const Panels = (() => {
       const hero = document.createElement('div');
       hero.className = 'phero';
       hero.setAttribute('aria-hidden', 'true');
-      hero.innerHTML = '<img class="phero-art" alt="" loading="lazy" decoding="async" ' +
-        'src="' + heroSrc + '">';
+      /* The src is set only when this panel opens: no other screen's image
+         is downloaded while the learner is on Home. */
+      hero.innerHTML = '<img class="phero-art" alt="" decoding="async" ' +
+        'data-hero="' + heroSrc + '">';
       panel.insertBefore(hero, head);
+    }
+    if (LOW_GUIDES[panelId]) {
+      const g = LOW_GUIDES[panelId];
+      const guide = document.createElement('div');
+      guide.className = 'lowguide';
+      guide.setAttribute('dir', 'rtl');
+      guide.setAttribute('lang', 'fa');
+      guide.innerHTML = '<b>' + g[0] + '</b><p>' + g[1] + '</p>' +
+        '<span dir="ltr" lang="en">' + g[2] + '</span>';
+      panel.insertBefore(guide, head);
     }
 
     const tile = document.getElementById(TILES[panelId]);
@@ -985,6 +1033,31 @@ const Panels = (() => {
 
   /* The one place panel visibility changes. togglePanel() routes through here
      so the class, the tile state, aria-expanded and focus cannot disagree. */
+  const LAST_KEY = 'fluentify.last.section.v1';
+  const LAST_LABEL = {
+    lpanel: ['Listen', 'شنیدن'], vpanel: ['Vocabulary', 'واژگان'],
+    gpanel: ['Grammar', 'دستور زبان'], fpanel: ['Say', 'گفتن'],
+    rdpanel: ['Reading', 'خواندن'], stpanel: ['Stories', 'داستان'],
+    bpanel: ['Books', 'کتاب‌ها'], dpanel: ['Today', 'لغت امروز'],
+    rpanel: ['Review', 'مرور'], pathpanel: ['Learning path', 'مسیر یادگیری'],
+    lvlpanel: ['Level check', 'سنجش سطح'],
+  };
+  function readLast() {
+    try { return JSON.parse(localStorage.getItem(LAST_KEY) || 'null'); }
+    catch (e) { return null; }
+  }
+  function remember(panelId, titleEn, titleFa) {
+    try {
+      const old = readLast();
+      const lab = LAST_LABEL[panelId] || [panelId, panelId];
+      const same = old && old.panel === panelId;
+      const rec = {panel: panelId, en: lab[0], fa: lab[1], at: Date.now()};
+      if (titleEn !== undefined) { rec.title_en = String(titleEn || ''); rec.title_fa = String(titleFa || ''); }
+      else if (same) { rec.title_en = old.title_en || ''; rec.title_fa = old.title_fa || ''; }
+      localStorage.setItem(LAST_KEY, JSON.stringify(rec));
+    } catch (e) { /* private mode: no record, no break */ }
+  }
+
   function set(panelId, wantOpen, hook) {
     ensureShell(panelId);
     const panel = document.getElementById(panelId);
@@ -1046,9 +1119,12 @@ const Panels = (() => {
     }
 
     panel.classList.add('open');
+    loadHero(panel);
+    paintLowLevel();
     tile?.classList.add('on');
     tile?.setAttribute('aria-expanded', 'true');
     openId = panelId;
+    if (panelId !== 'hpanel') remember(panelId);
     if (hook) OPEN_HOOKS[panelId] = hook;
     /* The one place visibility changes is the one place that can say where the
        learner is. A renderer killed mid-lesson reloads the page, and the boot
@@ -1152,6 +1228,8 @@ const Panels = (() => {
   }
 
   return {init, set, toggle, ensureShell, addSearch, wireSearch: wirePsearch,
+    note: (panelId, en, fa) => remember(String(panelId), en, fa),
+    last: readLast, lowLevel: paintLowLevel,
           onClose, resume,
           isOpen: () => openId,
           closeAll: () => {
@@ -3012,21 +3090,40 @@ function showWord(entry) {
   card.scrollIntoView({block: 'nearest', behavior: 'smooth'});
 }
 
-/* The senses file is read the first time a learner asks a word for its other
-   meanings, and once per session after that: 674 KB is not a word chip's cost.
-   One promise, so two cards opened quickly cannot start two downloads. */
-let sensesDoc = null;
-let sensesPromise = null;
-async function sensesFor(word) {
-  if (!sensesDoc) {
-    sensesPromise = sensesPromise || (async () => {
-      sensesDoc = await loadJSON('senses');
-      return sensesDoc;
-    })().finally(() => { sensesPromise = null; });
-    await sensesPromise;
-  }
+/* Word details are fetched one word at a time. The full senses (0.5 MB) and
+   examples (1.2 MB) files are never sent when a section opens. */
+const wordDetailCache = new Map();
+async function wordDetail(name, word) {
   const key = String(word || '').trim().toLowerCase();
-  return (sensesDoc.words || {})[key] || null;
+  if (!key) return null;
+  const cacheKey = String(name) + '|' + key;
+  if (wordDetailCache.has(cacheKey)) return wordDetailCache.get(cacheKey);
+  /* Offline APK: the bundled use file still has the examples. */
+  if (name === 'vocab_examples' && window.FluentifyOfflineUseFull) {
+    const doc = window.FluentifyOfflineUseFull;
+    const map = doc.words || doc || {};
+    let rec = map[key] || null;
+    if (rec && !window.FluentifyOfflinePremium && !document.body.classList.contains('kids')) {
+      const open = window.__offlineOpenWords || {};
+      if (!open[key]) rec = null;
+    }
+    wordDetailCache.set(cacheKey, rec);
+    return rec;
+  }
+  try {
+    const r = await fetch('/api/word_detail?name=' + encodeURIComponent(String(name))
+      + '&word=' + encodeURIComponent(key), {headers: authHeaders(), cache: 'no-store'});
+    if (!r.ok) return null;
+    const data = await r.json();
+    const rec = ((data && data.words) || {})[key] || null;
+    wordDetailCache.set(cacheKey, rec);
+    return rec;
+  } catch (e) {
+    return null;
+  }
+}
+async function sensesFor(word) {
+  return wordDetail('senses', word);
 }
 
 /* word_arch.json is 302 KB and is read for one thing now: the review
@@ -3964,6 +4061,23 @@ const Travel = (() => {
  * journeys.json: the overview, the stage page, the quick reference, the search
  * and the practice all read the same shape.
  * ========================================================================= */
+/* One-tap save to the review line. Returns null when the Review bridge has not
+   loaded yet, so every caller can append the button when it exists. */
+function reviewMark(en, fa, level) {
+  try {
+    if (typeof Review === 'undefined' || !Review || !Review.button) return null;
+    const b = Review.button({ en: String(en || ''), fa: String(fa || ''), level: String(level || '') });
+    if (!b) return null;
+    b.classList.add('rv-inline');
+    return b;
+  } catch (e) { return null; }
+}
+function appendReview(parent, en, fa, level) {
+  const mark = reviewMark(en, fa, level);
+  if (mark) parent.appendChild(mark);
+  return mark;
+}
+
 const Journey = (() => {
   const PROG = 'fluentify.journey.v1';
   const FAV = 'fluentify.journey.fav.v1';
@@ -3975,8 +4089,32 @@ const Journey = (() => {
   };
 
   let kids = false, doc = null, bank = null, ready = null;
+  const detailIds = new Set();
   let stageId = '', query = '', mode = 'home';
   let currentId = 'travel';
+
+  /* The shelf index has no stages. Fetch one journey's stages the first time
+     it is opened and merge it into the loaded copy. */
+  function loadDetail(id) {
+    if (!id || detailIds.has(id)) return Promise.resolve();
+    const list = (doc && doc.journeys) || [];
+    const hit = list.find((j) => j.id === id);
+    if (hit && Array.isArray(hit.stages) && hit.stages.length) {
+      detailIds.add(id);
+      return Promise.resolve();
+    }
+    return fetch('/api/journeys?id=' + encodeURIComponent(String(id)), {
+      headers: typeof authHeaders === 'function' ? authHeaders() : {},
+      cache: 'no-store',
+    }).then((r) => (r.ok ? r.json() : null)).then((data) => {
+      const one = data && data.journeys && data.journeys[0];
+      if (!one) return;
+      const arr = (doc && doc.journeys) || (doc.journeys = []);
+      const at = arr.findIndex((j) => j.id === id);
+      if (at >= 0) arr[at] = one; else arr.push(one);
+      detailIds.add(id);
+    }).catch(() => {});
+  }
 
   const host = () => document.getElementById('ftopics');
 
@@ -4429,6 +4567,7 @@ const Journey = (() => {
   function overview() {
     const j = journey();
     if (!j) return;
+    try { Panels.note('fpanel', j.title_en, j.title_fa); } catch (e) {}
     indexStages();
     const list = stages();
     const total = list.length;
@@ -4667,6 +4806,7 @@ const Journey = (() => {
     const st = stage(id);
     if (!st) { overview(); return; }
     stageId = id;
+    try { Panels.note('fpanel', st.title_en, st.title_fa); } catch (e) {}
     const list = stages();
     const at = list.indexOf(st);
     const wrap = el('div', 'jn-wrap');
@@ -4761,6 +4901,7 @@ const Journey = (() => {
     head.append(body);
     const tools = el('div', 'jn-wordtools');
     tools.append(playButton(w.en), star(w.id, w.en));
+    appendReview(tools, w.en, w.fa || '', w.level || '');
     head.append(tools);
     row.append(head);
     return row;
@@ -4780,6 +4921,7 @@ const Journey = (() => {
         top.append(el('b', null, w.en));
         if (w.pos) top.append(el('span', 'jn-pos', w.pos));
         top.append(playButton(w.en), star(id, w.en));
+        appendReview(top, w.en, w.fa || '', w.level || '');
         row.append(top);
         row.append(faLine(w.fa));
         sec.append(row);
@@ -4937,6 +5079,7 @@ const Journey = (() => {
       top.append(el('span', 'jn-kind k-' + x.kind, lab[0]));
       if (x.register) top.append(el('span', 'jn-reg', x.register));
       top.append(playButton(x.en), star('x:' + x.id, x.en));
+      appendReview(top, x.en, x.fa || '', x.level || '');
       card.append(top);
       card.append(el('b', 'jn-en', x.en));
       card.append(faLine(x.fa));
@@ -4974,6 +5117,7 @@ const Journey = (() => {
     if (s.level) top.append(el('span', 'jn-lvl', s.level));
     if (s.polite && s.polite !== 'neutral') top.append(el('span', 'jn-reg', s.polite));
     top.append(playButton(s.en), star(id, s.en));
+    appendReview(top, s.en, s.fa || '', s.level || '');
     card.append(top);
     card.append(el('b', 'jn-en', s.en));
     card.append(faLine(s.fa));
@@ -5282,6 +5426,7 @@ const Journey = (() => {
     if (r.ipa) top.append(el('span', 'jn-ipa', r.ipa));
     if (r.sport && r.kind === 'word') top.append(el('span', 'jn-sporttag', r.sport));
     top.append(playButton(r.en), star(r.id, r.en));
+    appendReview(top, r.en, r.fa || '', r.level || '');
     card.append(top);
     if (r.art) {
       const pic = art(r.art, r.en);
@@ -5318,13 +5463,17 @@ const Journey = (() => {
     const h = host();
     if (!h) return;
     h.innerHTML = '<div class="jn-empty">Loading the journey…</div>';
-    load().then(() => { index = null; overview(); }).catch(() => {
+    load().then(() => loadDetail(currentId)).then(() => { index = null; overview(); }).catch(() => {
       h.innerHTML = '<div class="jn-empty">The journey could not be read. / ' +
         '<bdi dir="rtl" lang="fa">سفر خوانده نشد.</bdi></div>';
     });
   }
 
-  return { open, card, openStage: (id, kidsFlag) => { kids = !!kidsFlag; load().then(() => { index = null; indexStages(); stagePage(id); }); } };
+  return { open, card, openStage: (id, kidsFlag) => {
+    kids = !!kidsFlag;
+    currentId = id || currentId;
+    load().then(() => loadDetail(currentId)).then(() => { index = null; indexStages(); stagePage(id); });
+  } };
 })();
 
 
@@ -9137,7 +9286,12 @@ const Kids = (() => {
         b.classList.add('said');
         if (!heardSet.includes(i)) { heardSet.push(i); refresh(); }
       };
-      list.appendChild(b);
+      const row = document.createElement('div');
+      row.className = 'kphr-row';
+      row.appendChild(b);
+      const mark = reviewMark(item.en, item.fa || '', set.level || '');
+      if (mark) row.appendChild(mark);
+      list.appendChild(row);
     });
 
     box.appendChild(list);
@@ -14077,6 +14231,8 @@ window.FluentifyPorts = {
      record. The panel and the ledger are the TypeScript app's; these are the
      page's, and they are shared with the chat, the week's review and Home. */
   today: {
+    bookmark: (entry) => (typeof Review !== 'undefined' && Review && Review.button)
+      ? Review.button(entry) : null,
     catalog: () => loadJSON('daily'),
     dayKey: dayKey,
     dayLabel: dayLabel,
@@ -14211,6 +14367,7 @@ window.FluentifyPorts = {
       return key === 'vocabulary' ? applyVocabGate(doc) : doc;
     },
     clearJsonCache: (names) => clearJsonCache(names),
+    detail: (name, word) => wordDetail(String(name), String(word)),
     senses: (word) => sensesFor(word),
     /* mastery: handed over by the TypeScript app (window.Mastery) in main.tsx,
        so Vocab grades into the one ledger Review owns. */
@@ -14230,6 +14387,9 @@ window.FluentifyPorts = {
      bridge its story notes open. window.Reading / Stories / Books are
      installed by the bundle, and the panel hooks below still call them. */
   reading: {
+    bookmark: (entry) => (typeof Review !== 'undefined' && Review && Review.button)
+      ? Review.button(entry) : null,
+    remember: (panel, en, fa) => { try { Panels.note(String(panel), String(en || ''), String(fa || '')); } catch (e) {} },
     json: (name) => loadJSON(String(name)),
     openPanel: (id) => { if (typeof Panels !== 'undefined') Panels.set(String(id), true); },
     isKids: () => document.body.classList.contains('kids'),

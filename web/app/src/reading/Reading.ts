@@ -642,7 +642,8 @@ function preCard(_s: Strategy, _r: Passage, entry: LoopEntry | null) {
     const words = h('div', {class: 'rdkeys'});
     entry.key.forEach((w: string) => {
       const faText = (entry.gloss || {})[w] || '';
-      words.append(h('button', {
+      const row = h('div', {class: 'rdkeyrow'});
+      row.append(h('button', {
         type: 'button', class: 'rdkey',
         'aria-label': w + ' - ' + (faText || 'no meaning recorded'),
         onclick: (ev: MouseEvent) => {
@@ -651,6 +652,9 @@ function preCard(_s: Strategy, _r: Passage, entry: LoopEntry | null) {
         },
       }, h('b', {}, w),
         faText && h('span', {class: 'rdkeyfa'}, faText)));
+      const mark = ports.bookmark?.({en: String(w), fa: faText, level: ''});
+      if (mark) { mark.classList.add('rv-inline'); row.append(mark); }
+      words.append(row);
     });
     card.append(h('div', {class: 'rdlabel', style: 'margin:9px 0 4px'},
       'Three words worth knowing', fa('سه واژهٔ کلیدی')), words);

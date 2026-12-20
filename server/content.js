@@ -279,8 +279,70 @@ const ROUTES = [
 
 const GATED = new Set(['/api/vocabulary', '/api/grammar', '/api/bbc', '/api/listen_map', '/api/daily']);
 
+/* On-demand word details. The vocab panel no longer loads the 1.2 MB examples
+   file, the 0.5 MB senses file or the whole knowledge file when a section
+   opens. It asks for one word at a time instead. */
+const DETAIL_FILES = {
+  vocab_examples: 'vocab_examples.json',
+  senses: 'senses.json',
+  vocab_use: 'vocab_use.json',
+  collocations: 'collocations.json',
+};
+function wordDetail(name, word) {
+  const file = DETAIL_FILES[name];
+  if (!file) return null;
+  const doc0 = doc(file);
+  const map = (doc0 && doc0.words) ? doc0.words : doc0;
+  if (!map || typeof map !== 'object') return { words: {}, word };
+  const lower = String(word || '').trim().toLowerCase();
+  let rec = map[lower];
+  if (rec === undefined) {
+    const key = Object.keys(map).find((k) => k.toLowerCase() === lower);
+    if (key !== undefined) rec = map[key];
+  }
+  return { words: rec === undefined ? {} : { [lower]: rec }, word: lower };
+}
+
+/* Say journeys are split by topic: the shelf gets the index, and one
+   journey's stages are fetched only when the learner opens it. */
+function journeysView(id) {
+  const doc0 = doc('journeys.json');
+  const journeys = Array.isArray(doc0.journeys) ? doc0.journeys : [];
+  if (!id) {
+    return {
+      _meta: doc0._meta || {},
+      journeys: journeys.map((j) => ({
+        id: j.id,
+        title_en: j.title_en,
+        title_fa: j.title_fa,
+        art: j.art,
+        icon: j.icon,
+        stats: j.stats || null,
+        stage_count: (j.stages || []).length,
+      })),
+    };
+  }
+  const one = journeys.find((j) => j.id === id) || null;
+  return { _meta: doc0._meta || {}, journeys: one ? [one] : [] };
+}
+
 async function handle(req, res) {
   const pathname = req.path;
+  if (pathname === '/api/word_detail') {
+    const name = String(req.query.name || '');
+    const word = String(req.query.word || '').trim().toLowerCase();
+    if (!DETAIL_FILES[name]) {
+      return res.status(400).json({ error: { code: 'bad_detail', message: 'No such word detail.' } });
+    }
+    if (!word) return res.json({ words: {}, word: '' });
+    res.set('Cache-Control', 'public, max-age=300, stale-while-revalidate=86400');
+    return res.json(wordDetail(name, word));
+  }
+  if (pathname === '/api/journeys') {
+    const id = String(req.query.id || '').trim();
+    res.set('Cache-Control', 'public, max-age=300, stale-while-revalidate=86400');
+    return res.json(journeysView(id));
+  }
   if (pathname.startsWith('/api/chat')) {
     try {
       const message = String(req.query.message || '').slice(0, 2000);

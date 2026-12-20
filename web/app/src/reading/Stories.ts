@@ -152,6 +152,7 @@ function renderStory(id: string) {
   wrap.replaceChildren();
   if (!s) { renderList(); return; }
   view = id;
+  ports.remember?.('stpanel', s.title.en, s.title.fa);
 
   const back = h('button', {type: 'button', class: 'rdback',
     onclick: () => { view = 'list'; renderList(); }}, '‹ All stories');
@@ -187,9 +188,13 @@ function renderStory(id: string) {
 
   /* vocabulary: the word, what it means, and the line it came from */
   const vocab = h('div', {});
+  const levelName = levelOf(s.level).en;
   s.vocab.forEach((v) => {
+    const wordLine = h('div', {class: 'w'}, v.word, ' ', h('i', {}, v.pos));
+    const mark = ports.bookmark?.({en: String(v.word || ''), fa: v.meaning.fa, level: levelName});
+    if (mark) { mark.classList.add('rv-inline'); wordLine.append(mark); }
     vocab.append(h('div', {class: 'stv'},
-      h('div', {class: 'w'}, v.word, ' ', h('i', {}, v.pos)),
+      wordLine,
       h('div', {class: 'm'}, fa(v.meaning.fa)),
       h('div', {class: 'ex'}, v.example),
       h('div', {class: 'ex fa', dir: 'rtl', lang: 'fa'}, v.exampleFa)));
@@ -200,8 +205,11 @@ function renderStory(id: string) {
 
   const exprs = h('div', {});
   s.expressions.forEach((e) => {
+    const phraseLine = h('div', {class: 'w'}, e.phrase);
+    const mark = ports.bookmark?.({en: String(e.phrase || ''), fa: e.meaning.fa, level: levelName});
+    if (mark) { mark.classList.add('rv-inline'); phraseLine.append(mark); }
     exprs.append(h('div', {class: 'stv'},
-      h('div', {class: 'w'}, e.phrase),
+      phraseLine,
       h('div', {class: 'm'}, fa(e.meaning.fa)),
       h('div', {class: 'ex'}, e.example),
       h('div', {class: 'ex fa', dir: 'rtl', lang: 'fa'}, e.exampleFa)));

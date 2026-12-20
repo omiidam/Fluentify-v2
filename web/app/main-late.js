@@ -35,6 +35,17 @@ Stickers.mount();
 Player.mount();
 Motion.init();
 Panels.init();
+/* Persian-first guidance for Pre-A1 and A1: set at boot and again whenever
+   the saved level result changes. */
+try { Panels.lowLevel(); } catch (e) {}
+window.addEventListener('storage', (ev) => {
+  if (!ev.key || ev.key === 'fluentify.level.v2.result') {
+    try { Panels.lowLevel(); } catch (e) {}
+  }
+});
+document.addEventListener('fluentify:level-changed', () => {
+  try { Panels.lowLevel(); } catch (e) {}
+});
 /* The hardware back button, on Android through Capacitor. Without a listener
    here the App plugin lets the WebView go back, and a single-page app has
    nowhere to go back to - so one press quit the app whatever was on screen.

@@ -10,6 +10,15 @@
 
 const fs = require('fs');
 const path = require('path');
+const { execFileSync } = require('child_process');
+
+/* Build the minified copies first, so page.js inlines the compact shell. */
+try {
+  execFileSync(process.execPath, [path.join(__dirname, 'minify.js')], { stdio: 'inherit' });
+} catch (e) {
+  console.warn('minify skipped: ' + (e && e.message ? e.message : e));
+}
+
 const page = require('../server/page');
 const { renderPage } = page;
 
@@ -73,7 +82,8 @@ const APP_FILES = {
 const appDir = path.join(www, 'app');
 fs.mkdirSync(appDir, { recursive: true });
 for (const [name, rel] of Object.entries(APP_FILES)) {
-  const source = path.join(root, rel);
+  const min = path.join(root, 'web', 'min', rel.replace(/^web\//, ''));
+  const source = fs.existsSync(min) ? min : path.join(root, rel);
   if (!fs.existsSync(source)) {
     console.error(`Missing app asset: ${rel}`);
     process.exit(1);

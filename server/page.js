@@ -54,11 +54,14 @@ function getAdminTemplate() {
 }
 
 const readAsset = (rel, fallback) => {
-  try {
-    return fs.readFileSync(path.join(config.ROOT, rel), 'utf8');
-  } catch (e) {
-    return fallback;
+  /* Inline the minified copy when it exists, so the page itself is smaller. */
+  const min = rel.startsWith('web/') ? 'web/min/' + rel.slice(4) : rel;
+  for (const p of [min, rel]) {
+    try {
+      return fs.readFileSync(path.join(config.ROOT, p), 'utf8');
+    } catch (e) { /* try the next one */ }
   }
+  return fallback;
 };
 
 /* Assets are read once at startup. renderPage() runs two string replaces

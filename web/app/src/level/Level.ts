@@ -1340,6 +1340,7 @@ export function createLevel(ports: LevelPorts): LevelApi {
     a.finishedAt = Date.now();
     const result = compute(bank(), a);
     write(KEY.result, result);
+    try { window.dispatchEvent(new CustomEvent('fluentify:level-changed')); } catch { /* old browser */ }
     recordItems(result, a);
     recordMisses(a);
     const history = read<{at: string; overall: string; skills: Record<string, string | null>}[]>(KEY.history, []);

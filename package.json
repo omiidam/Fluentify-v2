@@ -8,6 +8,7 @@
     "start": "node server/index.js",
     "dev": "node server/index.js",
     "serve": "node server/index.js",
+    "minify": "node scripts/minify.js",
     "android:add": "cap add android",
     "android:build": "node scripts/build-www.js",
     "android:sync": "node scripts/build-www.js && cap sync android",
@@ -29,6 +30,7 @@
   },
   "devDependencies": {
     "@capacitor/cli": "^7.4.3",
-    "sharp": "^0.35.6"
+    "sharp": "^0.35.6",
+    "terser": "^5.51.4"
   }
 }

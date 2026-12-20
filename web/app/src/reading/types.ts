@@ -21,7 +21,17 @@ export interface Pair {
  * JSON reader, the speech engine, the panel switcher, the kids flag and the
  */
 
+export interface BookmarkEntry {
+  en: string;
+  fa?: string;
+  level?: string;
+}
+
 export interface ReadingPorts {
+  /** One-tap save to the review line (window.Review.button). */
+  bookmark?(entry: BookmarkEntry): HTMLElement | null;
+  /** Remember the last opened lesson for the Home continue card. */
+  remember?(panel: string, en: string, fa: string): void;
   /** The page's one cached JSON door (cloud copy, bundled copy, then /api). */
   json<T>(name: string): Promise<T>;
   /** Open a panel by id (the page's Panels.set). */

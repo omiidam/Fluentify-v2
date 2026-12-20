@@ -72,6 +72,35 @@ async function run() {
       console.log(`${path.relative(root, file)}: ${kb(original)} -> ${kb(buffer.length)}`);
     }
   }
+  /* Responsive hero sizes: the page asks for a 480w copy on a phone and the
+     original 800w copy on a larger screen through srcset. */
+  let made = 0;
+  for (const dirRel of ['brand/hero', 'brand/listen']) {
+    const dir = path.join(root, dirRel);
+    if (!fs.existsSync(dir)) continue;
+    for (const name of fs.readdirSync(dir)) {
+      if (!/\.webp$/i.test(name) || /-(320|480)\.webp$/i.test(name)) continue;
+      if (dirRel === 'brand/listen' && name !== 'hero.webp') continue;
+      const file = path.join(dir, name);
+      const stat = fs.statSync(file);
+      if (!stat.isFile()) continue;
+      const base = name.replace(/\.webp$/i, '');
+      for (const width of [480]) {
+        const out = path.join(dir, base + '-' + width + '.webp');
+        const buf = await sharp(file)
+          .resize({width, withoutEnlargement: true})
+          .webp({quality: 70})
+          .toBuffer();
+        if (buf.length >= stat.size) {
+          fs.copyFileSync(file, out);
+        } else {
+          fs.writeFileSync(out, buf);
+        }
+        made += 1;
+      }
+    }
+  }
+  console.log(`${made} responsive hero variant(s) written`);
   console.log(`\n${count} picture(s) shrunk: ${kb(before)} -> ${kb(after)} (saved ${kb(before - after)})`);
 }
 

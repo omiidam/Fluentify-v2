@@ -7,7 +7,8 @@
  * date, the bar, the three cards with their bodies, the footnote and the
  * switch. The page keeps the record and the calendar, and hands them over.
  */
-import { useState, useSyncExternalStore, type ReactNode } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { ports } from './ports';
 import { ORDER, snapshot, subscribe, toggleDone, type Snapshot } from './store';
 import type { Entry, Example, Kind, Line, Turn } from './types';
 
@@ -208,6 +209,20 @@ function Lead({ kind, entry }: { kind: Kind; entry: Entry }) {
   return <div className="dlead"><div className="dquote">{topic.en}</div><Fa text={topic.fa} /></div>;
 }
 
+/* One-tap save. The button itself is the shared Review bridge, mounted into
+   this span so React never owns its pressed state. */
+function Bookmark({ entry }: { entry: Entry }) {
+  const host = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    const el = host.current;
+    if (!el) return;
+    el.replaceChildren();
+    const b = ports().bookmark?.({ en: entry.en || '', fa: entry.fa || '', level: entry.level || '' });
+    if (b) { b.classList.add('rv-inline'); el.appendChild(b); }
+  }, [entry.en, entry.fa, entry.level]);
+  return <span className="dbook" ref={host} />;
+}
+
 function Card({ kind, entry, done }: { kind: Kind; entry: Entry | null; done: boolean }) {
   const [open, setOpen] = useState(false);
   const [persian, setPersian] = useState(true);
@@ -234,6 +249,7 @@ function Card({ kind, entry, done }: { kind: Kind; entry: Entry | null; done: bo
         <span className="spacer" />
         {kind === 'expressions' && entry.register ? <span className="dreg">{entry.register}</span> : null}
         {entry.level ? <span className="dlvl">{entry.level}</span> : null}
+        {kind !== 'conversations' ? <Bookmark entry={entry} /> : null}
         <button type="button" className={'dtick' + (done ? ' on' : '')} data-done={entry.id}
                 aria-pressed={done ? 'true' : 'false'} title="انجام شد"
                 aria-label="علامت انجام‌شده" onClick={() => { toggleDone(entry.id); }}>✓</button>

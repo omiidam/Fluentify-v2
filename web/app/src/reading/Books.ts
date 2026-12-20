@@ -237,6 +237,7 @@ export class BooksModule {
     this.paintLessons(box, book);
     return;
   }
+  this.ports.remember?.('bpanel', book.title + ' · ' + (lesson.title || ('Lesson ' + lesson.n)), lesson.title_fa || '');
   // one sticky row instead of a back button and then a heading that scrolls
   // away: the lesson is twelve cards long on a phone
   const bar = document.createElement('div');
@@ -300,6 +301,8 @@ export class BooksModule {
     say.textContent = '🔊';
     say.onclick = () => this.ports.speak(w.word);
     h.appendChild(say);
+    const bm = this.ports.bookmark?.({en: w.word, fa: w.fa || '', level: ''});
+    if (bm) { bm.classList.add('rv-inline'); h.appendChild(bm); }
     card.appendChild(h);
 
     if (w.fa) {
