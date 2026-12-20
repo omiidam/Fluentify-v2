@@ -579,10 +579,17 @@ const Cloud = (() => {
     const style = document.createElement('style');
     style.id = 'cloudbar-style';
     style.textContent =
-      '#cloudbar{position:relative;z-index:60;padding:12px clamp(14px,3.2vw,34px) 0;margin:0;' +
-      'direction:ltr;font-family:Vazirmatn,Inter,system-ui,-apple-system,"Segoe UI",sans-serif}' +
+      '#cloudbar{position:relative;z-index:60;margin:0 0 14px;' +
+      'direction:ltr;font-family:Vazirmatn,Inter,system-ui,-apple-system,"Segoe UI",sans-serif;' +
+      'width:100%;max-width:none;flex:0 0 auto;box-sizing:border-box;' +
+      'padding:0 0 0 0;font-size:13px;line-height:1.45}' +
       '#cloudbar:empty{display:none}' +
-      '.cloud-ann-shell{position:relative;overflow:hidden;border-radius:20px;' +
+      /* Home is the dashboard: the banner is a block on it, the same width and
+         the same card shape as the section cards, not a small strip and not
+         anything taller than the content it sits in. */
+      '#hpanel.open > #cloudbar{margin:0 0 16px;position:relative;z-index:1;max-width:100%;width:100%}' +
+      '.cloud-ann-shell{position:relative;overflow:hidden;border-radius:20px;width:100%;max-width:100%;' +
+      'box-sizing:border-box;' +
       'border:1px solid var(--line2,rgba(43,48,73,.2));' +
       'background:radial-gradient(130% 180% at 100% 0%,rgba(255,255,255,.65),transparent 55%),' +
       'linear-gradient(135deg,var(--surf-1,#fffdf8) 0%,var(--surf-2,#f6f3ea) 100%);' +
@@ -591,6 +598,9 @@ const Cloud = (() => {
       '.cloud-ann-vp{overflow:hidden;width:100%}' +
       '.cloud-ann-track{display:flex;width:100%;will-change:transform;' +
       'transition:transform .65s cubic-bezier(.22,.8,.25,1)}' +
+      /* Each announcement gets its own color, always. The severity only picks
+         the family; a row never falls back to one shared blue. */
+      '.cloud-ann[data-severity="info"]{--ca:#2f4f9e;--ca2:#5b82dc;--ca-ink:#27407f;--ca-soft:rgba(47,79,158,.09);--ca-line:rgba(47,79,158,.26)}' +
       '.cloud-ann{--ca:#2f4f9e;--ca2:#5b82dc;--ca-ink:#27407f;--ca-soft:rgba(47,79,158,.08);--ca-line:rgba(47,79,158,.22);' +
       'position:relative;flex:0 0 100%;min-width:0;overflow:hidden;display:grid;' +
       'grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:16px;' +
@@ -615,10 +625,14 @@ const Cloud = (() => {
       'font:700 11px/1.5 Inter,Vazirmatn,system-ui,sans-serif;letter-spacing:.01em}' +
       '.cloud-ann-tag::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--ca);' +
       'box-shadow:0 0 0 3px var(--ca-soft);flex:0 0 auto}' +
-      '.cloud-ann-langs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}' +
+      /* One line, one column. Each language is a full-width line under the
+         other, so the block is tall enough to be a real card and the two
+         languages never wrap or squeeze. */
+      '.cloud-ann-langs{display:flex;flex-direction:column;gap:7px;width:100%}' +
+      '.cloud-ann-langs.solo{display:flex;flex-direction:column;gap:0}' +
       '.cloud-ann-langs.solo{grid-template-columns:minmax(0,1fr)}' +
       '.cloud-ann-col{display:flex;flex-direction:column;gap:4px;min-width:0}' +
-      '.cloud-ann-col + .cloud-ann-col{border-left:1px solid var(--ca-line);padding-left:20px;margin-left:20px}' +
+      '.cloud-ann-col + .cloud-ann-col{border-top:1px solid var(--ca-line);padding:7px 0 0 0;margin:0 0 0 0}' +
       '.cloud-ann-lang{display:inline-flex;align-items:center;font:700 9.5px/1.2 Inter,system-ui,sans-serif;' +
       'letter-spacing:.14em;text-transform:uppercase;color:var(--ca)}' +
       '.cloud-ann-lang.fa{font:700 10.5px/1.2 Vazirmatn,Tahoma,sans-serif;letter-spacing:0}' +
@@ -662,12 +676,13 @@ const Cloud = (() => {
       '.cloud-ann-step:hover{background:var(--surf-2,#fff);border-color:var(--line-strong,#cfc1a4);color:var(--ink,#2b3049)}' +
       '.cloud-ann-step:focus-visible{outline:2px solid var(--focus,#3c405b);outline-offset:2px}' +
       '.cloud-ann-count{font:700 11px/1 Inter,system-ui,sans-serif;color:var(--dim,#5b6478);' +
-      'letter-spacing:.04em;white-space:nowrap;font-variant-numeric:tabular-nums;flex:0 0 auto}' +
+      'letter-spacing:.04em;white-space:nowrap;font-variant-numeric:tabular-nums;flex:0 0 44px;text-align:right}' +
+      '#hpanel.open .cloud-ann-count{text-align:start;flex:0 0 auto}' +
       'html[data-theme="dark"] .cloud-ann-shell{border-color:var(--line2,rgba(255,255,255,.12));' +
       'background:radial-gradient(130% 180% at 100% 0%,rgba(255,255,255,.055),transparent 55%),' +
       'linear-gradient(135deg,#1a1f2c 0%,#141821 55%,#11141c 100%);' +
       'box-shadow:0 24px 48px -30px rgba(0,0,0,.9),inset 0 1px 0 rgba(255,255,255,.06)}' +
-      'html[data-theme="dark"] .cloud-ann{background:linear-gradient(100deg,rgba(255,255,255,.045) 0%,transparent 40%)}' +
+      'html[data-theme="dark"] .cloud-ann{background:linear-gradient(100deg,var(--ca-soft) 0%,transparent 40%)}' +
       'html[data-theme="dark"] .cloud-ann[data-severity="info"]{--ca-ink:#c2d3f6}' +
       'html[data-theme="dark"] .cloud-ann[data-severity="notice"]{--ca-ink:#9be7dc}' +
       'html[data-theme="dark"] .cloud-ann[data-severity="warning"]{--ca-ink:#f6c886}' +
@@ -690,9 +705,9 @@ const Cloud = (() => {
       '.cloud-ann-ico{width:36px;height:36px;border-radius:11px}' +
       '.cloud-ann-ico svg{width:18px;height:18px}' +
       '.cloud-ann-body{gap:8px}' +
-      '.cloud-ann-langs{grid-template-columns:minmax(0,1fr)}' +
-      '.cloud-ann-col + .cloud-ann-col{border-left:0;padding-left:0;margin-left:0;' +
-      'border-top:1px solid var(--ca-line);padding-top:8px;margin-top:8px}' +
+      '.cloud-ann-langs{flex-direction:column;gap:4px}' +
+      '.cloud-ann-col + .cloud-ann-col{border-top:1px solid var(--ca-line);' +
+      'padding:5px 0 0 0;margin:0}' +
       '.cloud-ann-en{font-size:13px}' +
       '.cloud-ann-fa{font-size:12.5px}' +
       '.cloud-ann-x{width:28px;height:28px}' +
@@ -712,6 +727,18 @@ const Cloud = (() => {
     update: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.8v10.4"/><path d="m8.2 10.6 3.8 3.8 3.8-3.8"/><path d="M5 18.8h14"/></svg>',
   };
 
+  /* A small palette, one per position. Any two announcements get different
+     colors, whatever their severity. */
+  const TINTS = [
+    {a: '#2f4f9e', b: '#5b82dc', ink: '#27407f', soft: 'rgba(47,79,158,.09)', line: 'rgba(47,79,158,.26)'},
+    {a: '#1f4a36', b: '#58b98a', ink: '#143324', soft: 'rgba(31,74,54,.10)', line: 'rgba(31,74,54,.28)'},
+    {a: '#0d7a70', b: '#2cc0ad', ink: '#0a5f57', soft: 'rgba(13,122,112,.10)', line: 'rgba(13,122,112,.26)'},
+    {a: '#b45309', b: '#f0a63a', ink: '#8a3f06', soft: 'rgba(180,83,9,.11)', line: 'rgba(180,83,9,.28)'},
+    {a: '#5b3fc4', b: '#9276ec', ink: '#4930a3', soft: 'rgba(91,63,196,.10)', line: 'rgba(91,63,196,.26)'},
+    {a: '#9a4a12', b: '#e08a2e', ink: '#7a390b', soft: 'rgba(154,74,18,.11)', line: 'rgba(154,74,18,.28)'},
+    {a: '#b02a5f', b: '#ec6a9a', ink: '#8d1d45', soft: 'rgba(176,42,95,.10)', line: 'rgba(176,42,95,.26)'},
+    {a: '#2f6b4f', b: '#58b98a', ink: '#1f4a36', soft: 'rgba(47,107,79,.10)', line: 'rgba(47,107,79,.26)'},
+  ];
   const ANN_LABEL = {
     info: 'Information · اطلاعیه',
     notice: 'Notice · اطلاعیه',
@@ -731,7 +758,13 @@ const Cloud = (() => {
     const fa = String(o.fa || '').trim();
     if (!en && !fa) return '';
     const both = en && fa;
-    return '<article class="cloud-ann" data-severity="' + esc(severity) + '">' +
+    /* Add a fresh color per announcement from its own id, so two rows that
+       share a severity still look different. */
+    const tint = (Math.abs(Number(String(o.dismiss || '0').replace(/[^0-9]/g, '')) || 1)) % TINTS.length;
+    const extra = TINTS[tint];
+    return '<article class="cloud-ann" data-severity="' + esc(severity) + '"' +
+      (extra ? ' style="--ca:' + extra.a + ';--ca2:' + extra.b + ';' +
+        '--ca-ink:' + extra.ink + ';--ca-soft:' + extra.soft + ';--ca-line:' + extra.line + '"' : '') + '>' +
       '<span class="cloud-ann-ico">' + (ANN_ICON[severity] || ANN_ICON.info) + '</span>' +
       '<div class="cloud-ann-body">' +
         '<div class="cloud-ann-meta"><span class="cloud-ann-tag">' +
