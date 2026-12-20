@@ -352,7 +352,7 @@ function publicAnnouncements(audience, platform) {
       && (!row.starts_at || row.starts_at <= now)
       && (!row.ends_at || row.ends_at >= now))
     .map((row) => ({ id: row.id, message_en: row.message_en, message_fa: row.message_fa,
-      severity: row.severity, audience: row.audience }));
+      severity: row.severity, audience: row.audience, link: row.link || null }));
 }
 
 router.get('/app/bootstrap', (req, res) => {
@@ -926,10 +926,14 @@ router.post('/admin/announcements', (req, res) => {
   const message = String(body.message_en || '').trim().slice(0, 400);
   if (!message) throw new ApiError(400, 'invalid_message', 'Write the message.');
   const id = auth.newId('ann');
-  db.prepare(`INSERT INTO announcements(id, message_en, message_fa, severity, audience)
-    VALUES (?,?,?,?,?)`).run(id, message, String(body.message_fa || '').slice(0, 400),
+  const starts = body.starts_at ? String(body.starts_at).trim() : null;
+  const ends = body.ends_at ? String(body.ends_at).trim() : null;
+  const link = body.link ? String(body.link).trim().slice(0, 500) : null;
+  db.prepare(`INSERT INTO announcements(id, message_en, message_fa, severity, audience, starts_at, ends_at, link)
+    VALUES (?,?,?,?,?,?,?,?)`).run(id, message, String(body.message_fa || '').slice(0, 400),
     ['info', 'notice', 'warning', 'maintenance', 'update'].includes(body.severity) ? body.severity : 'info',
-    ['all', 'adult', 'kids'].includes(body.audience) ? body.audience : 'all');
+    ['all', 'adult', 'kids'].includes(body.audience) ? body.audience : 'all',
+    starts, ends, link);
   audit(admin.id, admin.email, 'announcement.create', id, {}, clientIp(req));
   return ok(res, { id }, 201);
 });
@@ -938,8 +942,20 @@ router.patch('/admin/announcements/:id', (req, res) => {
   const admin = requireAdmin(req);
   const row = db.prepare('SELECT * FROM announcements WHERE id = ?').get(req.params.id);
   if (!row) throw new ApiError(404, 'announcement_not_found', 'No such announcement.');
-  const active = (req.body || {}).active === undefined ? row.active : ((req.body || {}).active ? 1 : 0);
-  db.prepare('UPDATE announcements SET active = ?, updated_at = ? WHERE id = ?').run(active, auth.iso(), row.id);
+  const b = req.body || {};
+  const active = b.active === undefined ? row.active : (b.active ? 1 : 0);
+  const message = b.message_en === undefined ? row.message_en : String(b.message_en || '').trim().slice(0, 400);
+  const fa = b.message_fa === undefined ? row.message_fa : String(b.message_fa || '').slice(0, 400);
+  const severity = b.severity === undefined ? row.severity
+    : (['info', 'notice', 'warning', 'maintenance', 'update'].includes(b.severity) ? b.severity : row.severity);
+  const audience = b.audience === undefined ? row.audience
+    : (['all', 'adult', 'kids'].includes(b.audience) ? b.audience : row.audience);
+  const starts = b.starts_at === undefined ? row.starts_at : (b.starts_at ? String(b.starts_at).trim() : null);
+  const ends = b.ends_at === undefined ? row.ends_at : (b.ends_at ? String(b.ends_at).trim() : null);
+  const link = b.link === undefined ? row.link : (b.link ? String(b.link).trim().slice(0, 500) : null);
+  db.prepare(`UPDATE announcements SET message_en = ?, message_fa = ?, severity = ?, audience = ?,
+    starts_at = ?, ends_at = ?, link = ?, active = ?, updated_at = ? WHERE id = ?`)
+    .run(message, fa, severity, audience, starts, ends, link, active, auth.iso(), row.id);
   audit(admin.id, admin.email, 'announcement.update', row.id, { active }, clientIp(req));
   return ok(res, { id: row.id, active: !!active });
 });

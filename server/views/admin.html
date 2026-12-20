@@ -632,6 +632,14 @@
                   <option value="kids">کودکان</option>
                 </select></div>
             </div>
+            <label for="ann_link">پیوند (اختیاری)</label>
+            <input id="ann_link" maxlength="500" dir="ltr" placeholder="https://...">
+            <div class="ann-pair">
+              <div><label for="ann_start">نمایش از (اختیاری)</label>
+                <input id="ann_start" type="datetime-local" dir="ltr"></div>
+              <div><label for="ann_end">نمایش تا (اختیاری)</label>
+                <input id="ann_end" type="datetime-local" dir="ltr"></div>
+            </div>
             <div class="ann-preview-label">پیش‌نمایش</div>
             <div id="annpreview" class="ann-preview" aria-live="polite"></div>
             <button class="act ann-publish" id="annadd">انتشار اطلاعیه</button>
@@ -1550,7 +1558,7 @@
     maintenance: ["تعمیر", "orange", "⚙"],
     update: ["به‌روزرسانی", "violet", "⇧"],
   };
-  function annPreviewHtml(en, fa, sev, aud) {
+  function annPreviewHtml(en, fa, sev, aud, link) {
     const meta = ANN_SEV[sev] || ANN_SEV.info;
     const enText = (en || "").trim();
     const faText = (fa || "").trim();
@@ -1563,11 +1571,16 @@
       (faText ? '<p class="ann-msg-fa" dir="rtl">' + esc(faText) + '</p>' : '') +
       '</div>';
   }
+  function toIso(v) {
+    if (!v) return null;
+    const d = new Date(v);
+    return Number.isNaN(d.getTime()) ? null : d.toISOString();
+  }
   function updateAnnPreview() {
     const box = $("annpreview");
     if (!box) return;
     box.innerHTML = annPreviewHtml($("ann_en").value, $("ann_fa").value,
-      $("ann_sev").value, $("ann_aud").value);
+      $("ann_sev").value, $("ann_aud").value, $("ann_link").value);
   }
 
   async function loadAnnouncements(force) {
@@ -1630,7 +1643,7 @@
   }
   LOADERS.announce = loadAnnouncements;
 
-  ["ann_en", "ann_fa", "ann_sev", "ann_aud"].forEach((id) => {
+  ["ann_en", "ann_fa", "ann_sev", "ann_aud", "ann_link", "ann_start", "ann_end"].forEach((id) => {
     const el = $(id);
     if (!el) return;
     el.addEventListener("input", updateAnnPreview);
@@ -1647,9 +1660,12 @@
       await api("/announcements", {method: "POST", body: {
         message_en: $("ann_en").value, message_fa: $("ann_fa").value,
         severity: $("ann_sev").value, audience: $("ann_aud").value,
+        link: $("ann_link").value, starts_at: toIso($("ann_start").value),
+        ends_at: toIso($("ann_end").value),
       }});
       msg("اطلاعیه منتشر شد. برنامه در بازخوانی بعدی آن را نشان می‌دهد.", true);
-      $("ann_en").value = ""; $("ann_fa").value = "";
+      $("ann_en").value = ""; $("ann_fa").value = ""; $("ann_link").value = "";
+      $("ann_start").value = ""; $("ann_end").value = "";
       updateAnnPreview();
       await loadAnnouncements(true);
     } catch (e) { msg(e.message); }

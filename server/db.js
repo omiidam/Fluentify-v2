@@ -109,6 +109,7 @@ CREATE TABLE IF NOT EXISTS announcements (
   active INTEGER NOT NULL DEFAULT 1,
   starts_at TEXT,
   ends_at TEXT,
+  link TEXT,
   created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
   updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
 );
@@ -248,6 +249,14 @@ function migrate() {
       db.exec('ALTER TABLE ai_settings ADD COLUMN input_tokens INTEGER NOT NULL DEFAULT 4000');
     }
     db.prepare('UPDATE ai_settings SET max_tokens = 2000 WHERE max_tokens = 512').run();
+  } catch (e) {
+    console.error('[migrate]', e.message);
+  }
+  try {
+    const cols = db.prepare('PRAGMA table_info(announcements)').all().map((c) => c.name);
+    if (!cols.includes('link')) {
+      db.exec('ALTER TABLE announcements ADD COLUMN link TEXT');
+    }
   } catch (e) {
     console.error('[migrate]', e.message);
   }

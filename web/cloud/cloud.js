@@ -742,7 +742,7 @@ const Cloud = (() => {
           (fa ? '<div class="cloud-ann-col"><span class="cloud-ann-lang fa">فا</span>' +
             '<p class="cloud-ann-fa" dir="rtl" lang="fa">' + esc(fa) + '</p></div>' : '') +
         '</div>' +
-        (o.store ? '<div class="cloud-ann-actions"><a class="cloud-ann-link" href="' + esc(o.store) + '" target="_blank" ' +
+        ((o.link || o.store) ? '<div class="cloud-ann-actions"><a class="cloud-ann-link" href="' + esc(o.link || o.store) + '" target="_blank" ' +
           'rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" ' +
           'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10"/>' +
           '<path d="m8 10.5 4 4 4-4"/><path d="M5 19h14"/></svg>' +
@@ -853,6 +853,7 @@ const Cloud = (() => {
         en: a.message_en,
         fa: a.message_fa,
         dismiss: a.id,
+        link: a.link,
       })));
       const html = rows.length
         ? '<div class="cloud-ann-shell"><div class="cloud-ann-vp"><div class="cloud-ann-track" data-ann-track>' +
