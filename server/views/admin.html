@@ -376,6 +376,70 @@
     animation:toastIn .22s ease;backdrop-filter:blur(10px);
   }
   @keyframes toastIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  /* ===================== announcements ===================== */
+  .ann-grid{display:grid;grid-template-columns:minmax(280px,340px) minmax(0,1fr);gap:16px;align-items:start}
+  .ann-compose{position:sticky;top:76px;border-radius:18px;
+    background:linear-gradient(165deg,color-mix(in srgb,var(--rose) 6%,var(--card)),var(--card) 46%)}
+  .ann-compose-head{display:flex;align-items:flex-start;gap:10px;margin-bottom:4px}
+  .ann-compose-head .ann-ico{flex:none;width:36px;height:36px;border-radius:11px;display:grid;place-items:center;
+    font-size:16px;color:#fff;background:linear-gradient(135deg,#e11d48,#db2777);
+    box-shadow:0 9px 18px -10px rgba(225,29,72,.85),inset 0 1px 0 rgba(255,255,255,.32)}
+  .ann-compose-head h3{margin:0;padding:0;font-size:14.5px}
+  .ann-compose-head h3::before{display:none}
+  .ann-compose-head p{margin:2px 0 0;font-size:12px}
+  .ann-compose label{margin:11px 0 5px}
+  .ann-pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .ann-preview-label{margin:14px 0 6px;font-size:11px;font-weight:800;color:var(--muted)}
+  .ann-preview{border:1px dashed color-mix(in srgb,var(--line) 75%,var(--rose) 25%);border-radius:14px;padding:11px 12px;
+    background:color-mix(in srgb,var(--rose) 3%,var(--soft));min-height:76px;display:flex;flex-direction:column;gap:6px}
+  .ann-preview .ann-msgs{margin:0}
+  .ann-preview-empty{margin:0;font-size:12px}
+  .ann-publish{margin-top:14px;width:100%;padding:10px 14px;border-radius:11px}
+  .ann-feed-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+  .ann-feed-head h3{margin:0;padding:0;font-size:15px}
+  .ann-feed-head h3::before{display:none}
+  .ann-feed-head p{margin:2px 0 0;font-size:12px}
+  .ann-stats{display:flex;gap:7px;flex-wrap:wrap}
+  .ann-stat{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;
+    border:1px solid var(--line);background:var(--soft);font-size:11.5px;font-weight:700;color:var(--muted)}
+  .ann-stat b{font-size:13px;font-weight:800;color:var(--ink)}
+  .ann-stat.ok{color:#15803d;border-color:rgba(22,163,74,.28);background:rgba(22,163,74,.09)}
+  .ann-stat.ok b{color:#15803d}
+  .ann-list{display:flex;flex-direction:column;gap:10px}
+  .ann-card{position:relative;border:1px solid color-mix(in srgb,var(--line) 82%,var(--primary) 18%);border-radius:16px;
+    padding:13px 15px;background:linear-gradient(150deg,var(--card),color-mix(in srgb,var(--primary) 3%,var(--card)));
+    box-shadow:0 10px 24px -24px rgba(15,23,42,.5);transition:transform .15s,box-shadow .15s,border-color .15s}
+  .ann-card:hover{transform:translateY(-1px);box-shadow:0 14px 28px -24px rgba(15,23,42,.6)}
+  .ann-card::before{content:"";position:absolute;inset:10px auto 10px 0;width:4px;border-radius:999px;
+    background:linear-gradient(180deg,#2563eb,#60a5fa)}
+  .ann-card.ann-sev-notice::before{background:linear-gradient(180deg,#0d9488,#2dd4bf)}
+  .ann-card.ann-sev-warning::before{background:linear-gradient(180deg,#d97706,#fbbf24)}
+  .ann-card.ann-sev-maintenance::before{background:linear-gradient(180deg,#ea580c,#fb923c)}
+  .ann-card.ann-sev-update::before{background:linear-gradient(180deg,#7c3aed,#a78bfa)}
+  .ann-card.off{opacity:.74;border-style:dashed;background:var(--soft)}
+  .ann-card.off::before{background:linear-gradient(180deg,#94a3b8,#cbd5e1)}
+  .ann-card-top{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+  .ann-time{margin-inline-start:auto;font-size:11px;color:var(--muted);direction:ltr;font-variant-numeric:tabular-nums}
+  .ann-msgs{margin:9px 0 10px;display:flex;flex-direction:column;gap:5px}
+  .ann-msgs p{margin:0;font-size:13.5px;line-height:1.8}
+  .ann-msg-en{font-weight:700;color:var(--ink)}
+  .ann-msg-fa{color:var(--muted);font-size:12.5px}
+  .ann-msg-empty{font-style:italic}
+  .ann-card-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+    padding-top:9px;border-top:1px dashed var(--line)}
+  .ann-id{font-size:10.5px;color:var(--muted);font-family:ui-monospace,Menlo,monospace;opacity:.75}
+  .ann-card-foot .btnrow{margin-inline-start:auto}
+  .ann-card-foot .danger-ghost{color:var(--bad);background:var(--field);
+    border-color:color-mix(in srgb,var(--bad) 35%,var(--line))}
+  .ann-card-foot .danger-ghost:hover{background:color-mix(in srgb,var(--bad) 10%,var(--field));border-color:var(--bad)}
+  .pill.orange{color:#c2410c;border-color:rgba(234,88,12,.28);background:rgba(234,88,12,.10)}
+  :root[data-theme="dark"] .pill.orange{color:#fb923c}
+  :root[data-theme="dark"] .ann-stat.ok,:root[data-theme="dark"] .ann-stat.ok b{color:#4ade80}
+  :root[data-theme="dark"] .ann-stat.ok{border-color:rgba(74,222,128,.3);background:rgba(74,222,128,.10)}
+  @media(max-width:1000px){
+    .ann-grid{grid-template-columns:1fr}
+    .ann-compose{position:static}
+  }
   @media(max-width:1100px){
     .filter-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
     .filter-grid button.act{width:100%}
@@ -542,30 +606,44 @@
       </section>
 
       <section id="tab-announce" aria-busy="false">
-        <div class="row">
-          <div><label for="ann_en">پیام (انگلیسی)</label>
-            <input id="ann_en" maxlength="500" dir="ltr"></div>
-          <div><label for="ann_fa">پیام (فارسی)</label>
-            <input id="ann_fa" maxlength="500" dir="rtl"></div>
+        <div class="ann-grid">
+          <div class="panel-card ann-compose">
+            <div class="ann-compose-head">
+              <span class="ann-ico" aria-hidden="true">✦</span>
+              <div><h3>اطلاعیهٔ تازه</h3><p class="muted">پیام دوزبانه بنویس. برنامه در بازخوانی بعدی آن را نشان می‌دهد.</p></div>
+            </div>
+            <label for="ann_en">پیام (انگلیسی)</label>
+            <input id="ann_en" maxlength="500" dir="ltr" placeholder="Write the message…">
+            <label for="ann_fa">پیام (فارسی)</label>
+            <input id="ann_fa" maxlength="500" dir="rtl" placeholder="پیام را به فارسی بنویس…">
+            <div class="ann-pair">
+              <div><label for="ann_sev">شدت</label>
+                <select id="ann_sev">
+                  <option value="info">اطلاع‌رسانی</option>
+                  <option value="notice">توجه</option>
+                  <option value="warning">هشدار</option>
+                  <option value="maintenance">تعمیر</option>
+                  <option value="update">به‌روزرسانی</option>
+                </select></div>
+              <div><label for="ann_aud">مخاطب</label>
+                <select id="ann_aud">
+                  <option value="all">همه</option>
+                  <option value="adult">بزرگسال</option>
+                  <option value="kids">کودکان</option>
+                </select></div>
+            </div>
+            <div class="ann-preview-label">پیش‌نمایش</div>
+            <div id="annpreview" class="ann-preview" aria-live="polite"></div>
+            <button class="act ann-publish" id="annadd">انتشار اطلاعیه</button>
+          </div>
+          <div class="ann-feed">
+            <div class="ann-feed-head">
+              <div><h3>اطلاعیه‌های موجود</h3><p class="muted">اطلاعیه‌های فعال در بازخوانی بعدی به زبان‌آموزان نشان داده می‌شوند.</p></div>
+              <div id="annstats" class="ann-stats"></div>
+            </div>
+            <div id="annlist" class="ann-list"></div>
+          </div>
         </div>
-        <div class="row">
-          <div><label for="ann_sev">شدت</label>
-            <select id="ann_sev">
-              <option value="info">اطلاع‌رسانی</option>
-              <option value="notice">توجه</option>
-              <option value="warning">هشدار</option>
-              <option value="maintenance">تعمیر</option>
-              <option value="update">به‌روزرسانی</option>
-            </select></div>
-          <div><label for="ann_aud">مخاطب</label>
-            <select id="ann_aud">
-              <option value="all">همه</option>
-              <option value="adult">بزرگسال</option>
-              <option value="kids">کودکان</option>
-            </select></div>
-        </div>
-        <button class="act" id="annadd">انتشار اطلاعیه</button>
-        <div id="annlist"></div>
       </section>
 
       <section id="tab-releases" aria-busy="false">
@@ -1465,18 +1543,73 @@
   }
   LOADERS.flags = loadFlags;
 
+  const ANN_SEV = {
+    info: ["اطلاع‌رسانی", "blue", "ℹ"],
+    notice: ["توجه", "teal", "◉"],
+    warning: ["هشدار", "warn", "⚠"],
+    maintenance: ["تعمیر", "orange", "⚙"],
+    update: ["به‌روزرسانی", "violet", "⇧"],
+  };
+  function annPreviewHtml(en, fa, sev, aud) {
+    const meta = ANN_SEV[sev] || ANN_SEV.info;
+    const enText = (en || "").trim();
+    const faText = (fa || "").trim();
+    if (!enText && !faText) return '<p class="muted ann-preview-empty">پیام را بنویس تا این‌جا ببینی.</p>';
+    return '<div class="ann-card-top">' +
+      '<span class="pill ' + meta[1] + '">' + meta[2] + ' ' + esc(meta[0]) + '</span>' +
+      '<span class="pill blue">' + esc(faAud(aud)) + '</span>' +
+      '</div><div class="ann-msgs">' +
+      (enText ? '<p class="ann-msg-en" dir="ltr">' + esc(enText) + '</p>' : '') +
+      (faText ? '<p class="ann-msg-fa" dir="rtl">' + esc(faText) + '</p>' : '') +
+      '</div>';
+  }
+  function updateAnnPreview() {
+    const box = $("annpreview");
+    if (!box) return;
+    box.innerHTML = annPreviewHtml($("ann_en").value, $("ann_fa").value,
+      $("ann_sev").value, $("ann_aud").value);
+  }
+
   async function loadAnnouncements(force) {
     const d = await api("/announcements", {force: !!force});
-    $("annlist").innerHTML = table(["پیام", "شدت", "مخاطب", "فعال", ""],
-      d.announcements.map((a) => [esc(a.message_en),
-        '<span class="pill ' + (["warning", "maintenance"].includes(a.severity) ? "warn"
-          : a.severity === "notice" ? "teal" : a.severity === "update" ? "violet" : "blue") +
-        '">' + esc(a.severity) + '</span>', esc(faAud(a.audience)),
-        yn(a.active), '<div class="btnrow">' +
-        '<button class="act ghost sm" type="button" data-ann="' + esc(a.id) +
-        '" data-active="' + (a.active ? "0" : "1") + '">' + (a.active ? "پنهان کردن" : "نمایش دادن") + '</button>' +
-        '<button class="act ghost sm" type="button" data-ann-del="' + esc(a.id) + '">حذف</button>' +
-        '</div>']));
+    const list = d.announcements || [];
+    const activeN = list.filter((a) => a.active).length;
+    if ($("annstats")) {
+      $("annstats").innerHTML =
+        '<span class="ann-stat"><b>' + esc(list.length) + '</b> کل</span>' +
+        '<span class="ann-stat ok"><b>' + esc(activeN) + '</b> فعال</span>' +
+        '<span class="ann-stat"><b>' + esc(list.length - activeN) + '</b> پنهان</span>';
+    }
+    if (!list.length) {
+      $("annlist").innerHTML = '<div class="empty">هنوز اطلاعیه‌ای ساخته نشده است.</div>';
+      return;
+    }
+    $("annlist").innerHTML = list.map((a) => {
+      const meta = ANN_SEV[a.severity] || ANN_SEV.info;
+      const en = (a.message_en || "").trim();
+      const fa = (a.message_fa || "").trim();
+      return '<article class="ann-card ann-sev-' + esc(a.severity) + (a.active ? "" : " off") + '">' +
+        '<div class="ann-card-top">' +
+          '<span class="pill ' + meta[1] + '">' + meta[2] + ' ' + esc(meta[0]) + '</span>' +
+          '<span class="pill ' + (a.active ? "ok" : "") + '">' + (a.active ? "فعال" : "پنهان") + '</span>' +
+          '<span class="pill blue">' + esc(faAud(a.audience)) + '</span>' +
+          '<span class="ann-time">' + esc(fmtTime(a.created_at)) + '</span>' +
+        '</div>' +
+        '<div class="ann-msgs">' +
+          (en ? '<p class="ann-msg-en" dir="ltr">' + esc(en) + '</p>' : '') +
+          (fa ? '<p class="ann-msg-fa" dir="rtl">' + esc(fa) + '</p>'
+            : '<p class="ann-msg-fa ann-msg-empty" dir="rtl">ترجمهٔ فارسی ندارد.</p>') +
+        '</div>' +
+        '<div class="ann-card-foot">' +
+          '<span class="ann-id" dir="ltr">' + esc(a.id) + '</span>' +
+          '<div class="btnrow">' +
+            '<button class="act ghost sm" type="button" data-ann="' + esc(a.id) +
+            '" data-active="' + (a.active ? "0" : "1") + '">' + (a.active ? "پنهان کردن" : "نمایش دادن") + '</button>' +
+            '<button class="act ghost sm danger-ghost" type="button" data-ann-del="' + esc(a.id) + '">حذف</button>' +
+          '</div>' +
+        '</div>' +
+      '</article>';
+    }).join("");
     document.querySelectorAll("[data-ann]").forEach((b) =>
       b.addEventListener("click", async () => {
         busyButton(b, true);
@@ -1497,6 +1630,14 @@
   }
   LOADERS.announce = loadAnnouncements;
 
+  ["ann_en", "ann_fa", "ann_sev", "ann_aud"].forEach((id) => {
+    const el = $(id);
+    if (!el) return;
+    el.addEventListener("input", updateAnnPreview);
+    el.addEventListener("change", updateAnnPreview);
+  });
+  updateAnnPreview();
+
   $("annadd").addEventListener("click", async () => {
     const text = ($("ann_en").value || "").trim();
     if (!text) { msg("اول پیام انگلیسی را بنویس."); $("ann_en").focus(); return; }
@@ -1509,6 +1650,7 @@
       }});
       msg("اطلاعیه منتشر شد. برنامه در بازخوانی بعدی آن را نشان می‌دهد.", true);
       $("ann_en").value = ""; $("ann_fa").value = "";
+      updateAnnPreview();
       await loadAnnouncements(true);
     } catch (e) { msg(e.message); }
     finally { busyButton(btn, false); }
