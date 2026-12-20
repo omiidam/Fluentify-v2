@@ -1932,7 +1932,10 @@
   .lv-eyebrow {
     font-size: 10px; letter-spacing: .15em; text-transform: uppercase;
     color: var(--purple-ink); font-weight: 700; margin-bottom: 7px;
+    display: flex; align-items: flex-start; gap: 6px; flex-wrap: wrap;
+    min-width: 0; overflow-wrap: anywhere;
   }
+  .lv-eyebrow > span { min-width: 0; overflow-wrap: anywhere; }
   .lv-h {
     font-family: var(--font-display); font-size: 20px; line-height: 1.22;
     color: var(--ink); margin: 0 0 6px; letter-spacing: -.01em;
@@ -14023,6 +14026,8 @@
   body:not(.kids) #lvlpanel .lv-eyebrow {
     font-size: 9px; letter-spacing: .16em; font-weight: 800;
     color: var(--desk); margin-bottom: 6px;
+    display: flex; align-items: flex-start; gap: 6px; flex-wrap: wrap;
+    min-width: 0; overflow-wrap: anywhere;
   }
   body:not(.kids) #lvlpanel .lv-h {
     font-family: var(--font-display); font-size: 23px; letter-spacing: -.4px;
