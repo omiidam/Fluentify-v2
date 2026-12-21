@@ -388,7 +388,8 @@
   .ann-compose-head h3::before{display:none}
   .ann-compose-head p{margin:2px 0 0;font-size:12px}
   .ann-compose label{margin:11px 0 5px}
-  .ann-pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .ann-pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+  .ann-pair input{min-width:0}
   .ann-preview-label{margin:14px 0 6px;font-size:11px;font-weight:800;color:var(--muted)}
   .ann-preview{border:1px dashed color-mix(in srgb,var(--line) 75%,var(--rose) 25%);border-radius:14px;padding:11px 12px;
     background:color-mix(in srgb,var(--rose) 3%,var(--soft));min-height:76px;display:flex;flex-direction:column;gap:6px}
@@ -446,7 +447,7 @@
   }
   @media(max-width:700px){
     .hero{padding:16px}.hero-chips{width:100%}.hero-chip{flex:1 1 80px}
-    .filter-grid,.subgrid{grid-template-columns:1fr}
+    .filter-grid,.subgrid,.ann-pair{grid-template-columns:1fr}
     .pagehead-title{align-items:flex-start}
     .pageico{width:40px;height:40px;border-radius:12px;font-size:16px}
   }
