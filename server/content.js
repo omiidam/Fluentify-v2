@@ -123,6 +123,119 @@ function vocabulary(gate) {
   }).filter((group) => group.items.length);
 }
 
+/* Vocabulary, split into chunks. The index carries one row per domain and no
+   word list; a theme chunk carries the words of one domain only. The list
+   route (/api/vocabulary) stays whole for the content package and old
+   callers, while the panel reads index + one theme at a time. A locked
+   domain never ships its words in either shape. */
+function vocabGroups(gate) {
+  const domains = doc('glossary.json').domains || {};
+  const groups = Array.isArray(domains._groups) && domains._groups.length
+    ? domains._groups
+    : [{ id: 'all', en: 'All domains', fa: 'همه دامنه‌ها',
+         domains: Object.keys(domains).filter((id) => id !== '_groups') }];
+  const plan = openPlan(gate, 'vocabulary');
+  const seen = { n: 0 };
+  const rows = [];
+  const list = groups.map((group) => {
+    const items = (group.domains || []).filter((id) => domains[id]).map((id) => {
+      const index = seen.n;
+      seen.n += 1;
+      const d = domains[id];
+      const locked = !plan.all && (plan.none || index >= plan.n);
+      const row = { id, domain: d, locked };
+      rows.push(row);
+      return { row, d, locked, index };
+    });
+    return { group, items };
+  });
+  return { list, rows };
+}
+
+function vocabularyIndex(gate) {
+  const { list } = vocabGroups(gate);
+  return list.map(({ group, items }) => ({
+    en: group.en, fa: group.fa,
+    items: items.map(({ row, d, locked }) => ({
+      title_en: d.list_label.en, title_fa: d.list_label.fa,
+      query_en: d.keywords.en[0], query_fa: d.keywords.fa[0],
+      count: d.words.length, level: d.level || 'A1', id: row.id,
+      locked,
+    })),
+  }));
+}
+
+function vocabularyTheme(gate, id) {
+  const domainId = String(id || '').trim();
+  if (!domainId) return { id: '', locked: true, words: [] };
+  const { rows } = vocabGroups(gate);
+  const hit = rows.find((row) => row.id === domainId);
+  if (!hit) return { id: domainId, locked: true, words: [] };
+  if (hit.locked) return { id: domainId, locked: true, words: [], count: hit.domain.words.length };
+  return { id: domainId, locked: false, words: hit.domain.words, count: hit.domain.words.length };
+}
+
+/* The chip X on the shelf is derived from glossary.json; the route keeps the
+   same shape the page has always read. */
+function vocabularySearch(gate, query) {
+  const q = String(query || '').trim().toLowerCase();
+  if (!q) return { hits: [], total: 0 };
+  const terms = q.split(/\s+/).filter(Boolean);
+  const fold = (s) => String(s == null ? '' : s).toLowerCase()
+    .replace(/[\u064a\u0649]/g, '\u06cc').replace(/\u0643/g, '\u06a9')
+    .replace(/[\u200c\u064b-\u0652]/g, '');
+  const { list } = vocabGroups(gate);
+  const hits = [];
+  let total = 0;
+  for (const { items } of list) {
+    for (const { d, locked } of items) {
+      if (locked) continue;
+      const title = fold((d.list_label.en || '') + ' ' + (d.list_label.fa || ''));
+      for (const pair of d.words || []) {
+        if (!Array.isArray(pair) || !pair[0]) continue;
+        const en = fold(pair[0]);
+        const fa = fold(pair[1] == null ? '' : pair[1]);
+        const hay = en + ' ' + fa + ' ' + title;
+        if (!terms.every((t) => hay.includes(t))) continue;
+        total += 1;
+        if (hits.length < 120) {
+          hits.push({ dom: d.id, title_en: d.list_label.en, title_fa: d.list_label.fa,
+            level: d.level || 'A1', pair: [pair[0], pair[1] == null ? '' : pair[1]] });
+        }
+      }
+    }
+  }
+  return { hits, total };
+}
+
+/* The learning path is split by level: the shelf gets the level rows with a
+   light course skeleton (units, lesson ids/skills/titles), and the full
+   course (explanations, practice, exam) is fetched only when a learner opens
+   that level. */
+function pathIndex() {
+  const doc0 = doc('path.json');
+  const courses = {};
+  for (const [id, c] of Object.entries(doc0.courses || {})) {
+    courses[id] = {
+      title: c.title || {}, blurb: c.blurb || {},
+      units: (c.units || []).map((u) => ({
+        id: u.id, title: u.title || {}, goal: u.goal || {},
+        lessons: (u.lessons || []).map((l) => ({ id: l.id, skill: l.skill || '', title: l.title || {} })),
+      })),
+      exam: {},
+    };
+  }
+  return { version: doc0.version || 1, levels: doc0.levels || [], courses };
+}
+
+function pathLevel(id) {
+  const doc0 = doc('path.json');
+  const key = String(id || '').trim();
+  const c = key && doc0.courses ? doc0.courses[key] : null;
+  if (!c) return { id: key, course: null };
+  return { id: key, course: c };
+}
+
 function phrases() {
   const topics = doc('phrases.json').topics || {};
   return Object.entries(topics).map(([id, t]) => ({
@@ -342,6 +455,28 @@ async function handle(req, res) {
     const id = String(req.query.id || '').trim();
     res.set('Cache-Control', 'public, max-age=300, stale-while-revalidate=86400');
     return res.json(journeysView(id));
+  }
+  if (pathname === '/api/path') {
+    const id = String(req.query.id || '').trim();
+    const body = id ? pathLevel(id) : pathIndex();
+    const text = JSON.stringify(body);
+    const etag = `"${crypto.createHash('sha256').update(text).digest('hex').slice(0, 32)}"`;
+    res.set('Cache-Control', 'public, max-age=300, stale-while-revalidate=86400');
+    res.set('ETag', etag);
+    if (req.headers['if-none-match'] === etag) return res.status(304).end();
+    return res.type('application/json; charset=utf-8').send(text);
+  }
+  if (pathname === '/api/vocabulary_index' || pathname === '/api/vocabulary_theme'
+      || pathname === '/api/vocabulary_search') {
+    const gate = buildGate(req);
+    let body;
+    if (pathname === '/api/vocabulary_index') body = vocabularyIndex(gate);
+    else if (pathname === '/api/vocabulary_theme') body = vocabularyTheme(gate, req.query.id);
+    else body = vocabularySearch(gate, req.query.q);
+    const text = JSON.stringify(body);
+    res.set('Cache-Control', 'private, no-store');
+    res.set('Vary', 'Authorization');
+    return res.type('application/json; charset=utf-8').send(text);
   }
   if (pathname.startsWith('/api/chat')) {
     try {

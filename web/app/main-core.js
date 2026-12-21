@@ -127,6 +127,64 @@ function applyVocabGate(groups) {
     }),
   }));
 }
+/* Public content files that rarely change are kept as text in IndexedDB. The
+   next start parses the stored copy at once and refreshes it in the
+   background, so the learner never waits on a large JSON parse over the
+   network. Gated files (grammar, vocabulary, bbc, daily, listen_map) are
+   always asked from the server first; their stored copy is only an offline
+   fallback. */
+const STATIC_JSON = new Set(['kids', 'wordquest', 'heroquest', 'stories', 'reading',
+  'reading_loop', 'books', 'phrases', 'listening', 'travel', 'journeys', 'path',
+  'foxes', 'level_test', 'spell', 'corrections']);
+const _refreshing = new Set();
+function refreshJSONInBackground(name) {
+  if (_refreshing.has(name)) return;
+  _refreshing.add(name);
+  fetch('/api/' + name, { headers: authHeaders() }).then((r) => (r.ok ? r.text() : null)).then((text) => {
+    if (!text) return;
+    try { JSON.parse(text); ContentCache.put(name, text); } catch (e) { /* bad JSON is ignored */ }
+  }).catch(() => {}).finally(() => { _refreshing.delete(name); });
+}
+
+/* Ask the service worker to keep pages the learner is likely to open next.
+   It runs inside idle time: never during a tap, a scroll or a first paint.
+   Without a controlling worker the same URLs warm the HTTP cache instead. */
+const IdlePrefetch = (() => {
+  const seen = new Set();
+  let queue = [];
+  let timer = 0;
+  function run() {
+    timer = 0;
+    const urls = queue.filter((url) => !seen.has(url));
+    queue = [];
+    urls.forEach((url) => seen.add(url));
+    if (!urls.length) return;
+    try {
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.ready.then((reg) => {
+          const worker = navigator.serviceWorker.controller || (reg && reg.active);
+          if (worker && worker.postMessage) {
+            worker.postMessage({ type: 'prefetch', urls });
+          } else {
+            urls.forEach((url) => { try { fetch(url, { credentials: 'same-origin' }).catch(() => {}); } catch (e) {} });
+          }
+        }).catch(() => {});
+      }
+    } catch (e) { /* no service worker: nothing to prefetch */ }
+  }
+  function add(list) {
+    const items = Array.isArray(list) ? list : [list];
+    items.forEach((url) => { if (url && !seen.has(url) && queue.indexOf(url) < 0) queue.push(String(url)); });
+    if (!queue.length || timer) return;
+    if ('requestIdleCallback' in window) {
+      timer = requestIdleCallback(run, { timeout: 4000 }) || 1;
+    } else {
+      timer = setTimeout(run, 1800);
+    }
+  }
+  return { add };
+})();
+
 const loadJSON = (name) => (_json[name] ||= (async () => {
   /* A verified content package, if one has been downloaded, is the copy to
      read. It only ever contains fully hash-checked files, and the bundled or
@@ -137,25 +195,31 @@ const loadJSON = (name) => (_json[name] ||= (async () => {
       if (cached) return cached;
     }
   } catch (e) { /* fall through to the normal source */ }
-  const native = window.CLOUD_CONFIG && window.CLOUD_CONFIG.platform === 'android';
-  if (native) {
-    const cached = await ContentCache.get(name);
-    if (cached && cached.text) {
-      /* Paint from the stored copy now; refresh it without blocking. */
-      fetch('/api/' + name, { headers: authHeaders() }).then((r) => (r.ok ? r.text() : null)).then((text) => {
-        if (!text) return;
-        try { JSON.parse(text); ContentCache.put(name, text); } catch (e) {}
-      }).catch(() => {});
-      try { return JSON.parse(cached.text); } catch (e) { /* a bad copy is ignored */ }
+  const base = String(name).split('?')[0];
+  const staticFile = STATIC_JSON.has(base);
+  if (staticFile) {
+    const stored = await ContentCache.get(name);
+    if (stored && stored.text) {
+      refreshJSONInBackground(name);
+      try { return JSON.parse(stored.text); } catch (e) { /* a bad copy is ignored */ }
     }
   }
-  const r = await fetch('/api/' + name, { headers: authHeaders() });
-  if (!r.ok) throw new Error(name + ' could not be read (HTTP ' + r.status + ')');
-  const text = await r.text();
-  if (native) {
-    try { JSON.parse(text); ContentCache.put(name, text); } catch (e) {}
+  try {
+    const r = await fetch('/api/' + name, { headers: authHeaders() });
+    if (!r.ok) throw new Error(name + ' could not be read (HTTP ' + r.status + ')');
+    const text = await r.text();
+    if (staticFile) {
+      try { JSON.parse(text); ContentCache.put(name, text); } catch (e) { /* ignore */ }
+    }
+    return JSON.parse(text);
+  } catch (err) {
+    /* Offline or a short outage: serve the stored copy when there is one. */
+    const stored = await ContentCache.get(name);
+    if (stored && stored.text) {
+      try { return JSON.parse(stored.text); } catch (e) { /* fall through */ }
+    }
+    throw err;
   }
-  return JSON.parse(text);
 })());
 
 /* The same read, shared while it is in the air.
@@ -170,11 +234,20 @@ const loadJSON = (name) => (_json[name] ||= (async () => {
    reader, or the other way round. Sign-in and sign-out drop these entries
    so the next read asks the server again under the new entitlement. */
 const clearJsonCache = (names) => {
-  (names || []).forEach((name) => { delete _json[name]; });
+  (names || []).forEach((name) => {
+    Object.keys(_json).forEach((key) => {
+      if (key === name || key.indexOf(name + '?') === 0) delete _json[key];
+    });
+  });
 };
 /* Store data that was just read from the server, so the next loadJSON call
    reuses it instead of making a second request. */
-const primeJSON = (name, data) => { _json[name] = Promise.resolve(data); };
+const primeJSON = (name, data) => {
+  _json[name] = Promise.resolve(data);
+  if (STATIC_JSON.has(String(name).split('?')[0])) {
+    try { ContentCache.put(name, JSON.stringify(data)); } catch (e) { /* best effort */ }
+  }
+};
 function clearLessonCaches() {
   clearJsonCache(['grammar', 'vocabulary', 'listen_map', 'daily', 'bbc', 'listening']);
   try { if (typeof bbcDocCache !== 'undefined') bbcDocCache = null; } catch (e) {}

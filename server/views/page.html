@@ -9,6 +9,7 @@
      and the launcher - so the browser tab does not keep a different animal. -->
 <link rel="icon" type="image/png" href="brand/fox-face.png">
 <link rel="apple-touch-icon" href="brand/fox-mark.png">
+<link rel="preload" as="image" href="brand/fox-face.png" fetchpriority="high">
 <meta name="theme-color" content="#f7f1e0">
 <!-- The theme is decided before the first paint, in the document head, from
      the same key the Account panel writes. Reading it inside the app instead
@@ -38,6 +39,7 @@
        first frame: the reading of the account that decides the theme also
        decides whether the loading page is a card with three labelled tiles or
        a bouncing picture a four-year-old understands without a word. */
+    window.__FF_BAND = kid ? 'kids' : 'adult';
     if (kid) {
       document.documentElement.dataset.band = 'kids';
       /* The kids stylesheet and tools are not downloaded at all in the adult
@@ -80,7 +82,8 @@
 <script>
   if ('serviceWorker' in navigator && location.protocol !== 'file:') {
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('sw.js').catch(function () {});
+      var band = window.__FF_BAND === 'kids' ? '?band=kids' : '';
+      navigator.serviceWorker.register('sw.js' + band).catch(function () {});
     });
   }
 </script>
@@ -382,6 +385,11 @@
     <div id="ksaybody" aria-live="polite"></div>
   </div>
 
+  <div id="kspanel">
+    <h3>Story maker — <bdi class="fa" lang="fa" dir="rtl">داستان‌ساز</bdi></h3>
+    <div id="ksbody" dir="rtl" lang="fa" aria-live="polite"></div>
+  </div>
+
   <div id="kppanel">
     <h3>Parent report — <bdi class="fa" lang="fa" dir="rtl">گزارش پیشرفت</bdi></h3>
     <div id="kpbody" dir="rtl" lang="fa" aria-live="polite"></div>
@@ -671,7 +679,13 @@
 </script>
 <script defer src="app/cloud.js?v=__APP_VERSION__"></script>
 <script defer src="app/main-mid.js?v=__APP_VERSION__"></script>
-<script defer src="app/adults.js?v=__APP_VERSION__"></script>
+<script>
+  /* The adult bundle comes after main-mid (it reads FluentifyPorts), and only
+     for an adult account. A child downloads only the kids tools instead. */
+  if (window.__FF_BAND !== 'kids') {
+    document.write('<script defer src="app/adults.js?v=__APP_VERSION__"><\/script>');
+  }
+</script>
 <script defer src="app/boot.js?v=__APP_VERSION__"></script>
 <script defer src="app/main-late.js?v=__APP_VERSION__"></script>
 <script defer src="app/premium.js?v=__APP_VERSION__"></script>

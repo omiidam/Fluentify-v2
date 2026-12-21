@@ -614,7 +614,7 @@ const Motion = (() => {
 const SectionPreload = (() => {
   const SECTION_FILES = {
     lpanel: ['listen_map', 'phrases', 'daily'],
-    vpanel: ['vocabulary', 'vocab_use', 'collocations'],
+    vpanel: ['vocabulary_index'],
     gpanel: ['grammar'],
     fpanel: ['journeys', 'travel'],
     rdpanel: ['reading', 'reading_loop'],
@@ -708,6 +708,23 @@ const SectionPreload = (() => {
     return ok;
   }
 
+  /* After the app is idle, keep the data of the section the learner is most
+     likely to open next (their last section, or a first useful shelf). */
+  try {
+    window.addEventListener('load', () => {
+      let last = '';
+      try {
+        const raw = JSON.parse(localStorage.getItem('fluentify.last.section.v1') || 'null');
+        last = (raw && raw.panel) || '';
+      } catch (e) { last = ''; }
+      const next = {
+        fpanel: 'api/journeys', stpanel: 'api/stories', rdpanel: 'api/reading',
+        lpanel: 'api/listening', pathpanel: 'api/path', bpanel: 'api/books',
+      }[last || 'stpanel'];
+      if (next && typeof IdlePrefetch !== 'undefined') IdlePrefetch.add([next]);
+    });
+  } catch (e) { /* no window */ }
+
   return { load, clear, files: SECTION_FILES };
 })();
 
@@ -736,6 +753,7 @@ const Panels = (() => {
     sbpanel: null,
     ksaypanel: null,
     kppanel: null,
+    kspanel: null,
     lvlpanel: 'lvltoggle',
     // the weekly quiz has no tile: the landing-page card is its way in
     wqpanel: null,
@@ -4123,6 +4141,12 @@ const Journey = (() => {
       const at = arr.findIndex((j) => j.id === id);
       if (at >= 0) arr[at] = one; else arr.push(one);
       detailIds.add(id);
+      /* The next journey is the next likely open; let the worker keep its
+         chunk during idle time. */
+      const next = arr.find((j) => j && j.id && j.id !== id && !detailIds.has(j.id));
+      if (next && typeof IdlePrefetch !== 'undefined') {
+        IdlePrefetch.add(['api/journeys?id=' + encodeURIComponent(next.id)]);
+      }
     }).catch(() => {});
   }
 
@@ -6987,6 +7011,10 @@ const Kids = (() => {
         const shot = document.createElement('img');
         shot.className = 'kwp-img';
         shot.src = w.img;
+        if (/^kids\/words\/[a-z0-9-]+\.webp$/.test(w.img)) {
+          shot.srcset = w.img.replace(/\.webp$/, '-sm.webp') + ' 200w, ' + w.img + ' 480w';
+          shot.sizes = '(max-width: 520px) 60vw, 260px';
+        }
         shot.alt = '';
         shot.width = 480;
         shot.height = 360;
@@ -7066,41 +7094,27 @@ const Kids = (() => {
       return;
     }
     panel.appendChild(hero(account ? account.name : '', minutesToday()));
-    /* Four things to look at, in the order a child needs them: who I am today,
-       what to do next, two things to play with here, and the word game. The
-       level box, the streak box, the calm switch and the second "five more"
-       button are gone from this page - the first two now live in Me, the
-       switch beside them, and the third belongs to the game it refreshes. */
+    /* A short home: the welcome card, one continue button, and four big doors
+       to the things to do. The extra cards that used to sit between them are
+       gone so the page reads as one column, not a stack of boxes. */
     panel.appendChild(continueCard());
-    /* What is left is the home page itself, not a second copy of the toolbar:
-       a line from the fox to answer back to, three words to turn over, and the
-       word game. The six doors that used to sit here were the six buttons in
-       the header, drawn again a screen lower. */
-    panel.appendChild(foxSays());
-    const flip = flipTray(d);
-    if (flip) panel.appendChild(flip);
-    const prac = practiceCard(d);
-    if (prac) panel.appendChild(prac);
-    /* Two doors a child can tap without knowing the toolbar: the review
-       of the words that were hard, and the sentence builder. */
     const links = document.createElement('div');
     links.className = 'khome-links';
-    const rev = document.createElement('button');
-    rev.type = 'button';
-    rev.className = 'kcard khlink kc-sun';
-    rev.innerHTML = '<span aria-hidden="true">⭐</span><b>مرور ۵ واژه</b><i lang="en">Daily review</i>';
-    rev.onclick = () => Panels.set('krpanel', true, PANEL_ON_OPEN.krpanel);
-    const sent = document.createElement('button');
-    sent.type = 'button';
-    sent.className = 'kcard khlink kc-purple';
-    sent.innerHTML = '<span aria-hidden="true">🧱</span><b>جمله‌ساز</b><i lang="en">Sentence builder</i>';
-    sent.onclick = () => Panels.set('sbpanel', true, PANEL_ON_OPEN.sbpanel);
-    const say = document.createElement('button');
-    say.type = 'button';
-    say.className = 'kcard khlink kc-green';
-    say.innerHTML = '<span aria-hidden="true">🎙️</span><b>بگو و بشنو</b><i lang="en">Say the word</i>';
-    say.onclick = () => Panels.set('ksaypanel', true, PANEL_ON_OPEN.ksaypanel);
-    links.append(rev, sent, say);
+    const door = (cls, icon, title, sub, panelId) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'kcard khlink ' + cls;
+      b.innerHTML = '<span aria-hidden="true">' + icon + '</span><b>' + title +
+        '</b><i lang="en">' + sub + '</i>';
+      b.onclick = () => Panels.set(panelId, true, PANEL_ON_OPEN[panelId]);
+      return b;
+    };
+    links.append(
+      door('kc-sun', '⭐', 'مرور ۵ واژه', 'Daily review', 'krpanel'),
+      door('kc-purple', '🧱', 'جمله‌ساز', 'Sentence builder', 'sbpanel'),
+      door('kc-green', '📖', 'داستان‌ساز', 'Story maker', 'kspanel'),
+      door('kc-blue', '🎙️', 'بگو و بشنو', 'Say the word', 'ksaypanel')
+    );
     panel.appendChild(links);
   }
 
@@ -7148,6 +7162,25 @@ const Kids = (() => {
     const name = account && account.name ? String(account.name).split(' ')[0] : '';
     const quiet = KAnim.calm();
     const word = quiet ? 'آرام' : 'پرتحرک';
+    let missionsHtml = '';
+    let badgesHtml = '';
+    let badgeCount = 0;
+    let badgeTotal = 0;
+    try {
+      const kp = (typeof KidsProgress !== 'undefined' && KidsProgress) ||
+        (typeof KidsTools !== 'undefined' && KidsTools.progress) || null;
+      const ms = kp && kp.missions ? kp.missions() : [];
+      missionsHtml = ms.map((m) => '<div class="kme-mission' + (m.done ? ' done' : '') + '">' +
+        '<span aria-hidden="true">' + m.icon + '</span><div><b>' + esc(m.title) + '</b>' +
+        '<small>' + faNum(Math.min(m.now, m.goal)) + ' از ' + faNum(m.goal) + '</small></div>' +
+        '<i aria-hidden="true">' + (m.done ? '✅' : '⭕') + '</i></div>').join('');
+      const bs = kp && kp.badges ? kp.badges() : [];
+      badgeTotal = bs.length;
+      badgeCount = bs.filter((b) => b.owned).length;
+      badgesHtml = bs.map((b) => '<span class="kme-badge' + (b.owned ? ' owned' : '') +
+        '" title="' + esc(b.title) + '"><span aria-hidden="true">' + (b.owned ? b.icon : '🔒') +
+        '</span><small>' + esc(b.title) + '</small></span>').join('');
+    } catch (e) { /* progress not ready yet */ }
 
     body.className = 'kme';
     body.innerHTML = `
@@ -7183,6 +7216,22 @@ const Kids = (() => {
           <span>معما حل شده</span>
         </section>
       </div>
+
+      <section class="kcard kc-purple kme-missions" aria-label="ماموریت‌های امروز">
+        <div class="kme-head"><span class="kme-emoji" aria-hidden="true">🎯</span>
+          <div><b>ماموریت‌های امروز</b>
+            <small>با بازی کردن کامل می‌شوند.</small></div>
+        </div>
+        <div class="kme-mission-list">${missionsHtml || '<p class="kme-empty">امروز ماموریتی نیست.</p>'}</div>
+      </section>
+
+      <section class="kcard kc-purple kme-badges" aria-label="برچسب‌های من">
+        <div class="kme-head"><span class="kme-emoji" aria-hidden="true">🏅</span>
+          <div><b>برچسب‌های من</b>
+            <small>${faNum(badgeCount)} از ${faNum(badgeTotal)} برچسب</small></div>
+        </div>
+        <div class="kme-badge-grid">${badgesHtml || '<p class="kme-empty">هنوز برچسبی نیست.</p>'}</div>
+      </section>
 
       <section class="kcard kc-purple kme-calm">
         <div class="kme-head"><span class="kme-emoji" aria-hidden="true">🧸</span>
@@ -7422,6 +7471,10 @@ const Kids = (() => {
     const im = document.createElement('img');
     im.className = 'kwimg';
     im.src = w.img;
+    if (/^kids\/words\/[a-z0-9-]+\.webp$/.test(w.img)) {
+      im.srcset = w.img.replace(/\.webp$/, '-sm.webp') + ' 200w, ' + w.img + ' 480w';
+      im.sizes = '(max-width: 520px) 84px, 120px';
+    }
     im.alt = w.word;
     im.width = 480;
     im.height = 360;
@@ -9760,6 +9813,7 @@ const PANEL_ON_OPEN = {
   krpanel: () => { if (Experience.kids()) loadKidsTools().then((t) => t.review.open()).catch(() => {}); },
   sbpanel: () => { if (Experience.kids()) loadKidsTools().then((t) => t.sentence.open()).catch(() => {}); },
   ksaypanel: () => { if (Experience.kids()) loadKidsTools().then((t) => t.say.open()).catch(() => {}); },
+  kspanel: () => { if (Experience.kids()) loadKidsTools().then((t) => t.story.open()).catch(() => {}); },
   kppanel: () => { if (Experience.kids()) loadKidsTools().then((t) => t.parent.open()).catch(() => {}); },
 };
 /* ---- the header strip, rearranged by hand --------------------------------
@@ -12829,6 +12883,12 @@ const Path = (() => {
 
   /* --------------------------------------------------------------- data */
 
+  /* The shelf reads the level index only. Each course's full text (units,
+     explanations, practice, exam) is fetched the first time that level is
+     opened and kept for the rest of the run. */
+  const fullCourses = new Set();
+  const courseRequests = new Map();
+
   function load() {
     if (bank) return Promise.resolve(bank);
     if (loading) return loading;
@@ -12838,6 +12898,12 @@ const Path = (() => {
     loading = loadJSON('path').then((data) => {
       if (!data || !(data.levels || []).length) throw new Error('path.json is empty');
       bank = data;
+      /* An older whole-file copy (offline package) already carries every
+         course; do not ask for a chunk that is already here. */
+      Object.keys(data.courses || {}).forEach((id) => {
+        const c = data.courses[id];
+        if (c && c.exam && Array.isArray(c.exam.sections) && c.exam.sections.length) fullCourses.add(id);
+      });
       failed = '';
       return data;
     }).catch((e) => {
@@ -12850,6 +12916,31 @@ const Path = (() => {
 
   const course = (id) => (bank && bank.courses ? bank.courses[id] : null) || null;
   const levelRow = (id) => ((bank && bank.levels) || []).find((l) => l.id === id) || null;
+
+  function loadCourse(id) {
+    if (!id) return Promise.resolve(null);
+    if (fullCourses.has(id)) return Promise.resolve(course(id));
+    if (courseRequests.has(id)) return courseRequests.get(id);
+    const request = fetch('/api/path?id=' + encodeURIComponent(String(id)), {
+      headers: typeof authHeaders === 'function' ? authHeaders() : {},
+    }).then((r) => (r.ok ? r.json() : null)).then((data) => {
+      const c = data && data.course;
+      if (!c || !bank) return null;
+      bank.courses = bank.courses || {};
+      bank.courses[id] = c;
+      fullCourses.add(id);
+      /* The next level in the path is the next likely open: let the worker
+         keep it during idle time. */
+      const at = PathModel.ORDER.indexOf(id);
+      const next = at >= 0 ? PathModel.ORDER[at + 1] : '';
+      if (next && course(next) && typeof IdlePrefetch !== 'undefined') {
+        IdlePrefetch.add(['api/path?id=' + encodeURIComponent(next)]);
+      }
+      return c;
+    }).catch(() => null).finally(() => { courseRequests.delete(id); });
+    courseRequests.set(id, request);
+    return request;
+  }
 
   /* A learner placed on a level whose course is not written yet (Pre-A1 today)
      has nothing to open there. The nearest written level above is offered, by
@@ -12894,6 +12985,24 @@ const Path = (() => {
     const host = body();
     if (!host) return;
     if (failed) { paintFailed(); return; }
+    /* A level page needs that level's course chunk. The shelf has only a
+       skeleton, so the full course is read before the first paint of it. */
+    if (screen !== 'levels' && levelId && !fullCourses.has(levelId)) {
+      if (courseRequests.has(levelId)) return;
+      const want = levelId;
+      host.innerHTML = '<div class="path-wrap"><p class="path-empty">Opening the course… ' +
+        '<span class="fa" dir="rtl" lang="fa">درس‌ها باز می‌شوند…</span></p></div>';
+      loadCourse(want).then((c) => {
+        if (!c) {
+          failed = 'The course could not be read.';
+          paintFailed();
+          return;
+        }
+        if (levelId !== want) return;
+        render();
+      });
+      return;
+    }
     if (screen === 'essay') return paintEssay();
     if (screen === 'lesson') return paintLesson();
     if (screen === 'exam') return paintExam();
@@ -14144,6 +14253,64 @@ window.FluentifyPorts = {
        The full copies stay on window.Fluentify*Full for a tiered reload. */
     json: async (name) => {
       const key = String(name);
+      /* The offline copy is whole, so the same index + theme shapes are cut
+         from it here. A locked domain never gives its words away. */
+      if (key === 'vocabulary_index' && window.FluentifyOfflineVocab) {
+        const off = window.FluentifyOfflineVocab;
+        return (off || []).map((g) => ({
+          en: g.en, fa: g.fa,
+          items: (g.items || []).map((it) => {
+            const copy = Object.assign({}, it);
+            delete copy.words;
+            return copy;
+          }),
+        }));
+      }
+      if (key.indexOf('vocabulary_theme') === 0) {
+        const off = (window.FluentifyOfflinePremium || document.body.classList.contains('kids'))
+          ? (window.FluentifyOfflineVocabFull || window.FluentifyOfflineVocab)
+          : window.FluentifyOfflineVocab;
+        if (off) {
+          const m = /[?&]id=([^&]*)/.exec(key);
+          const id = m ? decodeURIComponent(m[1]) : '';
+          for (const g of off) {
+            for (const it of (g.items || [])) {
+              if (it.id === id) {
+                const locked = !!it.locked;
+                const words = locked ? [] : (it.words || []);
+                return { id, locked, words, count: it.count || words.length };
+              }
+            }
+          }
+          return { id, locked: true, words: [] };
+        }
+      }
+      if (key.indexOf('vocabulary_search') === 0) {
+        const off = (window.FluentifyOfflinePremium || document.body.classList.contains('kids'))
+          ? (window.FluentifyOfflineVocabFull || window.FluentifyOfflineVocab)
+          : window.FluentifyOfflineVocab;
+        if (off) {
+          const m = /[?&]q=([^&]*)/.exec(key);
+          const q = decodeURIComponent(m ? m[1] : '').trim().toLowerCase();
+          const terms = q.split(/\s+/).filter(Boolean);
+          const hits = [];
+          let total = 0;
+          for (const g of off) {
+            for (const it of (g.items || [])) {
+              if (it.locked || !it.id) continue;
+              const title = (String(it.title_en || '') + ' ' + String(it.title_fa || '')).toLowerCase();
+              for (const pair of (it.words || [])) {
+                if (!pair || !pair[0]) continue;
+                const hay = (String(pair[0]) + ' ' + String(pair[1] || '') + ' ' + title).toLowerCase();
+                if (!terms.every((t) => hay.includes(t))) continue;
+                total += 1;
+                if (hits.length < 120) hits.push({ dom: it.id, pair: [pair[0], pair[1] || ''] });
+              }
+            }
+          }
+          return { hits, total };
+        }
+      }
       if (key === 'vocabulary' && window.FluentifyOfflineVocab) {
         if (window.FluentifyOfflinePremium || document.body.classList.contains('kids')) {
           return applyVocabGate(window.FluentifyOfflineVocabFull || window.FluentifyOfflineVocab);

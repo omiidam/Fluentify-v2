@@ -5,7 +5,7 @@
   "description": "The Fluentify Adults interface, in TypeScript.",
   "type": "module",
   "scripts": {
-    "build": "bun run ../../tools/build_app.py",
+    "build": "node ../../scripts/build-adults.js",
     "typecheck": "bunx tsc --noEmit"
   },
   "dependencies": {

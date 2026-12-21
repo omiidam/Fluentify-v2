@@ -57,6 +57,10 @@ export interface Snap {
   search: string;
   domains: Domain[];
   domainsReady: boolean;
+  wordsLoading: string;
+  searchHits: WordHit[];
+  searchTotal: number;
+  searching: boolean;
   use: UseDoc | null;
   useError: boolean;
   review: ReviewRun | null;
@@ -94,6 +98,10 @@ export class VocabBook {
     search: '',
     domains: [],
     domainsReady: false,
+    wordsLoading: '',
+    searchHits: [],
+    searchTotal: 0,
+    searching: false,
     use: null,
     useError: false,
     review: null,
@@ -102,6 +110,8 @@ export class VocabBook {
 
   private listeners = new Set<() => void>();
   private loading: Promise<void> | null = null;
+  private wordPromises = new Map<string, Promise<Domain>>();
+  private searchToken = 0;
 
   /* ---- subscribing -------------------------------------------------- */
 
@@ -128,17 +138,22 @@ export class VocabBook {
       .catch(() => this.set({ useError: true }));
   }
 
-  /** The domains, read once, from the shelf's own endpoint. */
+  /** The shelf index: one row per domain, no word list. The words of one
+   *  theme are read only when that theme opens. */
   mount(): void {
     this.ensureUse();
     if (this.snap.domainsReady || this.loading) return;
     this.loading = ports()
-      .json<{ fa?: string; items?: Domain[] }[]>('vocabulary')
+      .json<{ fa?: string; items?: Domain[] }[]>('vocabulary_index')
       .then((groups) => {
         const every: Domain[] = [];
         for (const group of groups ?? []) {
           for (const domain of group.items ?? []) {
-            if (domain.id) every.push({ ...domain, group_fa: group.fa });
+            if (domain.id) {
+              const copy: Domain = { ...domain, group_fa: group.fa };
+              delete copy.words;
+              every.push(copy);
+            }
           }
         }
         this.set({ domains: every, domainsReady: true, band: levelBand() });
@@ -147,6 +162,35 @@ export class VocabBook {
       .finally(() => {
         this.loading = null;
       });
+  }
+
+  /** Read the words of one theme once and remember them for this run. */
+  private ensureWords(dom: Domain): Promise<Domain> {
+    if (!dom || dom.locked) return Promise.resolve(dom);
+    if (dom.words) return Promise.resolve(dom);
+    const alive = this.wordPromises.get(dom.id);
+    if (alive) return alive;
+    this.set({ wordsLoading: dom.id });
+    const request = ports()
+      .json<{ id: string; locked?: boolean; words?: Pair[] }>(
+        `vocabulary_theme?id=${encodeURIComponent(dom.id)}`,
+      )
+      .then((res) => {
+        const words = res?.locked ? [] : (res?.words ?? []);
+        const next: Domain = { ...dom, words };
+        const domains = this.snap.domains.map((d) => (d.id === dom.id ? next : d));
+        this.set({ domains, wordsLoading: '' });
+        return next;
+      })
+      .catch(() => {
+        this.set({ wordsLoading: '' });
+        return dom;
+      })
+      .finally(() => {
+        this.wordPromises.delete(dom.id);
+      });
+    this.wordPromises.set(dom.id, request);
+    return request;
   }
 
   /** A repaint the page asks for: the day may have changed, the band too. */
@@ -161,9 +205,15 @@ export class VocabBook {
    *  account changed. Route home so no stale domain object is on screen. */
   reload(): void {
     resetReads();
+    this.wordPromises.clear();
+    this.searchToken++;
     this.set({
       domains: [],
       domainsReady: false,
+      wordsLoading: '',
+      searchHits: [],
+      searchTotal: 0,
+      searching: false,
       use: null,
       useError: false,
       route: { kind: 'home' },
@@ -309,39 +359,51 @@ export class VocabBook {
     this.set({ view: 'discover', route: { kind: 'all' }, search: '' });
   }
 
-  /** A domain card opens its words at once - the page in between is gone. A
-   *  locked domain never opens: the card is a door with a lock, and tapping it
-   *  asks for Premium instead. The server sent no words for it in any case. */
+  /** A domain card opens its words. Its theme chunk is read on demand; the
+   *  page opens at once and shows a short note until the words arrive. A
+   *  locked domain never opens: the card is a door with a lock. */
   openDomain(dom: Domain, from: From): void {
     if (dom.locked) { premium.ask('vocabulary'); return; }
     this.set({ view: 'discover', route: { kind: 'words', dom, from }, search: '' });
+    if (!dom.words) void this.ensureWords(dom);
   }
 
   openWords(dom: Domain, from: From): void {
-    if (dom.locked) { premium.ask('vocabulary'); return; }
-    this.set({ view: 'discover', route: { kind: 'words', dom, from }, search: '' });
+    this.openDomain(dom, from);
   }
 
   openWord(dom: Domain, pair: Pair, from: From): void {
     if (dom.locked) { premium.ask('vocabulary'); return; }
     this.meet(pair[0]);
     this.set({ view: 'discover', route: { kind: 'word', dom, pair, from }, search: '' });
+    if (!dom.words) void this.ensureWords(dom);
   }
 
-  /** A word by name, from the home page, the review or the mistake bank. */
+  /** A word by name, from the home page, the review or the mistake bank.
+   *  Loaded themes answer at once; the rest are checked as their chunks
+   *  arrive, so the word still opens without reading every theme up front. */
   openNamed(word: string): boolean {
     const key = String(word ?? '').trim().toLowerCase();
-    for (const dom of this.snap.domains) {
-      if (dom.locked) continue;
+    if (!key) return false;
+    const findIn = (dom: Domain): boolean => {
       const pair = (dom.words ?? []).find(
         (candidate) => String(candidate[0]).toLowerCase() === key,
       );
-      if (pair) {
-        this.openWord(dom, pair, { kind: 'home' });
-        return true;
-      }
+      if (!pair) return false;
+      this.openWord(dom, pair, { kind: 'home' });
+      return true;
+    };
+    for (const dom of this.snap.domains) {
+      if (!dom.locked && dom.words && findIn(dom)) return true;
     }
-    return false;
+    void (async () => {
+      for (const dom of this.snap.domains) {
+        if (dom.locked || dom.words) continue;
+        const loaded = await this.ensureWords(dom);
+        if (findIn(loaded)) return;
+      }
+    })();
+    return true;
   }
 
   openExamples(dom: Domain, pair: Pair, from: From): void {
@@ -360,7 +422,9 @@ export class VocabBook {
     } catch {
       /* a preference, not a fact: the tab still changes for this session */
     }
-    this.set({ view, route: { kind: 'home' }, search: '', review: null });
+    this.searchToken++;
+    this.set({ view, route: { kind: 'home' }, search: '',
+      searchHits: [], searchTotal: 0, searching: false, review: null });
   }
 
   /* ---- filtering ----------------------------------------------------- */
@@ -371,7 +435,26 @@ export class VocabBook {
     const route = this.snap.route;
     if (route.kind === 'word' || route.kind === 'examples') return false;
     if (this.snap.view !== 'discover') return false;
-    this.set({ search: value });
+    const token = ++this.searchToken;
+    const q = String(value ?? '').trim();
+    this.set({ search: value, searching: !!q, searchHits: [], searchTotal: 0 });
+    if (!q) return true;
+    /* The search runs on the server over every theme, so no word list has to
+       be loaded only to look for a match. */
+    ports().json<{
+      hits?: { dom: string; pair: Pair }[]; total?: number;
+    }>(`vocabulary_search?q=${encodeURIComponent(q)}`).then((res) => {
+      if (token !== this.searchToken) return;
+      const byId = new Map(this.snap.domains.map((dom) => [dom.id, dom]));
+      const hits: WordHit[] = [];
+      for (const row of res?.hits ?? []) {
+        const dom = byId.get(row.dom);
+        if (dom) hits.push({ dom, pair: row.pair });
+      }
+      this.set({ searching: false, searchHits: hits, searchTotal: res?.total ?? hits.length });
+    }).catch(() => {
+      if (token === this.searchToken) this.set({ searching: false, searchHits: [], searchTotal: 0 });
+    });
     return true;
   }
 

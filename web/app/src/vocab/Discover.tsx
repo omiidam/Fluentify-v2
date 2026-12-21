@@ -23,9 +23,13 @@ const ALL_FA = '\u0647\u0645\u0647\u0654 \u062f\u0633\u062a\u0647\u200c\u0647\u0
  *  word in its own domain, and the way back from there is home. */
 function SearchPage({ origin }: { origin: From }) {
   const snap = useVocab();
-  const { hits, total } = book.searchResults();
+  const hits = snap.searchHits;
+  const total = snap.searchTotal;
   if (!snap.domainsReady) {
     return <p className="vlnote">Opening the word book…</p>;
+  }
+  if (snap.searching) {
+    return <p className="vlnote">Searching every word…</p>;
   }
   return (
     <>

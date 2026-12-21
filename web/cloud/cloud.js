@@ -957,14 +957,39 @@ const Cloud = (() => {
   let applying = false;
   let syncTimer = null;
   let syncing = null;
+  /* Dirty keys are collected in memory during a burst of local writes and
+     written to the outbox once, so a child's quick taps do not turn into one
+     localStorage write each. One sync push then sends the whole batch. */
+  let outboxMemory = null;
+  let outboxTimer = 0;
 
-  function outbox() { return read(OUTBOX, {}) || {}; }
+  function outbox() {
+    if (outboxMemory) return outboxMemory;
+    try { return JSON.parse(localStorage.getItem(OUTBOX) || '{}') || {}; } catch (e) { return {}; }
+  }
+  function flushOutbox() {
+    if (outboxTimer) { clearTimeout(outboxTimer); outboxTimer = 0; }
+    if (!outboxMemory) return;
+    try { localStorage.setItem(OUTBOX, JSON.stringify(outboxMemory)); } catch (e) { /* private */ }
+    outboxMemory = null;
+  }
   function syncable(key) {
     if (!key || key.indexOf('fluentify.') !== 0) return false;
     if (key.indexOf('fluentify.auth.') === 0 || key.indexOf('fluentify.cloud.') === 0) return false;
     return key !== 'fluentify.device';
   }
-  function setOutbox(value) { write(OUTBOX, value); meta.pending = Object.keys(value).length; saveMeta(); }
+  function setOutbox(value, immediate) {
+    outboxMemory = value;
+    meta.pending = Object.keys(value).length;
+    saveMeta();
+    if (immediate) { flushOutbox(); return; }
+    if (outboxTimer) return;
+    outboxTimer = setTimeout(() => { outboxTimer = 0; flushOutbox(); }, 250);
+  }
+  try {
+    window.addEventListener('pagehide', flushOutbox);
+    document.addEventListener('visibilitychange', () => { if (document.hidden) flushOutbox(); });
+  } catch (e) { /* no window in a test harness */ }
   function note(key) {
     if (applying || !syncable(key)) return;
     if (key === META || key === CACHE || key === OUTBOX || key === DISMISSED) return;
@@ -1023,6 +1048,7 @@ const Cloud = (() => {
     if (key.indexOf('fluentify.review') === 0) return 'review';
     if (key.indexOf('fluentify.level') === 0) return 'assessment';
     if (key.indexOf('fluentify.path') === 0) return 'progress';
+    if (key.indexOf('fluentify.kids') === 0) return 'progress';
     return 'settings';
   }
 
@@ -1032,9 +1058,10 @@ const Cloud = (() => {
       if (!CFG.enabled || !isOnline()) return {skipped: true};
       if (!profile) return {skipped: true};
       setState('synchronizing');
+      flushOutbox();
       const box = outbox();
       Object.keys(box).forEach((key) => { if (!syncable(key)) delete box[key]; });
-      setOutbox(box);
+      setOutbox(box, true);
       const pending = Object.entries(box);
       let cursor = meta.cursor || 0;
       const records = [];
@@ -1052,7 +1079,7 @@ const Cloud = (() => {
       if (records.length) {
         const left = outbox();
         records.forEach((r) => { if (left[r.id] && left[r.id] === box[r.id]) delete left[r.id]; });
-        setOutbox(left);
+        setOutbox(left, true);
       }
       applying = true;
       try {

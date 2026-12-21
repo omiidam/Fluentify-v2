@@ -92,7 +92,7 @@ export function resetReads(): void {
   collocationsOnceGen++;
   try {
     const w = globalThis as unknown as { FluentifyPorts?: { clearJsonCache?(names: string[]): void } };
-    w.FluentifyPorts?.clearJsonCache?.(['vocabulary', 'vocab_use', 'vocab_examples', 'senses', 'collocations']);
+    w.FluentifyPorts?.clearJsonCache?.(['vocabulary', 'vocabulary_index', 'vocabulary_theme', 'vocabulary_search', 'vocab_use', 'vocab_examples', 'senses', 'collocations']);
   } catch {
     /* the page cache is still behind the next read on the server side */
   }

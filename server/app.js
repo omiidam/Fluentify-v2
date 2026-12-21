@@ -149,7 +149,13 @@ app.get('/app/:file', (req, res, next) => {
     appFileCache.set(name, body);
   }
   res.type(name.endsWith('.css') ? 'text/css' : 'application/javascript');
-  res.set('Cache-Control', 'public, max-age=3600');
+  /* A URL that carries the build hash is the exact bytes of this build, so
+     the browser and the service worker may keep it forever. An unhashed
+     request still revalidates once an hour. */
+  const version = String(req.query.v || '');
+  res.set('Cache-Control', version && version === page.build
+    ? 'public, max-age=31536000, immutable'
+    : 'public, max-age=3600');
   return res.send(body);
 });
 

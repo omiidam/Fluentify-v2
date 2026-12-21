@@ -101,6 +101,32 @@ async function run() {
     }
   }
   console.log(`${made} responsive hero variant(s) written`);
+
+  /* Small copies of every kid word picture for a phone card (200px wide).
+     The HTML uses srcset so a wide screen still gets the 480px copy. */
+  const wordsDir = path.join(root, 'kids', 'words');
+  let kidSmall = 0;
+  if (fs.existsSync(wordsDir)) {
+    for (const name of fs.readdirSync(wordsDir)) {
+      if (!/\.webp$/i.test(name) || /-sm\.webp$/i.test(name)) continue;
+      const file = path.join(wordsDir, name);
+      const stat = fs.statSync(file);
+      if (!stat.isFile()) continue;
+      const out = path.join(wordsDir, name.replace(/\.webp$/i, '-sm.webp'));
+      if (fs.existsSync(out) && fs.statSync(out).mtimeMs >= stat.mtimeMs) continue;
+      const buf = await sharp(file)
+        .resize({ width: 200, withoutEnlargement: true })
+        .webp({ quality: 68 })
+        .toBuffer();
+      if (buf.length >= stat.size) {
+        fs.copyFileSync(file, out);
+      } else {
+        fs.writeFileSync(out, buf);
+      }
+      kidSmall += 1;
+    }
+  }
+  console.log(`${kidSmall} small kid word picture(s) written`);
   console.log(`\n${count} picture(s) shrunk: ${kb(before)} -> ${kb(after)} (saved ${kb(before - after)})`);
 }
 

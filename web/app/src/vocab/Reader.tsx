@@ -150,7 +150,9 @@ function Alongside({ entry }: { entry: UseEntry }) {
 }
 
 export function WordsPage({ dom, from }: { dom: Domain; from: From }) {
-  const words = dom.words ?? [];
+  const snap = useVocab();
+  const live = snap.domains.find((d) => d.id === dom.id) ?? dom;
+  const words = live.words ?? [];
   return (
     <>
       <Bar
@@ -187,6 +189,11 @@ export function WordsPage({ dom, from }: { dom: Domain; from: From }) {
             </div>
           );
         })
+      ) : snap.wordsLoading === dom.id ? (
+        <div className="rdsec vnode">
+          <div className="rdlabel">Words<Fa>{'\u0648\u0627\u0698\u0647\u200c\u0647\u0627'}</Fa></div>
+          <div className="vnote">Opening the words…</div>
+        </div>
       ) : (
         <div className="rdsec vnode">
           <div className="rdlabel">Words<Fa>{'\u0648\u0627\u0698\u0647\u200c\u0647\u0627'}</Fa></div>

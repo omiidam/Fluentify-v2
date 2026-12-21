@@ -6,9 +6,21 @@
    Other API calls, /admin and the health checks always go to the network. */
 
 const VERSION = '__APP_VERSION__';
-const CACHE = 'fluentify-shell-' + VERSION;
-const KIDS_API = ['/api/kids', '/api/wordquest', '/api/heroquest'];
-const CORE = [
+/* The page registers this worker with ?band=kids only for a child account.
+   Each band keeps its own cache and its own list of core files, so a child
+   never downloads the adult bundle and an adult never downloads the kids
+   styles, tools, games, pictures or audio. */
+const BAND = (() => {
+  try { return new URL(self.location.href).searchParams.get('band') === 'kids' ? 'kids' : 'adult'; }
+  catch (e) { return 'adult'; }
+})();
+const CACHE = 'fluentify-shell-' + BAND + '-' + VERSION;
+/* Public GET content the worker may keep for offline use. Gated responses
+   (grammar, vocabulary, bbc, daily, listen_map) are never cached here. */
+const CACHE_API = new Set(['/api/kids', '/api/wordquest', '/api/heroquest', '/api/journeys',
+  '/api/path', '/api/reading', '/api/reading_loop', '/api/stories', '/api/books',
+  '/api/phrases', '/api/listening', '/api/travel', '/api/level_test', '/api/foxes']);
+const EVERY = [
   "./",
   "app/page-head.css",
   "app/home.css",
@@ -236,6 +248,22 @@ const CORE = [
   "kids/reading/school-bag-4.webp",
 ];
 
+const KIDS_ONLY = /^(app\/(kids\.css|kids-tools\.js|crossword\.js|wordquest\.js|heroquest\.js)|kids\/|brand\/kids-fox|api\/(kids|wordquest|heroquest)$)/;
+const COMMON = EVERY.filter((url) => !KIDS_ONLY.test(url) && url !== 'app/adults.js');
+const KIDS = EVERY.filter((url) => KIDS_ONLY.test(url));
+const CORE = COMMON.concat(BAND === 'kids' ? KIDS : ['app/adults.js']);
+
+self.addEventListener('message', (event) => {
+  const data = event.data || {};
+  if (data.type !== 'prefetch' || !Array.isArray(data.urls)) return;
+  const urls = data.urls.map(String).filter((url) =>
+    url.charAt(0) === '/' || url.indexOf('app/') === 0 || url.indexOf('kids/') === 0 ||
+    url.indexOf('brand/') === 0 || url.indexOf('fonts/') === 0);
+  if (!urls.length) return;
+  event.waitUntil(caches.open(CACHE).then((cache) => Promise.all(urls.map((url) =>
+    cache.match(url).then((hit) => hit || cache.add(new Request(url, { cache: 'reload' })).catch(() => {}))))));
+});
+
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE)
@@ -260,8 +288,8 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
-  const isKidsApi = KIDS_API.indexOf(url.pathname) !== -1;
-  if ((url.pathname.startsWith('/api/') && !isKidsApi) || url.pathname === '/admin'
+  const cacheableApi = CACHE_API.has(url.pathname);
+  if ((url.pathname.startsWith('/api/') && !cacheableApi) || url.pathname === '/admin'
       || url.pathname.startsWith('/health/') || url.pathname === '/sw.js') return;
 
   /* Page opens: try the network, fall back to the cached shell offline. */
@@ -280,15 +308,19 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  /* Static files and the three kids banks: cache first, then the network;
-     store new files for later so the next open works offline. */
+  /* Hashed app files (?v=build) never change, so they are always served from
+     the cache first. Other static files and public content chunks use cache
+     first with a network fallback, and a new response is stored for later. */
   event.respondWith(
     caches.match(req).then((hit) => {
       if (hit) return hit;
       return fetch(req).then((res) => {
         if (res && res.ok && res.type === 'basic') {
-          const copy = res.clone();
-          caches.open(CACHE).then((cache) => cache.put(req, copy)).catch(() => {});
+          const cacheable = cacheableApi || !url.pathname.startsWith('/api/');
+          if (cacheable) {
+            const copy = res.clone();
+            caches.open(CACHE).then((cache) => cache.put(req, copy)).catch(() => {});
+          }
         }
         return res;
       });
