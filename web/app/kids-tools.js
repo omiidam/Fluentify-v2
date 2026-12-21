@@ -407,25 +407,116 @@ const KidsTools = (() => {
 
     const normWord = (w) => String(w || '').toLowerCase().replace(/[.,!?;:"'’]+/g, '');
 
+    /* Very short, very easy sentences, one per kid word. A young learner can
+       hold three to five words in mind; the long example sentences from the
+       word bank belong to the vocabulary card, not to this puzzle. */
+    const SIMPLE = {
+      book: ['This is my book.', 'این کتاب من است.'],
+      pencil: ['I have a pencil.', 'من یک مداد دارم.'],
+      teacher: ['She is my teacher.', 'او معلم من است.'],
+      desk: ['The desk is clean.', 'میز تمیز است.'],
+      bag: ['My bag is blue.', 'کیف من آبی است.'],
+      class: ['This is our class.', 'این کلاس ما است.'],
+      mother: ['I love my mother.', 'من مادرم را دوست دارم.'],
+      father: ['My father is kind.', 'پدرم مهربان است.'],
+      sister: ['My sister is happy.', 'خواهرم خوشحال است.'],
+      brother: ['I play with my brother.', 'من با برادرم بازی می‌کنم.'],
+      grandmother: ['My grandmother is very kind.', 'مادربزرگم خیلی مهربان است.'],
+      cousin: ['My cousin is my friend.', 'پسرخاله‌ام دوست من است.'],
+      cat: ['I have a cat.', 'من یک گربه دارم.'],
+      dog: ['The dog can run.', 'سگ می‌تواند بدود.'],
+      bird: ['The bird can fly.', 'پرنده می‌تواند پرواز کند.'],
+      rabbit: ['The rabbit is white.', 'خرگوش سفید است.'],
+      horse: ['The horse can run.', 'اسب می‌تواند بدود.'],
+      fish: ['I see a fish.', 'من یک ماهی می‌بینم.'],
+      apple: ['I eat an apple.', 'من یک سیب می‌خورم.'],
+      bread: ['I like bread.', 'من نان دوست دارم.'],
+      milk: ['I drink milk.', 'من شیر می‌نوشم.'],
+      rice: ['We eat rice.', 'ما برنج می‌خوریم.'],
+      egg: ['This egg is big.', 'این تخم‌مرغ بزرگ است.'],
+      cake: ['The cake is sweet.', 'کیک شیرین است.'],
+      ball: ['We play with a ball.', 'ما با توپ بازی می‌کنیم.'],
+      game: ['This game is fun.', 'این بازی بامزه است.'],
+      jump: ['I can jump.', 'من می‌توانم بپرم.'],
+      run: ['I can run.', 'من می‌توانم بدوم.'],
+      swim: ['I can swim.', 'من می‌توانم شنا کنم.'],
+      ride: ['I can ride.', 'من می‌توانم سوار شوم.'],
+      sun: ['The sun is hot.', 'خورشید گرم است.'],
+      rain: ['The rain is cold.', 'باران سرد است.'],
+      cloud: ['The cloud is white.', 'ابر سفید است.'],
+      wind: ['The wind is cold.', 'باد سرد است.'],
+      snow: ['The snow is white.', 'برف سفید است.'],
+      star: ['The star is bright.', 'ستاره روشن است.'],
+      tired: ['I am tired.', 'من خسته هستم.'],
+      excited: ['I am excited.', 'من هیجان‌زده‌ام.'],
+      scared: ['I am not scared.', 'من نمی‌ترسم.'],
+      proud: ['I am proud.', 'من سرافرازم.'],
+      calm: ['I feel calm.', 'من آرامم.'],
+      lonely: ['The cat is lonely.', 'گربه تنهاست.'],
+      tree: ['The tree is big.', 'درخت بزرگ است.'],
+      flower: ['This flower is pink.', 'این گل صورتی است.'],
+      leaf: ['The leaf is green.', 'برگ سبز است.'],
+      river: ['The river is blue.', 'رود آبی است.'],
+      mountain: ['The mountain is high.', 'کوه بلند است.'],
+      grass: ['The grass is green.', 'چمن سبز است.'],
+      head: ['Touch your head.', 'به سرت دست بزن.'],
+      hand: ['This is my hand.', 'این دست من است.'],
+      eye: ['I see with my eye.', 'من با چشمم می‌بینم.'],
+      ear: ['I hear with my ear.', 'من با گوشم می‌شنوم.'],
+      mouth: ['I eat with my mouth.', 'من با دهانم می‌خورم.'],
+      tooth: ['This is my tooth.', 'این دندان من است.'],
+      shirt: ['My shirt is red.', 'پیراهنم قرمز است.'],
+      shoes: ['My shoes are new.', 'کفش‌هایم نو هستند.'],
+      hat: ['I have a hat.', 'من یک کلاه دارم.'],
+      socks: ['My socks are warm.', 'جوراب‌هایم گرم هستند.'],
+      coat: ['I wear a coat.', 'من پالتو می‌پوشم.'],
+      dress: ['She has a dress.', 'او یک پیراهن دارد.'],
+      room: ['This is my room.', 'این اتاق من است.'],
+      door: ['The door is open.', 'در باز است.'],
+      window: ['The window is big.', 'پنجره بزرگ است.'],
+      bed: ['My bed is soft.', 'تخت من نرم است.'],
+      chair: ['The chair is small.', 'صندلی کوچک است.'],
+      kitchen: ['This is the kitchen.', 'این آشپزخانه است.'],
+      moon: ['The moon is bright.', 'ماه روشن است.'],
+      planet: ['Earth is a planet.', 'زمین یک سیاره است.'],
+      rocket: ['The rocket is fast.', 'موشک سریع است.'],
+      astronaut: ['I am an astronaut.', 'من یک فضانورد هستم.'],
+      spaceship: ['The spaceship is big.', 'سفینه بزرگ است.'],
+      telescope: ['This is a telescope.', 'این یک تلسکوپ است.'],
+      computer: ['This is a computer.', 'این یک کامپیوتر است.'],
+      phone: ['My phone is small.', 'تلفن من کوچک است.'],
+      tablet: ['I have a tablet.', 'من یک تبلت دارم.'],
+      screen: ['Look at the screen.', 'به صفحه نگاه کن.'],
+      button: ['Push the red button.', 'دکمهٔ قرمز را فشار بده.'],
+      robot: ['The robot can walk.', 'ربات می‌تواند راه برود.'],
+      shop: ['The shop is open.', 'مغازه باز است.'],
+      park: ['We play in the park.', 'ما در پارک بازی می‌کنیم.'],
+      library: ['This is the library.', 'این کتابخانه است.'],
+      hospital: ['This is a hospital.', 'این بیمارستان است.'],
+      bus: ['The bus is big.', 'اتوبوس بزرگ است.'],
+      street: ['The street is long.', 'خیابان طولانی است.'],
+      big: ['The ball is big.', 'توپ بزرگ است.'],
+      small: ['The cat is small.', 'گربه کوچک است.'],
+      happy: ['I am happy.', 'من خوشحال هستم.'],
+      sad: ['The cat is sad.', 'گربه غمگین است.'],
+      hot: ['The milk is hot.', 'شیر داغ است.'],
+      cold: ['The water is cold.', 'آب سرد است.'],
+    };
+
     function pickRounds() {
       const all = KidsProgress.flat();
-      const usable = all.filter((w) => {
-        const parts = String(w.example_en || '').trim().split(/\s+/);
-        return parts.length >= 3 && parts.length <= 9 && w.example_fa && w.fa;
+      const pool = [];
+      const seen = new Set();
+      all.forEach((w) => {
+        const key = normWord(w.word);
+        const s = SIMPLE[key];
+        if (!s || seen.has(key)) return;
+        seen.add(key);
+        pool.push(Object.assign({}, w, { sentence: s[0], sentenceFa: s[1] }));
       });
-      const pool = usable.length >= 8 ? usable : all.filter((w) => w.example_en && w.example_fa);
       if (!pool.length) return [];
       const shuffled = pool.slice().sort(() => Math.random() - 0.5);
-      const seen = new Set();
-      const out = [];
-      for (const w of shuffled) {
-        if (out.length >= 5) break;
-        const key = normWord(w.word);
-        if (seen.has(key)) continue;
-        seen.add(key);
-        out.push(w);
-      }
-      return out;
+      return shuffled.slice(0, Math.min(5, shuffled.length));
     }
     function shuffleTokens(original) {
       const copy = original.slice();
@@ -456,7 +547,7 @@ const KidsTools = (() => {
     function beginRound() {
       solved = false;
       const info = rounds[round];
-      const parts = String(info.example_en || '').trim().split(/\s+/);
+      const parts = String(info.sentence || '').trim().split(/\s+/);
       tokens = parts.map((text, i) => ({ text, i }));
       bank = shuffleTokens(tokens);
       placed = [];
@@ -488,7 +579,7 @@ const KidsTools = (() => {
       const hintTitle = document.createElement('b');
       hintTitle.textContent = '💡 راهنما به فارسی: ';
       const hintText = document.createElement('span');
-      hintText.textContent = info.example_fa || info.fa || '';
+      hintText.textContent = info.sentenceFa || info.fa || '';
       hint.append(hintTitle, hintText);
 
       const wordRow = document.createElement('div');
@@ -606,7 +697,7 @@ const KidsTools = (() => {
       note.className = 'ksb-note';
       note.setAttribute('aria-live', 'polite');
       if (solved) {
-        note.textContent = '🎉 آفرین! جمله درست شد: ' + info.example_en;
+        note.textContent = '🎉 آفرین! جمله درست شد: ' + info.sentence;
         const next = document.createElement('button');
         next.type = 'button';
         next.className = 'kcard kbtn ksb-next';
@@ -622,7 +713,7 @@ const KidsTools = (() => {
       wrap.append(head, hint, wordRow, slots, tray, acts, note);
       host.appendChild(wrap);
       if (solved) {
-        speakText(info.example_en);
+        speakText(info.sentence);
         try { if (typeof Sparks !== 'undefined' && Sparks.at) Sparks.at(wrap, 14, '★'); } catch (e) {}
       }
     }

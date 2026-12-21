@@ -731,9 +731,9 @@ const Panels = (() => {
     wrqpanel: 'wrqtoggle',
     // the crossword is the third kids game, and has the same rule again
     cwpanel: 'cwtoggle',
-    // the kids tools: daily review and sentence builder have their own doors
-    krpanel: 'krvtoggle',
-    sbpanel: 'sbtoggle',
+    // the kids tools open from the home page and Me, not from a header tile
+    krpanel: null,
+    sbpanel: null,
     ksaypanel: null,
     kppanel: null,
     lvlpanel: 'lvltoggle',
@@ -6179,7 +6179,6 @@ const Kids = (() => {
      a child who cannot read the word cannot use the section. */
   const LABELS = {
     kidstoggle: 'خانه', hqtoggle: 'سفر', wrqtoggle: 'حروف', cwtoggle: 'جدول', vtoggle: 'واژه‌ها',
-    krvtoggle: 'مرور', sbtoggle: 'جمله‌ساز',
     gtoggle: 'گرامر', ltoggle: 'شنیدن', rdtoggle: 'خواندن', stoggle: 'داستان',
     ntoggle: 'کارآگاه',
     actoggle: 'حساب',
@@ -6190,7 +6189,6 @@ const Kids = (() => {
   };
   const LABELS_EN = {
     kidstoggle: 'Home', hqtoggle: 'Quest', wrqtoggle: 'Letters', cwtoggle: 'Puzzle', vtoggle: 'Words',
-    krvtoggle: 'Review', sbtoggle: 'Sentences',
     gtoggle: 'Grammar', ltoggle: 'Listening', rdtoggle: 'Read', stoggle: 'Stories',
     ntoggle: 'Detective', actoggle: 'Account',
     rtoggle: 'Review', ftoggle: 'Say', btoggle: 'Books',
@@ -6203,7 +6201,7 @@ const Kids = (() => {
      a path built from one and a book shelf are the adult
      course, not what a child opens to learn a word. */
   const ADVANCED = ['ftoggle', 'ntoggle', 'rtoggle',
-    'hqtoggle', 'wrqtoggle', 'cwtoggle', 'krvtoggle', 'sbtoggle'];
+    'hqtoggle', 'wrqtoggle', 'cwtoggle'];
 
   let doc = null, pending = null, labeled = false, moreBound = false;
   let landed = false, quizPage = 0;
@@ -7124,7 +7122,17 @@ const Kids = (() => {
     const panel = document.getElementById('acpanel');
     const keep = panel ? panel.scrollTop : 0;
     const account = (typeof Auth !== 'undefined' && Auth.profile) ? Auth.profile() : null;
-    panelTitle('acpanel', 'Me', 'من');
+    const hd = panel ? panel.querySelector('h3') : null;
+    if (hd) {
+      hd.textContent = '';
+      const b = document.createElement('bdi');
+      b.className = 'fa';
+      b.lang = 'fa';
+      b.dir = 'rtl';
+      b.textContent = 'من';
+      hd.appendChild(b);
+    }
+    const faNum = (n) => String(n == null ? 0 : n).replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[+d]);
     let study = {};
     try { study = Study.stats() || {}; } catch (e) { study = {}; }
     const cw = (typeof Crossword !== 'undefined' && Crossword.summary)
@@ -7139,49 +7147,47 @@ const Kids = (() => {
     const streak = study.streak || 0;
     const name = account && account.name ? String(account.name).split(' ')[0] : '';
     const quiet = KAnim.calm();
-    const word = quiet ? 'Quiet — آرام' : 'Wiggly — پرجنب‌وجوش';
+    const word = quiet ? 'آرام' : 'پرتحرک';
 
     body.className = 'kme';
     body.innerHTML = `
       <section class="khero kme-hero">
         <div class="kface"></div>
         <div class="kgreet">
-          <b>Hi${name ? ', ' + esc(name) : ' there'}! 👋</b>
-          <span>This page is all about you.</span>
-          <span class="kfa" dir="rtl" lang="fa">این صفحه مال خودت است.</span>
+          <b>سلام${name ? '، ' + esc(name) : ''}! 👋</b>
+          <span class="kfa">این صفحه مال خودت است.</span>
         </div>
       </section>
 
-      <section class="kcard kc-sun kme-stars" aria-label="${stars} stars · ${stars} ستاره">
-        <div class="kme-head"><span class="kme-emoji" aria-hidden="true">⭐</span>
-          <div><b>My stars</b><i lang="fa" dir="rtl">ستاره‌های من</i></div></div>
-        <div class="kme-big"><b>${stars}</b>
-          <span>stars for playing<i lang="fa" dir="rtl">ستاره برای بازی</i></span></div>
+      <section class="kcard kc-sun kme-stars" aria-label="ستاره‌های من">
+        <div class="kme-head"><span class="kme-emoji kme-star-emblem" aria-hidden="true">⭐</span>
+          <div><b>ستاره‌های من</b></div></div>
+        <div class="kme-big"><b>${faNum(stars)}</b>
+          <span>ستاره برای بازی</span></div>
       </section>
 
       <div class="kme-grid">
         <section class="kcard kc-blue kme-tile">
           <span class="kme-emoji" aria-hidden="true">⏱️</span>
-          <b>${today}<small> min</small></b>
-          <span>played today<i lang="fa" dir="rtl">امروز بازی کردی</i></span>
+          <b>${faNum(today)}<small> دقیقه</small></b>
+          <span>امروز بازی کردی</span>
         </section>
         <section class="kcard kc-coral kme-tile">
           <span class="kme-emoji" aria-hidden="true">🔥</span>
-          <b>${streak}</b>
-          <span>${streak === 1 ? 'day in a row' : 'days in a row'}<i lang="fa" dir="rtl">روز پشت سر هم</i></span>
+          <b>${faNum(streak)}</b>
+          <span>روز پشت سر هم</span>
         </section>
         <section class="kcard kc-teal kme-tile">
           <span class="kme-emoji" aria-hidden="true">🧩</span>
-          <b>${puzzles}</b>
-          <span>puzzles finished<i lang="fa" dir="rtl">معما حل شده</i></span>
+          <b>${faNum(puzzles)}</b>
+          <span>معما حل شده</span>
         </section>
       </div>
 
       <section class="kcard kc-purple kme-calm">
         <div class="kme-head"><span class="kme-emoji" aria-hidden="true">🧸</span>
-          <div><b>Calm pictures</b><i lang="fa" dir="rtl">تصویرهای آرام</i>
-            <small>Turn the wiggling off when you want it quiet.</small>
-            <small lang="fa" dir="rtl">وقتی می‌خواهی آرام باشد، حرکت‌ها را خاموش کن.</small></div>
+          <div><b>تصویرهای آرام</b>
+            <small>وقتی می‌خواهی آرام باشد، حرکت‌ها را خاموش کن.</small></div>
         </div>
         <button type="button" class="kme-switch" aria-pressed="${quiet ? 'true' : 'false'}">
           <span class="kme-switch-dot" aria-hidden="true"></span><b>${word}</b>
@@ -7189,16 +7195,13 @@ const Kids = (() => {
       </section>
 
       <details class="kme-grown">
-        <summary><span aria-hidden="true">👨‍👩‍👧</span> For grown-ups
-          <i lang="fa" dir="rtl">برای بزرگ‌ترها</i></summary>
-        <p>Ask a grown-up to open this page. It has your name, your email and your password.</p>
-        <p lang="fa" dir="rtl">از یک بزرگ‌تر بخواه این صفحه را باز کند. نام، ایمیل و گذرواژهٔ تو آنجاست.</p>
-        <button type="button" class="kme-open">Open the full account — حساب کامل</button>
-        <button type="button" class="kme-parent" dir="rtl" lang="fa">گزارش پیشرفت برای پدر و مادر</button>
+        <summary><span aria-hidden="true">👨‍👩‍👧</span> برای بزرگ‌ترها</summary>
+        <p>از یک بزرگ‌تر بخواه این صفحه را باز کند. نام، ایمیل و گذرواژهٔ تو آنجاست.</p>
+        <button type="button" class="kme-open">باز کردن حساب کامل</button>
+        <button type="button" class="kme-parent">گزارش پیشرفت برای پدر و مادر</button>
       </details>
 
-      <button type="button" class="kme-back">Keep playing <span aria-hidden="true">→</span>
-        <i lang="fa" dir="rtl">ادامهٔ بازی</i></button>`;
+      <button type="button" class="kme-back">ادامهٔ بازی <span aria-hidden="true">←</span></button>`;
 
     const face = body.querySelector('.kme-hero .kface');
     if (face) face.appendChild(KAnim.fox('wave', 54));
@@ -7212,7 +7215,7 @@ const Kids = (() => {
         const on = KAnim.toggle();
         sw.setAttribute('aria-pressed', on ? 'true' : 'false');
         const b = sw.querySelector('b');
-        if (b) b.textContent = on ? 'Quiet — آرام' : 'Wiggly — پرجنب‌وجوش';
+        if (b) b.textContent = on ? 'آرام' : 'پرتحرک';
       };
     }
     const open = body.querySelector('.kme-open');
