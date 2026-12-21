@@ -265,7 +265,7 @@ const Crossword = (() => {
 
   /* ---- the shelf ------------------------------------------------------- */
   function howTo() {
-    return '<details class="cw-how"><summary>چطور بازی کنم؟ — How do I play?</summary>' +
+    return '<details class="cw-how"><summary>چطور بازی کنم؟</summary>' +
       '<ol dir="rtl" lang="fa">' +
       '<li>روی یک خانه بزن تا کلمه انتخاب شود؛ دفعهٔ دوم روی همان خانه، افقی و عمودی عوض می‌شود.</li>' +
       '<li>تصویر و معنی فارسی را ببین، بعد حروف انگلیسی را با صفحه‌کلید بنویس.</li>' +
@@ -279,15 +279,15 @@ const Crossword = (() => {
     const done = CW_DATA.reduce((n, w) => n + w.stages.filter((s, i) => solved(w.id, i)).length, 0);
     let h = '<div class="cw-wrap">';
     h += '<div class="cw-hero"><img src="brand/kids-fox-face.svg" alt="" width="64" height="64">' +
-      '<div><h4>Let’s solve a crossword! 🧩</h4><p>Look at the picture, read the Farsi, then build the English word.' +
-      '<br><bdi dir="rtl" lang="fa">به تصویر نگاه کن، فارسی را بخوان و کلمهٔ انگلیسی را بساز.</bdi></p></div></div>';
+      '<div><h4 dir="rtl" lang="fa">بیا جدول حل کنیم! 🧩</h4><p><bdi dir="rtl" lang="fa">به تصویر نگاه کن، فارسی را بخوان و کلمهٔ انگلیسی را بساز.</bdi>' +
+      '<br><span class="cw-hero-en" dir="ltr">Look, read the Farsi, then build the English word.</span></p></div></div>';
     h += '<div class="cw-bar" style="justify-content:space-between">' +
-      '<span class="cw-where"><b>Choose a world — <bdi dir="rtl" lang="fa">یک دنیا انتخاب کن</bdi></b>' +
+      '<span class="cw-where"><b dir="rtl" lang="fa">یک دنیا انتخاب کن</b><small class="cw-where-en" dir="ltr">Choose a world</small>' +
       '<i>' + done + ' از ' + stages + ' مرحله انجام شده</i></span>' +
       '<span class="cw-stars">⭐ ' + Object.keys(store.done).length + '</span></div>';
     CW_DATA.forEach((w) => {
-      h += '<div class="cw-world"><h4>' + w.e + ' ' + esc(w.en) +
-        ' <small dir="rtl" lang="fa">' + esc(w.fa) + '</small></h4><div class="cw-stages">';
+      h += '<div class="cw-world"><h4>' + w.e + ' <span dir="rtl" lang="fa">' + esc(w.fa) + '</span>' +
+        ' <small dir="ltr">' + esc(w.en) + '</small></h4><div class="cw-stages">';
       w.stages.forEach((s, i) => {
         const isDone = solved(w.id, i);
         const locked = i > 0 && !solved(w.id, i - 1);
@@ -311,7 +311,7 @@ const Crossword = (() => {
   function scene() {
     const w = world(view.wid);
     let h = '<div class="cw-scene" aria-hidden="true">';
-    if (w) h += '<b>' + w.e + ' ' + esc(w.en) + '</b>';
+    if (w) h += '<b>' + w.e + ' ' + esc(w.fa) + '</b>';
     const bits = ['☁️', '✨', '⭐', '☁️', '🍃', '☁️'];
     bits.forEach((ch, i) => {
       h += '<i style="top:' + (4 + ((i * 11) % 26)) + 'px;animation-delay:' +
@@ -338,8 +338,8 @@ const Crossword = (() => {
       : view.mood === 'oops' ? ' oops' : '';
     return '<div class="cw-coach"><span class="cw-fox' + mood + '" aria-hidden="true">' +
       '<img src="brand/kids-fox-face.svg" alt="" width="34" height="34" decoding="async"></span>' +
-      '<span class="cw-say"><b dir="ltr">' + esc(line.en) + '</b>' +
-      '<span dir="rtl" lang="fa">' + esc(line.fa) + '</span></span></div>';
+      '<span class="cw-say"><b class="cw-say-fa" dir="rtl" lang="fa">' + esc(line.fa) + '</b>' +
+      '<span class="cw-say-en" dir="ltr">' + esc(line.en) + '</span></span></div>';
   }
 
   /* The walkthrough: three cards, shown once per world, each one a thing to do
@@ -362,13 +362,13 @@ const Crossword = (() => {
     });
     return '<section class="cw-onboard" aria-label="How to play — چطور بازی کنم">' +
       '<div class="cw-onboard-steps">' + chips + '</div>' +
-      '<p dir="ltr">' + step.e + ' ' + esc(step.en) + '</p>' +
-      '<p dir="rtl" lang="fa">' + step.e + ' ' + esc(step.fa) + '</p>' +
+      '<p class="cw-onboard-fa" dir="rtl" lang="fa">' + step.e + ' ' + esc(step.fa) + '</p>' +
+      '<p class="cw-onboard-en" dir="ltr">' + step.e + ' ' + esc(step.en) + '</p>' +
       '<div class="cw-onboard-acts">' +
         '<button type="button" class="cw-ob-btn" data-act="ob-next">' +
-          (view.ob === OB.length - 1 ? 'شروع — start' : 'بعدی — next') + '</button>' +
+          (view.ob === OB.length - 1 ? 'شروع! 🚀' : 'بعدی ←') + '</button>' +
         '<button type="button" class="cw-ob-btn ghost" data-act="ob-skip">' +
-          'رد کن — skip</button>' +
+          'رد کن</button>' +
       '</div></section>';
   }
 
@@ -422,8 +422,8 @@ const Crossword = (() => {
     const keys = cellsOf(e);
     const filled = keys.filter((k) => view.cells[k].v).length;
     return '<div class="cw-clue"><span class="cw-emoji" aria-hidden="true">' + e.e + '</span>' +
-      '<span class="cw-cluetext"><span class="cw-en">' + esc(e.q) + '</span>' +
-      '<span class="cw-fa" dir="rtl" lang="fa">' + esc(e.f) + '</span><br>' +
+      '<span class="cw-cluetext"><span class="cw-fa" dir="rtl" lang="fa">' + esc(e.f) + '</span>' +
+      '<span class="cw-en" dir="ltr">' + esc(e.q) + '</span>' +
       '<span class="cw-chip">' + (e.d === 'across' ? '⬅️ افقی' : '⬇️ عمودی') +
       ' · ' + e.a.length + ' حرف · ' + filled + '/' + e.a.length + '</span></span></div>';
   }
@@ -442,8 +442,8 @@ const Crossword = (() => {
     const w = world(view.wid);
     let h = '<div class="cw-wrap">';
     h += '<div class="cw-bar"><button type="button" class="cw-back" data-act="back" aria-label="Back — بازگشت">←</button>' +
-      '<span class="cw-where"><b>' + esc(view.st.t) + '</b>' +
-      '<i dir="rtl" lang="fa">' + esc(w.fa) + ' · مرحلهٔ ' + (view.si + 1) + '</i></span>' +
+      '<span class="cw-where"><b dir="rtl" lang="fa">' + esc(w.fa) + ' · مرحلهٔ ' + (view.si + 1) + '</b>' +
+      '<i class="cw-where-en">' + esc(view.st.t) + '</i></span>' +
       '<span class="cw-stars">⭐ ' + starsOf(view.wid, view.si) + '</span></div>';
     h += scene();
     h += coach();
@@ -452,18 +452,18 @@ const Crossword = (() => {
     h += board();
     h += clueCard();
     if (view.done) {
-      h += '<div class="cw-done"><span class="cw-trophy">🏆</span><h4>You did it!</h4>' +
-        '<p dir="rtl" lang="fa">آفرین! این جدول را کامل حل کردی.</p>' +
+      h += '<div class="cw-done"><span class="cw-trophy">🏆</span><h4 dir="rtl" lang="fa">آفرین! حلش کردی! 🎉</h4>' +
+        '<p dir="ltr">You did it!</p>' +
         '<span class="cw-stars">' + '⭐'.repeat(starsOf(view.wid, view.si)) + '</span>' +
         '<div class="cw-tools" style="width:100%">' +
-        '<button type="button" class="cw-btn" data-act="back">همهٔ جدول‌ها<small>all stages</small></button>' +
-        '<button type="button" class="cw-btn" data-act="next">مرحلهٔ بعد<small>next stage</small></button>' +
+        '<button type="button" class="cw-btn" data-act="back">همهٔ جدول‌ها</button>' +
+        '<button type="button" class="cw-btn" data-act="next">مرحلهٔ بعد ←</button>' +
         '</div></div>';
     } else {
       h += '<div class="cw-tools">' +
-        '<button type="button" class="cw-btn" data-act="hint">یک حرف کمکم کن<small>a letter · −۱ ستاره</small></button>' +
-        '<button type="button" class="cw-btn" data-act="peek">نشانم بده<small>show me the word · −۱</small></button>' +
-        '<button type="button" class="cw-btn ghost" data-act="clear">پاک کردن کلمه<small>clear the word</small></button>' +
+        '<button type="button" class="cw-btn" data-act="hint">💡 یک حرف کمکم کن<small>۱ ستاره کم می‌شود</small></button>' +
+        '<button type="button" class="cw-btn" data-act="peek">👀 نشانم بده<small>۱ ستاره کم می‌شود</small></button>' +
+        '<button type="button" class="cw-btn ghost" data-act="clear">🧽 پاک کردن کلمه</button>' +
         '</div>';
       h += keysRow();
     }
@@ -476,7 +476,7 @@ const Crossword = (() => {
           '<span class="cw-peek-pic" aria-hidden="true">' + e.e + '</span>' +
           '<span class="cw-peek-word" dir="ltr">' + e.a + '</span>' +
           '<span class="cw-peek-fa" dir="rtl" lang="fa">' + esc(e.f) + '</span>' +
-          '<span class="cw-peek-hint" dir="ltr">Tap anywhere to go back — برای بستن بزن</span>' +
+          '<span class="cw-peek-hint" dir="rtl" lang="fa">برای بستن، هرجا بزن</span>' +
         '</div></div>';
     }
     return h + '</div>';
@@ -1211,8 +1211,8 @@ const WordQuest = (() => {
     const wrap = el('div', 'wqwrap');
     wrap.appendChild(head('Word Quest', 'جست‌وجوی واژه'));
     const intro = el('p', 'wqintro');
-    intro.textContent = data.tagline_en + ' ';
-    intro.appendChild(faLine(data.tagline_fa, 'wqfa'));
+    intro.appendChild(faLine(data.tagline_fa, 'wqintro-fa'));
+    intro.appendChild(el('span', 'wqintro-en', data.tagline_en));
     wrap.appendChild(intro);
     /* the rule of the game in three pictures, for the child who is not going
        to read a paragraph of instructions in either language */
@@ -1233,7 +1233,7 @@ const WordQuest = (() => {
       go.type = 'button';
       const isNew = !state.stages[up.stage.id];
       go.innerHTML = '';
-      const goLabel = el('b', '', 'ادامه بده');
+      const goLabel = el('b', 'wqgo-fa-big', '🚀 ادامه بده!');
       goLabel.dir = 'rtl';
       goLabel.lang = 'fa';
       go.appendChild(goLabel);
@@ -1249,18 +1249,18 @@ const WordQuest = (() => {
     const doors = el('div', 'wqdoors');
     const review = el('button', 'wqghost');
     review.type = 'button';
-    review.textContent = '📚 My words (' + foundWords().length + ') — واژه‌های من';
+    review.textContent = '📚 واژه‌های من (' + foundWords().length + ')';
     review.onclick = () => go('review', 'map-words');
     doors.appendChild(review);
     const sandbox = el('button', 'wqghost wqsandbox-door');
     sandbox.type = 'button';
-    sandbox.textContent = '🧩 Sandbox — بازی آزاد';
+    sandbox.textContent = '🧩 بازی آزاد';
     sandbox.setAttribute('aria-label', 'Sandbox: build any word, no score — بازی آزاد');
     sandbox.onclick = () => go('sandbox', 'map-sandbox');
     doors.appendChild(sandbox);
     const grown = el('button', 'wqghost wqins-door');
     grown.type = 'button';
-    grown.textContent = '📈 For grown-ups — برای والدین';
+    grown.textContent = '📈 برای والدین';
     grown.setAttribute('aria-label', 'Progress for grown-ups — پیشرفت برای والدین');
     grown.onclick = () => go('insights', 'map-insights');
     doors.appendChild(grown);
@@ -1296,20 +1296,20 @@ const WordQuest = (() => {
         cardEl.appendChild(el('small', 'wqblurb-en', world.blurb_en));
       }
       if (done) {
-        const tick = el('span', 'wqdone-tag', 'Cleared — کامل شد');
+        const tick = el('span', 'wqdone-tag', '✅ کامل شد');
         cardEl.appendChild(tick);
       }
       if (open) {
         const btn = el('button', 'wqopen');
         btn.type = 'button';
-        btn.textContent = done ? 'Replay — دوباره' : 'Open — باز کن';
+        btn.textContent = done ? '🔁 دوباره بازی کن' : '▶ بازی کن';
         btn.setAttribute('aria-label', (done ? 'Replay ' : 'Open ') + world.name_en);
         btn.onclick = () => { openWorld = world.id; view = 'world'; render(); };
         cardEl.appendChild(btn);
       } else {
         const why = el('small', 'wqwhy');
         const before = data.worlds[wi - 1];
-        why.textContent = 'Finish ' + before.name_en + ' to open this — اول ' + before.name_fa + ' را کامل کن';
+        why.textContent = '🔒 اول «' + before.name_fa + '» را کامل کن';
         cardEl.appendChild(why);
       }
       list.appendChild(cardEl);
@@ -1379,8 +1379,8 @@ const WordQuest = (() => {
     const words = foundWords().sort((a, b) => (state.words[b] - state.words[a]) || a.localeCompare(b));
     if (!words.length) {
       const empty = el('p', 'wqintro');
-      empty.textContent = 'No words yet. Open a stage and find your first one. ';
-      empty.appendChild(faLine('هنوز واژه‌ای نیست.', 'wqfa'));
+      empty.appendChild(faLine('هنوز واژه‌ای نداری. یک مرحله را باز کن و اولین واژه‌ات را پیدا کن!', 'wqintro-fa'));
+      empty.appendChild(el('span', 'wqintro-en', 'No words yet. Open a stage and find your first one.'));
       wrap.appendChild(empty);
     } else {
       const grid = el('div', 'wqgrid');
@@ -1673,29 +1673,26 @@ const WordQuest = (() => {
     titleLine.appendChild(el('b', '', record.spelling));
     titleLine.appendChild(speakButton(record.spelling, 'The word'));
     inner.appendChild(titleLine);
-    const meta = el('div', 'wqcard-meta');
-    meta.appendChild(el('span', 'wqchip', record.level));
-    meta.appendChild(el('span', 'wqchip', record.pos));
-    if (record.ipa) meta.appendChild(el('span', 'wqchip wqchip-ipa', record.ipa));
-    meta.appendChild(el('span', 'wqchip wqchip-got', 'Collected ✓'));
-    inner.appendChild(meta);
     const fa = faLine(record.fa, 'wqcard-fa');
     inner.appendChild(fa);
+    const meta = el('div', 'wqcard-meta');
+    meta.appendChild(el('span', 'wqchip wqchip-got', '✅ پیدا شد'));
+    inner.appendChild(meta);
     const def = el('p', 'wqcard-def', record.def_en);
     inner.appendChild(def);
     const ex = el('div', 'wqcard-ex');
+    ex.appendChild(faLine(record.example_fa, 'wqcard-ex-fa'));
     const exEn = el('p', 'wqcard-ex-en');
     exEn.textContent = record.example_en;
     exEn.appendChild(speakButton(record.example_en, 'The sentence'));
     ex.appendChild(exEn);
-    ex.appendChild(faLine(record.example_fa, 'wqcard-ex-fa'));
     inner.appendChild(ex);
     if (play && play.done) {
-      inner.appendChild(el('p', 'wqcard-note', 'Stage complete — مرحله کامل شد.'));
+      inner.appendChild(el('p', 'wqcard-note', '🎉 مرحله کامل شد!'));
     }
     const got = el('button', 'wqgo');
     got.type = 'button';
-    got.textContent = play && play.done ? 'See the stage — مرحله' : 'Got it — فهمیدم';
+    got.textContent = play && play.done ? 'برو به مرحله' : 'فهمیدم!';
     got.onclick = () => { card = null; render(); };
     inner.appendChild(got);
     sheet.appendChild(inner);
@@ -1711,7 +1708,7 @@ const WordQuest = (() => {
     const strip = el('div', 'wqscene');
     strip.setAttribute('aria-hidden', 'true');
     (world && world.emoji ? [world.emoji] : []).forEach((ch) => {
-      const mark = el('span', 'wqscene-world', ch + ' ' + (world.name_en || ''));
+      const mark = el('span', 'wqscene-world', ch + ' ' + (world.name_fa || world.name_en || ''));
       strip.appendChild(mark);
     });
     const kinds = ['☁️', '✨', '☁️', '🍃', '⭐', '☁️'];
@@ -1753,8 +1750,8 @@ const WordQuest = (() => {
     box.appendChild(fox);
     const bubble = el('div', 'wqbubble');
     const line = coachLine();
-    bubble.appendChild(el('span', 'wqbubble-en', line.en));
     bubble.appendChild(faLine(line.fa, 'wqbubble-fa'));
+    bubble.appendChild(el('span', 'wqbubble-en', line.en));
     if (world) bubble.setAttribute('aria-label', 'Fox: ' + line.en);
     box.appendChild(bubble);
     return box;
@@ -1978,12 +1975,18 @@ const WordQuest = (() => {
       const done = el('div', 'wqfinish');
       const stars = state.stages[stage.id] ? state.stages[stage.id].stars : 3;
       done.appendChild(el('div', 'wqfinish-pic', world ? world.emoji : '🌟'));
-      done.appendChild(el('b', '', 'Stage complete!'));
-      done.appendChild(faLine('مرحله کامل شد', 'wqfa'));
+      const finTitle = el('b', 'wqfinish-fa', '🎉 مرحله کامل شد!');
+      finTitle.dir = 'rtl';
+      finTitle.lang = 'fa';
+      done.appendChild(finTitle);
+      done.appendChild(el('small', 'wqfinish-en', 'Stage complete!'));
       done.appendChild(starsRow(stars));
-      done.appendChild(el('small', '', play.hints
-        ? 'You used ' + play.hints + ' hint' + (play.hints > 1 ? 's' : '') + '. That is allowed — هیچ جریمه‌ای نیست.'
-        : 'No hints needed. Three stars.'));
+      const finNote = el('small', 'wqfinish-fa-note', play.hints
+        ? 'با راهنما حلش کردی؛ اشکالی ندارد!'
+        : 'بدون راهنما! سه ستاره گرفتی!');
+      finNote.dir = 'rtl';
+      finNote.lang = 'fa';
+      done.appendChild(finNote);
       if (play.reward) {
         const paid = el('div', 'wqreward');
         const chip = (icon, text, label) => {
@@ -2018,22 +2021,23 @@ const WordQuest = (() => {
       if (next) {
         const b = el('button', 'wqgo');
         b.type = 'button';
-        b.textContent = next.stage.id === stage.id ? 'Next world — دنیای بعد'
-          : 'Next: ' + next.stage.title_en;
+        b.textContent = next.stage.id === stage.id
+          ? '🚀 دنیای بعد: ' + (next.world.name_fa || next.world.name_en)
+          : '🚀 مرحلهٔ بعد: ' + (next.stage.title_fa || next.stage.title_en);
         b.onclick = () => { openWorld = next.world.id; startStage(next.world, next.stage); };
         done.appendChild(b);
       } else {
-        done.appendChild(el('small', '', 'Every puzzle in the map is done. 🏆 — همهٔ معماها کامل شد.'));
+        done.appendChild(el('small', '', '🏆 همهٔ معماها کامل شد! آفرین!'));
       }
       const fin = el('div', 'wqdoors');
       const sandboxBtn = el('button', 'wqghost');
       sandboxBtn.type = 'button';
-      sandboxBtn.textContent = '🧩 Sandbox — بازی آزاد';
+      sandboxBtn.textContent = '🧩 بازی آزاد';
       sandboxBtn.onclick = () => { openWorld = ''; go('sandbox', 'finish-sandbox'); };
       fin.appendChild(sandboxBtn);
       const mapBtn = el('button', 'wqghost');
       mapBtn.type = 'button';
-      mapBtn.textContent = 'Back to the map — نقشه';
+      mapBtn.textContent = '🗺️ برگرد به نقشه';
       mapBtn.onclick = () => { openWorld = ''; go('map', 'finish-map'); };
       fin.appendChild(mapBtn);
       done.appendChild(fin);
@@ -2041,8 +2045,10 @@ const WordQuest = (() => {
     }
 
     const words = el('div', 'wqmeta');
-    words.textContent = 'Letters ' + stage.letters.length + ' · ' + stage.level +
-      ' · ' + (world ? world.name_en : '');
+    words.dir = 'rtl';
+    words.lang = 'fa';
+    words.textContent = faNum(stage.letters.length) + ' حرف · ' + faNum(stage.required.length) +
+      ' واژه' + (world && world.name_fa ? ' · ' + world.name_fa : '');
     wrap.appendChild(words);
 
     body.appendChild(wrap);
@@ -2106,7 +2112,7 @@ const WordQuest = (() => {
           Telemetry.track('sandbox', {len: word.length});
         }
       } else {
-        verdict.textContent = word ? 'Keep going — ادامه بده' : 'Tap a letter — یک حرف را بزن';
+        verdict.textContent = word ? 'ادامه بده! ✨' : '👆 یک حرف را بزن';
         verdict.classList.remove('good');
       }
       sayOut.disabled = !word;
@@ -2161,7 +2167,7 @@ const WordQuest = (() => {
     }));
     wrap.appendChild(controls);
 
-    const words = el('button', 'wqghost', '📚 My words — واژه‌های من');
+    const words = el('button', 'wqghost', '📚 واژه‌های من');
     words.type = 'button';
     words.onclick = () => go('review', 'sandbox-words');
     wrap.appendChild(words);

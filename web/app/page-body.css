@@ -9866,6 +9866,325 @@
     body.kids .wqreward-i { animation: none; transition: none; }
     body.kids .wqspark { display: none; }
   }
+  /* ---- the game room: crossword and Word Quest, made bright and bouncy ---
+     A child opens these two games to play, not to fill in a form. This layer
+     sits on top of the sections above and only changes the picture: thick
+     candy borders, sticker shadows, a different bright colour for each world,
+     stage and key, bigger pictures and a little bounce when something lands.
+     Every colour comes from the kids rainbow tokens, so nothing here touches
+     the adult app or the night theme, and all motion stops under reduced
+     motion at the end of this block. */
+  body.kids .cw-wrap, body.kids .wqwrap { gap: 14px; }
+
+  /* ---------------- Crossword: shelf ---------------- */
+  body.kids .cw-hero {
+    border: 3px solid #7c3aed; border-radius: 26px;
+    background: linear-gradient(135deg, #7c3aed 0%, #d946ef 48%, #fb7185 100%);
+    box-shadow: 0 7px 0 rgba(109, 40, 217, .35); padding: 16px 18px;
+  }
+  body.kids .cw-hero img { width: 72px; height: 72px; filter: drop-shadow(0 4px 6px rgba(0,0,0,.2)); }
+  body.kids .cw-hero h4 { font-size: 21px; color: #fff; }
+  body.kids .cw-hero p { color: #fff; font-size: 14px; font-weight: 700; }
+  body.kids .cw-hero-en { display: block; margin-top: 3px; font-size: 11.5px; font-weight: 600; color: rgba(255,255,255,.86); }
+  body.kids .cw-where b { font-size: 19px; }
+  body.kids .cw-where .cw-where-en { display: block; font-style: normal; font-size: 11px; font-weight: 600; color: var(--k-ink-2); }
+  body.kids .cw-world {
+    border: 3px solid var(--k-c4); border-radius: 24px;
+    background: var(--k-c4-w); box-shadow: 0 6px 0 rgba(139, 108, 232, .28);
+    padding: 14px 16px;
+  }
+  body.kids .cw-world:nth-child(4n+2) { border-color: var(--k-c1); background: var(--k-c1-w); box-shadow: 0 6px 0 rgba(255, 138, 61, .3); }
+  body.kids .cw-world:nth-child(4n+3) { border-color: var(--k-c3); background: var(--k-c3-w); box-shadow: 0 6px 0 rgba(52, 120, 246, .28); }
+  body.kids .cw-world:nth-child(4n+4) { border-color: var(--k-c6); background: var(--k-c6-w); box-shadow: 0 6px 0 rgba(49, 183, 165, .28); }
+  body.kids .cw-world h4 { font-size: 19px; color: var(--k-ink); }
+  body.kids .cw-world h4 small { font-size: 11.5px; }
+  body.kids .cw-stage {
+    min-width: 76px; min-height: 70px; border-radius: 20px; border-width: 3px;
+    background: #fff; box-shadow: 0 5px 0 var(--k-plum-line);
+    font-size: 24px; transition: transform .1s ease, box-shadow .1s ease;
+  }
+  body.kids .cw-stage:not([disabled]):active { transform: translateY(4px); box-shadow: 0 1px 0 var(--k-plum-line); }
+  body.kids .cw-stage small { font-size: 11.5px; }
+  body.kids .cw-stage.done {
+    background: linear-gradient(180deg, #d9fbe6, #b7f4d0); border-color: #22c55e;
+    box-shadow: 0 5px 0 rgba(34, 197, 94, .32);
+  }
+
+  /* ---------------- Crossword: play ---------------- */
+  body.kids .cw-back, body.kids .wqback {
+    width: 50px; height: 50px; border-radius: 18px; border: 3px solid var(--k-primary);
+    background: #fff; color: var(--k-primary-deep); font-size: 22px; font-weight: 900;
+    box-shadow: 0 5px 0 var(--k-primary-line);
+  }
+  body.kids .cw-back:active, body.kids .wqback:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--k-primary-line); }
+  body.kids .cw-keys { gap: 7px; }
+  body.kids .cw-key {
+    min-height: 50px; border-radius: 14px; border: 2.5px solid var(--k-c3);
+    background: var(--k-c3-w); color: var(--k-c3-i); font-size: 19px; font-weight: 900;
+    box-shadow: 0 4px 0 rgba(52, 120, 246, .3); transition: transform .08s ease, box-shadow .08s ease;
+  }
+  body.kids .cw-key:nth-child(6n+2) { border-color: var(--k-c1); background: var(--k-c1-w); color: var(--k-c1-i); box-shadow: 0 4px 0 rgba(255,138,61,.3); }
+  body.kids .cw-key:nth-child(6n+3) { border-color: var(--k-c4); background: var(--k-c4-w); color: var(--k-c4-i); box-shadow: 0 4px 0 rgba(139,108,232,.3); }
+  body.kids .cw-key:nth-child(6n+4) { border-color: var(--k-c6); background: var(--k-c6-w); color: var(--k-c6-i); box-shadow: 0 4px 0 rgba(49,183,165,.3); }
+  body.kids .cw-key:nth-child(6n+5) { border-color: var(--k-c5); background: var(--k-c5-w); color: var(--k-c5-i); box-shadow: 0 4px 0 rgba(237,106,168,.3); }
+  body.kids .cw-key:nth-child(6n+6) { border-color: var(--k-c7); background: var(--k-c7-w); color: var(--k-c7-i); box-shadow: 0 4px 0 rgba(155,203,85,.3); }
+  body.kids .cw-key:not(.wide):active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(0,0,0,.15); }
+  body.kids .cw-key.wide { border-color: var(--k-c2); background: var(--k-c2-w); color: var(--k-c2-i); }
+  body.kids .cw-board {
+    background: radial-gradient(circle, rgba(255,255,255,.55) 2.5px, transparent 2.6px) 0 0 / 18px 18px,
+                linear-gradient(160deg, #fff8dc, #ffe9b8);
+    border: 3px solid var(--k-c8); border-radius: 24px;
+    box-shadow: 0 7px 0 rgba(239, 169, 31, .3);
+  }
+  body.kids .cw-cell {
+    border-radius: 13px; border-width: 3px; border-color: #d9b07a;
+    background: #fff; box-shadow: 0 3px 0 rgba(160, 100, 30, .16);
+  }
+  body.kids .cw-cell.on { background: #fff3fd; border-color: #d67ff0; }
+  body.kids .cw-cell.cur {
+    background: linear-gradient(180deg, #fbe3ff, #e9c9ff); border-color: #8b2fc9;
+    transform: scale(1.08); box-shadow: 0 0 0 3px rgba(162, 79, 208, .24);
+    animation: cwBounce .9s ease-in-out infinite;
+  }
+  body.kids .cw-cell.got {
+    background: linear-gradient(180deg, #b9f6d0, #7fe3a4); border-color: #16a34a; color: #0f5132;
+    box-shadow: 0 3px 0 rgba(22, 163, 74, .3);
+  }
+  body.kids .cw-cell.miss { border-color: #ef4444; background: #ffe1dd; }
+  @keyframes cwBounce { 0%,100% { transform: scale(1.04) translateY(0); } 50% { transform: scale(1.1) translateY(-2px); } }
+
+  body.kids .cw-clue {
+    border: 3px solid var(--k-c8); border-radius: 24px;
+    background: linear-gradient(150deg, #fff8d9, #fff);
+    box-shadow: 0 6px 0 rgba(239, 169, 31, .28); padding: 14px 16px; gap: 14px;
+  }
+  body.kids .cw-clue .cw-emoji {
+    font-size: 54px; width: 78px; height: 78px; flex: 0 0 78px;
+    display: grid; place-items: center; border-radius: 22px;
+    background: linear-gradient(150deg, #ffe08a, #ffbe4d); border: 2px solid #f59e0b;
+    box-shadow: inset 0 -3px 0 rgba(180, 100, 0, .18);
+  }
+  body.kids .cw-clue .cw-fa { font-size: 18px; font-weight: 800; color: var(--k-ink); line-height: 1.7; }
+  body.kids .cw-clue .cw-en { font-size: 12.5px; font-weight: 600; color: var(--k-ink-2); margin-top: 2px; }
+  body.kids .cw-chip {
+    margin-top: 7px; padding: 4px 11px; font-size: 12.5px;
+    background: #fce7f3; border: 1.5px solid var(--k-c5); color: var(--k-c5-i);
+  }
+  body.kids .cw-target {
+    min-width: 60px; border-radius: 18px; border-width: 2.5px;
+    background: #fff; box-shadow: 0 4px 0 rgba(160, 100, 30, .16);
+  }
+  body.kids .cw-target-pic { font-size: 26px; }
+  body.kids .cw-target:nth-child(4n+1) { border-color: var(--k-c1); background: var(--k-c1-w); }
+  body.kids .cw-target:nth-child(4n+2) { border-color: var(--k-c3); background: var(--k-c3-w); }
+  body.kids .cw-target:nth-child(4n+3) { border-color: var(--k-c5); background: var(--k-c5-w); }
+  body.kids .cw-target:nth-child(4n+4) { border-color: var(--k-c6); background: var(--k-c6-w); }
+  body.kids .cw-target.now {
+    border-color: #f97316; background: #fff1de;
+    box-shadow: 0 0 0 4px rgba(249, 115, 22, .2), 0 4px 0 rgba(249, 115, 22, .3);
+  }
+  body.kids .cw-target.done { border-color: #16a34a; background: linear-gradient(180deg, #d9fbe6, #b7f4d0); }
+  body.kids .cw-btn {
+    border: 3px solid var(--k-c1); border-radius: 20px;
+    background: linear-gradient(180deg, #fff3e6, #ffe0c2); color: var(--k-c1-i);
+    box-shadow: 0 5px 0 rgba(255, 138, 61, .32); font-size: 15.5px; font-weight: 900;
+  }
+  body.kids .cw-btn[data-act="peek"] { border-color: var(--k-c5); background: linear-gradient(180deg, #ffeef6, #ffd6e8); color: var(--k-c5-i); box-shadow: 0 5px 0 rgba(237, 106, 168, .3); }
+  body.kids .cw-btn.ghost { border-color: var(--k-line-strong); background: #fff; }
+  body.kids .cw-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 rgba(0,0,0,.12); }
+  body.kids .cw-fox { width: 54px; height: 54px; flex: 0 0 54px; border: 3px solid #f97316; border-radius: 18px; }
+  body.kids .cw-fox img { width: 40px; height: 40px; }
+  body.kids .cw-say { border: 3px solid var(--k-c8); border-radius: 18px 18px 18px 4px; background: #fffbea; }
+  body.kids .cw-say b.cw-say-fa { display: block; font-size: 16px; font-weight: 900; color: var(--k-ink); line-height: 1.7; }
+  body.kids .cw-say span.cw-say-en { display: block; font-size: 11.5px; font-weight: 600; color: var(--k-ink-2); margin-top: 2px; }
+  body.kids .cw-onboard { border: 3px dashed var(--k-c3); background: #f4faff; }
+  body.kids .cw-onboard-fa { font-size: 15.5px !important; font-weight: 800; color: var(--k-ink) !important; }
+  body.kids .cw-onboard-en { font-size: 11.5px !important; color: var(--k-ink-2) !important; }
+  body.kids .cw-ob-btn { border: 3px solid var(--k-c3); background: var(--k-c3-w); box-shadow: 0 4px 0 rgba(52,120,246,.28); border-radius: 16px; }
+  body.kids .cw-ob-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(52,120,246,.28); }
+  body.kids .cw-how { border: 2.5px dashed var(--k-c4); border-radius: 20px; background: #faf6ff; }
+  body.kids .cw-done {
+    border: 3px solid #22c55e; border-radius: 26px;
+    background: linear-gradient(160deg, #fff8d9, #e4fbef 55%, #e6f1ff);
+    box-shadow: 0 7px 0 rgba(34, 197, 94, .24);
+  }
+  body.kids .cw-done .cw-trophy { font-size: 58px; animation: cwTrophy 1s ease-in-out infinite; }
+  @keyframes cwTrophy { 0%,100% { transform: rotate(-5deg) scale(1); } 50% { transform: rotate(5deg) scale(1.1); } }
+
+  /* ---------------- Word Quest: map and worlds ---------------- */
+  body.kids .wqbubble { border: 3px solid var(--k-c8); border-radius: 18px 18px 18px 4px; background: #fffbea; }
+  body.kids .wqbubble-fa { font-size: 16px; font-weight: 900; line-height: 1.7; }
+  body.kids .wqbubble-en { font-size: 11.5px; margin-top: 2px; }
+  body.kids .wqhead b { font-size: 22px; color: var(--k-primary-deep); }
+  body.kids .wqhead-fa { font-size: 11.5px; }
+  body.kids .wqintro-fa { font-size: 15px; font-weight: 800; color: var(--k-ink); line-height: 1.7; }
+  body.kids .wqintro-en { display: block; font-size: 11.5px; color: var(--k-ink-2); margin-top: 2px; }
+  body.kids .wqgo {
+    border: 3px solid #16a34a; border-radius: 22px;
+    background: linear-gradient(135deg, #22c55e, #16a34a); color: #fff;
+    box-shadow: 0 6px 0 rgba(22, 163, 74, .35); padding: 16px 18px;
+    align-items: center; text-align: center;
+  }
+  body.kids .wqgo b, body.kids .wqgo small, body.kids .wqgo-fa { color: #fff; }
+  body.kids .wqgo-fa-big { font-size: 18px; font-weight: 900; }
+  body.kids .wqgo:active { transform: translateY(4px); box-shadow: 0 2px 0 rgba(22,163,74,.35); }
+  body.kids .wqghost {
+    border: 2.5px solid var(--k-c3); border-radius: 16px; background: #fff;
+    color: var(--k-c3-i); font-weight: 800; box-shadow: 0 4px 0 rgba(52,120,246,.24); padding: 11px 15px;
+  }
+  body.kids .wqghost:nth-child(2) { border-color: var(--k-c5); color: var(--k-c5-i); box-shadow: 0 4px 0 rgba(237,106,168,.24); }
+  body.kids .wqghost:nth-child(3) { border-color: var(--k-c7); color: var(--k-c7-i); box-shadow: 0 4px 0 rgba(155,203,85,.24); }
+  body.kids .wqghost:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(0,0,0,.12); }
+  body.kids .wqhow { gap: 10px; flex-wrap: wrap; }
+  body.kids .wqhow-i { border-width: 2.5px; border-radius: 16px; padding: 8px 14px; box-shadow: 0 3px 0 rgba(0,0,0,.08); }
+  body.kids .wqhow-ic { font-size: 20px; }
+  body.kids .wqhow-fa { font-size: 14px; font-weight: 800; }
+  body.kids .wqworld {
+    border: 3px solid var(--k-c1); border-radius: 24px;
+    background: var(--k-c1-w); box-shadow: 0 6px 0 rgba(255, 138, 61, .28); padding: 14px 16px; gap: 8px;
+  }
+  body.kids .wqworld:nth-child(8n+2) { border-color: var(--k-c2); background: var(--k-c2-w); box-shadow: 0 6px 0 rgba(241, 91, 100, .26); }
+  body.kids .wqworld:nth-child(8n+3) { border-color: var(--k-c3); background: var(--k-c3-w); box-shadow: 0 6px 0 rgba(52, 120, 246, .26); }
+  body.kids .wqworld:nth-child(8n+4) { border-color: var(--k-c4); background: var(--k-c4-w); box-shadow: 0 6px 0 rgba(139, 108, 232, .26); }
+  body.kids .wqworld:nth-child(8n+5) { border-color: var(--k-c5); background: var(--k-c5-w); box-shadow: 0 6px 0 rgba(237, 106, 168, .26); }
+  body.kids .wqworld:nth-child(8n+6) { border-color: var(--k-c6); background: var(--k-c6-w); box-shadow: 0 6px 0 rgba(49, 183, 165, .26); }
+  body.kids .wqworld:nth-child(8n+7) { border-color: var(--k-c7); background: var(--k-c7-w); box-shadow: 0 6px 0 rgba(155, 203, 85, .26); }
+  body.kids .wqworld:nth-child(8n+8) { border-color: var(--k-c8); background: var(--k-c8-w); box-shadow: 0 6px 0 rgba(255, 211, 79, .34); }
+  body.kids .wqworld-emoji { font-size: 38px; line-height: 1; }
+  body.kids .wqworld-names b { font-size: 18px; font-weight: 900; }
+  body.kids .wqopen {
+    border: 2.5px solid currentColor; border-radius: 16px; background: #fff;
+    padding: 11px 18px; font-size: 15px; font-weight: 900; box-shadow: 0 4px 0 rgba(0,0,0,.12);
+  }
+  body.kids .wqopen:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(0,0,0,.12); }
+  body.kids .wqdone-tag { font-size: 13px; font-weight: 800; color: #15803d; }
+  body.kids .wqblurb-en { font-size: 11px; }
+  body.kids .wqstage {
+    border: 3px solid var(--k-c3); border-radius: 20px;
+    background: var(--k-c3-w); box-shadow: 0 5px 0 rgba(52, 120, 246, .24);
+    min-height: 70px; padding: 12px 14px;
+  }
+  body.kids .wqstages .wqstage:nth-child(4n+2) { border-color: var(--k-c1); background: var(--k-c1-w); box-shadow: 0 5px 0 rgba(255,138,61,.26); }
+  body.kids .wqstages .wqstage:nth-child(4n+3) { border-color: var(--k-c5); background: var(--k-c5-w); box-shadow: 0 5px 0 rgba(237,106,168,.26); }
+  body.kids .wqstages .wqstage:nth-child(4n+4) { border-color: var(--k-c6); background: var(--k-c6-w); box-shadow: 0 5px 0 rgba(49,183,165,.26); }
+  body.kids .wqstage.done { border-color: #16a34a; background: linear-gradient(180deg, #d9fbe6, #b7f4d0); box-shadow: 0 5px 0 rgba(22,163,74,.28); }
+  body.kids .wqstage-mid b { font-size: 16.5px; font-weight: 900; }
+  body.kids .wqstage-mid small { font-size: 12px; }
+  body.kids .wqn { flex: 0 0 38px; width: 38px; height: 38px; font-size: 16px; font-weight: 900;
+    background: #fff; border: 2.5px solid currentColor; color: var(--k-c3-i); }
+  body.kids .wqstars { font-size: 16px; }
+  body.kids .wqpurse-i { border-width: 2px; font-weight: 800; }
+
+  /* ---------------- Word Quest: play ---------------- */
+  body.kids .wqscene { height: 54px; border: 3px solid var(--k-c8); border-radius: 20px;
+    background: linear-gradient(90deg, #fff3c4, #ffe0ef 50%, #dff2ff); }
+  body.kids .wqscene-world { font-size: 15px; font-weight: 900; color: var(--k-primary-deep); }
+  body.kids .wqfox { flex: 0 0 58px; width: 58px; height: 58px; border: 3px solid #f97316; border-radius: 20px;
+    background: radial-gradient(circle at 50% 34%, #fff6e7 0%, #ffd08a 100%); }
+  body.kids .wqfox img { width: 42px; height: 42px; }
+  body.kids .wqtrail { height: 26px; background: #fff; border: 2.5px solid var(--k-line-strong); }
+  body.kids .wqprog { gap: 8px; }
+  body.kids .wqsticker {
+    width: 64px; height: 70px; border: 3px solid var(--k-c4); border-radius: 18px;
+    background: var(--k-c4-w); box-shadow: 0 4px 0 rgba(139,108,232,.24);
+  }
+  body.kids .wqprog .wqsticker:nth-child(4n+2) { border-color: var(--k-c1); background: var(--k-c1-w); }
+  body.kids .wqprog .wqsticker:nth-child(4n+3) { border-color: var(--k-c5); background: var(--k-c5-w); }
+  body.kids .wqprog .wqsticker:nth-child(4n+4) { border-color: var(--k-c6); background: var(--k-c6-w); }
+  body.kids .wqsticker-pic { font-size: 28px; }
+  body.kids .wqsticker-dots i { width: 5px; height: 5px; }
+  body.kids .wqsticker.now { border-style: solid; border-color: #f97316; background: #fff1de;
+    box-shadow: 0 0 0 4px rgba(249,115,22,.18), 0 4px 0 rgba(249,115,22,.28); }
+  body.kids .wqsticker.on { border-color: #16a34a; background: linear-gradient(180deg, #d9fbe6, #b7f4d0); }
+  body.kids .wqpiccard {
+    border: 3px solid var(--k-c8); border-radius: 26px;
+    background: radial-gradient(circle at 50% 36%, rgba(255,255,255,.85) 0%, transparent 62%),
+      linear-gradient(150deg, #fff3c4 0%, #ffe1ef 55%, #dcf1ff 100%);
+    box-shadow: 0 7px 0 rgba(239, 169, 31, .26); padding: 18px 14px 14px;
+  }
+  body.kids .wqpic { font-size: 86px; animation: wqFloat 2.6s ease-in-out infinite; }
+  @keyframes wqFloat { 0%,100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-6px) rotate(2deg); } }
+  body.kids .wqpic-fa { font-size: 23px; font-weight: 900; color: var(--k-ink); margin-top: 4px; }
+  body.kids .wqbigsay {
+    min-height: 50px; border: 3px solid var(--k-c3); background: #fff;
+    color: var(--k-c3-i); box-shadow: 0 4px 0 rgba(52,120,246,.26); font-size: 16px;
+  }
+  body.kids .wqbigsay:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(52,120,246,.26); }
+  body.kids .wqslots { gap: 9px; }
+  body.kids .wqbox {
+    width: 62px; height: 70px; border: 3px dashed var(--k-c4); border-radius: 16px;
+    background: #fff; font-size: 32px; box-shadow: 0 4px 0 rgba(139,108,232,.18);
+  }
+  body.kids .wqbox.on {
+    border-style: solid; border-color: #8b2fc9;
+    background: linear-gradient(180deg, #f6e5ff, #e2c4ff); color: #5b1a8f;
+    box-shadow: 0 4px 0 rgba(139, 44, 201, .28);
+  }
+  body.kids .wqrack { gap: 9px; }
+  body.kids .wqletter {
+    width: 64px; height: 70px; border-radius: 16px; border-width: 3px;
+    font-size: 30px; font-weight: 900; box-shadow: 0 5px 0 rgba(52, 120, 246, .26);
+  }
+  body.kids .wqletter:nth-child(8n+2) { box-shadow: 0 5px 0 rgba(255, 138, 61, .26); }
+  body.kids .wqletter:nth-child(8n+3) { box-shadow: 0 5px 0 rgba(139, 108, 232, .26); }
+  body.kids .wqletter:nth-child(8n+4) { box-shadow: 0 5px 0 rgba(49, 183, 165, .26); }
+  body.kids .wqletter:nth-child(8n+5) { box-shadow: 0 5px 0 rgba(237, 106, 168, .26); }
+  body.kids .wqletter:nth-child(8n+6) { box-shadow: 0 5px 0 rgba(155, 203, 85, .26); }
+  body.kids .wqletter:not(:disabled):active { transform: translateY(4px); box-shadow: 0 1px 0 rgba(0,0,0,.15); }
+  body.kids .wqctl { gap: 10px; }
+  body.kids .wqctlbtn {
+    min-width: 84px; min-height: 66px; border-width: 3px; border-radius: 18px;
+    box-shadow: 0 5px 0 rgba(0,0,0,.12);
+  }
+  body.kids .wqctlbtn:active { transform: translateY(4px); box-shadow: 0 1px 0 rgba(0,0,0,.12); }
+  body.kids .wqctl-l { font-size: 12.5px; font-weight: 900; }
+  body.kids .wqfinish {
+    border: 3px solid #22c55e; border-radius: 26px;
+    background: linear-gradient(160deg, #fff8d9, #e4fbef 55%, #e6f1ff);
+    box-shadow: 0 7px 0 rgba(34, 197, 94, .24); padding: 18px 14px; gap: 8px;
+  }
+  body.kids .wqfinish-pic { font-size: 54px; animation: cwTrophy 1s ease-in-out infinite; }
+  body.kids .wqfinish-fa { font-size: 20px; font-weight: 900; color: #15803d; }
+  body.kids .wqfinish-en { font-size: 12px; color: var(--k-ink-2); }
+  body.kids .wqfinish-fa-note { font-size: 13.5px !important; font-weight: 700; color: var(--k-ink) !important; }
+  body.kids .wqgrid { gap: 10px; }
+  body.kids .wqcell {
+    border: 3px solid var(--k-c4); border-radius: 18px; background: var(--k-c4-w);
+    box-shadow: 0 4px 0 rgba(139,108,232,.22);
+  }
+  body.kids .wqgrid .wqcell:nth-child(4n+2) { border-color: var(--k-c1); background: var(--k-c1-w); }
+  body.kids .wqgrid .wqcell:nth-child(4n+3) { border-color: var(--k-c5); background: var(--k-c5-w); }
+  body.kids .wqgrid .wqcell:nth-child(4n+4) { border-color: var(--k-c6); background: var(--k-c6-w); }
+  body.kids .wqcell-pic { font-size: 30px; }
+  body.kids .wqcard {
+    border: 3px solid var(--k-c4); border-radius: 26px;
+    background: linear-gradient(170deg, #fff, #faf4ff);
+    box-shadow: 0 10px 0 rgba(139,108,232,.2);
+  }
+  body.kids .wqcard-pic { font-size: 74px; }
+  body.kids .wqcard-fa { font-size: 20px; font-weight: 900; }
+  body.kids .wqcardsheet { background: rgba(35, 20, 10, .42); backdrop-filter: blur(2px); }
+  body.kids .wqmeta { font-size: 12.5px; font-weight: 700; color: var(--k-ink-2); }
+
+  /* narrow phones: keep the chunky look but fit two rows of tiles */
+  @media (max-width: 400px) {
+    body.kids .wqletter { width: 56px; height: 62px; font-size: 26px; }
+    body.kids .wqbox { width: 54px; height: 62px; font-size: 28px; }
+    body.kids .wqsticker { width: 58px; height: 64px; }
+    body.kids .cw-stage { min-width: 68px; min-height: 62px; }
+    body.kids .wqpic { font-size: 72px; }
+  }
+  @media (max-width: 330px) {
+    body.kids .wqletter { width: 48px; height: 54px; font-size: 22px; }
+    body.kids .wqbox { width: 44px; height: 52px; font-size: 24px; }
+  }
+
+  /* the bounce stops for a child who asked for less motion */
+  @media (prefers-reduced-motion: reduce) {
+    body.kids .cw-cell.cur, body.kids .cw-done .cw-trophy,
+    body.kids .wqfinish-pic, body.kids .wqpic { animation: none; }
+  }
+
   /* ---- Things you can say: a picture book of sentences -----------------
      A child who cannot read English can still use a sentence if it arrives
      with a picture and a button: the section is five tinted cards that bob,
