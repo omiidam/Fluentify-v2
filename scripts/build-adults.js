@@ -17,6 +17,7 @@ const result = spawnSync('bun', [
   'build', 'src/main.tsx',
   '--outfile=' + out,
   '--minify',
+  '--format=iife',
   '--target=browser',
   '--define', 'process.env.NODE_ENV="production"',
 ], { cwd: appDir, stdio: 'inherit' });
