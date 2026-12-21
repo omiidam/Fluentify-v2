@@ -809,7 +809,7 @@
      it from the start. */
   #vpanel, #gpanel, #fpanel, #lpanel, #rpanel, #dpanel, #npanel,
   #bpanel, #rdpanel, #stpanel, #lvlpanel, #wqpanel, #prpanel, #acpanel,
-  #pathpanel, #hpanel, #kpanel, #hqpanel, #wrqpanel, #cwpanel {
+  #pathpanel, #hpanel, #kpanel, #hqpanel, #wrqpanel, #cwpanel, #kppanel {
     display: none; padding: 14px var(--secpad) 30px;
     /* The page gutter, named once: the header band has to reach exactly the
        panel's edges, and a second copy of this number was two pixels wider on
@@ -829,7 +829,8 @@
   #vpanel.open, #gpanel.open, #fpanel.open, #lpanel.open,
   #dpanel.open, #npanel.open, #bpanel.open, #stpanel.open,
   #lvlpanel.open, #wqpanel.open, #prpanel.open, #pathpanel.open,
-  #hpanel.open, #kpanel.open, #hqpanel.open, #wrqpanel.open, #cwpanel.open { display: block; }
+  #hpanel.open, #kpanel.open, #hqpanel.open, #wrqpanel.open, #cwpanel.open,
+  #kppanel.open { display: block; }
   #rdpanel.open { display: block; max-height: none; overflow-y: auto; }
   /* The transcript and the composer belong to the conversation, not to a
      section page. Opening a section is a change of destination, so they are
