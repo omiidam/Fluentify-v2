@@ -21,6 +21,7 @@ const JS_FILES = [
   'web/app/heroquest.js',
   'web/app/kids-tools.js',
   'web/app/adults.js',
+  'web/app/kids-account.js',
   'web/cloud/cloud.js',
   'web/boot/boot.js',
   'web/premium.js',

@@ -7873,8 +7873,22 @@ const Kids = (() => {
     return wrap;
   }
 
+  /* The adult grammar app draws #gtopics inside #gbody. Kids never load that
+     app, so make the same shelf container here when it is missing. */
+  function grammarBox() {
+    let box = $('gtopics');
+    if (box) return box;
+    const body = $('gbody');
+    if (!body) return null;
+    box = document.createElement('div');
+    box.className = 'domains';
+    box.id = 'gtopics';
+    body.appendChild(box);
+    return box;
+  }
+
   async function grammar() {
-    const box = $('gtopics');
+    const box = grammarBox();
     if (!box) return;
     const d = await load().catch(() => null);
     panelTitle('gpanel', 'Grammar comics', 'کمیک‌های گرامر');
@@ -7939,7 +7953,7 @@ const Kids = (() => {
   }
 
   function grammarLesson(d, lesson) {
-    const box = $('gtopics');
+    const box = grammarBox();
     if (!box) return;
     const c = comicFor(lesson);
     const index = (d.grammar || []).indexOf(lesson);

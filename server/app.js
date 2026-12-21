@@ -123,6 +123,7 @@ const APP_FILES = {
   'kids.css': 'web/app/kids.css',
   'kids-tools.js': 'web/app/kids-tools.js',
   'adults.js': 'web/app/adults.js',
+  'kids-account.js': 'web/app/kids-account.js',
   'home.css': 'web/home.css',
   'boot.css': 'web/boot/boot.css',
   'boot.js': 'web/boot/boot.js',

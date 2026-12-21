@@ -680,9 +680,12 @@
 <script defer src="app/cloud.js?v=__APP_VERSION__"></script>
 <script defer src="app/main-mid.js?v=__APP_VERSION__"></script>
 <script>
-  /* The adult bundle comes after main-mid (it reads FluentifyPorts), and only
-     for an adult account. A child downloads only the kids tools instead. */
-  if (window.__FF_BAND !== 'kids') {
+  /* The account bundle comes after main-mid (it reads FluentifyPorts). An
+     adult gets the full adult app; a child gets only the account section and
+     the kids tools, never the adult sections. */
+  if (window.__FF_BAND === 'kids') {
+    document.write('<script defer src="app/kids-account.js?v=__APP_VERSION__"><\/script>');
+  } else {
     document.write('<script defer src="app/adults.js?v=__APP_VERSION__"><\/script>');
   }
 </script>

@@ -36,6 +36,7 @@ const EVERY = [
   "app/wordquest.js",
   "app/heroquest.js",
   "app/adults.js",
+  "app/kids-account.js",
   "app/boot.js",
   "app/main-late.js",
   "app/premium.js",
@@ -248,8 +249,8 @@ const EVERY = [
   "kids/reading/school-bag-4.webp",
 ];
 
-const KIDS_ONLY = /^(app\/(kids\.css|kids-tools\.js|crossword\.js|wordquest\.js|heroquest\.js)|kids\/|brand\/kids-fox|api\/(kids|wordquest|heroquest)$)/;
-const COMMON = EVERY.filter((url) => !KIDS_ONLY.test(url) && url !== 'app/adults.js');
+const KIDS_ONLY = /^(app\/(kids\.css|kids-tools\.js|kids-account\.js|crossword\.js|wordquest\.js|heroquest\.js)|kids\/|brand\/kids-fox|api\/(kids|wordquest|heroquest)$)/;
+const COMMON = EVERY.filter((url) => !KIDS_ONLY.test(url) && url !== 'app/adults.js' && url !== 'app/kids-account.js');
 const KIDS = EVERY.filter((url) => KIDS_ONLY.test(url));
 const CORE = COMMON.concat(BAND === 'kids' ? KIDS : ['app/adults.js']);
 
