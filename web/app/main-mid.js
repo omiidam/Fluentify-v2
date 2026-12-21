@@ -731,6 +731,11 @@ const Panels = (() => {
     wrqpanel: 'wrqtoggle',
     // the crossword is the third kids game, and has the same rule again
     cwpanel: 'cwtoggle',
+    // the kids tools: daily review and sentence builder have their own doors
+    krpanel: 'krvtoggle',
+    sbpanel: 'sbtoggle',
+    ksaypanel: null,
+    kppanel: null,
     lvlpanel: 'lvltoggle',
     // the weekly quiz has no tile: the landing-page card is its way in
     wqpanel: null,
@@ -5797,6 +5802,7 @@ const KAnim = (() => {
       if (waveEl) waveEl.classList.remove('on');
       if (btn) btn.classList.remove('on');
     };
+    if (typeof KidsVoice !== 'undefined' && KidsVoice.play(text, {onend: done})) return;
     if (!Speech.speak(text, done)) done();
   }
 
@@ -6099,6 +6105,67 @@ const Cheer = (() => {
 })();
 
 
+/* ----------------------------------------------------------------------------
+ * KIDS VOICE
+ * The first word bank has real recorded audio in kids/audio/<word>.mp3 so a
+ * child hears the same clear voice every time and offline. Any other text,
+ * or a word whose file fails, falls back to the device voice through Speech.
+ * -------------------------------------------------------------------------- */
+const KidsVoice = (() => {
+  const slug = (s) => String(s == null ? '' : s).toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+  let audio = null;
+  let wordSet = null;
+  function watch(doc) {
+    if (!doc || !Array.isArray(doc.words)) return;
+    const set = new Set();
+    doc.words.forEach((theme) => (theme.words || []).forEach((w) => {
+      if (w && w.word) set.add(slug(w.word));
+    }));
+    wordSet = set;
+  }
+  function words() {
+    if (!wordSet) {
+      try {
+        if (typeof Kids !== 'undefined' && Kids.data && Kids.data()) watch(Kids.data());
+      } catch (e) { /* not loaded yet */ }
+    }
+    return wordSet || new Set();
+  }
+  const has = (text) => words().has(slug(text));
+  function stop() {
+    if (audio) {
+      try { audio.pause(); audio.currentTime = 0; } catch (e) { /* no audio */ }
+    }
+    try { if (typeof Speech !== 'undefined' && Speech.stop) Speech.stop(); } catch (e) { /* no voice */ }
+  }
+  function play(text, opts) {
+    const t = String(text == null ? '' : text).trim();
+    if (!t) return false;
+    const o = opts || {};
+    stop();
+    const speak = () => {
+      try {
+        if (typeof Speech !== 'undefined' && Speech.speak) {
+          if (!Speech.speak(t, o.onend || null, o) && o.onend) o.onend();
+        } else if (o.onend) o.onend();
+      } catch (e) { if (o.onend) o.onend(); }
+    };
+    if (!has(t)) { speak(); return true; }
+    try {
+      if (!audio) audio = new Audio();
+      audio.onended = () => { if (o.onend) o.onend(); };
+      audio.onerror = speak;
+      audio.src = 'kids/audio/' + slug(t) + '.mp3';
+      const p = audio.play();
+      if (p && p.catch) p.catch(speak);
+      return true;
+    } catch (e) { speak(); return true; }
+  }
+  return {play, stop, has, slug, watch};
+})();
+window.KidsVoice = KidsVoice;
+
 const Kids = (() => {
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s == null ? '' : s)
@@ -6112,6 +6179,7 @@ const Kids = (() => {
      a child who cannot read the word cannot use the section. */
   const LABELS = {
     kidstoggle: 'خانه', hqtoggle: 'سفر', wrqtoggle: 'حروف', cwtoggle: 'جدول', vtoggle: 'واژه‌ها',
+    krvtoggle: 'مرور', sbtoggle: 'جمله‌ساز',
     gtoggle: 'گرامر', ltoggle: 'شنیدن', rdtoggle: 'خواندن', stoggle: 'داستان',
     ntoggle: 'کارآگاه',
     actoggle: 'حساب',
@@ -6122,6 +6190,7 @@ const Kids = (() => {
   };
   const LABELS_EN = {
     kidstoggle: 'Home', hqtoggle: 'Quest', wrqtoggle: 'Letters', cwtoggle: 'Puzzle', vtoggle: 'Words',
+    krvtoggle: 'Review', sbtoggle: 'Sentences',
     gtoggle: 'Grammar', ltoggle: 'Listening', rdtoggle: 'Read', stoggle: 'Stories',
     ntoggle: 'Detective', actoggle: 'Account',
     rtoggle: 'Review', ftoggle: 'Say', btoggle: 'Books',
@@ -6134,7 +6203,7 @@ const Kids = (() => {
      a path built from one and a book shelf are the adult
      course, not what a child opens to learn a word. */
   const ADVANCED = ['ftoggle', 'ntoggle', 'rtoggle',
-    'hqtoggle', 'wrqtoggle', 'cwtoggle'];
+    'hqtoggle', 'wrqtoggle', 'cwtoggle', 'krvtoggle', 'sbtoggle'];
 
   let doc = null, pending = null, labeled = false, moreBound = false;
   let landed = false, quizPage = 0;
@@ -6149,6 +6218,10 @@ const Kids = (() => {
     hqpanel: ['Hero Quest', 'سفر قهرمان', '🗺️'],
     wrqpanel: ['Word Quest', 'جست‌وجوی واژه', '🔤'],
     cwpanel: ['Crossword', 'جدول کلمات', '🧩'],
+    krpanel: ['Review', 'مرور ۵ واژه', '⭐'],
+    sbpanel: ['Sentence builder', 'جمله‌ساز', '🧱'],
+    ksaypanel: ['Say it', 'بگو و بشنو', '🎙️'],
+    kppanel: ['Parent report', 'گزارش پدر و مادر', '👨‍👩‍👧'],
     stpanel: ['Stories', 'داستان‌ها', '📚'], fpanel: ['Sentences', 'جمله‌ها', '💬'],
     kpanel: ['Home', 'خانه', '🏠'],
   };
@@ -6163,7 +6236,11 @@ const Kids = (() => {
   }
 
   function load() {
-    if (!pending) pending = loadJSON('kids').then((d) => { doc = d; return d; });
+    if (!pending) pending = loadJSON('kids').then((d) => {
+      doc = d;
+      if (typeof KidsVoice !== 'undefined') KidsVoice.watch(d);
+      return d;
+    });
     return pending;
   }
   const data = () => doc;
@@ -6176,6 +6253,8 @@ const Kids = (() => {
 
   /* ---- the toolbar ----------------------------------------------------- */
   function enable() {
+    ensureKidsCss();
+    loadKidsTools();
     KAnim.apply();
     const tools = document.querySelector('.tools');
     if (tools) tools.classList.add('kidtools');
@@ -6550,33 +6629,6 @@ const Kids = (() => {
     Panels.set(id, true, PANEL_ON_OPEN[id]);
   }
 
-  /* One icon set for the six doors. The home page used to borrow an emoji per
-     tile, which is six different illustrators' idea of a book: different
-     weights, different palettes, different amounts of detail. These are drawn
-     on one 24 grid, at one stroke weight, in currentColor, so the chip's color
-     is the only thing that changes between them. */
-  const KICONS = {
-    words: '<path d="M5 4.6A1.6 1.6 0 0 1 6.6 3H19v15H6.6A1.6 1.6 0 0 0 5 19.6Z"/>'
-      + '<path d="M5 19.6A1.6 1.6 0 0 0 6.6 21.2H19"/>',
-    grammar: '<path d="M10 3.6h4v2.1a2.1 2.1 0 1 0 0 4.2v2.4h2.1a2.1 2.1 0 1 1 0 4.2H14v4.1h-4v-4.1H7.9a2.1 2.1 0 1 1 0-4.2H10V10a2.1 2.1 0 1 0 0-4.2Z"/>',
-    read: '<path d="M12 6.7C10.1 5.2 7.6 4.6 4 4.6v12.8c3.6 0 6.1.6 8 2.1 1.9-1.5 4.4-2.1 8-2.1V4.6c-3.6 0-6.1.6-8 2.1Z"/>'
-      + '<path d="M12 6.7v12.8"/>',
-    listen: '<path d="M4 14.2v-2a8 8 0 0 1 16 0v2"/>'
-      + '<rect x="3" y="13.8" width="4.2" height="6.4" rx="2.1"/>'
-      + '<rect x="16.8" y="13.8" width="4.2" height="6.4" rx="2.1"/>',
-    stories: '<path d="M6.6 3.6h8.5l3.3 3.2v13.4H6.6Z"/><path d="M14.8 3.7v3.3h3.4"/>'
-      + '<path d="M9.5 11h6M9.5 14.4h6M9.5 17.8h3.6"/>',
-    chat: '<path d="M4 6.7A2.7 2.7 0 0 1 6.7 4h10.6A2.7 2.7 0 0 1 20 6.7v6.5a2.7 2.7 0 0 1-2.7 2.7H9.4L5 20v-4.1A2.7 2.7 0 0 1 4 13.2Z"/>'
-      + '<path d="M8.7 10h.01M12 10h.01M15.3 10h.01"/>',
-    again: '<path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4.2V10h-5.8"/>',
-  };
-  function kicon(name) {
-    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" '
-      + 'stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" '
-      + 'aria-hidden="true" focusable="false">'
-      + (KICONS[name] || KICONS.words) + '</svg>';
-  }
-
   /* ---- the two toys on the home page --------------------------------
      The home page used to end in six doors - Words, Grammar, Read, Listen,
      Stories, Chat - which are the six buttons already in the header. A child
@@ -6714,7 +6766,7 @@ const Kids = (() => {
           said.className = 'kstsay';
           said.textContent = '🔊';
           said.setAttribute('aria-label', 'Hear ' + w.word);
-          said.onclick = (e) => { e.stopPropagation(); Speech.speak(w.word); };
+          said.onclick = (e) => { e.stopPropagation(); KidsVoice.play(w.word); };
           const faWord = document.createElement('b');
           faWord.className = 'kflip-fa';
           faWord.dir = 'rtl';
@@ -6730,7 +6782,7 @@ const Kids = (() => {
         flip.onclick = () => {
           const open = !flip.classList.contains('on');
           paint(open);
-          if (open) Speech.speak(w.word);
+          if (open) KidsVoice.play(w.word);
         };
         flip.addEventListener('keydown', (e) => {
           if (e.key !== 'Enter' && e.key !== ' ') return;
@@ -6861,8 +6913,14 @@ const Kids = (() => {
         '<p class="kwp-def" dir="ltr">' + esc(w.def_en || '') + '</p>' +
         '<p class="kwp-ex" dir="ltr">' + esc(w.example_en || '') + '</p>' +
         '<p class="kwp-ex kwp-fa" dir="rtl" lang="fa">' + esc(w.example_fa || '') + '</p>';
-      if (ok) { right += 1; Cheer.from(btn); }
-      else Cheer.no(btn);
+      if (ok) {
+        right += 1;
+        Cheer.from(btn);
+        try { if (typeof KidsProgress !== 'undefined') KidsProgress.record(w.word, true); } catch (e) { /* private */ }
+      } else {
+        Cheer.no(btn);
+        try { if (typeof KidsProgress !== 'undefined') KidsProgress.record(w.word, false); } catch (e) { /* private */ }
+      }
       const next = document.createElement('button');
       next.type = 'button';
       next.className = 'kwp-next';
@@ -6924,7 +6982,7 @@ const Kids = (() => {
       say.className = 'kwp-say';
       say.textContent = '🔊';
       say.setAttribute('aria-label', 'Hear the word — واژه را بشنو');
-      say.onclick = () => { try { Speech.speak(w.word); } catch (e) { /* no voice */ } };
+      say.onclick = () => { try { KidsVoice.play(w.word); } catch (e) { /* no voice */ } };
       /* The question shows the thing, not only the English: a child reads the
          word and sees what it names, then picks the meaning. */
       if (w.img) {
@@ -6978,18 +7036,6 @@ const Kids = (() => {
     return card;
   }
 
-  /* Two facts a learner should meet before anything else: the level they are
-     working at and the days they have come back in a row. Both are read from
-     what the app already keeps - the level check's own result and the study
-     clock - so nothing on this strip is a reward for pressing a button. */
-  function levelNow() {
-    try {
-      const raw = localStorage.getItem('fluentify.level.v2.result');
-      const r = raw ? JSON.parse(raw) : null;
-      return r && r.overall ? String(r.overall) : '';
-    } catch (e) { return ''; }
-  }
-
   /* One tap back to the section the child was using. It is a section id, so
      there is nothing here that can go stale, and a first visit gets the word
      bank, which is where a kid account should start. */
@@ -7037,6 +7083,27 @@ const Kids = (() => {
     if (flip) panel.appendChild(flip);
     const prac = practiceCard(d);
     if (prac) panel.appendChild(prac);
+    /* Two doors a child can tap without knowing the toolbar: the review
+       of the words that were hard, and the sentence builder. */
+    const links = document.createElement('div');
+    links.className = 'khome-links';
+    const rev = document.createElement('button');
+    rev.type = 'button';
+    rev.className = 'kcard khlink kc-sun';
+    rev.innerHTML = '<span aria-hidden="true">⭐</span><b>مرور ۵ واژه</b><i lang="en">Daily review</i>';
+    rev.onclick = () => Panels.set('krpanel', true, PANEL_ON_OPEN.krpanel);
+    const sent = document.createElement('button');
+    sent.type = 'button';
+    sent.className = 'kcard khlink kc-purple';
+    sent.innerHTML = '<span aria-hidden="true">🧱</span><b>جمله‌ساز</b><i lang="en">Sentence builder</i>';
+    sent.onclick = () => Panels.set('sbpanel', true, PANEL_ON_OPEN.sbpanel);
+    const say = document.createElement('button');
+    say.type = 'button';
+    say.className = 'kcard khlink kc-green';
+    say.innerHTML = '<span aria-hidden="true">🎙️</span><b>بگو و بشنو</b><i lang="en">Say the word</i>';
+    say.onclick = () => Panels.set('ksaypanel', true, PANEL_ON_OPEN.ksaypanel);
+    links.append(rev, sent, say);
+    panel.appendChild(links);
   }
 
   /* ---- Me: the child's own page ----------------------------------------
@@ -7127,6 +7194,7 @@ const Kids = (() => {
         <p>Ask a grown-up to open this page. It has your name, your email and your password.</p>
         <p lang="fa" dir="rtl">از یک بزرگ‌تر بخواه این صفحه را باز کند. نام، ایمیل و گذرواژهٔ تو آنجاست.</p>
         <button type="button" class="kme-open">Open the full account — حساب کامل</button>
+        <button type="button" class="kme-parent" dir="rtl" lang="fa">گزارش پیشرفت برای پدر و مادر</button>
       </details>
 
       <button type="button" class="kme-back">Keep playing <span aria-hidden="true">→</span>
@@ -7149,6 +7217,8 @@ const Kids = (() => {
     }
     const open = body.querySelector('.kme-open');
     if (open) open.onclick = () => { if (Auth.paintAccount) Auth.paintAccount({full: true}); };
+    const pbtn = body.querySelector('.kme-parent');
+    if (pbtn) pbtn.onclick = () => Panels.set('kppanel', true, PANEL_ON_OPEN.kppanel);
     const back = body.querySelector('.kme-back');
     if (back) back.onclick = () => openPanel('kpanel');
 
@@ -7900,313 +7970,18 @@ const Kids = (() => {
     box.appendChild(card);
     KAnim.stagger(card);
   }
-  /* ---- stories: one voice, one line at a time, one word lit -----------
-
-     Narration is the device's own English voice, so there is no audio file
-     to read timestamps from. The clock is the engine's own word events
-     (SpeechSynthesis onboundary): when the voice actually starts a word it
-     reports where that word begins in the string, and the span at that
-     offset lights up. Nothing here divides a line's length by its word
-     count - on an engine that reports no boundaries the whole line is lit
-     instead, which is honest, rather than guessing a word every 300ms.
-
-     Every pending callback carries a generation number. Closing the section,
-     switching story, replaying or changing speed bumps it, so a late
-     end-event from the previous utterance can never restart an old line -
-     that is the bug that left a voice talking in a closed panel. */
-  const NARR = {
-    rate: 1, gen: 0, hold: false, state: 'idle', line: -1, word: -1,
-    lineDone: false, lines: [], total: 0, timers: [],
-    paint: null, wave: null, pop: null, meta: null, track: null, play: null,
-  };
-  const RATES = [0.5, 0.75, 1, 1.25, 1.5];
-
-  function clearTimers() {
-    NARR.timers.forEach((t) => clearTimeout(t));
-    NARR.timers = [];
-  }
-  function later(fn, ms) {
-    const t = setTimeout(() => {
-      NARR.timers = NARR.timers.filter((x) => x !== t);
-      fn();
-    }, ms);
-    NARR.timers.push(t);
-    return t;
-  }
-  /* Words with their offsets in the line, so a boundary charIndex maps to
-     exactly one span. Punctuation stays inside its word ("mine!"), which is
-     what the engine counts, and contractions stay whole. */
-  function splitWords(text) {
-    const out = [];
-    const re = /\S+/g;
-    let m;
-    while ((m = re.exec(text))) out.push({ start: m.index, end: m.index + m[0].length, text: m[0] });
-    return out;
-  }
-  function wordAt(words, charIndex) {
-    let lo = 0, hi = words.length - 1, best = -1;
-    while (lo <= hi) {
-      const mid = (lo + hi) >> 1;
-      if (words[mid].start <= charIndex) { best = mid; lo = mid + 1; } else hi = mid - 1;
-    }
-    return best;
-  }
-  function bare(word) {
-    return String(word || '').toLowerCase().replace(/^[^a-z0-9']+|[^a-z0-9']+$/g, '');
-  }
-  /* Does the child's own word bank already know this word? Stories reuse the
-     existing vocabulary instead of carrying a second dictionary. */
-  function meaningOf(word) {
-    const key = bare(word);
-    if (!key || !doc || !doc.words) return null;
-    for (const theme of doc.words) {
-      for (const w of (theme.words || [])) {
-        if (bare(w.word) === key) return w;
-      }
-    }
-    return null;
-  }
-
-  function spokenCount() {
-    if (NARR.line < 0) return 0;
-    const L = NARR.lines[NARR.line];
-    if (!L) return 0;
-    return L.before + (NARR.word < 0 ? 0 : NARR.word + 1);
-  }
-  function paintTransport() {
-    if (!NARR.paint) return;
-    const playing = NARR.state === 'playing';
-    const paused = NARR.state === 'paused';
-    if (NARR.play) {
-      NARR.play.textContent = playing ? '❚❚' : (NARR.state === 'done' ? '↺' : '▶');
-      NARR.play.setAttribute('aria-label',
-        playing ? 'Pause the story' : (NARR.state === 'done' ? 'Hear the story again' : (paused ? 'Keep reading' : 'Read the story to me')));
-      NARR.play.classList.toggle('on', playing);
-    }
-    if (NARR.wave) NARR.wave.classList.toggle('on', playing);
-    if (NARR.meta) {
-      const n = spokenCount();
-      const label = NARR.state === 'done' ? 'The end — press ↺ to hear it again'
-        : (NARR.state === 'paused' ? 'Paused — ' + n + ' of ' + NARR.total + ' words'
-          : (NARR.state === 'playing' ? 'Word ' + Math.max(1, n) + ' of ' + NARR.total
-            : NARR.total + ' words · ' + NARR.rate + '×'));
-      NARR.meta.textContent = label;
-    }
-    if (NARR.track) {
-      const pct = NARR.total ? Math.min(100, Math.round((spokenCount() / NARR.total) * 100)) : 0;
-      NARR.track.style.width = pct + '%';
-      NARR.track.parentElement.setAttribute('aria-valuenow', String(pct));
-    }
-  }
-  function paintLine(lineIdx, wordIdx) {
-    NARR.lines.forEach((L, i) => {
-      L.spans.forEach((sp, j) => {
-        const on = i === lineIdx && j === wordIdx;
-        sp.classList.toggle('now', on);
-        sp.classList.toggle('done', i < lineIdx || (i === lineIdx && wordIdx >= 0 && j < wordIdx));
-      });
-      L.node.classList.toggle('now', i === lineIdx && wordIdx < 0);
-      L.node.classList.toggle('done', i < lineIdx);
-    });
-  }
-  /* The nearest thing that actually scrolls: the open panel on a desktop
-     column, the page on a phone. Only scroll when the spoken word has left
-     the comfortable band, so a word already in view never moves the page
-     under the child's eyes - and a manual scroll is left alone until the
-     narration reaches a word that is genuinely off screen. */
-  function scrollHost(el) {
-    let n = el.parentElement;
-    while (n && n !== document.body) {
-      const style = getComputedStyle(n);
-      if (/(auto|scroll)/.test(style.overflowY) && n.scrollHeight > n.clientHeight + 4) return n;
-      n = n.parentElement;
-    }
-    return document.scrollingElement || document.documentElement;
-  }
-  function keepVisible(span) {
-    const host = scrollHost(span);
-    if (!host) return;
-    const r = span.getBoundingClientRect();
-    const box = host === document.scrollingElement
-      ? { top: 0, bottom: window.innerHeight }
-      : host.getBoundingClientRect();
-    const pad = 56;
-    if (r.top >= box.top + pad && r.bottom <= box.bottom - pad) return;
-    // scroll by the difference rather than jumping the word to the middle:
-    // a nudge reads as the page keeping up, not as the page moving by itself
-    const by = r.top - box.top - (box.bottom - box.top) / 2;
-    if (host === document.scrollingElement) {
-      window.scrollTo({ top: window.scrollY + by, behavior: reduced() ? 'auto' : 'smooth' });
-    } else {
-      host.scrollTo({ top: host.scrollTop + by, behavior: reduced() ? 'auto' : 'smooth' });
-    }
-  }
   function reduced() {
     return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   }
 
+  /* The panel shell ends narration here when a section closes. The story and
+     grammar players light their lines through KAnim, so the only jobs left
+     are to stop the voice and clear the lit classes. */
   function stopNarration() {
-    NARR.gen += 1;
-    NARR.hold = false;
-    clearTimers();
     Speech.stop();
-    NARR.state = 'idle';
-    NARR.line = -1;
-    NARR.word = -1;
-    NARR.lineDone = false;
-    NARR.sawWords = false;
-    NARR.lines.forEach((L) => {
-      L.node.classList.remove('now', 'done');
-      L.spans.forEach((sp) => sp.classList.remove('now', 'done'));
-    });
-    if (NARR.pop) NARR.pop.hidden = true;
-    paintTransport();
-    NARR.lines = [];
-    NARR.paint = null;
-    NARR.wave = null;
-    NARR.pop = null;
-    NARR.meta = null;
-    NARR.track = null;
-    NARR.play = null;
-    /* The listening script and the grammar chant are lit by KAnim's own line
-       player, not by NARR, and the panel shell ends narration through here
-       when a section closes. Without this the closed clip kept its last line
-       lit for the next open. */
     try { KAnim.stopLines(); } catch (e) { /* an older build */ }
     document.querySelectorAll('.kex.playing, .kex .krow.now')
       .forEach((el) => el.classList.remove('now', 'playing'));
-  }
-
-  function speakLine(i) {
-    if (i >= NARR.lines.length) {
-      NARR.state = 'done';
-      NARR.word = -1;
-      NARR.hold = false;
-      paintLine(-1, -1);
-      paintTransport();
-      return;
-    }
-    const L = NARR.lines[i];
-    NARR.line = i;
-    NARR.word = -1;
-    NARR.lineDone = false;
-    NARR.state = 'playing';
-    NARR.hold = false;
-    const myGen = (NARR.gen += 1);
-    paintLine(i, -1);
-    paintTransport();
-    let sawBoundary = false;
-    let started = false;
-    const fail = (why) => {
-      NARR.gen += 1;
-      Speech.stop();
-      NARR.state = 'idle';
-      NARR.word = -1;
-      paintLine(-1, -1);
-      paintTransport();
-      if (NARR.meta) NARR.meta.textContent = why;
-    };
-    const ok = Speech.speak(L.en, (info) => {
-      if (myGen !== NARR.gen) return;      // a newer line owns the voice now
-      if (info && info.error && !started) {
-        fail('No reading voice on this device. Check its text-to-speech settings, then press play.');
-        return;
-      }
-      NARR.lineDone = true;
-      if (NARR.hold) return;
-      later(() => {
-        if (myGen !== NARR.gen || NARR.hold) return;
-        speakLine(i + 1);
-      }, 420);
-    }, {
-      rate: NARR.rate,
-      boundary: true,
-      onStart: () => {
-        started = true;
-        if (myGen !== NARR.gen) return;
-        paintTransport();
-      },
-      onBoundary: (e) => {
-        if (myGen !== NARR.gen || NARR.hold) return;
-        if (!e || typeof e.charIndex !== 'number') return;
-        const j = wordAt(L.words, e.charIndex);
-        if (j < 0 || j === NARR.word) return;
-        sawBoundary = true;
-        NARR.word = j;
-        paintLine(i, j);
-        paintTransport();
-        keepVisible(L.spans[j]);
-      },
-    });
-    if (!ok) {
-      NARR.state = 'idle';
-      if (NARR.meta) NARR.meta.textContent = 'This device cannot read aloud. Try again, or read the words yourself.';
-      paintTransport();
-      return;
-    }
-    /* No word events at all (a few Android engines): light the line rather
-       than pretend to know which word is being said. */
-    later(() => {
-      if (myGen !== NARR.gen || !started || sawBoundary || NARR.word >= 0) return;
-      paintLine(i, -1);
-    }, 700);
-    /* Nothing started at all: a device with no English voice, or an engine
-       that refused the utterance. Say so and go back to idle, rather than
-       leaving a player that claims to be reading and never speaks. */
-    later(() => {
-      if (myGen !== NARR.gen || started || NARR.word >= 0) return;
-      fail('No reading voice on this device. Check its text-to-speech settings, then press play.');
-    }, 1600);
-  }
-
-  function pauseNarration() {
-    if (NARR.state !== 'playing') return;
-    NARR.hold = true;
-    clearTimers();
-    /* The highlight stays on the word that was being said whether the engine
-       held the utterance or dropped it; resume either continues that
-       utterance or says this line again, and only then does the word clear. */
-    Speech.pause();
-    NARR.state = 'paused';
-    paintTransport();
-  }
-  function resumeNarration() {
-    if (NARR.state !== 'paused') return;
-    NARR.hold = false;
-    NARR.state = 'playing';
-    if (!NARR.lineDone && Speech.playing && Speech.resume()) { paintTransport(); return; }
-    speakLine(NARR.lineDone ? NARR.line + 1 : Math.max(0, NARR.line));
-  }
-  function toggleNarration() {
-    if (NARR.state === 'playing') { pauseNarration(); return; }
-    if (NARR.state === 'paused') { resumeNarration(); return; }
-    speakLine(0);
-  }
-  function setRate(rate, chips) {
-    const next = RATES.indexOf(rate) >= 0 ? rate : 1;
-    const changed = next !== NARR.rate;
-    NARR.rate = next;
-    if (chips) {
-      [...chips.children].forEach((b) => {
-        b.setAttribute('aria-pressed', String(Number(b.dataset.rate) === next));
-      });
-    }
-    /* The engine cannot retime an utterance it has already started, so the
-       current line is spoken again at the new speed: same line, same place,
-       a fresh rate. Nothing else in the story restarts. */
-    if (changed && (NARR.state === 'playing' || NARR.state === 'paused')) {
-      const wasPaused = NARR.state === 'paused';
-      NARR.hold = false;
-      NARR.gen += 1;
-      clearTimers();
-      Speech.stop();
-      NARR.state = 'paused';
-      NARR.word = -1;
-      if (wasPaused) { paintLine(NARR.line, -1); paintTransport(); }
-      else { resumeNarration(); }
-    } else {
-      paintTransport();
-    }
   }
 
   /* ---- one book, shared by Read and Stories ---------------------------
@@ -8533,11 +8308,6 @@ const Kids = (() => {
     `<rect x="196" y="${y - 66}" width="66" height="66" rx="6" fill="#ffd9a8"/>` +
     `<path d="M190 ${y - 66} l39 -28 l39 28 z" fill="#3478f6"/>` +
     `<rect x="218" y="${y - 42}" width="22" height="20" rx="3" fill="#bfe4ff"/></g>`;
-
-  const windowFrame = (x, y, w, h) =>
-    `<g><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="#12203c" stroke="${INK}" stroke-width="3"/>` +
-    `<path d="M${x + w / 2} ${y} v${h} M${x} ${y + h / 2} h${w}" stroke="${INK}" stroke-width="3"/>` +
-    `<rect x="${x - 8}" y="${y + h}" width="${w + 16}" height="10" rx="4" fill="#a5713c" stroke="${INK}" stroke-width="2.5"/></g>`;
 
   const mug = (x, y, s = 1) =>
     `<g transform="translate(${x} ${y}) scale(${s})" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round">` +
@@ -9856,22 +9626,63 @@ function togglePanel(panelId, btnId) {
 /* Panels that must rebuild their contents each time they are opened.
    Declared before togglePanel so the lookup is never undefined; the functions
    themselves are only called on click, long after they are defined. */
-let gamesPromise = null;
-function loadGames() {
-  if (typeof Crossword !== 'undefined' && typeof WordQuest !== 'undefined' && typeof Quest !== 'undefined') {
-    return Promise.resolve();
-  }
-  if (!gamesPromise) {
-    gamesPromise = new Promise((resolve, reject) => {
+const GAME_SOURCES = {
+  crossword: {file: 'app/crossword.js', ready: () => typeof Crossword !== 'undefined'},
+  wordquest: {file: 'app/wordquest.js', ready: () => typeof WordQuest !== 'undefined'},
+  heroquest: {file: 'app/heroquest.js', ready: () => typeof Quest !== 'undefined'},
+};
+const gamePromises = {};
+function loadGame(name) {
+  const src = GAME_SOURCES[name];
+  if (!src) return Promise.reject(new Error('unknown game: ' + name));
+  if (src.ready()) return Promise.resolve();
+  if (!gamePromises[name]) {
+    gamePromises[name] = new Promise((resolve, reject) => {
       const tag = document.createElement('script');
-      tag.src = 'app/games.js';
+      tag.src = src.file;
       tag.async = true;
-      tag.onload = resolve;
-      tag.onerror = () => { gamesPromise = null; reject(new Error('games failed')); };
+      tag.onload = () => { if (src.ready()) resolve(); else reject(new Error(name + ' failed')); };
+      tag.onerror = () => { gamePromises[name] = null; reject(new Error(name + ' failed')); };
       document.head.appendChild(tag);
     });
   }
-  return gamesPromise;
+  return gamePromises[name];
+}
+function loadGames() { return Promise.all(Object.keys(GAME_SOURCES).map(loadGame)); }
+let kidsToolsPromise = null;
+function loadKidsTools() {
+  if (window.KidsTools) return Promise.resolve(window.KidsTools);
+  if (!kidsToolsPromise) {
+    kidsToolsPromise = new Promise((resolve, reject) => {
+      const existing = Array.from(document.scripts || []).find((s) =>
+        String(s.getAttribute('src') || '').indexOf('kids-tools.js') !== -1);
+      if (existing) {
+        const done = () => {
+          if (window.KidsTools) resolve(window.KidsTools);
+          else reject(new Error('kids tools failed'));
+        };
+        if (existing.readyState === 'complete' || existing.dataset.loaded === '1') { done(); return; }
+        existing.addEventListener('load', done);
+        existing.addEventListener('error', () => { kidsToolsPromise = null; reject(new Error('kids tools failed')); });
+        return;
+      }
+      const tag = document.createElement('script');
+      tag.src = 'app/kids-tools.js';
+      tag.async = true;
+      tag.onload = () => { if (window.KidsTools) resolve(window.KidsTools); else reject(new Error('kids tools failed')); };
+      tag.onerror = () => { kidsToolsPromise = null; reject(new Error('kids tools failed')); };
+      document.head.appendChild(tag);
+    });
+  }
+  return kidsToolsPromise;
+}
+function ensureKidsCss() {
+  if (document.getElementById('kids-css')) return;
+  const link = document.createElement('link');
+  link.id = 'kids-css';
+  link.rel = 'stylesheet';
+  link.href = 'app/kids.css';
+  document.head.appendChild(link);
 }
 const PANEL_ON_OPEN = {
   // the day's three items: repaint on every open, because the date may have
@@ -9936,13 +9747,17 @@ const PANEL_ON_OPEN = {
   kpanel: () => Kids.home(),
   // the adventure reads heroquest.json and kids.json on first open, then
   // draws the map from the local progress; adults never reach this panel
-  hqpanel: () => { if (Experience.kids()) loadGames().then(() => Quest.open()).catch(() => {}); },
+  hqpanel: () => { if (Experience.kids()) loadGame('heroquest').then(() => Quest.open()).catch(() => {}); },
   // the word game reads wordquest.json on first open and keeps its own progress;
   // like the adventure, an adult never reaches it
-  wrqpanel: () => { if (Experience.kids()) loadGames().then(() => WordQuest.open()).catch(() => {}); },
+  wrqpanel: () => { if (Experience.kids()) loadGame('wordquest').then(() => WordQuest.open()).catch(() => {}); },
   // the crossword is hardcoded in this page: no fetch, no server, so it opens
   // in the APK with the same seven puzzles it has online
-  cwpanel: () => { if (Experience.kids()) loadGames().then(() => Crossword.open()).catch(() => {}); },
+  cwpanel: () => { if (Experience.kids()) loadGame('crossword').then(() => Crossword.open()).catch(() => {}); },
+  krpanel: () => { if (Experience.kids()) loadKidsTools().then((t) => t.review.open()).catch(() => {}); },
+  sbpanel: () => { if (Experience.kids()) loadKidsTools().then((t) => t.sentence.open()).catch(() => {}); },
+  ksaypanel: () => { if (Experience.kids()) loadKidsTools().then((t) => t.say.open()).catch(() => {}); },
+  kppanel: () => { if (Experience.kids()) loadKidsTools().then((t) => t.parent.open()).catch(() => {}); },
 };
 /* ---- the header strip, rearranged by hand --------------------------------
    Pick a section up with a press that stays still, then tap the tile whose

@@ -38,7 +38,14 @@
        first frame: the reading of the account that decides the theme also
        decides whether the loading page is a card with three labelled tiles or
        a bouncing picture a four-year-old understands without a word. */
-    if (kid) document.documentElement.dataset.band = 'kids';
+    if (kid) {
+      document.documentElement.dataset.band = 'kids';
+      /* The kids stylesheet and tools are not downloaded at all in the adult
+         app: they are written only when this script already knows the
+         account is a child. */
+      document.write('<link id="kids-css" rel="stylesheet" href="app/kids.css?v=__APP_VERSION__">');
+      document.write('<script defer src="app/kids-tools.js?v=__APP_VERSION__"><\/script>');
+    }
     /* A low-end phone is asked only for what it can paint at frame rate.
        Backdrop blur is the most expensive thing on this page during a scroll:
        on four cores or 4 GB the glass keeps its translucent backgrounds and
@@ -298,6 +305,12 @@
       <button class="hbtn tint-plum" id="cwtoggle" aria-expanded="false"
               title="Crossword — جدول کلمات" aria-label="Crossword — a picture word puzzle">
         <i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.4" y="3.4" width="7.4" height="7.4" rx="1.8"/><rect x="13.2" y="3.4" width="7.4" height="7.4" rx="1.8"/><rect x="3.4" y="13.2" width="7.4" height="7.4" rx="1.8"/><path d="M14.4 17h5M16.9 14.5v5"/></svg></i><span>Puzzle</span></button>
+      <button class="hbtn tint-leaf" id="krvtoggle" aria-expanded="false"
+              title="Daily review — مرور ۵ واژه" aria-label="Daily review — five words from your tricky words">
+        <i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3.6 2.5 5.2 5.7.8-4.1 4 1 5.7-5.1-2.7-5.1 2.7 1-5.7-4.1-4 5.7-.8Z"/></svg></i><span>Review</span></button>
+      <button class="hbtn tint-mint" id="sbtoggle" aria-expanded="false"
+              title="Sentence builder — جمله‌ساز" aria-label="Sentence builder — drag words to make a sentence">
+        <i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.4" y="4.4" width="7.2" height="5.8" rx="1.6"/><rect x="13.4" y="4.4" width="7.2" height="5.8" rx="1.6"/><rect x="3.4" y="13.8" width="7.2" height="5.8" rx="1.6"/><rect x="13.4" y="13.8" width="7.2" height="5.8" rx="1.6"/></svg></i><span>Build</span></button>
       <button class="hbtn tint-slate" id="kidsmore" aria-expanded="false" hidden
               title="More tools — ابزارهای بیشتر" aria-label="More tools">
         <i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="18" cy="12" r="1.7"/></svg></i><span>More</span></button>
@@ -358,6 +371,26 @@
   <div id="cwpanel">
     <h3>Crossword — <bdi class="fa" lang="fa" dir="rtl">جدول کلمات</bdi></h3>
     <div id="cwbody" aria-live="polite"></div>
+  </div>
+
+  <div id="krpanel">
+    <h3>Daily review — <bdi class="fa" lang="fa" dir="rtl">مرور ۵ واژه</bdi></h3>
+    <div id="krbody" aria-live="polite"></div>
+  </div>
+
+  <div id="sbpanel">
+    <h3>Sentence builder — <bdi class="fa" lang="fa" dir="rtl">جمله‌ساز</bdi></h3>
+    <div id="sbbody" aria-live="polite"></div>
+  </div>
+
+  <div id="ksaypanel">
+    <h3>Say the word — <bdi class="fa" lang="fa" dir="rtl">بگو و بشنو</bdi></h3>
+    <div id="ksaybody" aria-live="polite"></div>
+  </div>
+
+  <div id="kppanel">
+    <h3>Parent report — <bdi class="fa" lang="fa" dir="rtl">گزارش پیشرفت</bdi></h3>
+    <div id="kpbody" dir="rtl" lang="fa" aria-live="polite"></div>
   </div>
 
   <div id="dpanel">

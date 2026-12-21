@@ -22,9 +22,10 @@ const template = fs.readFileSync(path.join(VIEWS, 'page.html'), 'utf8');
    ?v= URLs point at the new files. */
 const BUILD_FILES = ['web/home.css', 'web/premium.css', 'web/premium.js',
   'web/boot/boot.js', 'web/boot/boot.css', 'web/cloud/cloud.js',
-  'web/app/page-head.css', 'web/app/page-body.css', 'web/app/main-core.js',
-  'web/app/main-mid.js', 'web/app/main-late.js', 'web/app/games.js',
-  'web/app/adults.js', 'web/sw.js'];
+  'web/app/page-head.css', 'web/app/page-body.css', 'web/app/kids.css',
+  'web/app/main-core.js', 'web/app/main-mid.js', 'web/app/main-late.js',
+  'web/app/crossword.js', 'web/app/wordquest.js', 'web/app/heroquest.js',
+  'web/app/kids-tools.js', 'web/app/adults.js', 'web/sw.js'];
 const BUILD = (() => {
   const hash = crypto.createHash('sha1');
   for (const rel of BUILD_FILES) {
