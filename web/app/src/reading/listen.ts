@@ -39,15 +39,24 @@ export interface ListenHandle {
   player: HTMLElement;
   script: HTMLElement;
   stop(): void;
+  destroy(): void;
 }
 
-/* One token guards every speech callback: each new utterance bumps it, so a
-   stopped passage can never walk on to the next sentence. */
-let speechToken = 0;
 const wordCache = new Map<string, Promise<WordLookup | null>>();
 
+/* The shared speech engine can be stopped from the main player bar. These
+   callbacks reset every open reader so no button or word stays lit. */
+const externalStops = new Set<() => void>();
+let stopBound = false;
+function bindExternalStop(): void {
+  if (stopBound || typeof document === 'undefined') return;
+  stopBound = true;
+  document.addEventListener('fluentify:speech-stop', () => {
+    Array.from(externalStops).forEach((fn) => { try { fn(); } catch (e) { /* gone */ } });
+  });
+}
+
 export function cancelSpeech(ports: ReadingPorts): void {
-  speechToken += 1;
   try { ports.stopSpeech?.(); } catch (e) { /* no voice on this device */ }
 }
 
@@ -189,7 +198,11 @@ export function createListen(o: ListenOptions): ListenHandle {
   let selectedBtn: HTMLElement | null = null;
   let openCard: HTMLElement | null = null;
   let wordClock = 0;
+  let startGate = 0;
   let boundarySeen = false;
+  /* One token per player: each utterance bumps it, so a stopped passage can
+     never walk on to the next sentence. */
+  let speechToken = 0;
 
   const playLabel = o.playLabel || 'Listen to the story';
   const playBtn = h('button', {type: 'button', class: 'stplaybig'}, '▶ ' + playLabel);
@@ -215,6 +228,7 @@ export function createListen(o: ListenOptions): ListenHandle {
 
   function stopClock() {
     if (wordClock) { window.clearInterval(wordClock); wordClock = 0; }
+    if (startGate) { window.clearTimeout(startGate); startGate = 0; }
   }
 
   function clearWordMarks() {
@@ -280,6 +294,7 @@ export function createListen(o: ListenOptions): ListenHandle {
   }
 
   function stop() {
+    speechToken += 1;
     cancelSpeech(o.ports);
     resetPlayer();
   }
@@ -291,17 +306,31 @@ export function createListen(o: ListenOptions): ListenHandle {
     stopClock();
     clearWordMarks();
     markRow(at);
+    let started = false;
+    const begin = () => {
+      if (my !== speechToken || started) return;
+      started = true;
+      if (startGate) { window.clearTimeout(startGate); startGate = 0; }
+      startClock(at);
+    };
     const ok = o.ports.speak(item.sentence, (err?: unknown) => {
       if (my !== speechToken) return;
       done(err || null);
     }, {
       rate,
       boundary: true,
-      onStart: () => { if (my === speechToken) startClock(at); },
+      onStart: begin,
       onBoundary: (e: SpeakBoundary) => { if (my === speechToken) onBoundary(at, e); },
     });
     if (ok === false) { done({error: 'speech'}); return; }
-    startClock(at);
+    /* Engines that never fire onStart still get the fallback clock, but only
+       after a short grace period so the first word does not light early. */
+    if (!started) {
+      startGate = window.setTimeout(() => {
+        startGate = 0;
+        if (my === speechToken) begin();
+      }, 450);
+    }
   }
 
   function playFrom(i: number) {
@@ -357,6 +386,7 @@ export function createListen(o: ListenOptions): ListenHandle {
       known,
       onHearSentence: () => saySentence(at),
       onSpeakWord: () => {
+        speechToken += 1;
         cancelSpeech(o.ports);
         playing = false;
         playBtn.classList.remove('on');
@@ -393,6 +423,13 @@ export function createListen(o: ListenOptions): ListenHandle {
     playFrom(0);
   });
 
+  bindExternalStop();
+  const onExternalStop = () => {
+    speechToken += 1;
+    resetPlayer();
+  };
+  externalStops.add(onExternalStop);
+
   const player = h('div', {class: 'stplayer'}, playBtn, rateBox, status);
 
   o.chapters.forEach((ch) => {
@@ -426,5 +463,6 @@ export function createListen(o: ListenOptions): ListenHandle {
     player,
     script,
     stop,
+    destroy: () => { externalStops.delete(onExternalStop); },
   };
 }

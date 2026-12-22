@@ -937,14 +937,13 @@ export function createAuth(ports: AuthPorts): AuthApi {
 
   function restart(chosen: any) {
     const kids = chosen === 'kids';
-    /* A switch to Kids goes straight to the reload: the kids loading page is
-       the next thing a learner should see, with no extra cover page for a
-       second before it. The cover stays for the switch to Adults. */
-    const screen = kids ? null : coverScreen(false);
+    /* Both directions show a loading cover for a beat before the reload, so
+       the change of room never flashes a half-painted page. */
+    const screen = coverScreen(kids);
     try { ports.speech()?.stop(); } catch (e: any) { /* no voice */ }
     try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e: any) { /* no voice */ }
-    /* The room is written now: the page underneath may repaint in the new
-       room, but nobody can see it. */
+    /* The room is written now, under the opaque cover: the page underneath
+       may repaint in the new room, but nobody can see it. */
     const before = experience().current();
     const wrote = experience().setBand(chosen);
     if (!wrote || experience().current() === before) {
@@ -953,10 +952,6 @@ export function createAuth(ports: AuthPorts): AuthApi {
     }
     document.body.classList.toggle('kids', kids);
     try { sessionStorage.setItem('fluentify.band.switch', '1'); } catch (e: any) { /* private */ }
-    if (kids) {
-      try { location.reload(); } catch (e: any) { /* a frame that refuses to reload */ }
-      return true;
-    }
     setTimeout(() => {
       try { location.reload(); } catch (e: any) { /* a frame that refuses to reload */ }
     }, 700);

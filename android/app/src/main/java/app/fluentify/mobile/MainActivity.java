@@ -2,7 +2,9 @@ package app.fluentify.mobile;
 
 import android.os.Bundle;
 import android.speech.tts.TextToSpeech;
+import android.speech.tts.UtteranceProgressListener;
 import android.webkit.JavascriptInterface;
+import android.webkit.WebView;
 
 import com.getcapacitor.BridgeActivity;
 
@@ -16,6 +18,9 @@ public class MainActivity extends BridgeActivity {
     private boolean ttsReady = false;
     private String pendingText = null;
     private float pendingRate = 1.0f;
+    private long utteranceSeq = 0;
+    private String pendingId = null;
+    private volatile String currentUtteranceId = null;
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -30,11 +35,54 @@ public class MainActivity extends BridgeActivity {
                 if (pendingText != null) {
                     String text = pendingText;
                     float rate = pendingRate;
+                    String id = pendingId;
                     pendingText = null;
-                    speakNow(text, rate);
+                    pendingId = null;
+                    speakNow(text, rate, id);
                 }
             }
         });
+        if (tts != null) {
+            tts.setOnUtteranceProgressListener(new UtteranceProgressListener() {
+                @Override
+                public void onStart(String utteranceId) {
+                    if (utteranceId != null && utteranceId.equals(currentUtteranceId)) {
+                        emitJs("window.FluentifyTTS&&FluentifyTTS.start('" + utteranceId + "')");
+                    }
+                }
+
+                @Override
+                public void onDone(String utteranceId) {
+                    if (utteranceId != null && utteranceId.equals(currentUtteranceId)) {
+                        currentUtteranceId = null;
+                        emitJs("window.FluentifyTTS&&FluentifyTTS.done('" + utteranceId + "')");
+                    }
+                }
+
+                @Override
+                public void onError(String utteranceId) {
+                    if (utteranceId != null && utteranceId.equals(currentUtteranceId)) {
+                        currentUtteranceId = null;
+                        emitJs("window.FluentifyTTS&&FluentifyTTS.error('" + utteranceId + "')");
+                    }
+                }
+
+                @Override
+                public void onStop(String utteranceId, boolean interrupted) {
+                    if (utteranceId != null && utteranceId.equals(currentUtteranceId)) {
+                        currentUtteranceId = null;
+                    }
+                }
+
+                @Override
+                public void onRangeStart(String utteranceId, int start, int end, int frame) {
+                    if (utteranceId != null && utteranceId.equals(currentUtteranceId)) {
+                        emitJs("window.FluentifyTTS&&FluentifyTTS.boundary('" + utteranceId + "',"
+                            + start + "," + Math.max(0, end - start) + ")");
+                    }
+                }
+            });
+        }
         if (getBridge() != null && getBridge().getWebView() != null) {
             getBridge().getWebView().addJavascriptInterface(new TtsBridge(), "AndroidTTS");
             getBridge().getWebView().addJavascriptInterface(new AppBridge(), "AndroidApp");
@@ -59,11 +107,21 @@ public class MainActivity extends BridgeActivity {
         }
     }
 
-    private void speakNow(String text, float rate) {
+    private void emitJs(final String js) {
+        runOnUiThread(() -> {
+            WebView view = getBridge() != null ? getBridge().getWebView() : null;
+            if (view != null) view.evaluateJavascript(js, null);
+        });
+    }
+
+    private void speakNow(String text, float rate, String id) {
         if (tts == null || text == null) return;
         float safe = Math.max(0.5f, Math.min(1.5f, rate));
+        final String utteranceId = (id == null || id.isEmpty())
+            ? "fluentify-" + (++utteranceSeq) : id;
+        currentUtteranceId = utteranceId;
         tts.setSpeechRate(safe);
-        tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "fluentify");
+        tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, utteranceId);
     }
 
     private final class TtsBridge {
@@ -73,23 +131,33 @@ public class MainActivity extends BridgeActivity {
         }
 
         @JavascriptInterface
-        public void speakRate(final String text, final double rate) {
-            if (text == null) return;
+        public String speakRate(final String text, final double rate) {
+            if (text == null) return "";
             final float safe = (float) Math.max(0.5, Math.min(1.5, rate));
+            final String id = "fluentify-" + (++utteranceSeq);
             runOnUiThread(() -> {
                 if (!ttsReady) {
                     pendingText = text;
                     pendingRate = safe;
+                    pendingId = id;
                     return;
                 }
-                speakNow(text, safe);
+                speakNow(text, safe, id);
             });
+            return id;
+        }
+
+        @JavascriptInterface
+        public boolean hasProgress() {
+            return true;
         }
 
         @JavascriptInterface
         public void stop() {
             runOnUiThread(() -> {
                 pendingText = null;
+                pendingId = null;
+                currentUtteranceId = null;
                 if (tts != null) tts.stop();
             });
         }
@@ -97,6 +165,7 @@ public class MainActivity extends BridgeActivity {
 
     @Override
     public void onDestroy() {
+        currentUtteranceId = null;
         if (tts != null) {
             tts.stop();
             tts.shutdown();

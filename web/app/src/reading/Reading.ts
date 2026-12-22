@@ -30,7 +30,7 @@ let view: 'list' | string = 'list';       // 'list' | a strategy id
 let activeListen: ListenHandle | null = null;
 
 function stopListening() {
-  if (activeListen) { activeListen.stop(); activeListen = null; }
+  if (activeListen) { activeListen.stop(); activeListen.destroy(); activeListen = null; }
 }
 
 /* --- state, one entry per strategy, under the plain strategy id. That is

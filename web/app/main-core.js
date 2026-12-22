@@ -3140,6 +3140,7 @@ const Seed = {
 const Speech = {
   playing: null,
   voice: null,
+  seq: 0,
   /* General American is the model accent, so a US English voice wins even when
      the device also ships a British one. The name bonus still decides between
      two US voices; the language bonus only decides which accent is used. */
@@ -3157,7 +3158,7 @@ const Speech = {
       if (/^en[-_]US/i.test(v.lang)) s += 40;
       else if (/^en[-_]CA/i.test(v.lang)) s += 10;
       else if (/^en[-_]GB/i.test(v.lang)) s -= 10;
-      if (/female|woman|woman/.test(n)) s += 8;
+      if (/female|woman/.test(n)) s += 8;
       if (/(compact|eloquence|espeak)/.test(n)) s -= 50;   // robotic engines
       return s;
     };
@@ -3166,32 +3167,113 @@ const Speech = {
     const pool = us.length ? us : (en.length ? en : list);
     return pool.slice().sort((a, b) => score(b) - score(a))[0] || null;
   },
+  current(u, token) {
+    return !!(this.playing && this.playing.utter === u && this.playing.token === token);
+  },
+  /* Stop the engine and cancel late callbacks. Every new utterance bumps the
+     token, so a cancelled utterance can never advance the sentence player. */
+  cancel() {
+    this.seq += 1;
+    const cur = this.playing;
+    if (cur) {
+      if (cur.timer) { try { clearTimeout(cur.timer); } catch (e) { /* gone */ } }
+      if (cur.utter) {
+        cur.utter.onstart = null;
+        cur.utter.onboundary = null;
+        cur.utter.onend = null;
+        cur.utter.onerror = null;
+      }
+    }
+    try {
+      if ('speechSynthesis' in window) {
+        if (speechSynthesis.speaking || speechSynthesis.pending || speechSynthesis.paused) {
+          speechSynthesis.cancel();
+          if (speechSynthesis.paused && speechSynthesis.resume) speechSynthesis.resume();
+        }
+      }
+    } catch (e) { /* nothing to cancel */ }
+    try {
+      if (window.AndroidTTS && window.AndroidTTS.stop) window.AndroidTTS.stop();
+    } catch (e) { /* no bridge */ }
+    this.playing = null;
+  },
   /* opts: {rate, boundary, onStart, onBoundary}
        rate        the utterance's own speed control (0.5 - 1.5). The engine
                    keeps the voice's pitch, which is the whole point at 0.5.
-       boundary    ask for word events. Android's native engine has none, so a
-                   caller that needs them gets the Web Speech engine where it
-                   exists; a caller that does not (every say-button in the app)
-                   keeps the native voice exactly as before.
+       boundary    ask for word events. Android's native engine reports them
+                   through the bridge on API 26+; engines with no events get
+                   a fallback clock in the reader.
+       onStart     called when the voice actually starts speaking.
        onBoundary  called with {charIndex, charLength, name} as the voice
-                   actually starts each word. This is the story player's clock:
-                   the timing comes from the engine, never from dividing a
-                   line's length by its word count. */
+                   starts each word. The highlight clock follows these events
+                   so slow and normal speeds stay in sync. */
   speak(text, onEnd, opts) {
     const o = opts || {};
     const rate = o.rate == null ? 0.95 : Math.max(0.5, Math.min(1.5, Number(o.rate) || 1));
-    this.stop();
+    const hadSpeech = !!this.playing;
+    this.cancel();
+    if (hadSpeech) {
+      try { document.dispatchEvent(new Event('fluentify:speech-stop')); } catch (e) { /* no document */ }
+    }
+    const token = ++this.seq;
     const native = !!window.AndroidTTS && window.AndroidTTS.speak;
     const boundary = !!o.onBoundary;
     // Android: the native engine (high-quality offline voices), unless the
     // caller needs word timings and the page has an engine that reports them
     if (native && (!('speechSynthesis' in window) || !boundary)) {
-      if (typeof window.AndroidTTS.speakRate === 'function') window.AndroidTTS.speakRate(text, rate);
-      else window.AndroidTTS.speak(text);
-      this.playing = { text, native: true, rate };
-      if (o.onStart) o.onStart();
-      setTimeout(() => { this.playing = null; if (onEnd) onEnd(); this.emit(); },
-                 Math.max(2200, (text.length * 62) / rate));
+      const entry = { text, native: true, rate, token, id: '' };
+      this.playing = entry;
+      const hasProgress = typeof window.AndroidTTS.hasProgress === 'function'
+        && window.AndroidTTS.hasProgress();
+      const mine = (id) => this.playing === entry && (!entry.id || String(id) === entry.id);
+      if (hasProgress) {
+        window.FluentifyTTS = {
+          start: (id) => {
+            if (!mine(id)) return;
+            if (o.onStart) o.onStart();
+          },
+          boundary: (id, charIndex, charLength) => {
+            if (!mine(id)) return;
+            if (o.onBoundary) o.onBoundary({
+              charIndex: Number(charIndex) || 0,
+              charLength: Number(charLength) || 0,
+              name: '',
+            });
+          },
+          done: (id) => {
+            if (!mine(id)) return;
+            this.playing = null;
+            this.emit();
+            if (onEnd) onEnd();
+          },
+          error: (id) => {
+            if (!mine(id)) return;
+            this.playing = null;
+            this.emit();
+            if (onEnd) onEnd({ error: 'speech' });
+          },
+        };
+      } else {
+        if (o.onStart) o.onStart();
+        entry.timer = setTimeout(() => {
+          if (this.playing !== entry) return;
+          this.playing = null;
+          this.emit();
+          if (onEnd) onEnd();
+        }, Math.max(2200, (text.length * 62) / rate));
+      }
+      try {
+        if (typeof window.AndroidTTS.speakRate === 'function') {
+          const id = window.AndroidTTS.speakRate(text, rate);
+          if (hasProgress && id) entry.id = String(id);
+        } else {
+          window.AndroidTTS.speak(text);
+        }
+      } catch (err) {
+        if (this.playing === entry) this.playing = null;
+        this.emit();
+        return false;
+      }
       this.emit();
       return true;
     }
@@ -3203,19 +3285,32 @@ const Speech = {
     u.rate = rate;
     u.pitch = o.pitch == null ? 1.0 : o.pitch;
     u.volume = 1;
-    u.onstart = () => { if (o.onStart) o.onStart(); };
-    u.onboundary = (e) => { if (o.onBoundary) o.onBoundary(e); };
-    u.onend = () => { if (this.playing && this.playing.utter === u) this.playing = null; if (onEnd) onEnd(); this.emit(); };
+    const entry = { text, utter: u, rate, token };
+    this.playing = entry;
+    u.onstart = () => {
+      if (!this.current(u, token)) return;
+      if (o.onStart) o.onStart();
+    };
+    u.onboundary = (e) => {
+      if (!this.current(u, token)) return;
+      if (o.onBoundary) o.onBoundary(e);
+    };
+    u.onend = () => {
+      if (!this.current(u, token)) return;
+      this.playing = null;
+      this.emit();
+      if (onEnd) onEnd();
+    };
     /* An engine can refuse an utterance (no voice for the language, synthesis
        unavailable, the page not allowed to speak). That is not the end of the
        text: the story player has to hear about it, so it stops and says so
        instead of walking silently to the last line. */
     u.onerror = (e) => {
-      if (this.playing && this.playing.utter === u) this.playing = null;
-      if (onEnd) onEnd({ error: (e && e.error) || 'error' });
+      if (!this.current(u, token)) return;
+      this.playing = null;
       this.emit();
+      if (onEnd) onEnd({ error: (e && e.error) || 'error' });
     };
-    this.playing = { text, utter: u, rate };
     try {
       if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel();
     } catch (e) { /* nothing to cancel */ }
@@ -3229,42 +3324,22 @@ const Speech = {
          for ever: the bar never appeared, the page believed it was still
          talking, and the next press of any say-button read as a stop rather
          than a start. */
-      this.playing = null;
+      if (this.playing === entry) this.playing = null;
       this.emit();
       return false;
     }
     this.emit();
     return true;
   },
-  /* Pause keeps the utterance and its position; the Web Speech engine buffers
-     it and resumes from the same word. Engines with no pause (the native
-     bridge) answer false and the caller restarts its own line, which is why
-     this returns a boolean rather than pretending. */
-  pause() {
-    if (!this.playing) return false;
-    if (this.playing.utter && 'speechSynthesis' in window && speechSynthesis.pause) {
-      try { speechSynthesis.pause(); this.paused = true; this.emit(); return true; } catch (e) { /* fall through */ }
-    }
-    this.stop();
-    return false;
-  },
-  resume() {
-    if (!this.playing) return false;
-    if (this.paused && 'speechSynthesis' in window && speechSynthesis.resume) {
-      try { speechSynthesis.resume(); this.paused = false; this.emit(); return true; } catch (e) { /* fall through */ }
-    }
-    return false;
-  },
   stop() {
-    if (this.playing && this.playing.utter && 'speechSynthesis' in window) {
-      try {
-        if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel();
-      } catch (e) { /* nothing to stop */ }
-    }
-    if (window.AndroidTTS && window.AndroidTTS.stop) window.AndroidTTS.stop();
-    this.playing = null;
-    this.paused = false;
+    const was = !!this.playing;
+    this.cancel();
     this.emit();
+    /* Readers that keep their own play button and row highlight listen for
+       this so a stop from the main bar also clears their state. */
+    if (was) {
+      try { document.dispatchEvent(new Event('fluentify:speech-stop')); } catch (e) { /* no document */ }
+    }
   },
   isPlaying(text) { return !!this.playing && this.playing.text === text; },
 

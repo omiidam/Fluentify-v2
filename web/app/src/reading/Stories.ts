@@ -37,7 +37,7 @@ const tidy = (x: string) => String(x).toLowerCase()
 let activeListen: ListenHandle | null = null;
 
 function stopListening() {
-  if (activeListen) { activeListen.stop(); activeListen = null; }
+  if (activeListen) { activeListen.stop(); activeListen.destroy(); activeListen = null; }
 }
 
 function levelOf(id: string): { en: string; fa: string } {
