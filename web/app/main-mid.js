@@ -631,8 +631,24 @@ const SectionPreload = (() => {
   let seq = 0;
   /* Loaded once per app run. After a successful first open, the section stays
      ready until the app is opened again. A failed first try is not marked, so
-     the next open tries the server again. */
+     the next open tries the server again. A band switch reloads the page, so
+     the list is carried across that one reload in sessionStorage: no section
+     loader runs a second time because the room changed. */
+  const SECTION_STORE = 'fluentify.sections.loaded.v1';
+  const SECTION_SWITCH = 'fluentify.band.switch';
   const loaded = new Set();
+  (() => {
+    try {
+      const carry = sessionStorage.getItem(SECTION_SWITCH) === '1';
+      sessionStorage.removeItem(SECTION_SWITCH);
+      if (!carry) { sessionStorage.removeItem(SECTION_STORE); return; }
+      const raw = sessionStorage.getItem(SECTION_STORE);
+      if (raw) JSON.parse(raw).forEach((id) => loaded.add(String(id)));
+    } catch (e) { /* private mode: one-time per document only */ }
+  })();
+  function saveLoaded() {
+    try { sessionStorage.setItem(SECTION_STORE, JSON.stringify([...loaded])); } catch (e) {}
+  }
 
   function showLoader(panelId) {
     const app = document.querySelector('.app');
@@ -692,6 +708,7 @@ const SectionPreload = (() => {
         if (panel.dataset.secloadToken !== String(token)) return false;
         rows.forEach(([name, data]) => primeJSON(name, data));
         loaded.add(panelId);
+        saveLoaded();
         return true;
       } catch (e) {
         return false;
@@ -789,13 +806,13 @@ const Panels = (() => {
   /* Short Persian-first guidance for Pre-A1 and A1 learners. The cards are in
      every study panel, and CSS shows them only when body.low-level is set. */
   const LOW_GUIDES = {
-    lpanel: ['گوش کن، بعد تکرار کن', 'هر درس را دو بار بشنو. اگر معنی را نفهمیدی، متن انگلیسی را ببین و عجله نکن.', ''],
-    vpanel: ['واژه‌ها را یکی‌یکی یاد بگیر', 'روی واژه بزن تا تلفظ را بشنوی. معنی فارسی را بخوان و مثال را ببین.', 'Tap a word to hear it.'],
-    gpanel: ['دستور زبان را ساده یاد بگیر', 'درس را بخوان و بعد تمرین را انجام بده. اگر اشتباه کردی، دوباره امتحان کن.', 'Read, then practice.'],
-    fpanel: ['جمله‌ها را بلند بگو', 'روی جمله بزن و بشنو. بعد با صدای بلند تکرار کن. واژه‌ها را ذخیره کن تا مرور شوند.', 'Tap to hear, then say it.'],
-    rdpanel: ['اول گوش بده، بعد بخوان', 'متن را اول جمله‌به‌جمله گوش بده و با متن همراه شو. هر واژه را بزن تا معنی‌اش را ببینی و برای مرور ذخیره کنی.', 'Listen first, then read.'],
-    stpanel: ['داستان را اول گوش بده', 'جمله‌به‌جمله گوش بده و متن را دنبال کن. هر واژه را بزن تا معنی‌اش را ببینی و برای مرور ذخیره کنی.', 'Listen first, then follow the script.'],
-    bpanel: ['کتاب را درس‌به‌درس بخوان', 'اول واژه‌های درس را ببین، بعد مثال‌ها را گوش کن و تکرار کن.', 'Study one lesson at a time.'],
+    lpanel: ['گوش کن، بعد تکرار کن', 'هر درس را دو بار بشنو. اگر معنی را نفهمیدی، متن انگلیسی را ببین و عجله نکن.'],
+    vpanel: ['واژه‌ها را یکی‌یکی یاد بگیر', 'روی واژه بزن تا تلفظ را بشنوی. معنی فارسی را بخوان و مثال را ببین.'],
+    gpanel: ['دستور زبان را ساده یاد بگیر', 'درس را بخوان و بعد تمرین را انجام بده. اگر اشتباه کردی، دوباره امتحان کن.'],
+    fpanel: ['جمله‌ها را بلند بگو', 'روی جمله بزن و بشنو. بعد با صدای بلند تکرار کن. واژه‌ها را ذخیره کن تا مرور شوند.'],
+    rdpanel: ['اول گوش بده، بعد بخوان', 'متن را اول جمله‌به‌جمله گوش بده و با متن همراه شو. هر واژه را بزن تا معنی‌اش را ببینی و برای مرور ذخیره کنی.'],
+    stpanel: ['داستان را اول گوش بده', 'جمله‌به‌جمله گوش بده و متن را دنبال کن. هر واژه را بزن تا معنی‌اش را ببینی و برای مرور ذخیره کنی.'],
+    bpanel: ['کتاب را درس‌به‌درس بخوان', 'اول واژه‌های درس را ببین، بعد مثال‌ها را گوش کن و تکرار کن.'],
   };
   function paintLowLevel() {
     let low = false;
@@ -936,8 +953,7 @@ const Panels = (() => {
       guide.className = 'lowguide';
       guide.setAttribute('dir', 'rtl');
       guide.setAttribute('lang', 'fa');
-      guide.innerHTML = '<b>' + g[0] + '</b><p>' + g[1] + '</p>' +
-        (g[2] ? '<span dir="ltr" lang="en">' + g[2] + '</span>' : '');
+      guide.innerHTML = '<b>' + g[0] + '</b><p>' + g[1] + '</p>';
       panel.insertBefore(guide, head);
     }
 

@@ -1080,18 +1080,6 @@ chat.addEventListener('scroll', () => {
 add(Kids.on() ? Kids.welcome() : WELCOME, 'bot');
 renderStarters();
 if (Kids.on()) Kids.load().then(() => renderStarters()).catch(() => {});
-/* A band switch repaints the page in place, so the visible chat welcome and
-   the starter chips change to the room that is now open. A conversation
-   already under way keeps its messages. */
-document.addEventListener('fluentify:experience', () => {
-  renderStarters();
-  if (chat.querySelector('.row.me')) return;
-  const rows = chat.querySelectorAll('.row');
-  if (rows.length <= 1) {
-    rows.forEach((r) => r.remove());
-    add(Kids.on() ? Kids.welcome() : WELCOME, 'bot');
-  }
-});
 Seed.load();
 composerFocus();
 /* ==========================================================================
