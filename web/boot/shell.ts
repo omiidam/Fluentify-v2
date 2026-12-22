@@ -413,7 +413,7 @@ export const BOOT_CSS = `
     color: var(--bm-ink);
     background-color: var(--bm-sky);
   }
-  html:not([data-theme="dark"]):not([data-band="kids"]) .boot-adult { background-image: var(--grad-page); background-attachment: fixed; }
+  html:not([data-theme="dark"]):not([data-band="kids"]) .boot-adult { background-image: var(--grad-page); }
   html[data-theme="dark"]:not([data-band="kids"]) .boot-adult {
     background-color: #0B0D12;
     background-image:

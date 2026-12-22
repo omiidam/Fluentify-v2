@@ -226,7 +226,7 @@
 
   .orb {
     position: fixed; border-radius: 50%; pointer-events: none; z-index: 0;
-    opacity: .40; will-change: transform;
+    opacity: .40;
   }
   /* Paper takes light, not ink: the orbs are the palette's own gold and
      lavender thinned right down, so the page stays warm cream instead of
@@ -234,25 +234,16 @@
   .orb.o1 { width: 460px; height: 460px; top: -140px; left: -110px;
             background: radial-gradient(circle, rgba(232,191,95,.55) 0%,
                         rgba(232,191,95,.16) 42%, transparent 72%);
-            opacity: .30;
-            animation: float1 18s cubic-bezier(.22,1,.36,1) infinite alternate; }
+            opacity: .30; }
   .orb.o2 { width: 380px; height: 380px; bottom: -110px; right: -90px;
             background: radial-gradient(circle, rgba(150,175,200,.75) 0%,
                         rgba(150,175,200,.22) 42%, transparent 72%);
-            opacity: .34;
-            animation: float2 22s cubic-bezier(.22,1,.36,1) infinite alternate; }
+            opacity: .34; }
   .orb.o3 { width: 260px; height: 260px; top: 46%; right: 16%;
             background: radial-gradient(circle, rgba(207,159,60,.42) 0%,
                         rgba(207,159,60,.12) 44%, transparent 72%);
-            opacity: .22;
-            animation: float3 28s cubic-bezier(.22,1,.36,1) infinite alternate-reverse; }
-  @keyframes float1 { to { transform: translate(60px, 40px); } }
-  @keyframes float2 { to { transform: translate(-50px, -40px); } }
-  @keyframes float3 { to { transform: translate(-40px, 30px); } }
+            opacity: .22; }
 
-  @media (prefers-reduced-motion: reduce) {
-    .backdrop::before, .orb.o1, .orb.o2, .orb.o3 { animation: none; }
-  }
 
   /* ---------------------------------------------------- panel shell -------
      One header for every panel: a title, an optional search and a close
@@ -809,7 +800,8 @@
      it from the start. */
   #vpanel, #gpanel, #fpanel, #lpanel, #rpanel, #dpanel, #npanel,
   #bpanel, #rdpanel, #stpanel, #lvlpanel, #wqpanel, #prpanel, #acpanel,
-  #pathpanel, #hpanel, #kpanel, #hqpanel, #wrqpanel, #cwpanel, #kppanel {
+  #pathpanel, #hpanel, #kpanel, #hqpanel, #wrqpanel, #cwpanel, #kppanel,
+  #krpanel, #sbpanel, #ksaypanel, #kspanel {
     display: none; padding: 14px var(--secpad) 30px;
     /* The page gutter, named once: the header band has to reach exactly the
        panel's edges, and a second copy of this number was two pixels wider on
@@ -830,7 +822,7 @@
   #dpanel.open, #npanel.open, #bpanel.open, #stpanel.open,
   #lvlpanel.open, #wqpanel.open, #prpanel.open, #pathpanel.open,
   #hpanel.open, #kpanel.open, #hqpanel.open, #wrqpanel.open, #cwpanel.open,
-  #kppanel.open { display: block; }
+  #kppanel.open, #krpanel.open, #sbpanel.open, #ksaypanel.open, #kspanel.open { display: block; }
   #rdpanel.open { display: block; max-height: none; overflow-y: auto; }
   /* The transcript and the composer belong to the conversation, not to a
      section page. Opening a section is a change of destination, so they are
@@ -11462,7 +11454,6 @@
   /* ---- the page itself ---------------------------------------------------- */
   :root:not([data-theme="dark"]) body:not(.kids) {
     background: var(--grad-page);
-    background-attachment: fixed;
   }
   :root:not([data-theme="dark"]) body:not(.kids) ::selection {
     background: rgba(255, 214, 104, .62); color: var(--ink);
