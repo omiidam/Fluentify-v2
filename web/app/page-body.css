@@ -3777,24 +3777,36 @@
   }
 
   .rdread .rdpara { margin-bottom: 10px; }
-  .rdw {
-    font: inherit; color: inherit; cursor: pointer; padding: 0 1px;
-    background: rgba(47,107,79,.11); border: 0; border-radius: 3px;
-    border-bottom: 1px dotted rgba(47,107,79,.6);
-  }
-  .rdw:hover { background: rgba(47,107,79,.2); }
-  .rdw:focus-visible { outline: 2px solid var(--leaf); outline-offset: 1px; }
-  .rdw.tapped { background: rgba(47,107,79,.06); border-bottom-style: solid; }
-  .rdgloss {
-    margin: -4px 0 10px; padding: 7px 10px; border-radius: 10px;
-    background: var(--leaf-soft); border-inline-start: 3px solid var(--leaf);
-  }
-  .rdgloss b { font-size: 12px; color: var(--ink-1); }
-  .rdgloss .rdglossfa {
-    margin: 1px 0 0; font-size: 12.5px; color: var(--leaf);
-    direction: rtl; text-align: right; line-height: 2;
-  }
   .rdread.bare .rdpara { color: var(--ink-1); }
+  /* listening first in the reading panel: player + script, then active reading */
+  .rdlisten {
+    margin: 0 0 10px; padding: 10px 11px; border-radius: 12px;
+    background: var(--surf-2); border: 1px solid var(--line);
+  }
+  .rdlisten .rdlabel { margin-bottom: 8px; }
+  .rdscriptwrap { margin-top: 8px; }
+  .rdscriptwrap summary {
+    cursor: pointer; font-size: 11.5px; font-weight: 700; color: var(--leaf);
+    padding: 4px 0;
+  }
+  .rdscriptwrap[open] summary { margin-bottom: 6px; }
+  .rdsent { display: inline; }
+  .rdsent .stspk {
+    width: 24px; height: 24px; font-size: 9px;
+    margin-inline-start: 2px; vertical-align: middle;
+  }
+  .rdpara .stw {
+    border-bottom: 1px dotted rgba(47,107,79,.45); border-radius: 3px;
+    padding: 0 1px; display: inline;
+  }
+  .rdpara .stw:hover { background: rgba(47,107,79,.12); }
+  .rdpara .stw.tapped { border-bottom-style: solid; }
+  .rdpara .stw.on {
+    background: var(--sun-wash, var(--surf-2));
+    box-shadow: 0 0 0 1px var(--leaf);
+  }
+  .rdpara .stwcard { margin: 6px 0 8px; }
+  .rdkeyrow .stspk { width: 26px; height: 26px; font-size: 9px; align-self: center; }
 
   .rdphase {
     margin: 2px 0 10px; padding: 9px 10px; border-radius: 12px;

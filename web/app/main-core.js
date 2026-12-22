@@ -248,10 +248,6 @@ const primeJSON = (name, data) => {
     try { ContentCache.put(name, JSON.stringify(data)); } catch (e) { /* best effort */ }
   }
 };
-function clearLessonCaches() {
-  clearJsonCache(['grammar', 'vocabulary', 'listen_map', 'daily', 'bbc', 'listening']);
-  try { if (typeof bbcDocCache !== 'undefined') bbcDocCache = null; } catch (e) {}
-}
 
 
 /* ----------------------------------------------------------------------------

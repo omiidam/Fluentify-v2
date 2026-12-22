@@ -8,6 +8,7 @@
  * search wiring arrive through the reading ports.
  */
 import { fa, faP, h, shelfCard, skeleton } from './dom';
+import { cancelSpeech, createListen, openWordCard, splitSentences, wordsIn, type ListenHandle } from './listen';
 import type { BlankQ, EssayQ, LoopDoc, LoopProfile, LoopEntry, LoopPassageState, LoopStore, McqQ, Passage, PassageState, ReadingDoc, ReadingPorts, ReadingStore, Strategy, TfQ } from './types';
 
 export interface ReadingApi {
@@ -26,6 +27,11 @@ const loopDocOr = (): LoopDoc => loopDoc as LoopDoc;
 let doc: ReadingDoc | null = null;          // reading.json, once
 let pending: Promise<ReadingDoc> | null = null;      // the in-flight fetch
 let view: 'list' | string = 'list';       // 'list' | a strategy id
+let activeListen: ListenHandle | null = null;
+
+function stopListening() {
+  if (activeListen) { activeListen.stop(); activeListen = null; }
+}
 
 /* --- state, one entry per strategy, under the plain strategy id. That is
    the key passage 1 always used, so every saved answer stays where it was.
@@ -111,14 +117,15 @@ function rdCard(s: Strategy, i: number) {
     titleFa: s.title.fa,
     meta: s.minutes + ' min · ' + total(s) + ' ' + label(total(s)),
     state: status,
-    cta: 'Start',
+    cta: 'Listen',
     done,
-    ariaLabel: s.title.en + ' - ' + s.title.fa + (done ? ' - finished' : ''),
+    ariaLabel: s.title.en + ' - ' + s.title.fa + ' - listen and read' + (done ? ' - finished' : ''),
     onOpen: () => open(s.id),
   });
 }
 
 function renderList() {
+  stopListening();
   const wrap = body();
   wrap.replaceChildren();
   /* the six-stage loop sits above the ten strategies it wraps: it is the
@@ -532,48 +539,52 @@ function bankCard() {
    Phase two is the same passage with no help at all, and it is the read that
    does the work: the learner reconstructs the meaning instead of looking it
    up a second time. */
-function showGloss(para: HTMLElement, word: string, faText: string) {
-  const old = para.nextElementSibling;
-  if (old && old.classList.contains('rdgloss')) old.remove();
-  const box = h('div', {class: 'rdgloss', role: 'note'},
-    h('b', {dir: 'ltr', lang: 'en'}, word),
-    faP(faText, 'rdglossfa'));
-  para.after(box);
-}
-
 function readBody(s: Strategy, r: Passage, entry: LoopEntry | null, phase: number) {
   const box = h('div', {class: 'rdread' + (phase === 2 ? ' bare' : '')});
-  const taps = loopState().taps || {};
+  if (phase !== 1 || !entry) {
+    r.paragraphs.forEach((text: string, i: number) => {
+      box.append(h('div', {class: 'rdpara', dir: 'ltr', lang: 'en',
+        'data-para': String(i + 1)}, text));
+    });
+    return box;
+  }
+  const gloss = entry.gloss || {};
   r.paragraphs.forEach((text: string, i: number) => {
-    const para = h('p', {class: 'rdpara', dir: 'ltr', lang: 'en',
+    const para = h('div', {class: 'rdpara', dir: 'ltr', lang: 'en',
       'data-para': String(i + 1)});
-    if (phase !== 1 || !entry) {
-      para.textContent = text;
-      box.append(para);
-      return;
-    }
-    text.split(/([A-Za-z][A-Za-z'’-]*)/).forEach((part: string) => {
-      const key = part.toLowerCase().replace(/[’]/g, "'");
-      if (/^[A-Za-z]/.test(part) && entry.gloss && entry.gloss[key]) {
-        const word = h('button', {
-          type: 'button',
-          class: 'rdw' + (taps[key] ? ' tapped' : ''),
-          'aria-label': part + ' - meaning in Persian',
-        }, part);
-        word.addEventListener('click', (ev: MouseEvent) => {
-          ev.preventDefault();
-          showGloss(para, part, entry.gloss[key] as string);
-          loopSet((x) => {
-            x.taps = x.taps || {}; x.taps[key] = (x.taps[key] ?? 0) + 1;
-            x.phase = Math.max(x.phase || 0, 1);
-          });
-          bankAdd(key, entry.gloss[key] as string, s.id);
-          word.classList.add('tapped');
+    splitSentences(text).forEach((sentence) => {
+      const line = h('span', {class: 'rdsent'});
+      line.append(...wordsIn(sentence, (word: string, btn: HTMLElement) => {
+        const key = word.toLowerCase().replace(/\u2019/g, "'");
+        const open = para.querySelector('.stwcard') as HTMLElement | null;
+        const same = !!open && open.dataset.word === key;
+        para.querySelectorAll('.stwcard').forEach((x) => x.remove());
+        para.querySelectorAll('.stw.on').forEach((x) => x.classList.remove('on'));
+        if (same) return;
+        btn.classList.add('on');
+        if (gloss[key]) btn.classList.add('tapped');
+        const card = openWordCard(para, {
+          word, ports, level: r.level,
+          known: gloss[key] ? {fa: gloss[key] as string} : undefined,
+          onHearSentence: () => { cancelSpeech(ports); ports.speak(sentence); },
+          onResolved: (faText: string) => {
+            btn.classList.add('tapped');
+            if (!faText) return;
+            loopSet((x: LoopPassageState) => {
+              x.taps = x.taps || {};
+              x.taps[key] = (x.taps[key] ?? 0) + 1;
+            });
+            bankAdd(key, faText, s.id);
+          },
         });
-        para.append(word);
-      } else {
-        para.append(document.createTextNode(part));
-      }
+        card.dataset.word = key;
+      }));
+      const spk = h('button', {type: 'button', class: 'stspk',
+        title: 'Hear this sentence — شنیدن جمله',
+        'aria-label': 'Hear this sentence: ' + sentence}, '▶');
+      spk.addEventListener('click', () => { cancelSpeech(ports); ports.speak(sentence); });
+      line.append(' ', spk);
+      para.append(line, ' ');
     });
     box.append(para);
   });
@@ -592,22 +603,24 @@ function phaseBar(s: Strategy, _r: Passage, _entry: LoopEntry | null, phase: num
     renderStrategy(s.id);
   };
   if (phase === 0) {
-    bar.append(step(1, 'Read with help', '',
-      h('button', {type: 'button', class: 'rdgo small', onclick: go(1)}, 'Start reading ›')));
+    bar.append(step(1, 'Listen first',
+      'Hear the passage sentence by sentence. Follow the script, then read it with help.',
+      h('button', {type: 'button', class: 'rdgo small', onclick: go(1)},
+        'I listened — read with help ›')));
   } else if (phase === 1) {
-    bar.append(step(1, 'Read with help',
+    bar.append(step(2, 'Read with help',
       tapped + ' word' + (tapped === 1 ? '' : 's') + ' opened so far. ' +
       'When the passage makes sense, stop tapping.',
       h('button', {type: 'button', class: 'rdgo small', onclick: go(2)},
         'Second read, no help ›')));
   } else if (phase === 2) {
-    bar.append(step(2, 'Read it again without help',
+    bar.append(step(3, 'Read it again without help',
       'Same words, no Persian. Rebuild the meaning from memory - this is the ' +
       'read that sticks. The questions unlock when you finish.',
       h('button', {type: 'button', class: 'rdgo small', onclick: go(3)},
         'I read it again ✓')));
   } else {
-    bar.append(step(3, 'Questions unlocked',
+    bar.append(step(4, 'Questions unlocked',
       'Answer from what you understood, then read the explanation under any ' +
       'wrong answer before you move on.',
       h('button', {type: 'button', class: 'rdsmall', onclick: go(1)},
@@ -650,6 +663,13 @@ function preCard(_s: Strategy, _r: Passage, entry: LoopEntry | null) {
         },
       }, h('b', {}, w),
         faText && h('span', {class: 'rdkeyfa'}, faText)));
+      const sayWord = h('button', {type: 'button', class: 'stspk',
+        title: 'Hear this word — شنیدن واژه', 'aria-label': 'Hear ' + w}, '▶');
+      sayWord.addEventListener('click', () => {
+        cancelSpeech(ports);
+        ports.speak(String(w));
+      });
+      row.append(sayWord);
       const mark = ports.bookmark?.({en: String(w), fa: faText, level: ''});
       if (mark) { mark.classList.add('rv-inline'); row.append(mark); }
       words.append(row);
@@ -881,6 +901,7 @@ function refreshScore() {
 /* ------------------------------------------------------------- detail -- */
 function renderStrategy(id: string) {
   const s = docOr().strategies.find((x: Strategy) => x.id === id);
+  stopListening();
   const wrap = body();
   wrap.replaceChildren();
   if (!s) { renderList(); return; }
@@ -957,11 +978,40 @@ function renderStrategy(id: string) {
   if (r.note && r.note.en) {
     psg.append(h('p', {class: 'rdnote'}, r.note.en, ' ', fa(r.note.fa)));
   }
-  psg.append(phaseBar(s, r, entry, phase));
+  /* Listening comes first: the passage is read aloud sentence by sentence and
+     the script follows the voice. Tapping any word shows its meaning, hears
+     the sentence and saves the word to Review. Later phases keep the player
+     and fold the script away so the reading is not shown twice. */
+  const sentences = r.paragraphs.flatMap((p: string) => splitSentences(p));
+  const listen = createListen({
+    chapters: [{lines: sentences.map((en: string) => ({en}))}],
+    ports, level: r.level, persian: false,
+    playLabel: 'Listen to the passage',
+    known: (_word: string, key: string) => (entry && entry.gloss && entry.gloss[key])
+      ? {fa: entry.gloss[key] as string} : undefined,
+    onTap: (_word: string, key: string, faText: string) => {
+      loopSet((x: LoopPassageState) => {
+        x.taps = x.taps || {};
+        x.taps[key] = (x.taps[key] ?? 0) + 1;
+      });
+      bankAdd(key, faText, s.id);
+    },
+  });
+  activeListen = listen;
+  const listenSec = h('div', {class: 'rdlisten rdlistenfirst'},
+    h('div', {class: 'rdlabel'},
+      phase === 0 ? 'Listen first' : 'Listen again',
+      fa(phase === 0 ? 'اول گوش کن' : 'دوباره گوش کن')),
+    listen.player);
+  if (phase === 0) listenSec.append(listen.script);
+  else {
+    listenSec.append(h('details', {class: 'rdscriptwrap'},
+      h('summary', {}, 'Show the script · نمایش متن'), listen.script));
+  }
+  psg.append(listenSec, phaseBar(s, r, entry, phase));
   if (phase === 0) {
     psg.append(h('p', {class: 'rdhints'},
-      'The passage opens when you start the first read - read it once for '
-      + 'meaning before you meet the questions.'));
+      'Hear the passage first. Follow the script, then open the reading with help.'));
   } else {
     psg.append(readBody(s, r, entry, phase === 1 ? 1 : 2));
     if (phase === 2) {
