@@ -6218,14 +6218,14 @@ const Kids = (() => {
     actoggle: 'حساب',
     /* the tools behind More are mostly the adult ones, but a child who opens
        that drawer still has to be able to read what is in it */
-    rtoggle: 'مرور', ftoggle: 'تلفظ', btoggle: 'کتاب‌ها',
+    ftoggle: 'تلفظ', btoggle: 'کتاب‌ها',
     lvltoggle: 'سطح', pathtoggle: 'مسیر',
   };
   const LABELS_EN = {
     kidstoggle: 'Home', hqtoggle: 'Quest', wrqtoggle: 'Letters', cwtoggle: 'Puzzle', vtoggle: 'Words',
     gtoggle: 'Grammar', ltoggle: 'Listening', rdtoggle: 'Read', stoggle: 'Stories',
     ntoggle: 'Detective', actoggle: 'Account',
-    rtoggle: 'Review', ftoggle: 'Say', btoggle: 'Books',
+    ftoggle: 'Say', btoggle: 'Books',
     lvltoggle: 'Level', pathtoggle: 'Path',
   };
   /* Tools that need a sentence of explanation: they wait behind More. The
@@ -6234,7 +6234,7 @@ const Kids = (() => {
      from the child's copy of the app, because a seven-level placement exam,
      a path built from one and a book shelf are the adult
      course, not what a child opens to learn a word. */
-  const ADVANCED = ['ftoggle', 'ntoggle', 'rtoggle',
+  const ADVANCED = ['ftoggle', 'ntoggle',
     'hqtoggle', 'wrqtoggle', 'cwtoggle'];
 
   let doc = null, pending = null, labeled = false, moreBound = false;
@@ -6317,6 +6317,13 @@ const Kids = (() => {
     const today = $('dtoggle');
     if (today) today.hidden = true;
     if (Panels.isOpen() === 'dpanel') Panels.set('dpanel', false);
+    /* The adult Review list is not part of the kids app: it is filled from
+       words saved in the adult word cards, so in this band it is always
+       empty. Hide its tile and close its panel rather than show a blank
+       section. */
+    const review = $('rtoggle');
+    if (review) review.hidden = true;
+    if (Panels.isOpen() === 'rpanel') Panels.set('rpanel', false);
     /* The card mounts itself into the conversation, not into the panel, so
        hiding the tile was never enough: a child's chat still carried "Today's
        English" at the top of it. The card comes out here, the badge goes with
@@ -6409,6 +6416,8 @@ const Kids = (() => {
     }
     const today = $('dtoggle');
     if (today) today.hidden = false;
+    const review = $('rtoggle');
+    if (review) review.hidden = false;
     const composer = $('input');
     if (composer && composer.dataset.kidAsk) {
       delete composer.dataset.kidAsk;
@@ -9361,7 +9370,7 @@ const PANEL_ON_OPEN = {
   npanel: () => { if (Experience.kids()) Kids.analyze(); else Analyser.mount(); },
   // the deck lives in the TypeScript app; opening asks it to repaint, because
   // the Due line can have moved on since the panel was last looked at
-  rpanel: () => { if (window.AdultsUI) window.AdultsUI.review.open(); },
+  rpanel: () => { if (!Experience.kids() && window.AdultsUI) window.AdultsUI.review.open(); },
   // the account panel is a settings page: opening it always shows the eight
   // destinations, never the one that was left open last time
   acpanel: () => { if (window.Auth && window.Auth.openSettings) window.Auth.openSettings(); },

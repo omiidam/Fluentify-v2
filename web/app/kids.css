@@ -1827,6 +1827,9 @@
      can reach them. */
   body.kids .prfab, body.kids .prdrawer,
   body.kids #prpanel { display: none !important; }
+  /* The adult Review list is filled from adult word cards, so in the kids
+     band it has nothing to show. Remove its tile as well. */
+  body.kids #rtoggle { display: none !important; }
   @media (prefers-reduced-motion: reduce) {
     body.kids .tools .hbtn:hover { transform: none; }
   }
