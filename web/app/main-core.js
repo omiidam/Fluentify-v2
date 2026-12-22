@@ -1157,7 +1157,21 @@ const LocalTutor = (() => {
     return 'I do not have that one yet. Try a single word, "meaning of <word>", ' +
       '"how do I say <Persian word>", or a grammar topic such as "simple present".';
   }
-  return {reply, load};
+  /* One word's dictionary entry, for the story reader's tap-a-word card:
+     the headword, its IPA, parts of speech and the senses the lexicon holds
+     (each a [pos, definition, Persian, example] row). Inflected forms such as
+     "wanted" resolve to their headword through lexFind. */
+  async function define(word) {
+    const asked = String(word == null ? '' : word).trim();
+    if (!asked) return null;
+    try { await Lexicon.loadFor(asked); } catch (e) { return null; }
+    const found = lexFind(asked);
+    if (!found) return null;
+    const entry = found.entry || {};
+    const ipa = (entry.i && (entry.i.us || entry.i.uk)) || '';
+    return {head: found.head, ipa, pos: entry.p || [], senses: entry.s || []};
+  }
+  return {reply, load, define};
 })();
 
 /* Every panel is its own scroll container and keeps its place while another

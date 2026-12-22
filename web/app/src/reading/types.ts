@@ -27,6 +27,20 @@ export interface BookmarkEntry {
   level?: string;
 }
 
+export interface WordLookupSense {
+  pos?: string;
+  en?: string;
+  fa?: string;
+}
+
+/** One word's dictionary entry, for the tap-a-word card in a story. */
+export interface WordLookup {
+  head: string;
+  ipa?: string;
+  pos?: string[];
+  senses?: WordLookupSense[];
+}
+
 export interface ReadingPorts {
   /** One-tap save to the review line (window.Review.button). */
   bookmark?(entry: BookmarkEntry): HTMLElement | null;
@@ -39,7 +53,11 @@ export interface ReadingPorts {
   /** True while a child is signed in: the adult panels are not theirs. */
   isKids(): boolean;
   /** Say a word or a sentence aloud (the page's Speech.speak). */
-  speak(text: string): void;
+  speak(text: string, onEnd?: (err?: unknown) => void, opts?: { rate?: number }): unknown;
+  /** Stop any speech in progress (the page's Speech.stop). */
+  stopSpeech?(): void;
+  /** The dictionary entry for one English word, or null when unknown. */
+  define?(word: string): Promise<WordLookup | null>;
   /** Wire a search row built by the stories shelf (Panels.wireSearch). */
   wireSearch?(row: HTMLElement): void;
 }

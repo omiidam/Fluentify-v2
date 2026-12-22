@@ -8,7 +8,7 @@
  * search wiring and the Grammar bridge arrive through the reading ports.
  */
 import { fa, faP, h, ripple, shelfCard, skeleton } from './dom';
-import type { ReadingPorts, StoriesDoc, Story, StoryCatalogRow } from './types';
+import type { ReadingPorts, StoriesDoc, Story, StoryCatalogRow, WordLookup } from './types';
 
 export interface StoriesApi {
   mount(): Promise<void>;
@@ -33,6 +33,49 @@ const tidy = (x: string) => String(x).toLowerCase()
   .replace(/[.,!?;:'"\u00ab\u00bb()\u2019]/g, ' ')
   .replace(/\s+/g, ' ').trim();
 
+/* ---- listening and tap-a-word -------------------------------------------
+ * One token guards every speech callback: each new utterance bumps it, so a
+ * stopped story can never walk on to the next sentence. The dictionary cache
+ * keeps one word's lookup for the session, so tapping it again is instant. */
+let speechToken = 0;
+const wordCache = new Map<string, Promise<WordLookup | null>>();
+
+function silence() {
+  speechToken += 1;
+  try { ports.stopSpeech?.(); } catch (e) { /* no voice on this device */ }
+}
+
+function lookupWord(word: string): Promise<WordLookup | null> {
+  const key = word.toLowerCase();
+  let job = wordCache.get(key);
+  if (!job) {
+    job = ports.define ? ports.define(word).catch(() => null) : Promise.resolve(null);
+    wordCache.set(key, job);
+  }
+  return job;
+}
+
+/* A sentence as text runs and word buttons, with punctuation kept as text. */
+function wordsIn(text: string, onWord: (word: string, btn: HTMLElement) => void): (Node | string)[] {
+  const out: (Node | string)[] = [];
+  const re = /[A-Za-z][A-Za-z'\u2019\-]*/g;
+  let last = 0;
+  let m: RegExpExecArray | null;
+  while ((m = re.exec(text)) !== null) {
+    if (m.index > last) out.push(text.slice(last, m.index));
+    const word = m[0];
+    const b = h('button', {type: 'button', class: 'stw', lang: 'en', dir: 'ltr'}, word);
+    b.addEventListener('click', (ev: MouseEvent) => {
+      ev.stopPropagation();
+      onWord(word, b);
+    });
+    out.push(b);
+    last = m.index + word.length;
+  }
+  if (last < text.length) out.push(text.slice(last));
+  return out;
+}
+
 function levelOf(id: string): { en: string; fa: string } {
   const lv = (doc?.levels || []).find((l) => l.id === id);
   return lv ? lv.name : {en: id, fa: id};
@@ -44,6 +87,7 @@ function levelOf(id: string): { en: string; fa: string } {
 
 /* --------------------------------------------------------------- the list - */
 function renderList() {
+  silence();
   const wrap = body();
   wrap.replaceChildren();
   view = 'list';
@@ -114,9 +158,9 @@ function renderList() {
       titleFa: s.title.fa,
       meta: s.words + ' words · ' + s.minutes + ' min · '
         + s.sentences + ' sentences',
-      cta: 'Read',
+      cta: 'Listen',
       ariaLabel: s.title.en + ' — ' + lv.en + ', '
-        + s.words + ' words, ' + s.minutes + ' minutes',
+        + s.words + ' words, ' + s.minutes + ' minutes, listen and read',
       onOpen: () => open(s.id),
     });
   }
@@ -149,7 +193,9 @@ function renderStory(id: string) {
   const wrap = body();
   wrap.replaceChildren();
   if (!s) { renderList(); return; }
+  silence();
   view = id;
+  const levelName = levelOf(s.level).en;
   ports.remember?.('stpanel', s.title.en, s.title.fa);
 
   const back = h('button', {type: 'button', class: 'rdback',
@@ -167,26 +213,211 @@ function renderStory(id: string) {
       s.words + ' words · ' + s.minutes + ' min read · ' +
       s.chapters.length + ' chapter' + (s.chapters.length === 1 ? '' : 's'))));
 
-  /* the story itself, sentence by sentence, with its Persian underneath */
-  const story = h('div', {});
+  /* ---- listening first: the player and its script -----------------------
+     Every story opens with the same two things: a player that reads the
+     sentence list aloud, and the script under it. The learner can listen
+     first and follow the words, or tap any word to see its meaning, hear
+     that sentence, and save the word to Review. */
+  const vocabMap = new Map<string, {fa: string; pos: string}>();
+  s.vocab.forEach((v) => {
+    const key = String(v.word || v.phrase || '').trim().toLowerCase();
+    if (key) vocabMap.set(key, {fa: (v.meaning || {}).fa || '', pos: v.pos || ''});
+  });
+
+  const script = h('div', {class: 'stscript'});
+  const rows: {row: HTMLElement; sentence: string; line: HTMLElement}[] = [];
+  let seq = 0;
+  let playing = false;
+  let current = -1;
+  let rate = 1;
+  let selectedBtn: HTMLElement | null = null;
+  let openCard: HTMLElement | null = null;
+
+  const playBtn = h('button', {type: 'button', class: 'stplaybig'}, '▶ Listen to the story');
+  const status = h('span', {class: 'ststatus'});
+  const rateBox = h('div', {class: 'strates', role: 'group', 'aria-label': 'Listening speed'});
+  const rateBtns: HTMLButtonElement[] = [];
+  const rates: [number, string][] = [[0.75, 'Slow'], [1, 'Normal']];
+  rates.forEach(([value, label]) => {
+    const b = h('button', {type: 'button', class: 'strbtn' + (value === rate ? ' on' : '')}, label) as HTMLButtonElement;
+    b.addEventListener('click', () => {
+      rate = value;
+      rateBtns.forEach((x, k) => { const pair = rates[k]; x.classList.toggle('on', !!pair && pair[0] === rate); });
+      if (playing && current >= 0) {
+        const at = current;
+        resetPlayer();
+        speechToken += 1;
+        try { ports.stopSpeech?.(); } catch (e) { /* no voice */ }
+        playFrom(at);
+      }
+    });
+    rateBtns.push(b);
+    rateBox.append(b);
+  });
+  const player = h('div', {class: 'stplayer'}, playBtn, rateBox, status);
+
+  function updateStatus() {
+    status.textContent = current >= 0
+      ? (current + 1) + ' / ' + rows.length
+      : rows.length + ' sentences';
+  }
+
+  function reveal(row: HTMLElement) {
+    const panel = document.getElementById('stpanel');
+    if (!panel) return;
+    const pr = panel.getBoundingClientRect();
+    const rr = row.getBoundingClientRect();
+    if (rr.top < pr.top + 70) panel.scrollTop += rr.top - pr.top - 90;
+    else if (rr.bottom > pr.bottom - 20) panel.scrollTop += rr.bottom - pr.bottom + 40;
+  }
+
+  function markRow(i: number) {
+    rows.forEach((r, j) => r.line.classList.toggle('on', j === i));
+    current = i;
+    updateStatus();
+    const hit = rows[i];
+    if (i >= 0 && hit) reveal(hit.row);
+  }
+
+  function resetPlayer() {
+    playing = false;
+    playBtn.classList.remove('on');
+    playBtn.textContent = '▶ Listen to the story';
+    markRow(-1);
+  }
+
+  function stopAll() {
+    speechToken += 1;
+    try { ports.stopSpeech?.(); } catch (e) { /* no voice */ }
+    resetPlayer();
+  }
+
+  function playFrom(i: number) {
+    const item = rows[i];
+    if (!item) { resetPlayer(); return; }
+    playing = true;
+    playBtn.classList.add('on');
+    playBtn.textContent = '■ Stop';
+    const my = ++speechToken;
+    markRow(i);
+    ports.speak(item.sentence, (err?: unknown) => {
+      if (my !== speechToken || !playing) return;
+      if (err) { resetPlayer(); return; }
+      playFrom(i + 1);
+    }, {rate});
+  }
+
+  function saySentence(i: number) {
+    const item = rows[i];
+    if (!item) return;
+    playing = false;
+    playBtn.classList.remove('on');
+    playBtn.textContent = '▶ Listen to the story';
+    const my = ++speechToken;
+    markRow(i);
+    ports.speak(item.sentence, () => {
+      if (my !== speechToken) return;
+      markRow(-1);
+    }, {rate});
+  }
+
+  function sayWord(text: string) {
+    speechToken += 1;
+    playing = false;
+    playBtn.classList.remove('on');
+    playBtn.textContent = '▶ Listen to the story';
+    markRow(-1);
+    ports.speak(text);
+  }
+
+  function closeWordCard() {
+    if (openCard) { openCard.remove(); openCard = null; }
+    if (selectedBtn) { selectedBtn.classList.remove('on'); selectedBtn = null; }
+  }
+
+  function openWord(word: string, btn: HTMLElement, at: number) {
+    if (selectedBtn === btn) { closeWordCard(); return; }
+    stopAll();
+    closeWordCard();
+    selectedBtn = btn;
+    btn.classList.add('on');
+    const target = rows[at];
+    if (!target) return;
+    const line = target.line;
+    const card = h('div', {class: 'stwcard', role: 'region', 'aria-label': 'Meaning of ' + word});
+    line.append(card);
+    openCard = card;
+    const head = h('div', {class: 'stwhead'}, h('b', {lang: 'en', dir: 'ltr'}, word));
+    const mean = h('div', {class: 'stwmean'}, 'Looking up the meaning…');
+    card.append(head, mean);
+    const known = vocabMap.get(word.toLowerCase());
+    lookupWord(word).then((def) => {
+      if (openCard !== card || !card.isConnected) return;
+      const senses = (def && def.senses) || [];
+      const senseFa = senses.map((x) => String(x.fa || '').trim()).find(Boolean) || '';
+      const senseEn = senses.map((x) => String(x.en || '').trim()).find(Boolean) || '';
+      const faText = (known && known.fa) || senseFa;
+      const posText = (known && known.pos) || ((def && def.pos) || []).join(', ');
+      if (def && def.ipa) head.append(h('span', {class: 'stwipa', lang: 'en'}, '/' + def.ipa + '/'));
+      const sayBtn = h('button', {type: 'button', class: 'stwsay',
+        title: 'Hear the word — شنیدن واژه', 'aria-label': 'Hear ' + word}, '🔊');
+      sayBtn.addEventListener('click', () => sayWord(word));
+      head.append(sayBtn);
+      mean.replaceChildren();
+      if (faText) mean.append(h('span', {class: 'stwfa fa', dir: 'rtl', lang: 'fa'}, faText));
+      if (posText) mean.append(h('span', {class: 'stwpos'}, posText));
+      if (!faText && !senseEn) {
+        mean.append(h('span', {}, 'No meaning is recorded for this word yet.'));
+      }
+      if (senseEn) mean.append(h('div', {class: 'stwdef', dir: 'ltr', lang: 'en'}, senseEn));
+      const acts = h('div', {class: 'stwacts'});
+      const hear = h('button', {type: 'button', class: 'stwaud'}, '▶ Hear the sentence');
+      hear.addEventListener('click', () => saySentence(at));
+      acts.append(hear);
+      if (ports.bookmark) {
+        const mark = ports.bookmark({en: word, fa: faText, level: levelName});
+        if (mark) {
+          mark.classList.add('rv-inline');
+          acts.append(h('span', {class: 'stwsave'}, mark, 'Save to Review'));
+        }
+      }
+      card.append(acts);
+    });
+  }
+
+  playBtn.addEventListener('click', () => {
+    if (playing) { stopAll(); return; }
+    playFrom(0);
+  });
+
   s.chapters.forEach((ch) => {
-    story.append(h('div', {class: 'stch'},
+    script.append(h('div', {class: 'stch'},
       h('span', {}, ch.title.en), fa(ch.title.fa)));
-    ch.pairs.forEach((p, i) => {
-      story.append(h('div', {class: 'sts'},
-        h('span', {class: 'n', 'aria-hidden': 'true'}, String(i + 1)),
-        h('span', {class: 'tx'},
-          h('span', {class: 'en', dir: 'ltr', lang: 'en'}, p.en),
-          fa(p.fa))));
+    ch.pairs.forEach((p) => {
+      seq += 1;
+      const at = rows.length;
+      const en = h('span', {class: 'en', dir: 'ltr', lang: 'en'});
+      en.append(...wordsIn(p.en, (word, btn) => openWord(word, btn, at)));
+      const spk = h('button', {type: 'button', class: 'stspk',
+        title: 'Hear this sentence — شنیدن جمله',
+        'aria-label': 'Hear this sentence: ' + p.en}, '▶');
+      spk.addEventListener('click', () => saySentence(at));
+      const row = h('div', {class: 'sts'},
+        h('span', {class: 'n', 'aria-hidden': 'true'}, String(seq)),
+        h('span', {class: 'tx'}, en, fa(p.fa)),
+        spk);
+      const line = h('div', {class: 'stline'}, row);
+      rows.push({row, sentence: p.en, line});
+      script.append(line);
     });
   });
-  wrap.append(h('div', {class: 'rdsec'},
-    h('div', {class: 'rdlabel'}, 'The story', fa('داستان')),
-    story));
+  updateStatus();
+  wrap.append(h('div', {class: 'rdsec stlisten'},
+    h('div', {class: 'rdlabel'}, 'Listen first', fa('اول گوش کن')),
+    player, script));
 
   /* vocabulary: the word, what it means, and the line it came from */
   const vocab = h('div', {});
-  const levelName = levelOf(s.level).en;
   s.vocab.forEach((v) => {
     const wordLine = h('div', {class: 'w'}, v.word, ' ', h('i', {}, v.pos));
     const mark = ports.bookmark?.({en: String(v.word || ''), fa: v.meaning.fa, level: levelName});

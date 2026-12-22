@@ -14397,7 +14397,25 @@ window.FluentifyPorts = {
     json: (name) => loadJSON(String(name)),
     openPanel: (id) => { if (typeof Panels !== 'undefined') Panels.set(String(id), true); },
     isKids: () => document.body.classList.contains('kids'),
-    speak: (text) => Speech.speak(String(text)),
+    speak: (text, done, opts) => Speech.speak(String(text), done, opts),
+    stopSpeech: () => Speech.stop(),
+    /* The 70,392-word lexicon, read one shard at a time, so a tap on any word
+       in a story can show its meaning. Returns null when no entry exists. */
+    define: async (word) => {
+      try {
+        if (typeof LocalTutor === 'undefined' || !LocalTutor.define) return null;
+        const raw = await LocalTutor.define(String(word));
+        if (!raw) return null;
+        return {
+          head: raw.head || String(word),
+          ipa: raw.ipa || '',
+          pos: raw.pos || [],
+          senses: (raw.senses || []).map((s) => ({
+            pos: (s && s[0]) || '', en: (s && s[1]) || '', fa: (s && s[2]) || '',
+          })),
+        };
+      } catch (e) { return null; }
+    },
     wireSearch: (row) => { if (typeof Panels !== 'undefined') Panels.wireSearch(row); },
   },
   /* Home: the adults landing dashboard, its goal, the study-plan card above
