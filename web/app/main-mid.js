@@ -758,7 +758,7 @@ const Panels = (() => {
     bpanel: 'btoggle', rpanel: 'rtoggle', rdpanel: 'rdtoggle',
     stpanel: 'stoggle',
     // the kids home page has a tile that only exists in the kids experience
-    kpanel: 'kidstoggle',
+    kpanel: 'hometoggle',
     // Hero Quest exists only for a child: same rule, its own panel
     hqpanel: 'hqtoggle',
     // Word Quest is the second kids game, and has the same rule again
@@ -6212,7 +6212,7 @@ const Kids = (() => {
      for anyone who wants both - a nine-pixel tile cannot carry two lines, and
      a child who cannot read the word cannot use the section. */
   const LABELS = {
-    kidstoggle: 'خانه', hqtoggle: 'سفر', wrqtoggle: 'حروف', cwtoggle: 'جدول', vtoggle: 'واژه‌ها',
+    hometoggle: 'خانه', chattoggle: 'گفتگو', kidstoggle: 'خانه', hqtoggle: 'سفر', wrqtoggle: 'حروف', cwtoggle: 'جدول', vtoggle: 'واژه‌ها',
     gtoggle: 'گرامر', ltoggle: 'شنیدن', rdtoggle: 'خواندن', stoggle: 'داستان',
     ntoggle: 'کارآگاه',
     actoggle: 'حساب',
@@ -6222,7 +6222,7 @@ const Kids = (() => {
     lvltoggle: 'سطح', pathtoggle: 'مسیر',
   };
   const LABELS_EN = {
-    kidstoggle: 'Home', hqtoggle: 'Quest', wrqtoggle: 'Letters', cwtoggle: 'Puzzle', vtoggle: 'Words',
+    hometoggle: 'Home', chattoggle: 'Chat', kidstoggle: 'Home', hqtoggle: 'Quest', wrqtoggle: 'Letters', cwtoggle: 'Puzzle', vtoggle: 'Words',
     gtoggle: 'Grammar', ltoggle: 'Listening', rdtoggle: 'Read', stoggle: 'Stories',
     ntoggle: 'Detective', actoggle: 'Account',
     ftoggle: 'Say', btoggle: 'Books',
@@ -9651,8 +9651,13 @@ const HeaderOrder = (function () {
    even when it is already behind an open section. Chat is the transcript
    itself, so its control closes whatever section is covering it. */
 document.getElementById('hometoggle').onclick = () => {
-  if (window.Home && window.Home.open) window.Home.open();
-  else togglePanel('hpanel', 'hometoggle');
+  if (typeof Experience !== 'undefined' && Experience.kids()) {
+    togglePanel('kpanel', 'hometoggle');
+  } else if (window.Home && window.Home.open) {
+    window.Home.open();
+  } else {
+    togglePanel('hpanel', 'hometoggle');
+  }
 };
 document.getElementById('chattoggle').onclick = () => {
   if (window.Home && window.Home.openChat) window.Home.openChat();

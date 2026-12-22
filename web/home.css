@@ -3,7 +3,7 @@
    A dashboard, not a lesson page. Every number comes from a record the
    learner already made: today's set, the level check, the learning path.
    ========================================================================== */
-body.kids #hometoggle, body.kids #chattoggle { display: none !important; }
+body.kids #kidstoggle { display: none !important; }
 #hpanel { --home-ink: var(--ink-1); --home-soft: var(--surf-2); }
 #hpanel .phead h3 { font-size: 20px; }
 

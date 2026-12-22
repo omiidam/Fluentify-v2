@@ -1628,7 +1628,7 @@
   body.kids .tools .hbtn[aria-expanded="true"] i,
   body.kids .tools .hbtn[aria-expanded="true"] span { color: #fff; }
   /* one hue per section, the same hue its panel and section icon carry */
-  body.kids #kidstoggle { --kt-c: var(--k-c8); --kt-w: var(--k-c8-w); --kt-i: var(--k-c8-i); }
+  body.kids #hometoggle { --kt-c: var(--k-c8); --kt-w: var(--k-c8-w); --kt-i: var(--k-c8-i); }
   body.kids #hqtoggle  { --kt-c: var(--k-c1); --kt-w: var(--k-c1-w); --kt-i: var(--k-c1-i); }
   body.kids #wrqtoggle { --kt-c: var(--k-c7); --kt-w: var(--k-c7-w); --kt-i: var(--k-c7-i); }
   body.kids #cwtoggle  { --kt-c: var(--k-plum); --kt-w: var(--k-plum-wash); --kt-i: var(--k-plum-ink); }
