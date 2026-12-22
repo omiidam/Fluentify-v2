@@ -931,15 +931,15 @@ export function createAuth(ports: AuthPorts): AuthApi {
   /* The cover alone, for a caller that will repaint and reload itself
      (Experience.submitAge and onSignedIn): drawn before that repaint, so
      the new room never shows bare. */
-  function cover(band: any) {
-    try { coverScreen(band === 'kids'); return true; } catch (e: any) { return false; }
+  function cover(_band: any) {
+    try { coverScreen(false); return true; } catch (e: any) { return false; }
   }
 
   function restart(chosen: any) {
     const kids = chosen === 'kids';
-    /* Both directions show a loading cover for a beat before the reload, so
-       the change of room never flashes a half-painted page. */
-    const screen = coverScreen(kids);
+    /* Both directions use the same loading cover for a beat before the reload,
+       so the change of room never flashes a half-painted page. */
+    const screen = coverScreen(false);
     try { ports.speech()?.stop(); } catch (e: any) { /* no voice */ }
     try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e: any) { /* no voice */ }
     /* The room is written now, under the opaque cover: the page underneath
