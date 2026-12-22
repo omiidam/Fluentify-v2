@@ -2432,13 +2432,16 @@
     margin: 12px 0 5px; font-family: var(--font-display); font-size: 12.5px;
     font-weight: 700; color: var(--ink); display: flex; gap: 6px; align-items: baseline;
   }
-  .sts { display: flex; gap: 7px; margin: 0 0 4px; }
-  .sts .n { flex: none; width: 18px; text-align: end; font-size: 10px; color: var(--muted); padding-top: 2px; }
-  .sts .tx { min-width: 0; }
-  .sts .en { font-size: 13px; line-height: 1.55; color: var(--ink); }
-  .sts .fa {
-    display: block; font-size: 11.5px; line-height: 2.15;
-    color: var(--ink-5); margin-top: 0;
+  .stpara { margin: 0 0 12px; }
+  .stpara-en { margin: 0; font-size: 13.5px; line-height: 1.85; color: var(--ink); }
+  .stpara-fa {
+    margin: 4px 0 0; font-size: 11.8px; line-height: 2.05;
+    color: var(--ink-5);
+  }
+  .sts { display: inline; border-radius: 4px; transition: background .15s ease; }
+  .sts.on {
+    background: var(--sun-wash, var(--surf-2));
+    box-shadow: 0 0 0 2px var(--sun-wash, var(--surf-2));
   }
   /* ---- listen first: the player and its script --------------------------- */
   .stplayer {
@@ -2464,10 +2467,6 @@
   .strbtn.on { background: var(--surf-1); color: var(--leaf); box-shadow: 0 1px 0 var(--line); }
   .strbtn:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
   .ststatus { font-size: 10.5px; color: var(--muted); margin-inline-start: auto; }
-  .stline { border-radius: 11px; transition: background .15s ease; }
-  .stline.on { background: var(--sun-wash, var(--surf-2)); box-shadow: inset 3px 0 0 var(--leaf); }
-  .sts { padding: 3px 4px; border-radius: 10px; }
-  .sts .tx { flex: 1 1 auto; min-width: 0; }
   .stw {
     display: inline; border: 0; padding: 0 1px; margin: 0; border-radius: 4px;
     background: transparent; color: inherit; font: inherit; cursor: pointer;
@@ -2476,6 +2475,10 @@
   .stw:hover { background: var(--sun-wash, var(--line)); }
   .stw:focus-visible { outline: 2px solid var(--leaf); outline-offset: 1px; }
   .stw.on { background: var(--sun-wash, var(--surf-2)); box-shadow: 0 0 0 1px var(--leaf); }
+  .stscript .stw.say {
+    background: var(--leaf); color: var(--on-fill, #fff);
+    box-shadow: 0 0 0 1px var(--leaf);
+  }
   .stspk {
     flex: none; align-self: flex-start; width: 28px; height: 28px; padding: 0;
     display: inline-grid; place-items: center;
@@ -2486,7 +2489,7 @@
   .stspk:hover { background: var(--surf-2); }
   .stspk:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
   .stwcard {
-    margin: 4px 4px 10px 25px; padding: 10px 12px;
+    margin: 8px 0 10px; padding: 10px 12px;
     border: 1px solid var(--line); border-radius: 12px;
     background: var(--surf-2);
   }
@@ -2629,8 +2632,6 @@
     font-size: 11.5px; font-weight: 600; color: var(--ink-2);
     overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%;
   }
-  .stcu { font-size: 10.5px; color: var(--muted); margin-top: 12px; line-height: 1.6; }
-  .stcu a { color: var(--leaf); }
 
   /* ---------- listening: a level, a speed, and what has been heard --------
      The section used to be a rail of band pills over a list of sentences, and
@@ -3791,10 +3792,6 @@
   }
   .rdscriptwrap[open] summary { margin-bottom: 6px; }
   .rdsent { display: inline; }
-  .rdsent .stspk {
-    width: 24px; height: 24px; font-size: 9px;
-    margin-inline-start: 2px; vertical-align: middle;
-  }
   .rdpara .stw {
     border-bottom: 1px dotted rgba(47,107,79,.45); border-radius: 3px;
     padding: 0 1px; display: inline;
@@ -4035,29 +4032,16 @@
     border-bottom: 1px dashed var(--line);
     font-size: 13.5px; line-height: 1.4;
   }
-  #stpanel .stch + .sts { margin-top: 0; }
-  #stpanel .sts {
-    display: grid; grid-template-columns: 26px 1fr; gap: 4px 10px;
-    align-items: start; margin: 0;
-    padding: 8px 10px; border-radius: 12px;
-    background: var(--surf-2); border: 1px solid transparent;
-    transition: background .18s ease, border-color .18s ease;
-  }
-  #stpanel .sts + .sts { margin-top: 6px; }
-  #stpanel .sts:hover { background: var(--surf-3); border-color: var(--line); }
-  #stpanel .sts .n {
-    width: 24px; height: 24px; border-radius: 50%; padding: 0;
-    display: grid; place-items: center; text-align: center;
-    font-size: 9.5px; font-weight: 800; color: var(--leaf);
-    background: var(--leaf-soft);
-
-  }
-  #stpanel .sts .en {
-    font-size: 14px; line-height: 1.7;
-  }
-  #stpanel .sts .fa {
+  #stpanel .stpara { margin: 0 0 12px; }
+  #stpanel .stpara-en { font-size: 14px; line-height: 1.85; }
+  #stpanel .stpara-fa {
     font-size: 11.8px; line-height: 2;
-    color: var(--ink-5); margin-top: 3px;
+    color: var(--ink-5); margin-top: 4px;
+  }
+  #stpanel .sts { display: inline; padding: 0; background: transparent; border: 0; }
+  #stpanel .sts.on {
+    background: var(--sun-wash, var(--surf-2));
+    box-shadow: 0 0 0 2px var(--sun-wash, var(--surf-2));
   }
 
   /* words, expressions and grammar: small cards, not a ruled table */

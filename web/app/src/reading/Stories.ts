@@ -145,10 +145,6 @@ function renderList() {
   }
   paint();
 
-  const credit = h('p', {class: 'stcu'}, docOr().credit.en + ' ');
-  credit.append(h('a', {href: docOr().credit.url, target: '_blank',
-    rel: 'noopener'}, 'Source'));
-  wrap.append(credit);
 }
 
 /* ------------------------------------------------------------- one story -- */
@@ -184,7 +180,7 @@ function renderStory(id: string) {
     if (key) vocabMap.set(key, {fa: (v.meaning || {}).fa || '', pos: v.pos || ''});
   });
   const listen = createListen({
-    chapters: s.chapters.map((ch) => ({title: ch.title, lines: ch.pairs})),
+    chapters: s.chapters.map((ch) => ({title: ch.title, paragraphs: [{lines: ch.pairs}]})),
     ports, level: levelName, persian: true,
     playLabel: 'Listen to the story',
     known: (_word: string, key: string) => {
@@ -196,37 +192,6 @@ function renderStory(id: string) {
   wrap.append(h('div', {class: 'rdsec stlisten'},
     h('div', {class: 'rdlabel'}, 'Listen first', fa('اول گوش کن')),
     listen.el));
-
-  /* vocabulary: the word, what it means, and the line it came from */
-  const vocab = h('div', {});
-  s.vocab.forEach((v) => {
-    const wordLine = h('div', {class: 'w'}, v.word, ' ', h('i', {}, v.pos));
-    const mark = ports.bookmark?.({en: String(v.word || ''), fa: v.meaning.fa, level: levelName});
-    if (mark) { mark.classList.add('rv-inline'); wordLine.append(mark); }
-    vocab.append(h('div', {class: 'stv'},
-      wordLine,
-      h('div', {class: 'm'}, fa(v.meaning.fa)),
-      h('div', {class: 'ex'}, v.example),
-      h('div', {class: 'ex fa', dir: 'rtl', lang: 'fa'}, v.exampleFa)));
-  });
-  wrap.append(h('div', {class: 'rdsec'},
-    h('div', {class: 'rdlabel'}, 'Important words',
-      fa('\u0648\u0627\u0698\u06af\u0627\u0646 \u0645\u0647\u0645')), vocab));
-
-  const exprs = h('div', {});
-  s.expressions.forEach((e) => {
-    const phraseLine = h('div', {class: 'w'}, e.phrase);
-    const mark = ports.bookmark?.({en: String(e.phrase || ''), fa: e.meaning.fa, level: levelName});
-    if (mark) { mark.classList.add('rv-inline'); phraseLine.append(mark); }
-    exprs.append(h('div', {class: 'stv'},
-      phraseLine,
-      h('div', {class: 'm'}, fa(e.meaning.fa)),
-      h('div', {class: 'ex'}, e.example),
-      h('div', {class: 'ex fa', dir: 'rtl', lang: 'fa'}, e.exampleFa)));
-  });
-  wrap.append(h('div', {class: 'rdsec'},
-    h('div', {class: 'rdlabel'}, 'Useful expressions',
-      fa('\u0639\u0628\u0627\u0631\u062a\u200c\u0647\u0627\u06cc \u06a9\u0627\u0631\u0628\u0631\u062f\u06cc')), exprs));
 
   const at = docOr().stories.indexOf(s);
   const prev = docOr().stories[at - 1];

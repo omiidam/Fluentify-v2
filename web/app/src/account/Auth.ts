@@ -891,78 +891,16 @@ export function createAuth(ports: AuthPorts): AuthApi {
      is a new document: the chosen room is written to the account, the screen
      says what is happening, and the app comes back through its loading page
      in that room, with every section built for it from the first line. */
-  /* The switch's own loading screen, drawn over the page it is leaving.
-     The adult one is a sentence and a spinner. A child's is the loading page
-     in miniature - her face, three hopping letters, both languages, a rainbow
-     bar - because the thing being handed over is a room, and a child should
-     see the room arriving rather than a white rectangle. The body takes the
-     target room's class first, so the palette this screen uses already exists
-     and the page underneath has nothing left to swap. */
-  /* The cover is drawn first and the page is never repainted under it.
-     Painting first (setBand toggles the body class at once) showed the adult
-     room over the kids page for a moment, because the cover only came after
-     it. So the cover goes on while the old room is still painted, opaque
-     from its first frame, and the new room is written underneath it. The
-     cover's own colours come from tokens that exist in both rooms, or are
-     declared on <html> for the kids room, never from the class it replaces. */
-  function coverScreen(kids: boolean) {
-    const old = document.getElementById('krestart');
-    if (old && old.parentNode) (old.parentNode as Node).removeChild(old);
-    const screen = document.createElement('div');
-    screen.id = 'krestart';
-    screen.className = 'krestart' + (kids ? ' kid' : '');
-    screen.setAttribute('role', 'status');
-    screen.setAttribute('aria-live', 'polite');
-    screen.innerHTML = kids
-      ? '<div class="kr-card">' +
-        '<div class="kr-fox"><img src="brand/kids-fox-face.svg" alt="" width="92" height="92"></div>' +
-        '<div class="kr-letters" aria-hidden="true"><i>A</i><i>B</i><i>C</i></div>' +
-        '<b dir="rtl" lang="fa">در حال بارگذاری…</b>' +
-        '<div class="kr-bar" aria-hidden="true"><i></i></div>' +
-        '</div>'
-      : '<div class="kr-card">' +
-        '<div class="kr-spin" aria-hidden="true"></div>' +
-        '<b dir="rtl" lang="fa">در حال بارگذاری…</b>' +
-        '</div>';
-    document.body.appendChild(screen);
-    return screen;
-  }
-
-  /* The cover alone, for a caller that will repaint and reload itself
-     (Experience.submitAge and onSignedIn): drawn before that repaint, so
-     the new room never shows bare. */
-  function cover(band: any) {
-    try { coverScreen(band === 'kids'); return true; } catch (e: any) { return false; }
-  }
-
-  function restart(chosen: any) {
-    const kids = chosen === 'kids';
-    const screen = coverScreen(kids);
-    try { ports.speech()?.stop(); } catch (e: any) { /* no voice */ }
-    try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e: any) { /* no voice */ }
-    /* The room is written now, under the opaque cover: the page underneath
-       may repaint in the new room, but nobody can see it. */
-    const before = experience().current();
-    const wrote = experience().setBand(chosen);
-    if (!wrote || experience().current() === before) {
-      if (screen.parentNode) screen.parentNode.removeChild(screen);
-      return false;
-    }
-    /* The cover was painted for the room the learner is going to, and the
-       repaint above can only restyle it with tokens that still exist after
-       the switch - the kids palette is declared on <html>, so it survives. */
-    document.body.classList.toggle('kids', kids);
-    setTimeout(() => {
-      try { location.reload(); } catch (e: any) { /* a frame that refuses to reload */ }
-    }, kids ? 1100 : 700);
-    return true;
-  }
-
+  /* The band switch is internal: the room is written, the shell repaints in
+     place and the new room opens its home. No reload and no intermediate
+     loading page, so the sections already loaded stay loaded. */
   function switchBand(next: any) {
     const before = experience().current();
     const target = next === 'kids' ? 'kids' : 'adults';
     if (target === before) { paintAccount(); return; }
-    if (!restart(target)) paintAccount();
+    try { ports.speech()?.stop(); } catch (e: any) { /* no voice */ }
+    try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e: any) { /* no voice */ }
+    experience().setBand(target);
   }
 
   function ageRow(account: any) {
@@ -1805,10 +1743,6 @@ export function createAuth(ports: AuthPorts): AuthApi {
         session = live;
       }
     });
-    /* Any restart this document asked for has been honoured by the time we
-       are here again, so the guard is cleared before it can block a later,
-       genuine switch. */
-    try { sessionStorage.removeItem('fluentify.switching'); } catch (e: any) { /* private */ }
     account = read(ACCOUNT, null);
     session = read(SESSION, null);
     if (!account) { show('signup', false); return; }
@@ -1824,7 +1758,6 @@ export function createAuth(ports: AuthPorts): AuthApi {
 
   return {
     init, touch, paintAccount, signOut, openSettings, openStore,
-    cover,
     sessionLeft, isOpen, validate, strength, MIN_PASS,
     emailProblem, ruleCheck, RULES, SPECIAL,
     passwordProblems,

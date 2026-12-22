@@ -53,6 +53,16 @@ export interface AccountSectionApi {
 }
 
 export function mountAccount(win: Window, ports: AccountPorts): AccountSectionApi {
+  /* A child's page mounts only the account bundle. When the learner switches
+     to the adult room, adults.js loads and calls this again; the account
+     section is already alive, so it is reused instead of bound twice. */
+  const w0 = win as unknown as {
+    Auth?: AuthApi; Experience?: ExperienceApi; Cert?: CertApi;
+    AdultsUI?: { account?: AccountSectionApi };
+  };
+  if (w0.Auth && w0.Experience && w0.Cert) {
+    return w0.AdultsUI?.account || {auth: w0.Auth, experience: w0.Experience, cert: w0.Cert};
+  }
   let auth: AuthApi | null = null;
   const experience = createExperience({
     auth: () => auth as AuthApi,

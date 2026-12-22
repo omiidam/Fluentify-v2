@@ -1,15 +1,17 @@
 /* ---- shared listening player and active-word reader ---------------------
  * Stories and Reading both need the same two things: a player that reads the
- * text sentence by sentence with the script under it, and a word card that
- * shows a word's meaning, hears the sentence and saves the word to Review.
- * The speech token, dictionary cache and word card live here once, so the two
- * panels cannot drift apart.
+ * text aloud with the script under it, and a word card that shows a word's
+ * meaning, hears the sentence and saves the word to Review. The script is a
+ * flowing paragraph, not a numbered list, and the voice lights each word as
+ * it is spoken. The speech token, dictionary cache and word card live here
+ * once, so the two panels cannot drift apart.
  */
 import { fa, h } from './dom';
-import type { ReadingPorts, WordLookup } from './types';
+import type { ReadingPorts, SpeakBoundary, WordLookup } from './types';
 
 export interface ListenLine { en: string; fa?: string; }
-export interface ListenChapter { title?: { en: string; fa: string }; lines: ListenLine[]; }
+export interface ListenParagraph { lines: ListenLine[]; }
+export interface ListenChapter { title?: { en: string; fa: string }; paragraphs: ListenParagraph[]; }
 export interface KnownMeaning { fa?: string; pos?: string; }
 
 export interface WordCardOptions {
@@ -59,25 +61,36 @@ function lookupWord(ports: ReadingPorts, word: string): Promise<WordLookup | nul
   return job;
 }
 
-/* A sentence as text runs and word buttons, with punctuation kept as text. */
-export function wordsIn(text: string, onWord: (word: string, btn: HTMLElement) => void): (Node | string)[] {
-  const out: (Node | string)[] = [];
+interface WordToken { btn: HTMLElement; start: number; end: number; }
+interface Tokenized { nodes: (Node | string)[]; words: WordToken[]; }
+
+/* A sentence as text runs and word buttons, with punctuation kept as text.
+   The character offsets let the voice's word events find the right button. */
+function tokenize(text: string, onWord: (word: string, btn: HTMLElement) => void): Tokenized {
+  const nodes: (Node | string)[] = [];
+  const words: WordToken[] = [];
   const re = /[A-Za-z][A-Za-z'\u2019\-]*/g;
   let last = 0;
   let m: RegExpExecArray | null;
   while ((m = re.exec(text)) !== null) {
-    if (m.index > last) out.push(text.slice(last, m.index));
+    if (m.index > last) nodes.push(text.slice(last, m.index));
     const word = m[0];
     const b = h('button', {type: 'button', class: 'stw', lang: 'en', dir: 'ltr'}, word);
     b.addEventListener('click', (ev: MouseEvent) => {
       ev.stopPropagation();
       onWord(word, b);
     });
-    out.push(b);
+    nodes.push(b);
+    words.push({btn: b, start: m.index, end: m.index + word.length});
     last = m.index + word.length;
   }
-  if (last < text.length) out.push(text.slice(last));
-  return out;
+  if (last < text.length) nodes.push(text.slice(last));
+  return {nodes, words};
+}
+
+/* A sentence as text runs and word buttons, with punctuation kept as text. */
+export function wordsIn(text: string, onWord: (word: string, btn: HTMLElement) => void): (Node | string)[] {
+  return tokenize(text, onWord).nodes;
 }
 
 /* Split one paragraph into the sentences a player reads, keeping the ending
@@ -157,17 +170,26 @@ export function openWordCard(host: HTMLElement, o: WordCardOptions): HTMLElement
   return card;
 }
 
-/* Player + script. Every sentence gets a play button and word buttons; the
-   player walks the sentences aloud and highlights the one being spoken. */
+interface SentenceRow {
+  sentence: string;
+  el: HTMLElement;
+  host: HTMLElement;
+  words: WordToken[];
+}
+
+/* Player + script. The script is a flowing paragraph per chapter or passage
+   paragraph; the player reads the sentences aloud and lights each word as
+   the voice reaches it. Tapping any word opens its card. */
 export function createListen(o: ListenOptions): ListenHandle {
   const script = h('div', {class: 'stscript'});
-  const rows: {row: HTMLElement; sentence: string; line: HTMLElement}[] = [];
-  let seq = 0;
+  const rows: SentenceRow[] = [];
   let playing = false;
   let current = -1;
   let rate = 1;
   let selectedBtn: HTMLElement | null = null;
   let openCard: HTMLElement | null = null;
+  let wordClock = 0;
+  let boundarySeen = false;
 
   const playLabel = o.playLabel || 'Listen to the story';
   const playBtn = h('button', {type: 'button', class: 'stplaybig'}, '▶ ' + playLabel);
@@ -182,33 +204,104 @@ export function createListen(o: ListenOptions): ListenHandle {
       : rows.length + ' sentences';
   }
 
-  function reveal(row: HTMLElement) {
-    const panel = row.closest('#stpanel, #rdpanel') as HTMLElement | null;
+  function reveal(el: HTMLElement) {
+    const panel = el.closest('#stpanel, #rdpanel') as HTMLElement | null;
     if (!panel) return;
     const pr = panel.getBoundingClientRect();
-    const rr = row.getBoundingClientRect();
+    const rr = el.getBoundingClientRect();
     if (rr.top < pr.top + 70) panel.scrollTop += rr.top - pr.top - 90;
     else if (rr.bottom > pr.bottom - 20) panel.scrollTop += rr.bottom - pr.bottom + 40;
   }
 
+  function stopClock() {
+    if (wordClock) { window.clearInterval(wordClock); wordClock = 0; }
+  }
+
+  function clearWordMarks() {
+    rows.forEach((r) => r.words.forEach((w) => w.btn.classList.remove('say')));
+  }
+
+  function lightWord(at: number, index: number) {
+    const row = rows[at];
+    if (!row) return;
+    row.words.forEach((w, k) => w.btn.classList.toggle('say', k === index));
+  }
+
+  /* The fallback clock: when the engine reports no word boundaries, the
+     words still light in order at the pace of the sentence. */
+  function startClock(at: number) {
+    stopClock();
+    const row = rows[at];
+    if (!row || !row.words.length) return;
+    const total = Math.max(400, (row.sentence.length * 62) / rate);
+    const started = Date.now();
+    let lit = -1;
+    const step = () => {
+      if (boundarySeen) { stopClock(); return; }
+      const elapsed = Date.now() - started;
+      let next = 0;
+      row.words.forEach((w, k) => {
+        if ((w.start / Math.max(1, row.sentence.length)) * total <= elapsed) next = k;
+      });
+      if (next !== lit) { lit = next; lightWord(at, next); }
+    };
+    step();
+    wordClock = window.setInterval(step, 40);
+  }
+
+  function onBoundary(at: number, e: SpeakBoundary) {
+    const row = rows[at];
+    if (!row) return;
+    boundarySeen = true;
+    stopClock();
+    const ci = Number(e && e.charIndex) || 0;
+    let index = row.words.findIndex((w) => ci >= w.start && ci < w.end);
+    if (index < 0) index = row.words.findIndex((w) => w.start >= ci);
+    if (index < 0) index = row.words.length - 1;
+    if (index >= 0) lightWord(at, index);
+  }
+
   function markRow(i: number) {
-    rows.forEach((r, j) => r.line.classList.toggle('on', j === i));
+    rows.forEach((r, j) => r.el.classList.toggle('on', j === i));
     current = i;
     updateStatus();
     const hit = rows[i];
-    if (i >= 0 && hit) reveal(hit.row);
+    if (i >= 0 && hit) reveal(hit.el);
   }
 
   function resetPlayer() {
     playing = false;
     playBtn.classList.remove('on');
     playBtn.textContent = '▶ ' + playLabel;
+    stopClock();
+    boundarySeen = false;
+    clearWordMarks();
     markRow(-1);
   }
 
   function stop() {
     cancelSpeech(o.ports);
     resetPlayer();
+  }
+
+  function speakRow(at: number, my: number, done: (err: unknown) => void) {
+    const item = rows[at];
+    if (!item) { done(null); return; }
+    boundarySeen = false;
+    stopClock();
+    clearWordMarks();
+    markRow(at);
+    const ok = o.ports.speak(item.sentence, (err?: unknown) => {
+      if (my !== speechToken) return;
+      done(err || null);
+    }, {
+      rate,
+      boundary: true,
+      onStart: () => { if (my === speechToken) startClock(at); },
+      onBoundary: (e: SpeakBoundary) => { if (my === speechToken) onBoundary(at, e); },
+    });
+    if (ok === false) { done({error: 'speech'}); return; }
+    startClock(at);
   }
 
   function playFrom(i: number) {
@@ -218,12 +311,11 @@ export function createListen(o: ListenOptions): ListenHandle {
     playBtn.classList.add('on');
     playBtn.textContent = '■ Stop';
     const my = ++speechToken;
-    markRow(i);
-    o.ports.speak(item.sentence, (err?: unknown) => {
+    speakRow(i, my, (err) => {
       if (my !== speechToken || !playing) return;
       if (err) { resetPlayer(); return; }
       playFrom(i + 1);
-    }, {rate});
+    });
   }
 
   function saySentence(i: number) {
@@ -233,11 +325,14 @@ export function createListen(o: ListenOptions): ListenHandle {
     playBtn.classList.remove('on');
     playBtn.textContent = '▶ ' + playLabel;
     const my = ++speechToken;
-    markRow(i);
-    o.ports.speak(item.sentence, () => {
+    speakRow(i, my, (err) => {
       if (my !== speechToken) return;
+      stopClock();
+      boundarySeen = false;
+      clearWordMarks();
       markRow(-1);
-    }, {rate});
+      if (err) resetPlayer();
+    });
   }
 
   function closeWordCard() {
@@ -255,7 +350,7 @@ export function createListen(o: ListenOptions): ListenHandle {
     if (!target) return;
     const key = word.toLowerCase().replace(/[\u2019]/g, "'");
     const known = o.known ? o.known(word, key) : undefined;
-    openCard = openWordCard(target.line, {
+    openCard = openWordCard(target.host, {
       word,
       ports: o.ports,
       level: o.level,
@@ -266,6 +361,9 @@ export function createListen(o: ListenOptions): ListenHandle {
         playing = false;
         playBtn.classList.remove('on');
         playBtn.textContent = '▶ ' + playLabel;
+        stopClock();
+        boundarySeen = false;
+        clearWordMarks();
         markRow(-1);
       },
       onResolved: (faText) => {
@@ -302,23 +400,23 @@ export function createListen(o: ListenOptions): ListenHandle {
       script.append(h('div', {class: 'stch'},
         h('span', {}, ch.title.en), fa(ch.title.fa)));
     }
-    ch.lines.forEach((p) => {
-      seq += 1;
-      const at = rows.length;
-      const en = h('span', {class: 'en', dir: 'ltr', lang: 'en'});
-      en.append(...wordsIn(p.en, (word, btn) => openWord(word, btn, at)));
-      const spk = h('button', {type: 'button', class: 'stspk',
-        title: 'Hear this sentence — شنیدن جمله',
-        'aria-label': 'Hear this sentence: ' + p.en}, '▶');
-      spk.addEventListener('click', () => saySentence(at));
-      const tx = h('span', {class: 'tx'}, en,
-        o.persian && p.fa ? fa(p.fa) : null);
-      const row = h('div', {class: 'sts'},
-        h('span', {class: 'n', 'aria-hidden': 'true'}, String(seq)),
-        tx, spk);
-      const line = h('div', {class: 'stline'}, row);
-      rows.push({row, sentence: p.en, line});
-      script.append(line);
+    ch.paragraphs.forEach((p) => {
+      const para = h('div', {class: 'stpara'});
+      const en = h('p', {class: 'stpara-en', dir: 'ltr', lang: 'en'});
+      p.lines.forEach((line) => {
+        const at = rows.length;
+        const el = h('span', {class: 'sts'});
+        const tok = tokenize(line.en, (word, btn) => openWord(word, btn, at));
+        el.append(...tok.nodes);
+        en.append(el, ' ');
+        rows.push({sentence: line.en, el, host: para, words: tok.words});
+      });
+      para.append(en);
+      if (o.persian) {
+        const faText = p.lines.map((l) => String(l.fa || '').trim()).filter(Boolean).join(' ');
+        if (faText) para.append(h('p', {class: 'stpara-fa fa', dir: 'rtl', lang: 'fa'}, faText));
+      }
+      script.append(para);
     });
   });
   updateStatus();

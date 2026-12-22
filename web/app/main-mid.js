@@ -789,7 +789,7 @@ const Panels = (() => {
   /* Short Persian-first guidance for Pre-A1 and A1 learners. The cards are in
      every study panel, and CSS shows them only when body.low-level is set. */
   const LOW_GUIDES = {
-    lpanel: ['گوش کن، بعد تکرار کن', 'هر درس را دو بار بشنو. اگر معنی را نفهمیدی، متن انگلیسی را ببین و عجله نکن.', 'Listen twice, then repeat.'],
+    lpanel: ['گوش کن، بعد تکرار کن', 'هر درس را دو بار بشنو. اگر معنی را نفهمیدی، متن انگلیسی را ببین و عجله نکن.', ''],
     vpanel: ['واژه‌ها را یکی‌یکی یاد بگیر', 'روی واژه بزن تا تلفظ را بشنوی. معنی فارسی را بخوان و مثال را ببین.', 'Tap a word to hear it.'],
     gpanel: ['دستور زبان را ساده یاد بگیر', 'درس را بخوان و بعد تمرین را انجام بده. اگر اشتباه کردی، دوباره امتحان کن.', 'Read, then practice.'],
     fpanel: ['جمله‌ها را بلند بگو', 'روی جمله بزن و بشنو. بعد با صدای بلند تکرار کن. واژه‌ها را ذخیره کن تا مرور شوند.', 'Tap to hear, then say it.'],
@@ -937,7 +937,7 @@ const Panels = (() => {
       guide.setAttribute('dir', 'rtl');
       guide.setAttribute('lang', 'fa');
       guide.innerHTML = '<b>' + g[0] + '</b><p>' + g[1] + '</p>' +
-        '<span dir="ltr" lang="en">' + g[2] + '</span>';
+        (g[2] ? '<span dir="ltr" lang="en">' + g[2] + '</span>' : '');
       panel.insertBefore(guide, head);
     }
 

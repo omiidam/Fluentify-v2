@@ -34,6 +34,12 @@ export interface WordLookupSense {
 }
 
 /** One word's dictionary entry, for the tap-a-word card in a story. */
+export interface SpeakBoundary {
+  charIndex: number;
+  charLength?: number;
+  name?: string;
+}
+
 export interface WordLookup {
   head: string;
   ipa?: string;
@@ -53,7 +59,12 @@ export interface ReadingPorts {
   /** True while a child is signed in: the adult panels are not theirs. */
   isKids(): boolean;
   /** Say a word or a sentence aloud (the page's Speech.speak). */
-  speak(text: string, onEnd?: (err?: unknown) => void, opts?: { rate?: number }): unknown;
+  speak(text: string, onEnd?: (err?: unknown) => void, opts?: {
+    rate?: number;
+    boundary?: boolean;
+    onStart?: () => void;
+    onBoundary?: (e: SpeakBoundary) => void;
+  }): unknown;
   /** Stop any speech in progress (the page's Speech.stop). */
   stopSpeech?(): void;
   /** The dictionary entry for one English word, or null when unknown. */

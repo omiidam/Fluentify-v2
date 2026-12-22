@@ -579,11 +579,6 @@ function readBody(s: Strategy, r: Passage, entry: LoopEntry | null, phase: numbe
         });
         card.dataset.word = key;
       }));
-      const spk = h('button', {type: 'button', class: 'stspk',
-        title: 'Hear this sentence — شنیدن جمله',
-        'aria-label': 'Hear this sentence: ' + sentence}, '▶');
-      spk.addEventListener('click', () => { cancelSpeech(ports); ports.speak(sentence); });
-      line.append(' ', spk);
       para.append(line, ' ');
     });
     box.append(para);
@@ -604,7 +599,7 @@ function phaseBar(s: Strategy, _r: Passage, _entry: LoopEntry | null, phase: num
   };
   if (phase === 0) {
     bar.append(step(1, 'Listen first',
-      'Hear the passage sentence by sentence. Follow the script, then read it with help.',
+      'Listen to the whole passage. Follow the words as the voice lights them, then read it with help.',
       h('button', {type: 'button', class: 'rdgo small', onclick: go(1)},
         'I listened — read with help ›')));
   } else if (phase === 1) {
@@ -635,10 +630,8 @@ function preCard(_s: Strategy, _r: Passage, entry: LoopEntry | null) {
   const state = loopState();
   const card = h('div', {class: 'rdpre'},
     h('div', {class: 'rdlabel'}, 'Before you read', fa('پیش از خواندن')),
-    h('p', {class: 'rdp'}, entry.purpose.en),
     faP(entry.purpose.fa, 'rdp'),
-    h('p', {class: 'rdp rdprebg'}, entry.background.en),
-    faP(entry.background.fa, 'rdp'));
+    faP(entry.background.fa, 'rdp rdprebg'));
 
   /* the answer to the background question is the schema the text hangs on,
      so it is kept, not graded */
@@ -705,11 +698,8 @@ function preCard(_s: Strategy, _r: Passage, entry: LoopEntry | null) {
     });
     card.append(h('div', {class: 'rdlabel', style: 'margin:9px 0 4px'},
       'Names in this text', fa('نام‌های این متن')), chips,
-      h('p', {class: 'rdhints'},
-        'Tap the ones that are new. They are not vocabulary - a name needs '
-        + 'no meaning, only a place in the story.'),
-      fa('روی آن‌هایی که تازه‌اند بزن. این‌ها واژه نیستند؛ فقط باید بدانی '
-         + 'کجای متن‌اند.'));
+      faP('روی آن‌هایی که تازه‌اند بزن. این‌ها واژه نیستند؛ فقط باید بدانی '
+         + 'کجای متن‌اند.', 'rdhints'));
   }
   return card;
 }
@@ -982,9 +972,12 @@ function renderStrategy(id: string) {
      the script follows the voice. Tapping any word shows its meaning, hears
      the sentence and saves the word to Review. Later phases keep the player
      and fold the script away so the reading is not shown twice. */
-  const sentences = r.paragraphs.flatMap((p: string) => splitSentences(p));
   const listen = createListen({
-    chapters: [{lines: sentences.map((en: string) => ({en}))}],
+    chapters: [{
+      paragraphs: r.paragraphs.map((p: string) => ({
+        lines: splitSentences(p).map((en: string) => ({en})),
+      })),
+    }],
     ports, level: r.level, persian: false,
     playLabel: 'Listen to the passage',
     known: (_word: string, key: string) => (entry && entry.gloss && entry.gloss[key])

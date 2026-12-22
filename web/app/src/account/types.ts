@@ -128,10 +128,6 @@ export interface AuthApi {
   /** بازارچه: no view lands on its two blocks, a view opens that page. */
   openStore(view?: string): void;
   signOut(): void;
-  /** Draws the band-switch cover (opaque, first frame) and returns true when
-      it drew one. Experience reload paths use it so the new room is never
-      painted bare before the reload. */
-  cover(band: string): boolean;
   sessionLeft(st: SessionRecord | null, now: number): number;
   isOpen(st: SessionRecord | null, now: number): boolean;
   validate(fields: Record<string, unknown>, hasAccount: boolean): any;

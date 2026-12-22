@@ -5,7 +5,7 @@
  * paints the body classes the shell uses, and holds the once-only age gate.
  * Kids and the gate arrive through ports.
  */
-import type { ExperienceApi, ExperiencePorts } from './types';
+import type { Band, ExperienceApi, ExperiencePorts } from './types';
 
 export function createExperience(ports: ExperiencePorts): ExperienceApi {
   const ACCOUNT = 'fluentify.auth.account';
@@ -139,32 +139,55 @@ export function createExperience(ports: ExperiencePorts): ExperienceApi {
     const box = $('agegate');
     if (box) box.hidden = true;
     paint();
-    if (band === 'kids') ports.kids()?.land();
     if (document.getElementById('acbody')) ports.auth().paintAccount();
-    restart();
+    land(band);
     return band;
   }
 
-  /* The room changed while this document is already built: the conversation
-     already has an opening line and starter chips for whoever was here at
-     load, and every other section was painted for that room too. Coming back
-     through the loading page is the only way to be sure the whole page is the
-     chosen version, so that is what this does - once, with a guard, because
-     the reload runs this module again. */
+  /* The adult bundle is loaded on demand when a child switches to the adult
+     room. The page starts with only the account bundle for a child, so the
+     adult sections mount here, once, without reloading the document. */
+  let adultsLoading: Promise<void> | null = null;
+  function ensureAdults(): Promise<void> {
+    const w = window as unknown as { Home?: { open?: () => void } };
+    if (w.Home) return Promise.resolve();
+    if (adultsLoading) return adultsLoading;
+    adultsLoading = new Promise<void>((resolve) => {
+      const ref = document.querySelector('script[src*="main-mid.js"]') as HTMLScriptElement | null;
+      const src = ref && ref.src ? ref.src : '';
+      const q = src.indexOf('?') >= 0 ? src.slice(src.indexOf('?')) : '';
+      const tag = document.createElement('script');
+      tag.src = 'app/adults.js' + q;
+      tag.async = true;
+      tag.dataset.adultsBundle = '1';
+      tag.onload = () => resolve();
+      tag.onerror = () => resolve();
+      document.head.appendChild(tag);
+    });
+    return adultsLoading;
+  }
+
+  /* The room changed inside the same document. No reload and no cover: the
+     sections already loaded stay loaded, and the new room opens on its own
+     home. */
+  function land(band: Band) {
+    if (band === 'kids') { ports.kids()?.land(); return; }
+    if (band !== 'adults') return;
+    const go = () => {
+      if (current() !== 'adults') return;
+      try {
+        const w = window as unknown as { Home?: { open?: () => void } };
+        if (w.Home && w.Home.open) w.Home.open();
+      } catch (e: any) { /* Home is still mounting */ }
+    };
+    const w = window as unknown as { Home?: { open?: () => void } };
+    if (w.Home) go();
+    else ensureAdults().then(go);
+  }
+
   function restart() {
-    try {
-      if (sessionStorage.getItem('fluentify.switching') === '1') return;
-      sessionStorage.setItem('fluentify.switching', '1');
-    } catch (e: any) { return; }        // no storage: no guard, so no reload
-    /* The cover goes on now that a reload is certain, and off never: it
-       stays until the reload removes the whole document. Callers paint the
-       new room before they call this, in the same turn, so no frame of it
-       is ever shown - and the 260ms wait below is spent under the cover,
-       not on a half-painted new room. Drawing it in the callers instead
-       would strand it on screen whenever the guard above refused the
-       reload. */
-    try { ports.auth().cover(current()); } catch (e: any) { /* no cover port */ }
-    setTimeout(() => { try { location.reload(); } catch (e: any) { /* locked frame */ } }, 260);
+    const band = current();
+    if (band) land(band);
   }
 
   /* The band, after sign-up. Kids and Adults are two rooms over one account -
@@ -180,7 +203,7 @@ export function createExperience(ports: ExperiencePorts): ExperienceApi {
     account.band = band;
     write(ACCOUNT, account);
     paint();
-    if (band === 'kids') ports.kids()?.land();
+    land(band);
     return band;
   }
 
@@ -201,7 +224,7 @@ export function createExperience(ports: ExperiencePorts): ExperienceApi {
     const wasKids = document.body.classList.contains('kids');
     ports.kids()?.off();
     const band = sync();
-    if (band && (band === 'kids') !== wasKids) restart();
+    if (band && (band === 'kids') !== wasKids) land(band === 'ask' ? '' : band);
   }
 
   return {cleanAge, bandFor, current, kids, adults, missing, saveAge, setBand, paint, restart,
