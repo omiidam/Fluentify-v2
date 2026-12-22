@@ -892,38 +892,23 @@ export function createAuth(ports: AuthPorts): AuthApi {
      says what is happening, and the app comes back through its loading page
      in that room, with every section built for it from the first line. */
   /* The switch's own loading screen, drawn over the page it is leaving.
-     The adult one is a sentence and a spinner. A child's is the loading page
-     in miniature - her face, three hopping letters, both languages, a rainbow
-     bar - because the thing being handed over is a room, and a child should
-     see the room arriving rather than a white rectangle. The body takes the
-     target room's class first, so the palette this screen uses already exists
-     and the page underneath has nothing left to swap. */
-  /* The cover is drawn first and the page is never repainted under it.
-     Painting first (setBand toggles the body class at once) showed the adult
-     room over the kids page for a moment, because the cover only came after
-     it. So the cover goes on while the old room is still painted, opaque
-     from its first frame, and the new room is written underneath it. The
-     cover's own colours come from tokens that exist in both rooms, or are
-     declared on <html> for the kids room, never from the class it replaces. */
-  function coverScreen(kids: boolean) {
+     Both rooms use the same sentence and spinner. The cover is drawn first
+     and the page is never repainted under it: it goes on while the old room
+     is still painted, opaque from its first frame, and the new room is
+     written underneath it. */
+  function coverScreen() {
     const old = document.getElementById('krestart');
     if (old && old.parentNode) (old.parentNode as Node).removeChild(old);
     const screen = document.createElement('div');
     screen.id = 'krestart';
-    screen.className = 'krestart' + (kids ? ' kid' : '');
+    screen.className = 'krestart';
     screen.setAttribute('role', 'status');
     screen.setAttribute('aria-live', 'polite');
-    screen.innerHTML = kids
-      ? '<div class="kr-card">' +
-        '<div class="kr-fox"><img src="brand/kids-fox-face.svg" alt="" width="92" height="92"></div>' +
-        '<div class="kr-letters" aria-hidden="true"><i>A</i><i>B</i><i>C</i></div>' +
-        '<b dir="rtl" lang="fa">در حال بارگذاری…</b>' +
-        '<div class="kr-bar" aria-hidden="true"><i></i></div>' +
-        '</div>'
-      : '<div class="kr-card">' +
-        '<div class="kr-spin" aria-hidden="true"></div>' +
-        '<b dir="rtl" lang="fa">در حال بارگذاری…</b>' +
-        '</div>';
+    screen.innerHTML =
+      '<div class="kr-card">' +
+      '<div class="kr-spin" aria-hidden="true"></div>' +
+      '<b dir="rtl" lang="fa">در حال بارگذاری…</b>' +
+      '</div>';
     document.body.appendChild(screen);
     return screen;
   }
@@ -931,15 +916,15 @@ export function createAuth(ports: AuthPorts): AuthApi {
   /* The cover alone, for a caller that will repaint and reload itself
      (Experience.submitAge and onSignedIn): drawn before that repaint, so
      the new room never shows bare. */
-  function cover(_band: any) {
-    try { coverScreen(false); return true; } catch (e: any) { return false; }
+  function cover() {
+    try { coverScreen(); return true; } catch (e: any) { return false; }
   }
 
   function restart(chosen: any) {
     const kids = chosen === 'kids';
     /* Both directions use the same loading cover for a beat before the reload,
        so the change of room never flashes a half-painted page. */
-    const screen = coverScreen(false);
+    const screen = coverScreen();
     try { ports.speech()?.stop(); } catch (e: any) { /* no voice */ }
     try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e: any) { /* no voice */ }
     /* The room is written now, under the opaque cover: the page underneath
