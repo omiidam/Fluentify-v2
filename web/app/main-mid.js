@@ -4704,10 +4704,6 @@ const Journey = (() => {
     });
     wrap.append(grid);
 
-    if (!kids) {
-      const note = el('p', 'jn-note', (doc._meta || {}).note_en || '');
-      if (note.textContent) { note.append(faLine((doc._meta || {}).note_fa || '')); wrap.append(note); }
-    }
     paint(wrap);
     mode = 'home';
   }
@@ -4870,7 +4866,6 @@ const Journey = (() => {
     copy.append(el('span', 'jn-kicker', 'Stage ' + (st.order || at + 1) + ' of ' + list.length));
     copy.append(el('h4', null, st.title_en));
     copy.append(faLine(st.title_fa));
-    copy.append(el('p', null, st.blurb_en));
     copy.append(faLine(st.blurb_fa));
     hero.append(copy);
     wrap.append(hero);
