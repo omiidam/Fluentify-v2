@@ -100,7 +100,7 @@ function renderList() {
     if (filter !== 'all' && s.level !== filter) return false;
     const q = needle();
     if (!q) return true;
-    return tidy([s.title.en, s.title.fa, s.blurb.en, s.blurb.fa, s.id].join(' '))
+    return tidy([s.title.en, s.title.fa, s.id].join(' '))
       .includes(q);
   };
 
@@ -112,8 +112,6 @@ function renderList() {
       level: lv.en,
       titleEn: s.title.en,
       titleFa: s.title.fa,
-      blurbEn: s.blurb.en,
-      blurbFa: s.blurb.fa,
       meta: s.words + ' words · ' + s.minutes + ' min · '
         + s.sentences + ' sentences',
       cta: 'Read',
