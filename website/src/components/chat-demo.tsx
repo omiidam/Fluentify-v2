@@ -61,8 +61,8 @@ export function ChatDemo() {
             <div aria-hidden="true" className="pointer-events-none absolute -bottom-24 -left-20 h-72 w-72 rounded-full bg-teal-300/10 blur-3xl" />
             <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-grid-fade-dark opacity-50" />
 
-            <div className="relative grid gap-8 lg:grid-cols-[.85fr_1.15fr] lg:items-center">
-              <div>
+            <div className="relative grid grid-cols-1 gap-8 lg:grid-cols-[.85fr_1.15fr] lg:items-center">
+              <div className="min-w-0">
                 <span className="inline-flex items-center gap-2 rounded-full border border-amber-300/25 bg-amber-300/10 px-4 py-1.5 text-xs font-bold text-amber-200">
                   <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
                   همین‌جا امتحان کن
@@ -89,12 +89,12 @@ export function ChatDemo() {
                 </ul>
               </div>
 
-              <div className="rounded-[2rem] border border-white/10 bg-white/[0.06] p-4 backdrop-blur-xl sm:p-5">
+              <div className="min-w-0 w-full rounded-[2rem] border border-white/10 bg-white/[0.06] p-4 backdrop-blur-xl sm:p-5">
                 <div className="flex items-center gap-2.5 border-b border-white/10 pb-4">
                   <span className="grid h-10 w-10 place-items-center rounded-2xl bg-cream">
                     <img src="/brand/fox-face.png" alt="" width={30} height={30} className="h-7 w-7 rounded-lg" />
                   </span>
-                  <div>
+                  <div className="min-w-0">
                     <strong className="block text-sm font-black">معلم فلوئنتیفای</strong>
                     <span className="block text-[10px] text-cream/50">متصل به محتوای زندهٔ سرور</span>
                   </div>
@@ -142,7 +142,7 @@ export function ChatDemo() {
                       <span className="grid h-7 w-7 shrink-0 place-items-center rounded-xl bg-cream">
                         <img src="/brand/fox-face.png" alt="" width={22} height={22} className="h-5 w-5 rounded-md" />
                       </span>
-                      <div className="max-w-[90%] flex-1 rounded-2xl rounded-tr-md border border-white/10 bg-white/[0.09] px-4 py-3">
+                      <div className="min-w-0 flex-1 rounded-2xl rounded-tr-md border border-white/10 bg-white/[0.09] px-4 py-3">
                         <pre
                           dir="auto"
                           style={{ unicodeBidi: 'plaintext' }}
