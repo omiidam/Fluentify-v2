@@ -916,22 +916,6 @@ function renderStrategy(id: string) {
     h('p', {class: 'rdp'}, s.explain.en),
     faP(s.explain.fa, 'rdp'));
 
-  /* worked example: the text, then the same text read by someone who
-     knows the strategy - the second half is what teaches. */
-  const analysis = h('ol', {class: 'rdsteps'});
-  s.example.steps.forEach((line, i) => {
-    analysis.append(h('li', {},
-      h('span', {class: 'sn', 'aria-hidden': 'true'}, String(i + 1)),
-      h('span', {class: 'stx'},
-        h('span', {class: 'sen'}, line.en),
-        h('span', {class: 'sfa fa', dir: 'rtl', lang: 'fa'}, line.fa))));
-  });
-  const secEx = h('div', {class: 'rdsec'},
-    h('div', {class: 'rdlabel'}, 'Worked example', fa('نمونهٔ حل‌شده')),
-    h('div', {class: 'rdexample'}, h('p', {}, s.example.text)),
-    h('div', {class: 'rdlabel', style: 'margin:9px 0 5px'},
-      'Step-by-step analysis', fa('تحلیل گام‌به‌گام')), analysis);
-
   /* one builder for the three short lists, so their bilingual rhythm is
      identical: English line, Persian line under it, never side by side. */
   const rows = (field: 'mistakes' | 'tips' | 'checklist', cls: string) => {
@@ -955,7 +939,7 @@ function renderStrategy(id: string) {
   /* The lesson is reference, the passage is the reading: the practice block
      goes straight under the hero and the explanation follows it, so nobody
      has to scroll a lesson they already know to reach the text. */
-  const lesson = [secLesson, secEx, secMis, secTips, secCheck];
+  const lesson = [secLesson, secMis, secTips, secCheck];
 
   const entry = loopEntry(id);
   const phase = (loopState().phase || 0);

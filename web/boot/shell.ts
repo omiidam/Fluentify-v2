@@ -350,7 +350,7 @@ export const BOOT_CSS = `
   .boot-brand { display: grid; justify-items: center; gap: 4px; text-align: center; }
   .boot-name {
     font-size: 46px; font-weight: 800; letter-spacing: -1.8px;
-    line-height: 1;
+    line-height: var(--line-spacing);
     /* The wordmark is a gradient clipped to the letters. It has to be built
        from inks, not from fills: a fill is chosen to sit behind text, so in
        the dark theme a fill-based gradient was a near-black run with the
@@ -510,7 +510,7 @@ export const BOOT_CSS = `
 
   .bm-brand {
     font-family: ui-serif, Georgia, "Times New Roman", serif;
-    font-weight: 600; font-size: clamp(27px, 5.4vw, 40px); line-height: 1.05;
+    font-weight: 600; font-size: clamp(27px, 5.4vw, 40px); line-height: var(--line-spacing);
     letter-spacing: .34em; text-indent: .34em; text-transform: uppercase;
     text-align: center;
     background: linear-gradient(180deg, var(--bm-brand-a) 26%,
@@ -609,24 +609,24 @@ export const BOOT_CSS = `
   }
   .bm-wd {
     font-family: ui-serif, Georgia, "Times New Roman", serif;
-    font-size: clamp(18px, 4.2vw, 38px); line-height: 1.08; font-weight: 600;
+    font-size: clamp(18px, 4.2vw, 38px); line-height: var(--line-spacing); font-weight: 600;
     margin: .22em 0; color: var(--bm-deep);
   }
   .bm-pw {
     font-family: ui-serif, Georgia, "Times New Roman", serif;
-    font-size: clamp(15px, 3.4vw, 28px); line-height: 1.1; font-weight: 600;
+    font-size: clamp(15px, 3.4vw, 28px); line-height: var(--line-spacing); font-weight: 600;
     margin: .1em 0 .2em; color: var(--bm-deep);
   }
   .bm-ph { font-size: clamp(8px, 1.5vw, 12.5px); letter-spacing: .04em; color: var(--bm-phon); }
   .bm-rule { display: block; height: 1px; width: 60%; margin: .65em 0; background: linear-gradient(90deg, var(--bm-page-rule), transparent); }
-  .bm-d { font-size: clamp(8px, 1.35vw, 11.5px); line-height: 1.55; color: var(--bm-soft); }
+  .bm-d { font-size: clamp(8px, 1.35vw, 11.5px); line-height: var(--line-spacing); color: var(--bm-soft); }
   .bm-q {
     font-family: ui-serif, Georgia, "Times New Roman", serif; font-style: italic;
-    font-size: clamp(12px, 2.4vw, 21px); line-height: 1.25; color: var(--bm-quote);
+    font-size: clamp(12px, 2.4vw, 21px); line-height: var(--line-spacing); color: var(--bm-quote);
   }
   .bm-g {
     font-family: ui-serif, Georgia, "Times New Roman", serif;
-    font-size: clamp(11px, 2vw, 17px); line-height: 1.35; margin-top: .4em;
+    font-size: clamp(11px, 2vw, 17px); line-height: var(--line-spacing); margin-top: .4em;
     color: var(--bm-quote);
   }
   .bm-g b { color: var(--bm-accent); font-weight: 600; border-bottom: 1px solid var(--bm-page-rule); }

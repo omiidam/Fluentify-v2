@@ -425,8 +425,8 @@ const Cloud = (() => {
       '#cloud-update-gate .cug-icon{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;margin-bottom:14px;' +
       'color:#2f5d8a;background:rgba(47,93,138,.11);border:1px solid rgba(47,93,138,.18)}' +
       '#cloud-update-gate .cug-icon svg{width:24px;height:24px}' +
-      '#cloud-update-gate h2{margin:0 0 8px;font-size:20px;line-height:1.5;font-weight:800}' +
-      '#cloud-update-gate p{margin:0;font-size:13.5px;line-height:1.9;color:#4b556b}' +
+      '#cloud-update-gate h2{margin:0 0 8px;font-size:20px;line-height:var(--line-spacing);font-weight:800}' +
+      '#cloud-update-gate p{margin:0;font-size:13.5px;line-height:var(--line-spacing);color:#4b556b}' +
       '#cloud-update-gate .cug-versions{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}' +
       '#cloud-update-gate .cug-versions span{display:flex;flex-direction:column;gap:1px;padding:7px 10px;border-radius:10px;' +
       'background:#f6f3ea;border:1px solid #e4dece;font-size:11px;color:#66708a}' +
@@ -582,7 +582,7 @@ const Cloud = (() => {
       '#cloudbar{position:relative;z-index:60;margin:0 0 14px;' +
       'direction:ltr;font-family:Vazirmatn,Inter,system-ui,-apple-system,"Segoe UI",sans-serif;' +
       'width:100%;max-width:none;flex:0 0 auto;box-sizing:border-box;' +
-      'padding:0 0 0 0;font-size:13px;line-height:1.45}' +
+      'padding:0 0 0 0;font-size:13px;line-height:var(--line-spacing)}' +
       '#cloudbar:empty{display:none}' +
       /* Home is the dashboard: the banner is a block on it, the same width and
          the same card shape as the section cards, not a small strip and not

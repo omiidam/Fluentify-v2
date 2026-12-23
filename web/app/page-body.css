@@ -312,7 +312,7 @@
     position: relative; flex: 0 0 40px; width: 40px; height: 40px;
     border-radius: 50%; display: grid; place-items: center;
     background: none; border: 0; padding: 0; cursor: pointer;
-    color: var(--ice-ink); font-size: 15px; line-height: 1;
+    color: var(--ice-ink); font-size: 15px; line-height: var(--line-spacing);
   }
   .pclose::before {
     content: ''; position: absolute; inset: 6px; border-radius: 50%;
@@ -418,7 +418,7 @@
 
   /* the one empty state, used by every panel */
   .pempty {
-    padding: 26px 18px; text-align: center; line-height: 1.7;
+    padding: 26px 18px; text-align: center; line-height: var(--line-spacing);
     color: var(--muted); font-size: 13.5px;
     background: var(--surf-2); border: 1px dashed var(--line2); border-radius: 14px;
   }
@@ -709,7 +709,7 @@
   .hbtn.tint-slate  i { color: var(--muted); }
   .hbtn span {
     font-size: 8.5px; font-weight: 700; letter-spacing: -.05px;
-    line-height: 1; color: var(--muted); max-width: 100%;
+    line-height: var(--line-spacing); color: var(--muted); max-width: 100%;
     overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   }
   .hbtn:hover {
@@ -865,11 +865,11 @@
   .secload-offline__icon svg { width: 26px; height: 26px; }
   .secload-offline__title {
     margin: 0 0 8px; font-family: var(--font-fa); font-size: 16px;
-    font-weight: 800; color: var(--ink); line-height: 1.6;
+    font-weight: 800; color: var(--ink); line-height: var(--line-spacing);
   }
   .secload-offline__text {
     margin: 0 auto; max-width: 300px; font-family: var(--font-fa);
-    font-size: 13px; line-height: 2; color: var(--ink-3);
+    font-size: 13px; line-height: var(--line-spacing); color: var(--ink-3);
   }
   .secload-offline .secload-retry {
     margin-top: 18px; min-width: 132px; min-height: 42px;
@@ -977,7 +977,7 @@
   #bpanel h3, #rdpanel h3, #stpanel h3, #lvlpanel h3, #wqpanel h3,
   #prpanel h3, #acpanel h3, #dpanel h3, #npanel h3, #pathpanel h3, #hpanel h3 {
     font-size: 19px; color: var(--ink); margin-bottom: 4px; font-weight: 700;
-    font-family: var(--font-display); letter-spacing: -.2px; line-height: 1.28;
+    font-family: var(--font-display); letter-spacing: -.2px; line-height: var(--line-spacing);
   }
   /* A colored rule per section. Only one panel is ever open, so this is a
      wayfinding cue rather than a palette to look at - it tells you where you
@@ -1073,10 +1073,10 @@
   .authbadge img { width: 42px; height: 42px; display: block; }
   .authhero-t b {
     display: block; font-family: var(--font-display); font-size: 19px;
-    line-height: 1.15;
+    line-height: var(--line-spacing);
   }
   .authhero-t span {
-    display: block; font-size: 10.5px; line-height: 1.55; margin-top: 3px;
+    display: block; font-size: 10.5px; line-height: var(--line-spacing); margin-top: 3px;
     color: rgba(255,253,245,.82);
   }
   .authbody { padding: 16px 18px 14px; }
@@ -1084,7 +1084,7 @@
     font-family: var(--font-display); font-size: 20px; color: var(--ink);
     margin: 0 0 3px;
   }
-  .authsub { font-size: 12px; line-height: 1.55; color: var(--ink-3); margin: 0 0 12px; }
+  .authsub { font-size: 12px; line-height: var(--line-spacing); color: var(--ink-3); margin: 0 0 12px; }
   .authtabs {
     display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 3px;
     background: var(--line); border-radius: 12px; margin-bottom: 13px;
@@ -1146,7 +1146,7 @@
   .authmeter[data-score="3"] .authtrack i:nth-child(-n+3) { background: var(--fill-navy3); }
   .authmeter[data-score="4"] .authtrack i { background: linear-gradient(90deg, var(--green-ink), var(--fill-navy)); }
   .authlabel {
-    display: block; margin-top: 5px; font-size: 10px; line-height: 1.6; color: var(--ink-4);
+    display: block; margin-top: 5px; font-size: 10px; line-height: var(--line-spacing); color: var(--ink-4);
   }
   .authlabel b { color: var(--ink-3); }
   .authlabel .fa { display: block; }
@@ -1156,7 +1156,7 @@
   .authrules { list-style: none; margin: 6px 0 0; padding: 0; }
   .authrule {
     display: flex; align-items: flex-start; gap: 6px;
-    font-size: 10px; line-height: 1.5; color: var(--ink-4);
+    font-size: 10px; line-height: var(--line-spacing); color: var(--ink-4);
     transition: color .15s;
   }
   .authrule i {
@@ -1170,7 +1170,7 @@
     background: var(--green-ink); border-color: var(--green-ink); color: var(--surf-1);
   }
   .authrule-fa {
-    margin: 5px 0 0; font-size: 10px; line-height: 1.6; color: var(--ink-5);
+    margin: 5px 0 0; font-size: 10px; line-height: var(--line-spacing); color: var(--ink-5);
     direction: rtl; text-align: right;
   }
   /* A password has to be typed. Selection is off in the field so the text
@@ -1181,7 +1181,7 @@
     -webkit-touch-callout: none;
   }
   .autherr {
-    font-size: 11.5px; line-height: 1.5; color: var(--pink-ink); min-height: 16px;
+    font-size: 11.5px; line-height: var(--line-spacing); color: var(--pink-ink); min-height: 16px;
     margin: 2px 0 6px;
   }
   .autherr.ok { color: var(--green-ink); }
@@ -1228,7 +1228,7 @@
   }
   .authexpired {
     display: flex; gap: 8px; align-items: flex-start; margin-bottom: 11px;
-    padding: 9px 11px; border-radius: 11px; font-size: 11.5px; line-height: 1.5;
+    padding: 9px 11px; border-radius: 11px; font-size: 11.5px; line-height: var(--line-spacing);
     background: var(--surf-2); border: 1px solid rgba(155,106,18,.24); color: var(--gold-ink);
   }
   .authexpired[hidden] { display: none; }
@@ -1236,14 +1236,14 @@
   /* The account panel keeps the small gray note the gate used to carry. */
   .authnote {
     margin-top: 11px; padding-top: 10px; border-top: 1px solid var(--line);
-    font-size: 10.5px; line-height: 1.55; color: var(--ink-4);
+    font-size: 10.5px; line-height: var(--line-spacing); color: var(--ink-4);
   }
   .authnote b { color: var(--ink-3); }
 
   /* ---------- the account panel ----------------------------------------- */
   .ac-name {
     font-family: var(--font-display); font-size: 16px; color: var(--ink);
-    margin: 0 0 2px; line-height: 1.3;
+    margin: 0 0 2px; line-height: var(--line-spacing);
   }
   .ac-user { font-size: 11.5px; color: var(--purple-ink); margin: 0 0 10px; }
   .ac-actions { display: flex; flex-wrap: wrap; gap: 7px; }
@@ -1282,9 +1282,9 @@
   .ac-stat { background: var(--surf-1); padding: 8px 3px 7px; text-align: center; }
   .ac-stat b {
     display: block; font-family: var(--font-display); font-size: 13.5px;
-    line-height: 1.15; color: var(--ink);
+    line-height: var(--line-spacing); color: var(--ink);
   }
-  .ac-stat span { display: block; font-size: 8.5px; color: var(--ink-4); line-height: 1.3; }
+  .ac-stat span { display: block; font-size: 8.5px; color: var(--ink-4); line-height: var(--line-spacing); }
   .ac-stat span .fa { display: block; }
   /* The last seven days as bars: the numbers above say how much, this says how
      regularly - which is the part a streak is trying to teach. */
@@ -1325,10 +1325,10 @@
   }
   .ac-ver:hover { border-color: var(--line2); background: var(--surf-2); transform: translateY(-1px); }
   .ac-ver:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-  .ac-ver-ico { font-size: 20px; line-height: 1.1; }
+  .ac-ver-ico { font-size: 20px; line-height: var(--line-spacing); }
   .ac-ver b { font-size: 13px; font-weight: 800; }
   .ac-ver i { font-style: normal; font-size: 11px; color: var(--muted); }
-  .ac-ver small { font-size: 10.5px; line-height: 1.4; color: var(--ink-3); }
+  .ac-ver small { font-size: 10.5px; line-height: var(--line-spacing); color: var(--ink-3); }
   .ac-ver-tag {
     position: absolute; top: 8px; inset-inline-end: 8px;
     font-size: 9px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase;
@@ -1383,10 +1383,10 @@
   }
   .ac-pass .authfield { margin: 0; }
   .ac-pass .authrules { margin: 0; }
-  .ac-passerr { margin: 0; font-size: 10px; line-height: 1.5; color: var(--pink-ink); }
+  .ac-passerr { margin: 0; font-size: 10px; line-height: var(--line-spacing); color: var(--pink-ink); }
   .ac-passerr[hidden] { display: none; }
   .ac-passerr > div[dir="rtl"] { direction: rtl; }
-  .ac-ok { margin: 0; font-size: 10px; line-height: 1.5; color: var(--ink-2); font-weight: 600; }
+  .ac-ok { margin: 0; font-size: 10px; line-height: var(--line-spacing); color: var(--ink-2); font-weight: 600; }
 
   /* ---------- the certificate -------------------------------------------
      A document, not a card. The paper stays paper in both themes; the sheet
@@ -1492,7 +1492,7 @@
 
   }
   .certmark img { width: 76%; height: 76%; object-fit: contain; display: block; }
-  .certword { display: flex; flex-direction: column; gap: 2px; line-height: 1.05; min-width: 0; }
+  .certword { display: flex; flex-direction: column; gap: 2px; line-height: var(--line-spacing); min-width: 0; }
   .certword b {
     font-family: var(--font-display); font-size: clamp(15px, 2.5vw, 20px);
     letter-spacing: .6px; color: var(--doc-plate);
@@ -1545,7 +1545,7 @@
   .certname {
     font-family: var(--font-display);
     font-size: clamp(23px, 5.4vw, 44px); font-weight: 800;
-    line-height: 1.06; color: var(--doc-navy); margin: .6% 0 0;
+    line-height: var(--line-spacing); color: var(--doc-navy); margin: .6% 0 0;
     unicode-bidi: plaintext; letter-spacing: -.6px;
     max-width: 96%; overflow-wrap: anywhere;
     text-shadow: 0 1px 0 rgba(255, 255, 255, .85), 0 -1px 0 rgba(120, 90, 30, .10);
@@ -1571,7 +1571,7 @@
   }
   .certlv-code {
     font-family: var(--font-display); font-weight: 800;
-    font-size: clamp(30px, 6.2vw, 50px); line-height: .86;
+    font-size: clamp(30px, 6.2vw, 50px); line-height: var(--line-spacing);
     color: var(--doc-navy); letter-spacing: -.03em;
     padding-inline-end: clamp(7px, 1.3vw, 12px);
     border-inline-end: 1px solid rgba(155, 106, 18, .4);
@@ -1579,19 +1579,19 @@
   .certlv-meta { display: flex; flex-direction: column; gap: 1px; text-align: start; }
   .certlv-meta b {
     font-size: clamp(9.4px, 1.7vw, 13.4px); font-weight: 700;
-    color: var(--doc-navy); line-height: 1.2;
+    color: var(--doc-navy); line-height: var(--line-spacing);
   }
   .certlv-meta em {
     font-style: normal; font-size: clamp(5.4px, .92vw, 6.8px);
     letter-spacing: .2em; text-transform: uppercase; color: var(--doc-ink4);
   }
   .certline {
-    font-size: clamp(8.6px, 1.4vw, 11.4px); line-height: 1.5;
+    font-size: clamp(8.6px, 1.4vw, 11.4px); line-height: var(--line-spacing);
     color: var(--doc-ink3); margin: 0; max-width: 78%; text-wrap: pretty;
   }
   .certfa {
     font-family: var(--font-fa); direction: rtl;
-    font-size: clamp(9px, 1.55vw, 12px); line-height: 1.75;
+    font-size: clamp(9px, 1.55vw, 12px); line-height: var(--line-spacing);
     color: var(--doc-ink3); margin: 0;
   }
   /* ---- the register: the facts a verifier would ask for, on the golden
@@ -1662,7 +1662,7 @@
   .certprint {
     font-family: var(--font-display); font-size: clamp(10px, 1.7vw, 13px);
     font-weight: 700; letter-spacing: .02em; color: var(--doc-navy);
-    line-height: 1.2; max-width: 100%; overflow-wrap: anywhere;
+    line-height: var(--line-spacing); max-width: 100%; overflow-wrap: anywhere;
     text-shadow: 0 1px 0 rgba(255, 255, 255, .75);
   }
   .certrule {
@@ -1675,7 +1675,7 @@
   .certlab {
     font-size: clamp(5.4px, .92vw, 6.8px); letter-spacing: .14em;
     text-transform: uppercase; color: var(--doc-ink4);
-    line-height: 1.45; text-align: center;
+    line-height: var(--line-spacing); text-align: center;
     text-shadow: 0 1px 0 rgba(255, 255, 255, .6);
   }
   .certlab .fa { text-transform: none; letter-spacing: 0; }
@@ -1686,7 +1686,7 @@
   .certbar .lv-btn { font-size: 12.5px; }
   .certbar .certnote {
     flex: 1 1 100%; margin: 0; text-align: center;
-    font-size: 11px; line-height: 1.5; color: rgba(248, 244, 233, .62);
+    font-size: 11px; line-height: var(--line-spacing); color: rgba(248, 244, 233, .62);
   }
   /* Printing the certificate alone: the screen behind it is a page of panels,
      and a PDF of that is not a certificate. The page is A4 landscape at zero
@@ -1729,7 +1729,7 @@
   }
   .lv-insight {
     display: grid; gap: 3px; margin-top: 12px; font-size: 11px;
-    line-height: 1.55; color: var(--ink-2);
+    line-height: var(--line-spacing); color: var(--ink-2);
   }
   .lv-insight b { color: var(--ink); font-weight: 700; }
   .lv-skillblock { margin-top: 14px; }
@@ -1742,7 +1742,7 @@
   .lv-caption .lv-fa { margin: 0; font-size: 11.5px; }
   .lv-subskill { font-size: 10px; color: var(--ink-4); margin-inline-start: 2px; }
   .lv-skband { display: flex; justify-content: flex-end; }
-  .lv-skev { grid-column: 1 / -1; font-size: 10.5px; color: var(--purple-ink); line-height: 1.5; }
+  .lv-skev { grid-column: 1 / -1; font-size: 10.5px; color: var(--purple-ink); line-height: var(--line-spacing); }
   .lv-evidence { grid-column: 1 / -1; font-size: 10.5px; color: var(--purple-ink); }
   .lv-conf {
     display: inline-block; font-size: 9px; font-weight: 700; letter-spacing: .05em;
@@ -1779,7 +1779,7 @@
     background: var(--surf-2); border: 1px solid rgba(155,106,18,.22);
   }
   .lv-callout b { display: block; font-size: 12.5px; color: var(--gold-ink); margin-bottom: 4px; }
-  .lv-callout p { margin: 0; font-size: 11.5px; line-height: 1.6; color: var(--gold-ink); }
+  .lv-callout p { margin: 0; font-size: 11.5px; line-height: var(--line-spacing); color: var(--gold-ink); }
   .lv-reliability {
     margin-top: 10px; padding: 10px 12px; border-radius: 12px;
     background: var(--surf-1); border: 1px solid var(--line); font-size: 11px;
@@ -1788,7 +1788,7 @@
   .lv-reliability b { display: block; font-size: 11px; color: var(--ink); margin-bottom: 4px; }
   .lv-reliability ul { margin: 0 0 5px; padding-inline-start: 16px; }
   .lv-reliability li { margin-bottom: 3px; }
-  .lv-reliability p { margin: 0; line-height: 1.55; }
+  .lv-reliability p { margin: 0; line-height: var(--line-spacing); }
   .lv-reliability p.lv-ai-plan-note {
     margin-top: 6px; padding-top: 6px; border-top: 1px dashed var(--line);
     color: var(--ink-2); font-weight: 600;
@@ -1801,7 +1801,7 @@
     margin-top: 10px; padding: 11px 13px; border-radius: 13px;
     background: color-mix(in srgb, var(--indigo, #2f5d8a) 7%, var(--surf-1));
     border: 1px solid color-mix(in srgb, var(--indigo, #2f5d8a) 24%, var(--line));
-    font-size: 11.5px; line-height: 1.6; color: var(--ink-2);
+    font-size: 11.5px; line-height: var(--line-spacing); color: var(--ink-2);
   }
   .lv-ai-error {
     background: color-mix(in srgb, var(--bad, #a5413b) 7%, var(--surf-1));
@@ -1839,7 +1839,7 @@
   .lv-proof .lv-proofcount { font-size: 10px; color: var(--ink-4); }
   .lv-proof .lv-proofbody { padding: 9px 12px 11px; }
   .lv-proof ul { margin: 0 0 7px; padding-inline-start: 16px; }
-  .lv-proof li { margin-bottom: 4px; line-height: 1.55; }
+  .lv-proof li { margin-bottom: 4px; line-height: var(--line-spacing); }
   /* The mark on a row is not a CEFR band, so it gets its own quieter pill:
      full-strength ink (the band colors are tuned for larger type) and a
      dashed edge on a miss, so a miss reads without relying on color. */
@@ -1906,13 +1906,13 @@
     color: var(--purple-ink); font-weight: 700; margin-bottom: 7px;
   }
   .lv-h {
-    font-family: var(--font-display); font-size: 20px; line-height: 1.22;
+    font-family: var(--font-display); font-size: 20px; line-height: var(--line-spacing);
     color: var(--ink); margin: 0 0 6px; letter-spacing: -.01em;
   }
-  .lv-sub { font-size: 12.5px; line-height: 1.62; color: var(--ink-2); margin: 0; }
+  .lv-sub { font-size: 12.5px; line-height: var(--line-spacing); color: var(--ink-2); margin: 0; }
   .lv-fa {
     direction: rtl; text-align: right; unicode-bidi: plaintext;
-    font-family: var(--font-fa); font-size: 13px; line-height: 2.15;
+    font-family: var(--font-fa); font-size: 13px; line-height: var(--line-spacing);
     color: var(--ink-2); margin: 4px 0 0;
   }
 
@@ -1947,7 +1947,7 @@
     content: ''; position: absolute; inset: -5px; border-radius: 50%;
     border: 1.5px solid color-mix(in srgb, var(--lvc) 32%, transparent);
   }
-  .lv-bigband p { margin: 0; font-size: 12px; line-height: 1.55; color: var(--navy-ink); }
+  .lv-bigband p { margin: 0; font-size: 12px; line-height: var(--line-spacing); color: var(--navy-ink); }
   .lv-bigband b { display: block; font-family: var(--font-display); font-size: 14px; color: var(--ink); margin-bottom: 2px; }
 
   /* --- actions ------------------------------------------------------------ */
@@ -1990,7 +1990,7 @@
     color: var(--purple-ink); padding: 2px 0 0; text-decoration: underline; text-underline-offset: 2px;
   }
 
-  .lv-secnote { font-size: 12px; line-height: 1.6; color: var(--ink-2); margin: 10px 0 4px; }
+  .lv-secnote { font-size: 12px; line-height: var(--line-spacing); color: var(--ink-2); margin: 10px 0 4px; }
   .lv-secnote .lv-fa { font-size: 12.5px; }
 
   .lv-q {
@@ -2004,12 +2004,12 @@
     background: var(--line); border-radius: 7px; padding: 2px 7px;
     font-variant-numeric: tabular-nums;
   }
-  .lv-stem { font-size: 13.5px; line-height: 1.55; color: var(--ink); margin: 0 0 2px; }
+  .lv-stem { font-size: 13.5px; line-height: var(--line-spacing); color: var(--ink); margin: 0 0 2px; }
   .lv-stem .gap { color: var(--ink-5); }
   .lv-opts { display: flex; flex-direction: column; gap: 6px; margin-top: 9px; }
   .lv-opt {
     display: flex; align-items: flex-start; gap: 9px; cursor: pointer;
-    padding: 9px 11px; border-radius: 11px; font-size: 13px; line-height: 1.45;
+    padding: 9px 11px; border-radius: 11px; font-size: 13px; line-height: var(--line-spacing);
     background: var(--raise); border: 1px solid var(--line); color: var(--navy-ink);
     transition: border-color .12s ease, background .12s ease;
   }
@@ -2030,7 +2030,7 @@
     border: 1px dashed var(--line2);
   }
   .lv-passage h4 { margin: 0 0 6px; font-family: var(--font-display); font-size: 13.5px; color: var(--ink); }
-  .lv-passage p { margin: 0; font-size: 13px; line-height: 1.72; color: var(--navy-ink); }
+  .lv-passage p { margin: 0; font-size: 13px; line-height: var(--line-spacing); color: var(--navy-ink); }
   .lv-passage details { margin-top: 8px; }
   .lv-passage summary { font-size: 11.5px; color: var(--navy-ink); cursor: pointer; }
   .lv-passage .lv-fa { font-size: 12.5px; }
@@ -2045,11 +2045,11 @@
   .lv-play.on { background: var(--fill-navy3); color: var(--on-fill); border-color: var(--fill-navy3); }
   .lv-transcript { margin-top: 8px; font-size: 12px; color: var(--ink-3); }
   .lv-transcript summary { cursor: pointer; font-size: 11px; }
-  .lv-transcript p { margin: 6px 0 0; font-size: 12.5px; line-height: 1.55; color: var(--navy-ink); }
+  .lv-transcript p { margin: 6px 0 0; font-size: 12.5px; line-height: var(--line-spacing); color: var(--navy-ink); }
 
   .lv-textarea {
     width: 100%; min-height: 104px; resize: vertical; font: inherit;
-    font-size: 13px; line-height: 1.6; padding: 10px 11px; border-radius: 12px;
+    font-size: 13px; line-height: var(--line-spacing); padding: 10px 11px; border-radius: 12px;
     border: 1px solid var(--line2); background: var(--raise); color: var(--ink);
     margin-top: 9px;
   }
@@ -2116,8 +2116,8 @@
     border: 1px solid rgba(107,91,210,.22);
   }
   .lv-next h4 { margin: 0 0 4px; font-size: 12.5px; font-family: var(--font-display); color: var(--ink); }
-  .lv-next p { margin: 0; font-size: 12px; line-height: 1.6; color: var(--ink-2); }
-  .lv-note { font-size: 11px; line-height: 1.6; color: var(--purple-ink); margin: 10px 0 0; }
+  .lv-next p { margin: 0; font-size: 12px; line-height: var(--line-spacing); color: var(--ink-2); }
+  .lv-note { font-size: 11px; line-height: var(--line-spacing); color: var(--purple-ink); margin: 10px 0 0; }
   .lv-note b { color: var(--ink-2); }
 
   /* ---- the situation and the document in the learner's hand ---- */
@@ -2130,7 +2130,7 @@
     display: inline-block; font-size: 8.5px; letter-spacing: .14em;
     text-transform: uppercase; font-weight: 700; color: var(--lvc);
   }
-  .lv-scenario p { margin: 3px 0 0; font-size: 12.5px; line-height: 1.6; color: var(--ink-2); }
+  .lv-scenario p { margin: 3px 0 0; font-size: 12.5px; line-height: var(--line-spacing); color: var(--ink-2); }
   .lv-scenario .lv-fa { margin-top: 3px; }
   .lv-stimulus {
     margin: 0 0 10px; border: 1px solid var(--line); border-radius: 12px;
@@ -2145,7 +2145,7 @@
   .lv-note-card pre {
     margin: 0; padding: 15px 13px; white-space: pre-wrap;
     font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
-    font-size: 12px; line-height: 1.7; letter-spacing: .01em; color: var(--ink-2);
+    font-size: 12px; line-height: var(--line-spacing); letter-spacing: .01em; color: var(--ink-2);
     background: repeating-linear-gradient(180deg, var(--card) 0 27px, rgba(20,20,40,.035) 27px 28px);
   }
   .lv-table-wrap { overflow-x: auto; }
@@ -2159,7 +2159,7 @@
     background: var(--card); border: 1px solid var(--line);
   }
   .lv-bubble span { font-size: 9px; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-4); }
-  .lv-bubble p { margin: 2px 0 0; font-size: 12px; line-height: 1.55; color: var(--ink-2); }
+  .lv-bubble p { margin: 2px 0 0; font-size: 12px; line-height: var(--line-spacing); color: var(--ink-2); }
   .lv-sr { margin: 0; padding: 7px 11px; font-size: 11px; color: var(--ink-4); text-align: end; }
 
   /* ---- the adaptive route, in the paper and in the report ---- */
@@ -2173,7 +2173,7 @@
   .lv-rstep.now { color: var(--on-fill); background: var(--lvc); border-color: transparent; }
   .lv-routebox {
     padding: 11px 12px; border-radius: 13px; border: 1px solid var(--line);
-    background: var(--surf-1); font-size: 11.5px; line-height: 1.6; color: var(--ink-2);
+    background: var(--surf-1); font-size: 11.5px; line-height: var(--line-spacing); color: var(--ink-2);
   }
   .lv-routebox > b { font-family: var(--font-display); font-size: 12.5px; color: var(--ink); }
   .lv-routebox p { margin: 2px 0 0; }
@@ -2184,14 +2184,14 @@
     background: var(--surf-1);
   }
   .lv-cando li b { font-family: var(--font-display); font-size: 12.5px; color: var(--ink); }
-  .lv-cando li p { margin: 3px 0 0; font-size: 11.5px; line-height: 1.55; color: var(--ink-2); }
+  .lv-cando li p { margin: 3px 0 0; font-size: 11.5px; line-height: var(--line-spacing); color: var(--ink-2); }
   .lv-cando .lv-fa { margin-top: 2px; font-size: 11.5px; }
   .lv-profile { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .lv-profile h4 {
     margin: 0 0 4px; font-size: 10.5px; letter-spacing: .1em;
     text-transform: uppercase; color: var(--purple-ink);
   }
-  .lv-profile ul { margin: 0; padding-inline-start: 16px; font-size: 11.5px; line-height: 1.65; color: var(--ink-2); }
+  .lv-profile ul { margin: 0; padding-inline-start: 16px; font-size: 11.5px; line-height: var(--line-spacing); color: var(--ink-2); }
 
   /* A single quiet rise when a question is drawn: it marks that the part
      changed without moving anything the learner is reading. Off entirely
@@ -2247,10 +2247,10 @@
     padding: 10px 7px 9px; text-align: center;
   }
   .lv-perk svg { width: 17px; height: 17px; color: var(--violet-ink); }
-  .lv-perk b { display: block; font-size: 10.5px; line-height: 1.35; color: var(--ink); margin-top: 5px; }
+  .lv-perk b { display: block; font-size: 10.5px; line-height: var(--line-spacing); color: var(--ink); margin-top: 5px; }
   .lv-perk small {
     display: block; font-family: var(--font-fa); font-size: 10px; color: var(--purple-ink);
-    direction: rtl; line-height: 1.7; margin-top: 3px;
+    direction: rtl; line-height: var(--line-spacing); margin-top: 3px;
   }
 
   /* --- the one button that matters -------------------------------------- */
@@ -2387,7 +2387,7 @@
   .stbadge {
     font-size: 9.5px; font-weight: 700; padding: 3px 7px; border-radius: 999px;
     background: rgba(47,107,79,.12); color: var(--leaf);
-    line-height: 1.5;
+    line-height: var(--line-spacing);
   }
   .stbar { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; flex-wrap: nowrap; }
   /* the shelf search toggle shares the story bar line with All stories */
@@ -2433,9 +2433,9 @@
     font-weight: 700; color: var(--ink); display: flex; gap: 6px; align-items: baseline;
   }
   .stpara { margin: 0 0 12px; }
-  .stpara-en { margin: 0; font-size: 13.5px; line-height: 1.85; color: var(--ink); }
+  .stpara-en { margin: 0; font-size: 13.5px; line-height: var(--line-spacing); color: var(--ink); }
   .stpara-fa {
-    margin: 4px 0 0; font-size: 11.8px; line-height: 2.05;
+    margin: 4px 0 0; font-size: 11.8px; line-height: var(--line-spacing);
     color: var(--ink-5);
   }
   .sts { display: inline; border-radius: 4px; transition: background .15s ease; }
@@ -2506,7 +2506,7 @@
   .stwmean { margin-top: 4px; font-size: 12px; color: var(--ink-1); }
   .stwfa { display: inline-block; font-family: var(--font-fa); font-size: 13px; color: var(--navy-ink); }
   .stwpos { font-size: 10.5px; color: var(--muted); margin-inline-start: 6px; }
-  .stwdef { font-size: 11.5px; line-height: 1.55; color: var(--ink-2); margin-top: 2px; }
+  .stwdef { font-size: 11.5px; line-height: var(--line-spacing); color: var(--ink-2); margin-top: 2px; }
   .stwacts { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 8px; }
   .stwaud {
     display: inline-flex; align-items: center; gap: 5px; min-height: 34px;
@@ -2550,7 +2550,7 @@
     grid-row: 1 / span 2; font-size: 11px; font-weight: 800; color: var(--muted);
   }
   .wd-sense .fa { font-family: var(--font-fa); font-size: 12.5px; color: var(--ink); }
-  .wd-sense .d { font-size: 11.5px; line-height: 1.55; color: var(--ink-1); }
+  .wd-sense .d { font-size: 11.5px; line-height: var(--line-spacing); color: var(--ink-1); }
   .wd-sense .e { grid-column: 2; font-size: 11.5px; font-style: italic; color: var(--ink-2); }
   .wd-sense .tag {
     grid-column: 2; font-size: 10.5px; font-weight: 800; color: var(--gold-ink);
@@ -2664,7 +2664,7 @@
   }
   #lpanel .lh-top { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
   #lpanel .lh-band {
-    font-size: 10px; font-weight: 700; letter-spacing: .1em; line-height: 1.6;
+    font-size: 10px; font-weight: 700; letter-spacing: .1em; line-height: var(--line-spacing);
     color: var(--cyan);
     background: color-mix(in srgb, var(--cyan) 13%, var(--surf-1));
     border: 1px solid color-mix(in srgb, var(--cyan) 28%, transparent);
@@ -2678,7 +2678,7 @@
     margin-inline-start: auto; font-size: 11px; color: var(--ink-3);
     font-variant-numeric: tabular-nums;
   }
-  #lpanel .lh-blurb { font-size: 11.5px; line-height: 1.5; color: var(--ink-3); margin-top: 5px; }
+  #lpanel .lh-blurb { font-size: 11.5px; line-height: var(--line-spacing); color: var(--ink-3); margin-top: 5px; }
   #lpanel .lh-track {
     height: 3px; border-radius: 2px; background: var(--line);
     margin: 9px 0 10px; overflow: hidden;
@@ -2782,7 +2782,7 @@
   }
   .lplay:hover { filter: brightness(1.12); transform: scale(1.06); }
   .ltext { flex: 1; min-width: 0; }
-  .ltext .en { font-size: 13.5px; line-height: 1.45; color: var(--ink); }
+  .ltext .en { font-size: 13.5px; line-height: var(--line-spacing); color: var(--ink); }
   .ltext .fa {
     font-size: 11.5px; color: var(--ink-3); margin-top: 1px;
     direction: rtl; text-align: left; unicode-bidi: plaintext;
@@ -2843,7 +2843,7 @@
     display: inline-flex; align-items: center; gap: 5px;
     background: var(--ice); color: var(--ice-ink);
     border: 1px solid rgba(51,82,110,.18);
-    border-radius: 7px; padding: 2px 7px; font-size: 10.5px; line-height: 1.25;
+    border-radius: 7px; padding: 2px 7px; font-size: 10.5px; line-height: var(--line-spacing);
     cursor: pointer; transition: .12s; font-family: inherit;
   }
   .vbtn:hover {
@@ -2863,7 +2863,7 @@
   .glesson { white-space: normal; }
   .glesson-head {
     font-family: var(--font-display); font-size: 14.5px; font-weight: 700;
-    color: var(--navy); line-height: 1.4; margin-bottom: 2px;
+    color: var(--navy); line-height: var(--line-spacing); margin-bottom: 2px;
     unicode-bidi: plaintext; text-align: start;
   }
   /* One frame around the whole lesson, and hairline borders *inside* it
@@ -2896,7 +2896,7 @@
   }
   .gsec-b {
     white-space: pre-wrap; padding: 9px 12px 10px 13px;
-    font-size: 13.5px; line-height: 1.66; color: var(--text);
+    font-size: 13.5px; line-height: var(--line-spacing); color: var(--text);
     unicode-bidi: plaintext; text-align: start;
   }
   /* A Persian run inside an English line is its own island, so a bracket
@@ -2935,8 +2935,8 @@
      reader's eye enters it; inline Persian keeps its place inside the
      English line and only its own text is right-to-left. */
   div.fa, p.fa, .dline.fa, .dfa, .pfa, .bfa.block { text-align: right; }
-  .bl .fa { font-family: var(--font-fa); font-size: .97em; line-height: 2; }
-  .bl[dir="rtl"] { line-height: 2.05; }
+  .bl .fa { font-family: var(--font-fa); font-size: .97em; line-height: var(--line-spacing); }
+  .bl[dir="rtl"] { line-height: var(--line-spacing); }
   .bl[dir="rtl"] .lat {
     padding-inline: 2px; font-size: .96em; letter-spacing: .005em;
     font-family: var(--font-body);
@@ -2980,7 +2980,7 @@
     /* The box was taller than the rows it filters. A search field is a
        shortcut, not a form: the type stays at 15px and only the line box and
        the padding shrink, which is where the height was going. */
-    width: 100%; padding: 6px 12px; font-size: 15px; line-height: 1.2;
+    width: 100%; padding: 6px 12px; font-size: 15px; line-height: var(--line-spacing);
     font-family: inherit;
     color: var(--text); outline: none; border-radius: 10px;
     background: var(--line); border: 1px solid var(--line);
@@ -3017,13 +3017,13 @@
     background: none; border: none; cursor: pointer;
     display: inline-flex; align-items: baseline; gap: 4px;
     color: var(--ice-ink); padding: 2px 3px 2px 7px; font-size: 11px;
-    line-height: 1.25; font-family: inherit;
+    line-height: var(--line-spacing); font-family: inherit;
   }
   .gmain .fa { color: var(--ice-ink); font-size: 9.5px; }
   .go {
     background: rgba(232,191,95,.34); color: var(--gold-ink);
     border: none; border-left: 1px solid rgba(207,159,60,.45);
-    padding: 0 5px; font-size: 9.5px; cursor: pointer; line-height: 1.2;
+    padding: 0 5px; font-size: 9.5px; cursor: pointer; line-height: var(--line-spacing);
   }
   .go:hover { background: rgba(232,191,95,.62); }
 
@@ -3075,24 +3075,24 @@
     gap: 6px; margin-bottom: 3px;
   }
   body:not(.kids) #domains .vb-lv {
-    font-size: 9px; font-weight: 700; letter-spacing: .1em; line-height: 1.5;
+    font-size: 9px; font-weight: 700; letter-spacing: .1em; line-height: var(--line-spacing);
     color: var(--ink-3);
     background: color-mix(in srgb, var(--vb) 14%, var(--surf-1));
     border: 1px solid color-mix(in srgb, var(--vb) 26%, transparent);
     border-radius: 5px; padding: 0 5px;
   }
   body:not(.kids) #domains .vb-open {
-    font-size: 15px; line-height: 1; color: var(--vb); opacity: .55;
+    font-size: 15px; line-height: var(--line-spacing); color: var(--vb); opacity: .55;
     transition: transform .15s ease, opacity .15s ease;
   }
   body:not(.kids) #domains .vb-t {
     position: relative; z-index: 1;
     font-family: var(--font-display); font-size: 13px; font-weight: 700;
-    line-height: 1.28; letter-spacing: -.1px; color: var(--ink);
+    line-height: var(--line-spacing); letter-spacing: -.1px; color: var(--ink);
   }
   body:not(.kids) #domains .vb-fa {
     position: relative; z-index: 1;
-    font-size: 11px; line-height: 1.45; color: var(--ink-3);
+    font-size: 11px; line-height: var(--line-spacing); color: var(--ink-3);
     /* rtl characters, laid out from the card's leading edge: the words read
        right-to-left, but the line sits under the English it translates rather
        than drifting to the far side of a wide card */
@@ -3150,29 +3150,29 @@
     flex: 1 1 auto; display: flex; flex-direction: column; align-items: stretch;
     gap: 2px; min-height: 0; padding: 11px 12px 9px; text-align: start;
     background: none; border: 0; cursor: pointer;
-    color: var(--ink); font-family: inherit; font-size: 13px; line-height: 1.28;
+    color: var(--ink); font-family: inherit; font-size: 13px; line-height: var(--line-spacing);
   }
   body:not(.kids) #gtopics .gb-top {
     display: flex; align-items: center; justify-content: space-between;
     gap: 6px; margin-bottom: 3px;
   }
   body:not(.kids) #gtopics .gb-lv {
-    font-size: 9px; font-weight: 700; letter-spacing: .1em; line-height: 1.5;
+    font-size: 9px; font-weight: 700; letter-spacing: .1em; line-height: var(--line-spacing);
     color: var(--ink-3);
     background: color-mix(in srgb, var(--gb) 14%, var(--surf-1));
     border: 1px solid color-mix(in srgb, var(--gb) 26%, transparent);
     border-radius: 5px; padding: 0 5px;
   }
   body:not(.kids) #gtopics .gb-open {
-    font-size: 15px; line-height: 1; color: var(--gb); opacity: .55;
+    font-size: 15px; line-height: var(--line-spacing); color: var(--gb); opacity: .55;
     transition: transform .15s ease, opacity .15s ease;
   }
   body:not(.kids) #gtopics .gb-t {
     font-family: var(--font-display); font-size: 13px; font-weight: 700;
-    line-height: 1.3; letter-spacing: -.1px; color: var(--ink);
+    line-height: var(--line-spacing); letter-spacing: -.1px; color: var(--ink);
   }
   body:not(.kids) #gtopics .gmain .fa.gb-fa {
-    font-size: 11px; line-height: 1.45; color: var(--ink-3);
+    font-size: 11px; line-height: var(--line-spacing); color: var(--ink-3);
     direction: rtl; unicode-bidi: plaintext; text-align: left;
   }
   body:not(.kids) #gtopics .gacts {
@@ -3271,7 +3271,7 @@
     font-variant-numeric: tabular-nums;
   }
   .bchfa {
-    font-size: 11px; color: var(--muted); line-height: 1.9;
+    font-size: 11px; color: var(--muted); line-height: var(--line-spacing);
     margin-top: -4px; padding-inline-start: 2px;
   }
   /* The breadcrumb stays put: twelve word cards is more than a phone screen,
@@ -3340,7 +3340,7 @@
        the Persian from the right by the same width as the number gutter:
        two lanes, each with its own margin, neither touching the card edge */
     direction: rtl; text-align: right; unicode-bidi: plaintext;
-    line-height: 2.2; margin-top: 0;
+    line-height: var(--line-spacing); margin-top: 0;
   }
   .bwh { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
   .bwh b { font-size: 15px; }
@@ -3352,7 +3352,7 @@
   .bwh .bsay {
     margin-inline-start: auto; background: none; cursor: pointer;
     border: 1px solid var(--line); border-radius: 8px;
-    font-size: 11px; line-height: 1; padding: 4px 6px; color: var(--ink);
+    font-size: 11px; line-height: var(--line-spacing); padding: 4px 6px; color: var(--ink);
   }
   .bwh .bsay:hover { background: var(--line); }
   .bword .bfa { font-size: 12.5px; color: var(--ink-2); }
@@ -3377,7 +3377,7 @@
     margin-top: 6px; padding: 6px 9px; border-radius: 8px;
     background: var(--surf-2); border: 1px dashed var(--line-strong);
     font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-size: 11.5px; line-height: 1.7; color: var(--ink-2);
+    font-size: 11.5px; line-height: var(--line-spacing); color: var(--ink-2);
     direction: ltr; text-align: left; overflow-wrap: anywhere;
   }
   /* the rule, the labels and the pattern line start where the body of a word
@@ -3407,7 +3407,7 @@
   }
   .bexrow .fa {
     direction: rtl; text-align: right; unicode-bidi: plaintext;
-    font-size: 11.5px; line-height: 1.95; color: var(--ink-2);
+    font-size: 11.5px; line-height: var(--line-spacing); color: var(--ink-2);
   }
   /* exercise and exam cards: the prompt, then the answer behind a button */
   .bexr {
@@ -3415,7 +3415,7 @@
     border-radius: 10px; background: var(--surf-2); border: 1px solid var(--line);
   }
   .bexr .q {
-    font-size: 12px; line-height: 1.6; color: var(--ink);
+    font-size: 12px; line-height: var(--line-spacing); color: var(--ink);
     direction: ltr; text-align: left;
   }
   .bexr .q .num {
@@ -3438,7 +3438,7 @@
   .bexr .peek:hover { border-color: var(--line2); color: var(--ink); }
   .bexr .ans {
     margin-top: 6px; padding-top: 6px; border-top: 1px dashed var(--line);
-    font-size: 11.5px; line-height: 1.75; color: var(--ink);
+    font-size: 11.5px; line-height: var(--line-spacing); color: var(--ink);
     direction: ltr; text-align: left;
   }
   .bexr .ans[hidden] { display: none; }
@@ -3512,7 +3512,7 @@
   .rdeyebrow { display: flex; align-items: center; gap: 6px; }
   .rdname { display: flex; align-items: baseline; gap: 7px; flex-wrap: wrap; }
   .rdname b {
-    font-size: 13.5px; font-weight: 700; line-height: 1.35;
+    font-size: 13.5px; font-weight: 700; line-height: var(--line-spacing);
     letter-spacing: -.005em;
   }
   .rdname .lvl, .rdeyebrow .lvl {
@@ -3521,10 +3521,10 @@
     background: none; padding: 0; border-radius: 0;
   }
   .rdname .rdnamefa {
-    font-size: 11px; font-weight: 600; color: var(--ink-5); line-height: 1.6;
+    font-size: 11px; font-weight: 600; color: var(--ink-5); line-height: var(--line-spacing);
   }
   .rdblurb {
-    font-size: 11.5px; color: var(--ink-2); line-height: 1.5;
+    font-size: 11.5px; color: var(--ink-2); line-height: var(--line-spacing);
     display: -webkit-box; -webkit-box-orient: vertical;
     -webkit-line-clamp: 2; overflow: hidden;
   }
@@ -3594,22 +3594,22 @@
     border-inline-start: 3px solid var(--leaf);
     border-radius: 11px; padding: 9px 12px;
   }
-  .rdexample p { margin: 0; font-size: 12.5px; line-height: 1.72; color: var(--ink-1); }
+  .rdexample p { margin: 0; font-size: 12.5px; line-height: var(--line-spacing); color: var(--ink-1); }
   .rdlist2 {
     list-style: none; margin: 0; padding: 0;
     display: flex; flex-direction: column; gap: 6px;
   }
   .rdlist2 li {
     display: grid; grid-template-columns: 13px 1fr; gap: 6px;
-    font-size: 11.8px; line-height: 1.55; color: var(--ink-1);
+    font-size: 11.8px; line-height: var(--line-spacing); color: var(--ink-1);
   }
-  .rdlist2 li::before { font-weight: 700; line-height: 1.5; }
+  .rdlist2 li::before { font-weight: 700; line-height: var(--line-spacing); }
   .rdlist2.mistakes li::before { content: '✗'; color: var(--rose-ink); }
   .rdlist2.checklist li::before { content: '✓'; color: var(--leaf); }
   .rdlist2.tips li::before { content: '→'; color: var(--leaf); }
   .rdlist2 li .fa {
     display: block; direction: rtl; text-align: right;
-    color: var(--ink-5); font-size: 11.2px; line-height: 1.85;
+    color: var(--ink-5); font-size: 11.2px; line-height: var(--line-spacing);
   }
   .rdpara { transition: background .2s; }
   .rdpara.flash { background: var(--surf-2);  border-radius: 3px; }
@@ -3642,19 +3642,19 @@
   }
   .rdsec.rdlesson .rdlabel { color: var(--leaf); }
   .rdsec.rdlesson .rdlabel .fa { color: var(--leaf); }
-  .rdsec.rdlesson .rdp { font-size: 13px; line-height: 1.7; }
-  .rdsec.rdlesson .rdp.fa { line-height: 2.2; color: var(--ink-1); }
+  .rdsec.rdlesson .rdp { font-size: 13px; line-height: var(--line-spacing); }
+  .rdsec.rdlesson .rdp.fa { line-height: var(--line-spacing); color: var(--ink-1); }
   .rdlabel {
     display: flex; align-items: baseline; gap: 6px;
     font-size: 10px; letter-spacing: .09em; text-transform: uppercase;
     color: var(--ink-3); font-weight: 700; margin-bottom: 5px;
   }
   .rdlabel .fa { text-transform: none; letter-spacing: 0; font-weight: 400; color: var(--muted); }
-  .rdp { font-size: 12.5px; line-height: 1.65; color: var(--ink-1); margin: 0; }
+  .rdp { font-size: 12.5px; line-height: var(--line-spacing); color: var(--ink-1); margin: 0; }
   .rdp + .rdp { margin-top: 4px; }
   .rdp.fa {
     direction: rtl; text-align: right; margin-top: 2px; color: var(--ink-2);
-    line-height: 2.15;
+    line-height: var(--line-spacing);
   }
 
   .rdsteps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
@@ -3666,8 +3666,8 @@
     border: 1px solid rgba(47,107,79,.25);
   }
   .rdsteps .stx { flex: 1; min-width: 0; }
-  .rdsteps .sen { font-size: 12.5px; line-height: 1.55; color: var(--ink-1); }
-  .rdsteps .sfa { font-size: 11.5px; line-height: 1.8; color: var(--muted); }
+  .rdsteps .sen { font-size: 12.5px; line-height: var(--line-spacing); color: var(--ink-1); }
+  .rdsteps .sfa { font-size: 11.5px; line-height: var(--line-spacing); color: var(--muted); }
 
   /* --- the passage --- */
   .rdpassage {
@@ -3688,11 +3688,11 @@
   }
   .rdnote {
     font-size: 11px; color: var(--muted); font-style: italic;
-    margin: 0 0 8px; line-height: 1.55;
+    margin: 0 0 8px; line-height: var(--line-spacing);
   }
   .rdnote .fa { display: block; font-style: normal; text-align: right; margin-top: 2px; }
   .rdpara {
-    font-size: 13px; line-height: 1.75; color: var(--ink-1);
+    font-size: 13px; line-height: var(--line-spacing); color: var(--ink-1);
     margin: 0 0 9px; direction: ltr; text-align: left;
     max-width: 36em;
   }
@@ -3700,7 +3700,7 @@
   .rdsum {
     margin-top: 10px; padding-top: 9px; border-top: 1px dashed var(--line);
   }
-  .rdsum .fa { display: block; margin-top: 2px; direction: rtl; text-align: right; line-height: 2.15; }
+  .rdsum .fa { display: block; margin-top: 2px; direction: rtl; text-align: right; line-height: var(--line-spacing); }
   .rdsumbtn {
     font-family: inherit; font-size: 11.5px; cursor: pointer;
     background: none; border: 1px dashed rgba(47,107,79,.45);
@@ -3728,10 +3728,10 @@
     font-size: 9.5px; letter-spacing: .04em; text-transform: uppercase;
     color: var(--leaf); font-weight: 700; margin-bottom: 5px;
   }
-  .rdcalibq { font-size: 12.5px; color: var(--ink-1); margin: 0 0 8px; line-height: 1.6; }
+  .rdcalibq { font-size: 12.5px; color: var(--ink-1); margin: 0 0 8px; line-height: var(--line-spacing); }
   .rdcalibopts { display: flex; flex-wrap: wrap; gap: 6px; }
   .rdcalibopts .rdopt { flex: 1 1 42%; justify-content: center; }
-  .rdhints { font-size: 11px; color: var(--muted); line-height: 1.6; margin: 7px 0 0; }
+  .rdhints { font-size: 11px; color: var(--muted); line-height: var(--line-spacing); margin: 7px 0 0; }
 
   .rdpre {
     margin: 0 0 12px; padding: 11px 13px; border-radius: 13px;
@@ -3741,7 +3741,7 @@
   .rdpre .rdp { margin: 0 0 5px; }
   .rdprebg { font-weight: 600; }
   .rdbankline {
-    width: 100%; font-family: inherit; font-size: 12px; line-height: 1.6;
+    width: 100%; font-family: inherit; font-size: 12px; line-height: var(--line-spacing);
     color: var(--ink-1); background: var(--surf-1); border: 1px solid var(--line);
     border-radius: 10px; padding: 7px 9px; margin: 6px 0 2px; resize: vertical;
   }
@@ -3812,7 +3812,7 @@
   }
   .rdsteptx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
   .rdsteptx b { font-size: 12px; }
-  .rdsteptx span { font-size: 11px; color: var(--muted); line-height: 1.55; }
+  .rdsteptx span { font-size: 11px; color: var(--muted); line-height: var(--line-spacing); }
   .rdphase .rdgo { flex: none; align-self: center; }
   .rdgo.small { font-size: 11px; padding: 5px 9px; }
 
@@ -3876,7 +3876,7 @@
   }
   .rditem.right { border-color: rgba(47,107,79,.55); background: var(--surf-1); }
   .rditem.wrong { border-color: rgba(160,58,99,.5); background: var(--surf-1); }
-  .rdstem { font-size: 12.5px; line-height: 1.7; color: var(--ink-1); }
+  .rdstem { font-size: 12.5px; line-height: var(--line-spacing); color: var(--ink-1); }
   .rdnum2 {
     display: inline-grid; place-items: center; width: 17px; height: 17px;
     border-radius: 50%; font-size: 10px; font-weight: 700; margin-inline-end: 5px;
@@ -3884,7 +3884,7 @@
   }
   .rdopt {
     display: flex; align-items: flex-start; gap: 8px; width: 100%;
-    text-align: start; font-family: inherit; font-size: 12px; line-height: 1.5;
+    text-align: start; font-family: inherit; font-size: 12px; line-height: var(--line-spacing);
     cursor: pointer; color: var(--ink);
     background: var(--surf-1); border: 1px solid var(--line);
     border-radius: 9px; padding: 6px 9px;
@@ -3920,18 +3920,18 @@
   .rdblank:focus { outline: none; background: var(--leaf-soft); }
   .rdblank.right { border-bottom-color: var(--leaf); background: var(--surf-2); }
   .rdblank.wrong { border-bottom-color: rgba(160,58,99,.7); background: var(--surf-2); }
-  .rdhint { font-size: 10.5px; color: var(--muted); margin-top: 5px; line-height: 1.6; }
+  .rdhint { font-size: 10.5px; color: var(--muted); margin-top: 5px; line-height: var(--line-spacing); }
   .rdhint .fa { display: block; text-align: right; margin-top: 2px; }
 
-  .rdfb { margin-top: 7px; font-size: 11.5px; line-height: 1.6; }
+  .rdfb { margin-top: 7px; font-size: 11.5px; line-height: var(--line-spacing); }
   .rdfb .ok { color: var(--leaf); font-weight: 700; }
   .rdfb .no { color: var(--rose-ink); font-weight: 700; }
   .rdfb p { margin: 2px 0 0; color: var(--ink-2); }
-  .rdfb .fa { display: block; direction: rtl; text-align: right; margin-top: 2px; line-height: 2.15; }
+  .rdfb .fa { display: block; direction: rtl; text-align: right; margin-top: 2px; line-height: var(--line-spacing); }
 
   .rdessay { display: flex; flex-direction: column; gap: 6px; }
   .rdarea {
-    font-family: inherit; font-size: 12.5px; line-height: 1.6; color: var(--ink);
+    font-family: inherit; font-size: 12.5px; line-height: var(--line-spacing); color: var(--ink);
     background: var(--surf-1); border: 1px solid var(--line);
     border-radius: 10px; padding: 8px 10px; resize: vertical; min-height: 74px;
     direction: ltr; text-align: left;
@@ -3952,7 +3952,7 @@
      eye around mid-line, which is the one thing this page refuses to do. */
   .rdtips li {
     display: flex; gap: 6px; font-size: 11px; color: var(--muted);
-    line-height: 1.65; margin-bottom: 3px;
+    line-height: var(--line-spacing); margin-bottom: 3px;
   }
   .rdtips li::before { content: '•'; color: var(--leaf); flex: none; }
   .rdtips .ten { display: block; }
@@ -3968,8 +3968,8 @@
     font-size: 10px; letter-spacing: .08em; text-transform: uppercase;
     color: var(--leaf); font-weight: 700; margin-bottom: 4px;
   }
-  .rdmodel p { margin: 0; font-size: 12px; line-height: 1.7; color: var(--ink-1); }
-  .rdmodel p.fa { direction: rtl; text-align: right; margin-top: 3px; color: var(--ink-2); line-height: 2.15; }
+  .rdmodel p { margin: 0; font-size: 12px; line-height: var(--line-spacing); color: var(--ink-1); }
+  .rdmodel p.fa { direction: rtl; text-align: right; margin-top: 3px; color: var(--ink-2); line-height: var(--line-spacing); }
 
   .rdfoot {
     display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
@@ -3996,7 +3996,7 @@
     padding: 14px 16px 15px;
 
   }
-  #stpanel .rdhero h4 { font-size: 17px; line-height: 1.3; letter-spacing: -.01em; }
+  #stpanel .rdhero h4 { font-size: 17px; line-height: var(--line-spacing); letter-spacing: -.01em; }
   #stpanel .rdhero .lvl {
     font-size: 9.5px; font-weight: 800; letter-spacing: .09em;
     text-transform: uppercase; color: var(--leaf);
@@ -4025,12 +4025,12 @@
   #stpanel .stch {
     margin: 2px 0 10px; padding-bottom: 7px;
     border-bottom: 1px dashed var(--line);
-    font-size: 13.5px; line-height: 1.4;
+    font-size: 13.5px; line-height: var(--line-spacing);
   }
   #stpanel .stpara { margin: 0 0 12px; }
-  #stpanel .stpara-en { font-size: 14px; line-height: 1.85; }
+  #stpanel .stpara-en { font-size: 14px; line-height: var(--line-spacing); }
   #stpanel .stpara-fa {
-    font-size: 11.8px; line-height: 2;
+    font-size: 11.8px; line-height: var(--line-spacing);
     color: var(--ink-5); margin-top: 4px;
   }
   #stpanel .sts { display: inline; padding: 0; background: transparent; border: 0; }
@@ -4066,7 +4066,7 @@
     border-color: rgba(160,58,99,.5);
 
   }
-  #stpanel .rdstem { font-size: 13px; line-height: 1.72; }
+  #stpanel .rdstem { font-size: 13px; line-height: var(--line-spacing); }
   #stpanel .rdnum2 { font-weight: 800; }
   #stpanel .rdopt {
     border-radius: 11px; padding: 8px 11px; font-size: 12.5px;
@@ -4084,7 +4084,7 @@
     background: var(--surf-1); border: 1px solid var(--line);
     border-radius: 10px; padding: 8px 10px; margin-top: 8px;
   }
-  #stpanel .rdarea { border-radius: 12px; padding: 10px 12px; line-height: 1.7; }
+  #stpanel .rdarea { border-radius: 12px; padding: 10px 12px; line-height: var(--line-spacing); }
   #stpanel .rdmodel { border-radius: 12px; }
   #stpanel .rdresult { border-radius: 14px; padding: 12px 14px; }
   /* all four question kinds in one organized card on the story page */
@@ -4195,7 +4195,7 @@
     position: relative;
     padding: 12px 16px; border-radius: 17px;
     /* Inter sits a shade wide at 16px in a bubble; the leading carries it */
-    font-size: 16px; line-height: 1.6; white-space: pre-wrap; word-wrap: break-word;
+    font-size: 16px; line-height: var(--line-spacing); white-space: pre-wrap; word-wrap: break-word;
     border: 1px solid var(--line);
   }
   /* The tutor's own bubbles carry the bird's color. Neutral white glass made
@@ -4261,7 +4261,7 @@
   .row.user .tools-row { display: none; }
   .mtool {
     background: none; border: 1px solid transparent; color: var(--dim);
-    font-size: 12px; line-height: 1; cursor: pointer; border-radius: 6px;
+    font-size: 12px; line-height: var(--line-spacing); cursor: pointer; border-radius: 6px;
     padding: 3px 5px; font-family: inherit; transition: .12s;
   }
   .mtool:hover { color: var(--text); background: var(--line);
@@ -4289,7 +4289,7 @@
     background: var(--ice); color: var(--ice-ink);
     border: 1px solid rgba(51,82,110,.24); border-radius: 999px;
     padding: 7px 14px; font-family: var(--font-body); font-size: 14.5px;
-    line-height: 1.2; cursor: pointer;
+    line-height: var(--line-spacing); cursor: pointer;
 
     transition: background .15s, border-color .15s, transform .16s, color .15s;
   }
@@ -4334,7 +4334,7 @@
     width: 44px; height: 44px;                  /* a real touch target */
     border-radius: 50%; cursor: pointer; font-size: 17px;
     display: grid; place-items: center;
-    color: var(--on-fill); font-family: inherit; line-height: 1;
+    color: var(--on-fill); font-family: inherit; line-height: var(--line-spacing);
     background: linear-gradient(135deg, var(--fill-slate), var(--fill-navy3));
     border: 1px solid var(--line2);
     box-shadow:none;
@@ -4363,7 +4363,7 @@
   .prfab {
     position: absolute; right: 14px; bottom: 14px; z-index: 8;
     width: 48px; height: 48px; border-radius: 50%; cursor: pointer;
-    display: grid; place-items: center; font-family: inherit; line-height: 1;
+    display: grid; place-items: center; font-family: inherit; line-height: var(--line-spacing);
     color: var(--on-fill); border: 1px solid var(--line2);
     background: linear-gradient(135deg, var(--gold-ink), var(--fill-navy3));
     box-shadow:none;
@@ -4449,14 +4449,14 @@
   .prdtxt { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
   .prden {
     display: flex; align-items: baseline; gap: 6px; min-width: 0;
-    font-size: 12.5px; font-weight: 750; color: var(--navy2); line-height: 1.3;
+    font-size: 12.5px; font-weight: 750; color: var(--navy2); line-height: var(--line-spacing);
   }
   .prden .fa {
     font-family: var(--font-fa); font-weight: 500; font-size: 11px;
     color: var(--muted); white-space: nowrap;
   }
   .prdsub {
-    font-size: 11px; line-height: 1.45; color: var(--dim);
+    font-size: 11px; line-height: var(--line-spacing); color: var(--dim);
     /* one line, clipped rather than wrapped: a row that grows to three lines
        makes the list a paragraph */
     overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
@@ -4464,7 +4464,7 @@
   .prdchev { width: 12px; height: 12px; color: var(--ink-4); }
   .prdfoot {
     flex: none; margin: 0; padding: 8px 13px 10px; border-top: 1px solid var(--line);
-    font-size: 10.5px; line-height: 1.5; color: var(--dim);
+    font-size: 10.5px; line-height: var(--line-spacing); color: var(--dim);
   }
   .prdfoot .fa { font-family: var(--font-fa); display: block; }
   /* The list arrives in order, a few milliseconds apart, so the eye is led down
@@ -4573,7 +4573,7 @@
     background: var(--surf-1); color: var(--text);
     border: 1px solid rgba(60,64,91,.18);
     box-shadow:none;
-    font-size: 13px; line-height: 1.35;
+    font-size: 13px; line-height: var(--line-spacing);
   }
   .spellhead { display: flex; align-items: baseline; gap: 6px; margin: 0 2px 6px; }
   .spellhead b { font-weight: 700; font-size: 14px; }
@@ -4987,7 +4987,7 @@
   .wd-word {
     flex: 1; min-width: 0; font-size: 19px; font-weight: 700;
     letter-spacing: .2px; display: flex; align-items: baseline;
-    gap: 7px; flex-wrap: wrap; line-height: 1.25;
+    gap: 7px; flex-wrap: wrap; line-height: var(--line-spacing);
   }
   .wd-pos {
     font-size: 9.5px; font-weight: 700; padding: 2px 6px; border-radius: 5px;
@@ -4995,12 +4995,12 @@
   }
   .wd-close {
     background: none; border: none; color: var(--dim); cursor: pointer;
-    font-size: 12px; padding: 2px 5px; border-radius: 6px; line-height: 1;
+    font-size: 12px; padding: 2px 5px; border-radius: 6px; line-height: var(--line-spacing);
     font-family: inherit;
   }
   .wd-close:hover { color: var(--text); background: var(--line); }
   .wd-mean {
-    font-size: 14px; line-height: 1.6; margin: 7px 0 4px; color: var(--text);
+    font-size: 14px; line-height: var(--line-spacing); margin: 7px 0 4px; color: var(--text);
   }
   .wd-mean b { color: var(--indigo-ink); }
   .wd-forms {
@@ -5046,12 +5046,12 @@
     font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px;
     background: var(--leaf-soft); color: var(--leaf); border: 1px solid rgba(47,107,79,.24);
   }
-  .ess-prompt { margin: 0; font-size: 13.5px; line-height: 1.6; color: var(--ink-2); }
+  .ess-prompt { margin: 0; font-size: 13.5px; line-height: var(--line-spacing); color: var(--ink-2); }
   .ess-label { font-size: 12px; font-weight: 700; color: var(--ink-3); }
   .ess-area {
     width: 100%; min-height: 148px; resize: vertical; padding: 11px 12px;
     border-radius: 12px; border: 1px solid var(--line); background: var(--card, var(--surf-1));
-    color: var(--ink); font-family: var(--font-body); font-size: 14px; line-height: 1.6;
+    color: var(--ink); font-family: var(--font-body); font-size: 14px; line-height: var(--line-spacing);
   }
   .ess-area:focus-visible { outline: 2px solid var(--indigo); outline-offset: 2px; }
   .ess-meter {
@@ -5077,11 +5077,11 @@
   .ess-rule-t { flex: 1 1 auto; }
   .ess-rule-n { font-size: 11px; color: var(--ink-3); }
   .ess-rule.ok .ess-rule-n { color: var(--leaf); opacity: .85; }
-  .ess-note { margin: 0; font-size: 12px; line-height: 1.5; color: var(--rose); }
+  .ess-note { margin: 0; font-size: 12px; line-height: var(--line-spacing); color: var(--rose); }
   .ess-quote {
     margin: 0; padding: 11px 13px; border-inline-start: 3px solid var(--indigo);
     border-radius: 10px; background: var(--surf-2); color: var(--ink);
-    font-size: 13.5px; line-height: 1.65; white-space: pre-wrap;
+    font-size: 13.5px; line-height: var(--line-spacing); white-space: pre-wrap;
   }
   .ess-done-line { margin: 0; font-size: 12px; color: var(--leaf); }
   .pessay-card .pnext-u { color: var(--indigo); }
@@ -5119,7 +5119,7 @@
   .wqico svg { width: 16px; height: 16px; }
   .wqtitle {
     font-family: var(--font-display); font-size: 14px; font-weight: 700;
-    color: var(--navy2); line-height: 1.25; letter-spacing: .1px;
+    color: var(--navy2); line-height: var(--line-spacing); letter-spacing: .1px;
   }
   .wqtitle small {
     display: block; font-family: var(--font-body); font-size: 10px;
@@ -5133,19 +5133,19 @@
     padding: 3px 9px; white-space: nowrap; font-variant-numeric: tabular-nums;
   }
   .wqline {
-    margin: 11px 14px 0; font-size: 12.5px; line-height: 1.5; color: var(--ink-2);
+    margin: 11px 14px 0; font-size: 12.5px; line-height: var(--line-spacing); color: var(--ink-2);
   }
   .wqline b { color: var(--navy2); }
   .wqfa {
     margin: 4px 14px 0; font-family: var(--font-fa); font-size: 12px;
-    line-height: 1.65; color: var(--muted);
+    line-height: var(--line-spacing); color: var(--muted);
   }
   .wqmeta {
     margin: 9px 14px 0; font-size: 10.5px; font-weight: 700; letter-spacing: .2px;
     color: var(--indigo); font-variant-numeric: tabular-nums;
   }
   .wqnote {
-    margin: 8px 14px 0; font-size: 12px; line-height: 1.55; color: var(--ink-2);
+    margin: 8px 14px 0; font-size: 12px; line-height: var(--line-spacing); color: var(--ink-2);
   }
   .wqnote.fa { font-family: var(--font-fa); font-size: 11.5px; color: var(--muted); }
   .wqacts { display: flex; flex-wrap: wrap; gap: 8px; padding: 11px 14px 13px; }
@@ -5199,17 +5199,17 @@
 
   }
   .wq-prompt {
-    margin: 0 0 4px; font-size: 14.5px; line-height: 1.55; color: var(--navy2);
+    margin: 0 0 4px; font-size: 14.5px; line-height: var(--line-spacing); color: var(--navy2);
     font-family: var(--font-display); font-weight: 600;
   }
   .wq-prompt.fa {
     font-family: var(--font-fa); font-weight: 400; font-size: 12.5px;
-    color: var(--muted); line-height: 1.7;
+    color: var(--muted); line-height: var(--line-spacing);
   }
   .wq-opts { display: flex; flex-direction: column; gap: 7px; margin-top: 11px; }
   .wq-opt {
     display: flex; align-items: flex-start; gap: 9px; text-align: left;
-    font: inherit; font-size: 13px; line-height: 1.45; cursor: pointer;
+    font: inherit; font-size: 13px; line-height: var(--line-spacing); cursor: pointer;
     padding: 9px 11px; border-radius: 12px;
     border: 1px solid var(--line2); background: var(--surf-1); color: var(--ink);
     transition: border-color .14s ease, background .14s ease;
@@ -5256,18 +5256,18 @@
   }
   .wq-h {
     font-family: var(--font-display); font-size: 18px; font-weight: 700;
-    color: var(--navy2); margin: 0 0 6px; line-height: 1.3;
+    color: var(--navy2); margin: 0 0 6px; line-height: var(--line-spacing);
   }
-  .wq-sub { margin: 0 0 5px; font-size: 12.5px; line-height: 1.6; color: var(--ink-2); }
+  .wq-sub { margin: 0 0 5px; font-size: 12.5px; line-height: var(--line-spacing); color: var(--ink-2); }
   .wq-fa {
     margin: 0 0 6px; font-family: var(--font-fa); font-size: 12px;
-    line-height: 1.75; color: var(--muted);
+    line-height: var(--line-spacing); color: var(--muted);
   }
   .wq-score {
     display: flex; align-items: baseline; gap: 8px; margin: 2px 0 8px;
   }
   .wq-score b {
-    font-family: var(--font-display); font-size: 34px; line-height: 1;
+    font-family: var(--font-display); font-size: 34px; line-height: var(--line-spacing);
     color: var(--indigo);
   }
   .wq-score span { font-size: 12px; color: var(--muted); }
@@ -5286,11 +5286,11 @@
     border: 1px solid var(--line); border-inline-start: 3px solid var(--red);
     border-radius: 12px; background: var(--surf-1); padding: 10px 12px;
   }
-  .wq-missq { margin: 0 0 5px; font-size: 12.5px; line-height: 1.5; color: var(--navy2); font-weight: 600; }
+  .wq-missq { margin: 0 0 5px; font-size: 12.5px; line-height: var(--line-spacing); color: var(--navy2); font-weight: 600; }
   .wq-said { margin: 0 0 2px; font-size: 12px; color: var(--red); }
   .wq-right { margin: 0 0 4px; font-size: 12.5px; color: var(--success); font-weight: 700; }
-  .wq-detail { margin: 0; font-size: 11.5px; line-height: 1.55; color: var(--muted); }
-  .wq-detail.fa { font-family: var(--font-fa); line-height: 1.75; }
+  .wq-detail { margin: 0; font-size: 11.5px; line-height: var(--line-spacing); color: var(--muted); }
+  .wq-detail.fa { font-family: var(--font-fa); line-height: var(--line-spacing); }
 
   /* ---------- practice: the drills that share one sheet ----------------
      Same card and same question parts as the weekly quiz, because a second
@@ -5323,14 +5323,14 @@
   .prtab:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
   .prtype {
     width: 100%; min-height: 68px; resize: vertical; margin-top: 10px;
-    font: inherit; font-size: 13.5px; line-height: 1.55; padding: 10px 11px;
+    font: inherit; font-size: 13.5px; line-height: var(--line-spacing); padding: 10px 11px;
     border-radius: 12px; border: 1px solid var(--line2);
     background: var(--surf-1); color: var(--ink);
   }
   .prtype:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
   .prdiff {
     display: flex; flex-wrap: wrap; gap: 4px 7px; margin-top: 10px;
-    font-size: 13px; line-height: 1.9;
+    font-size: 13px; line-height: var(--line-spacing);
   }
   .prdiff .w { padding: 1px 5px; border-radius: 6px; background: rgba(45,122,79,.13); }
   .prdiff .w.miss { background: rgba(178,60,48,.14); text-decoration: underline wavy rgba(178,60,48,.55); }
@@ -5341,8 +5341,8 @@
     background: var(--surf-2); color: var(--navy2);
   }
   .prmic.rec { background: rgba(178,60,48,.12); border-color: rgba(178,48,.4); }
-  .prnote { margin: 0; font-size: 11.5px; line-height: 1.6; color: var(--muted); }
-  .prnote.fa { font-family: var(--font-fa); line-height: 1.8; }
+  .prnote { margin: 0; font-size: 11.5px; line-height: var(--line-spacing); color: var(--muted); }
+  .prnote.fa { font-family: var(--font-fa); line-height: var(--line-spacing); }
 
   /* the four verdicts in the review line: equal buttons, no "right" one */
 
@@ -5417,7 +5417,7 @@
   }
   .dkind {
     font-family: var(--font-display); font-size: 12.5px; font-weight: 700;
-    color: var(--navy2); line-height: 1.2;
+    color: var(--navy2); line-height: var(--line-spacing);
   }
   .dkind small {
     font-family: var(--font-body); font-size: 10px; font-weight: 400;
@@ -5432,7 +5432,7 @@
   .dreg { background: rgba(110,90,168,.14); color: var(--blue-ink); }
   .dword {
     font-family: var(--font-display); font-size: 21px; font-weight: 700;
-    color: var(--navy2); line-height: 1.15; word-break: break-word;
+    color: var(--navy2); line-height: var(--line-spacing); word-break: break-word;
   }
   .dipa {
     font-family: "SF Mono", Consolas, "DejaVu Sans Mono", monospace;
@@ -5448,9 +5448,9 @@
        font also claims Arabic glyphs, and at 12px they read as a wobble. */
     font-family: var(--font-fa);
   }
-  .dfa { font-size: 13px; color: var(--text); line-height: 2.2; margin-top: 0; }
-  .dline { font-size: 13px; color: var(--text); line-height: 1.5; }
-  .dline.fa { font-size: 12.5px; color: var(--muted); line-height: 2.15; }
+  .dfa { font-size: 13px; color: var(--text); line-height: var(--line-spacing); margin-top: 0; }
+  .dline { font-size: 13px; color: var(--text); line-height: var(--line-spacing); }
+  .dline.fa { font-size: 12.5px; color: var(--muted); line-height: var(--line-spacing); }
   .dlabel {
     font-size: 9.5px; font-weight: 800; letter-spacing: .5px;
     text-transform: uppercase; color: var(--dim); margin-top: 9px;
@@ -5459,7 +5459,7 @@
   .drow .grow { flex: 1 1 auto; min-width: 0; }
   .dquote {
     font-family: var(--font-display); font-size: 15.5px; font-weight: 600;
-    color: var(--navy2); line-height: 1.3;
+    color: var(--navy2); line-height: var(--line-spacing);
   }
   .dex { display: grid; gap: 5px; margin-top: 5px; }
   .dex .exrow {
@@ -5550,21 +5550,21 @@
   }
   .ngram-kind {
     font-family: var(--font-display); font-size: 14px; font-weight: 700;
-    color: var(--navy2); line-height: 1.3;
+    color: var(--navy2); line-height: var(--line-spacing);
   }
   .ngram-kind small {
     display: block; direction: rtl; text-align: right; unicode-bidi: plaintext;
     font-family: var(--font-fa); font-size: 11px; font-weight: 400;
-    color: var(--muted); line-height: 1.9;
+    color: var(--muted); line-height: var(--line-spacing);
   }
   .ngram-form {
     font-family: var(--font-display); font-size: 12.5px; font-weight: 700;
     color: var(--gold-ink); margin-top: 4px; word-break: break-word;
   }
-  .ngram-note { font-size: 12.5px; color: var(--text); margin-top: 4px; line-height: 1.5; }
+  .ngram-note { font-size: 12.5px; color: var(--text); margin-top: 4px; line-height: var(--line-spacing); }
   .ngram-note.fa {
     direction: rtl; text-align: right; font-family: var(--font-fa);
-    font-size: 11.5px; color: var(--muted); line-height: 1.9;
+    font-size: 11.5px; color: var(--muted); line-height: var(--line-spacing);
   }
   .ngram-type {
     display: inline-block; margin-top: 6px; font-size: 10px; font-weight: 800;
@@ -5592,7 +5592,7 @@
   .npos small, .nrole small {
     display: block; direction: rtl; text-align: right; unicode-bidi: plaintext;
     font-size: 10.5px; color: var(--muted); font-weight: 400;
-    line-height: 1.9; overflow-wrap: anywhere;
+    line-height: var(--line-spacing); overflow-wrap: anywhere;
   }
   .nlemma { font-size: 11.5px; color: var(--dim); }
   .nunknown { font-size: 10.5px; color: var(--dim); font-style: italic; }
@@ -5643,11 +5643,11 @@
   }
   .nwpos bdi {
     display: block; font-family: var(--font-fa); font-size: 10.5px; font-weight: 400;
-    letter-spacing: 0; text-transform: none; color: var(--muted); line-height: 1.8;
+    letter-spacing: 0; text-transform: none; color: var(--muted); line-height: var(--line-spacing);
   }
   .nwfn {
     font-family: var(--font-fa); font-size: 11.5px; color: var(--text);
-    line-height: 1.75; margin-top: 3px;
+    line-height: var(--line-spacing); margin-top: 3px;
   }
   .nwrole {
     margin-top: 5px; padding-top: 4px; border-top: 1px dashed var(--line);
@@ -5655,7 +5655,7 @@
   }
   .nwrole bdi {
     display: block; font-family: var(--font-fa); font-size: 10.5px; font-weight: 400;
-    color: var(--muted); line-height: 1.8;
+    color: var(--muted); line-height: var(--line-spacing);
   }
   .nwbase { margin-top: 3px; font-size: 10px; color: var(--dim); }
   .nwbase bdi { font-family: var(--font-fa); }
@@ -5667,13 +5667,13 @@
   .ntitle small {
     display: block; direction: rtl; text-align: right; unicode-bidi: plaintext;
     font-family: var(--font-fa); font-size: 11px; font-weight: 400; color: var(--muted);
-    line-height: 1.9;
+    line-height: var(--line-spacing);
   }
   .nev {
     font-size: 11.5px; color: var(--gold-ink, var(--gold-ink)); margin-top: 4px;
     font-style: italic; word-break: break-word;
   }
-  .nnote2 { font-size: 12.5px; color: var(--text); margin-top: 5px; line-height: 1.5; }
+  .nnote2 { font-size: 12.5px; color: var(--text); margin-top: 5px; line-height: var(--line-spacing); }
   .nchip {
     margin-top: 8px; font-family: var(--font-body); font-size: 11.5px;
     padding: 5px 10px; border-radius: 999px; cursor: pointer;
@@ -5682,7 +5682,7 @@
   }
   .nchip:hover { background: rgba(79,70,160,.16); }
   .nlim { margin: 0; padding-left: 16px; }
-  .nlim li { font-size: 11.5px; color: var(--muted); line-height: 1.5; margin-bottom: 4px; }
+  .nlim li { font-size: 11.5px; color: var(--muted); line-height: var(--line-spacing); margin-bottom: 4px; }
   /* inside a chat bubble the analysis is the same thing, a little tighter */
   .msg .ntable { background: transparent; }
   .msg .ncard { background: transparent; }
@@ -5709,8 +5709,8 @@
     background: rgba(79,70,160,.12); border-color: rgba(79,70,160,.35);
     color: var(--navy-ink);
   }
-  .dnote { font-size: 12px; color: var(--muted); line-height: 1.5; margin-top: 6px; }
-  .dnone { font-size: 13px; color: var(--muted); line-height: 1.6; }
+  .dnote { font-size: 12px; color: var(--muted); line-height: var(--line-spacing); margin-top: 6px; }
+  .dnone { font-size: 13px; color: var(--muted); line-height: var(--line-spacing); }
   @media (min-width: 620px) {
     .dcards { gap: 12px; }
     .dword { font-size: 23px; }
@@ -5737,7 +5737,7 @@
     position: absolute; top: 3px; inset-inline-end: 3px; z-index: 1;
     display: inline-flex; align-items: center; justify-content: center;
     min-width: 15px; height: 15px; padding: 0 3px; border-radius: 999px;
-    font-size: 9px; font-weight: 800; line-height: 1; color: var(--gold-ink);
+    font-size: 9px; font-weight: 800; line-height: var(--line-spacing); color: var(--gold-ink);
     /* The wash, not the line: --gold-line is the same gold in both themes
        while --gold-ink turns pale in dark, so the number was gold on gold and
        the badge read as an empty yellow blob. */
@@ -5782,17 +5782,17 @@
     min-height: 176px; display: flex; flex-direction: column;
     justify-content: center; gap: 8px;
   }
-  .rcard .rword { font-size: 26px; font-weight: 700; letter-spacing: .2px; line-height: 1.2; }
+  .rcard .rword { font-size: 26px; font-weight: 700; letter-spacing: .2px; line-height: var(--line-spacing); }
   .rcard .rpos {
     align-self: center; font-size: 10px; font-weight: 700; padding: 2px 8px;
     border-radius: 999px; background: var(--line2); color: var(--ink-2);
   }
-  .rcard .rfa { font-size: 15px; color: var(--text); line-height: 1.6; }
+  .rcard .rfa { font-size: 15px; color: var(--text); line-height: var(--line-spacing); }
   .rcard .rlvl { font-size: 10px; color: var(--dim); letter-spacing: .05em; }
   .rcard .rforms {
     font-size: 11.5px; color: var(--muted);
     font-family: "SF Mono", Consolas, monospace;
-    line-height: 1.7; word-spacing: .2em;
+    line-height: var(--line-spacing); word-spacing: .2em;
   }
   .rhidden { filter: blur(7px); opacity: .55; user-select: none; }
   .racts { display: flex; gap: 8px; margin-top: 11px; }
@@ -5804,7 +5804,7 @@
   .rbtn.know { background: linear-gradient(135deg, var(--indigo-ink), var(--fill-slate)); }
   .rbtn.again { background: linear-gradient(135deg, var(--red-ink), var(--fill-red)); }
   .rbtn.play { background: var(--surf-2); color: var(--ink-2); border-color: var(--line2);
-               flex: 0 0 52px; font-size: 16px; line-height: 1; padding: 0; }
+               flex: 0 0 52px; font-size: 16px; line-height: var(--line-spacing); padding: 0; }
   .rbtn:hover { filter: brightness(1.1); }
   .rdots { display: flex; gap: 3px; justify-content: center; margin-top: 10px; flex-wrap: wrap; }
   .rdot { width: 6px; height: 6px; border-radius: 50%; background: var(--line2); }
@@ -5831,7 +5831,7 @@
   }
   .ricon:hover { background: var(--line2); }
   .ricon.del:hover { background: rgba(168,73,58,.25); border-color: rgba(168,73,58,.5); }
-  .rempty { text-align: center; padding: 26px 10px; color: var(--muted); font-size: 13px; line-height: 1.7; }
+  .rempty { text-align: center; padding: 26px 10px; color: var(--muted); font-size: 13px; line-height: var(--line-spacing); }
   .rempty .big { font-size: 30px; display: block; margin-bottom: 8px; }
 
   /* the "save to review" toggle inside the word card */
@@ -5943,7 +5943,7 @@
   }
   .phead .ptitle .pfa { font-size: 13px; color: var(--muted); font-weight: 500; }
   .pblurb {
-    font-size: 12.5px; line-height: 1.65; color: var(--muted); margin-top: 6px;
+    font-size: 12.5px; line-height: var(--line-spacing); color: var(--muted); margin-top: 6px;
   }
 
   .ptip {
@@ -5952,8 +5952,8 @@
     background: linear-gradient(135deg, rgba(201,138,22,.14), rgba(160,58,99,.08));
     border: 1px solid rgba(201,138,22,.28);
   }
-  .ptip .pk { font-size: 14px; line-height: 1.3; flex: none; }
-  .ptip .pt { font-size: 12.5px; line-height: 1.6; color: var(--muted); }
+  .ptip .pk { font-size: 14px; line-height: var(--line-spacing); flex: none; }
+  .ptip .pt { font-size: 12.5px; line-height: var(--line-spacing); color: var(--muted); }
   .ptip .pt b { color: var(--ink); }
 
   .pgroup { margin-bottom: 14px; }
@@ -5980,17 +5980,17 @@
   .pip {
     font-family: "SF Mono", "Cascadia Mono", Consolas, "DejaVu Sans Mono", monospace;
     font-size: 13.5px; font-weight: 700; color: var(--gold-ink);
-    word-break: break-word; line-height: 1.35;
+    word-break: break-word; line-height: var(--line-spacing);
   }
-  .psub { font-size: 11px; color: var(--ink-3); margin-top: 1px; line-height: 1.4; }
-  .psay { font-size: 13px; color: var(--text); margin-top: 3px; line-height: 1.45; }
-  .pfa { font-size: 12px; color: var(--muted); margin-top: 2px; line-height: 1.55; }
+  .psub { font-size: 11px; color: var(--ink-3); margin-top: 1px; line-height: var(--line-spacing); }
+  .psay { font-size: 13px; color: var(--text); margin-top: 3px; line-height: var(--line-spacing); }
+  .pfa { font-size: 12px; color: var(--muted); margin-top: 2px; line-height: var(--line-spacing); }
   .pwords {
-    font-size: 11px; color: var(--dim); margin-top: 3px; line-height: 1.5;
+    font-size: 11px; color: var(--dim); margin-top: 3px; line-height: var(--line-spacing);
     font-family: "SF Mono", Consolas, "DejaVu Sans Mono", monospace;
   }
   .pnote {
-    font-size: 11px; color: var(--muted); margin-top: 4px; line-height: 1.5;
+    font-size: 11px; color: var(--muted); margin-top: 4px; line-height: var(--line-spacing);
     padding-inline-start: 13px; position: relative;
   }
   .pnote::before { content: '💡'; position: absolute; inset-inline-start: 0; font-size: 10px; }
@@ -6081,13 +6081,13 @@
     letter-spacing: .06em; text-transform: uppercase; color: var(--bk-accent);
     background: color-mix(in srgb, var(--bk-accent) 12%, var(--surf-1));
   }
-  #vpanel .vtext { font-size: 12.5px; line-height: 1.75; color: var(--ink-1); }
+  #vpanel .vtext { font-size: 12.5px; line-height: var(--line-spacing); color: var(--ink-1); }
   #vpanel .vdef-fa { margin-top: 3px; font-size: 12px; color: var(--ink-3); }
   #vpanel .vex {
     margin-top: 8px; padding: 8px 12px; border-radius: 10px;
     border-inline-start: 3px solid color-mix(in srgb, var(--bk-accent) 55%, var(--line));
     background: color-mix(in srgb, var(--bk-accent) 5%, var(--surf-1));
-    font-size: 12.5px; line-height: 1.7; color: var(--ink-1);
+    font-size: 12.5px; line-height: var(--line-spacing); color: var(--ink-1);
   }
   /* The way into a word's examples: a row of its own, not a footnote under
      the meanings, because the sentences are now a page with a band on each
@@ -6148,13 +6148,13 @@
   #vpanel .vlsechead .vlmeta { margin-inline-start: auto; }
   #vpanel .vlnum {
     display: inline-grid; place-items: center; width: 17px; height: 17px;
-    border-radius: 50%; font-size: 9.5px; font-weight: 800; line-height: 1;
+    border-radius: 50%; font-size: 9.5px; font-weight: 800; line-height: var(--line-spacing);
     color: var(--bk-accent);
     background: color-mix(in srgb, var(--bk-accent) 14%, var(--surf-1));
     border: 1px solid color-mix(in srgb, var(--bk-accent) 30%, var(--line));
   }
   #vpanel .vlptitle {
-    font-family: var(--font-display); font-size: 19px; line-height: 1.2;
+    font-family: var(--font-display); font-size: 19px; line-height: var(--line-spacing);
     color: var(--ink); letter-spacing: -.01em;
   }
   #vpanel .vlphead {
@@ -6164,7 +6164,7 @@
   #vpanel .vlphead .fa { font-size: 12.5px; color: var(--ink-3); }
   #vpanel .vlphead .vpagemeta { margin-inline-start: 6px; }
   #vpanel .vlnote {
-    margin: 9px 0 0; font-size: 11.5px; line-height: 1.7; color: var(--muted);
+    margin: 9px 0 0; font-size: 11.5px; line-height: var(--line-spacing); color: var(--muted);
   }
   /* a dialogue card: label, scenario, Persian, and what it costs to read */
   #vpanel .vldlg {
@@ -6179,9 +6179,9 @@
   #vpanel .vldlg:hover { border-color: var(--bk-accent); transform: translateY(-1px); }
   #vpanel .vldlg:focus-visible { outline: 2px solid var(--bk-accent); outline-offset: 2px; }
   #vpanel .vldlg b.vldlgt {
-    font-size: 13.5px; line-height: 1.4; color: var(--ink); font-weight: 700;
+    font-size: 13.5px; line-height: var(--line-spacing); color: var(--ink); font-weight: 700;
   }
-  #vpanel .vldlg .fa { font-size: 11.5px; line-height: 1.7; color: var(--ink-3); }
+  #vpanel .vldlg .fa { font-size: 11.5px; line-height: var(--line-spacing); color: var(--ink-3); }
   #vpanel .vldlggrid {
     display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px;
     margin-top: 8px; max-height: 214px; overflow-y: auto;
@@ -6194,7 +6194,7 @@
     transition: border-color .16s ease, background .16s ease;
   }
   #vpanel .vldlgmini b {
-    font-size: 11.5px; line-height: 1.35; color: var(--ink-1); font-weight: 700;
+    font-size: 11.5px; line-height: var(--line-spacing); color: var(--ink-1); font-weight: 700;
   }
   #vpanel .vldlgmini:hover {
     border-color: color-mix(in srgb, var(--bk-accent) 42%, var(--line));
@@ -6240,7 +6240,7 @@
     color: var(--bk-accent);
   }
   #vpanel .vldomt {
-    font-size: 12.5px; line-height: 1.35; color: var(--ink); font-weight: 700;
+    font-size: 12.5px; line-height: var(--line-spacing); color: var(--ink); font-weight: 700;
   }
   #vpanel .vldom .fa { font-size: 10.5px; color: var(--ink-3); }
 
@@ -6265,7 +6265,7 @@
     color: var(--muted); text-transform: uppercase;
   }
   #vpanel .vldsay {
-    margin: 3px 0 0; font-size: 13px; line-height: 1.8; color: var(--ink-1);
+    margin: 3px 0 0; font-size: 13px; line-height: var(--line-spacing); color: var(--ink-1);
   }
   #vpanel .vtail { margin-top: 18px; }
   @media (max-width: 460px) {
@@ -6283,15 +6283,15 @@
   }
   #vpanel .vltitle { display: block; margin-top: 3px; font-size: 13px; color: var(--ink); }
   #vpanel .vltext {
-    margin: 7px 0 0; font-size: 12.5px; line-height: 1.75; color: var(--ink-1);
+    margin: 7px 0 0; font-size: 12.5px; line-height: var(--line-spacing); color: var(--ink-1);
     direction: ltr; text-align: left;
   }
   #vpanel .vlquiz { margin-top: 11px; }
-  #vpanel .vlq { margin: 0 0 8px; font-size: 12.5px; line-height: 1.6; color: var(--ink); font-weight: 600; }
+  #vpanel .vlq { margin: 0 0 8px; font-size: 12.5px; line-height: var(--line-spacing); color: var(--ink); font-weight: 600; }
   #vpanel .vlopts { display: flex; flex-direction: column; gap: 6px; }
   #vpanel .vlopt {
     text-align: left; padding: 8px 11px; border-radius: 11px; cursor: pointer;
-    font: inherit; font-size: 12px; line-height: 1.5; color: var(--ink-1);
+    font: inherit; font-size: 12px; line-height: var(--line-spacing); color: var(--ink-1);
     border: 1px solid var(--line); background: var(--surf-1);
     direction: ltr;
   }
@@ -6308,7 +6308,7 @@
   #vpanel .vlopt:disabled { cursor: default; opacity: .92; }
   #vpanel .vlwhy {
     margin: 9px 0 0; padding: 8px 10px; border-radius: 10px;
-    font-size: 11.5px; line-height: 1.7; color: var(--ink-2);
+    font-size: 11.5px; line-height: var(--line-spacing); color: var(--ink-2);
     background: var(--surf-2); border-inline-start: 3px solid var(--bk-accent);
   }
   #vpanel .vlwords { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
@@ -6344,7 +6344,7 @@
   #vpanel .vlbig b { font-family: var(--font-display); font-size: 22px; color: var(--ink); }
   #vpanel .vlctxline {
     margin: 0 0 9px; padding: 9px 11px; border-radius: 11px;
-    font-size: 13px; line-height: 1.7; color: var(--ink);
+    font-size: 13px; line-height: var(--line-spacing); color: var(--ink);
     background: var(--surf-2); direction: ltr; text-align: left;
   }
   #vpanel .vlinput {
@@ -6369,12 +6369,12 @@
   #vpanel .vlok { margin: 8px 0 0; font-size: 11.5px; color: var(--bk-accent); }
   #vpanel .vlno { margin: 8px 0 0; font-size: 11.5px; color: var(--gold-ink); }
   #vpanel .vlexample {
-    margin: 6px 0; font-size: 12px; line-height: 1.7; color: var(--ink-2);
+    margin: 6px 0; font-size: 12px; line-height: var(--line-spacing); color: var(--ink-2);
     direction: ltr; text-align: left;
   }
   #vpanel .vlnone {
     padding: 13px 14px; border-radius: 13px; background: var(--surf-2);
-    font-size: 11.5px; line-height: 1.7; color: var(--ink-2);
+    font-size: 11.5px; line-height: var(--line-spacing); color: var(--ink-2);
   }
   #vpanel .vlnone b { display: block; margin-bottom: 3px; color: var(--ink); font-size: 12.5px; }
   #vpanel .vlprog { display: flex; flex-direction: column; gap: 12px; }
@@ -6442,7 +6442,7 @@
     background: color-mix(in srgb, var(--bk-accent) 12%, var(--surf-1));
   }
   #vpanel .vex-count { margin-inline-start: 7px; font-size: 10.5px; color: var(--muted); }
-  #vpanel .vex-fa { margin-top: 3px; font-size: 12px; line-height: 1.85; color: var(--ink-3); }
+  #vpanel .vex-fa { margin-top: 3px; font-size: 12px; line-height: var(--line-spacing); color: var(--ink-3); }
   #vpanel .vex-own { margin-inline-start: 7px; font-size: 10px; color: var(--bk-accent); }
   /* ---- a word's examples: a reader, not a list ----
      The word heads the page with its sound and its Persian, the bands it
@@ -6459,11 +6459,11 @@
   }
   #vpanel .vh-top { display: flex; align-items: baseline; gap: 9px; flex-wrap: wrap; }
   #vpanel .vh-word {
-    font-family: var(--font-display); font-size: 25px; line-height: 1.1;
+    font-family: var(--font-display); font-size: 25px; line-height: var(--line-spacing);
     color: var(--ink); letter-spacing: -.3px;
   }
   #vpanel .vh-ipa { font-size: 12px; color: var(--muted); letter-spacing: .02em; }
-  #vpanel .vh-fa { margin-top: 5px; font-size: 14px; line-height: 1.9; color: var(--gold-ink); }
+  #vpanel .vh-fa { margin-top: 5px; font-size: 14px; line-height: var(--line-spacing); color: var(--gold-ink); }
   #vpanel .vh-stats {
     display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 9px;
     padding-top: 9px; border-top: 1px solid var(--line);
@@ -6497,7 +6497,7 @@
     font-variant-numeric: tabular-nums;
   }
   #vpanel .vex-say-en {
-    margin: 6px 0 0; font-size: 13.5px; line-height: 1.95; color: var(--ink-1);
+    margin: 6px 0 0; font-size: 13.5px; line-height: var(--line-spacing); color: var(--ink-1);
   }
   #vpanel .vex-mark {
     padding: 0 2px; border-radius: 3px; font-weight: 700; color: var(--ink);
@@ -6513,12 +6513,12 @@
   #vpanel .vex-say:hover { background: var(--bk-accent); color: var(--on-fill); }
   #vpanel .vex-say:focus-visible { outline: 2px solid var(--bk-accent); outline-offset: 2px; }
   #vpanel .vex .vex-fa, #vpanel .vex-card .vex-fa {
-    margin-top: 4px; font-size: 12px; line-height: 1.95; color: var(--ink-2);
+    margin-top: 4px; font-size: 12px; line-height: var(--line-spacing); color: var(--ink-2);
   }
   @media (prefers-reduced-motion: reduce) {
     #vpanel .vex-card, #vpanel .vex-chip { transition: none; }
   }
-  #vpanel .vnote { margin-top: 8px; font-size: 12px; line-height: 1.7; color: var(--muted); }
+  #vpanel .vnote { margin-top: 8px; font-size: 12px; line-height: var(--line-spacing); color: var(--muted); }
   /* The way back is a button in the panel header row, beside the search and the
      exit: the same size and height as both, icon only. Its label is one word
      that changes with the page ("All domains", a collection's name), and a
@@ -6529,7 +6529,7 @@
     flex: 0 0 40px; width: 40px; height: 40px; margin: 0; padding: 0;
     border-radius: 50%; display: grid; place-items: center;
     font-family: var(--font-display); font-size: 22px; font-weight: 700;
-    line-height: 1; color: var(--ink-2); background: none; border: 0;
+    line-height: var(--line-spacing); color: var(--ink-2); background: none; border: 0;
     cursor: pointer;
   }
   .ptools .pchrome[hidden] { display: none; }
@@ -6558,13 +6558,13 @@
      clean practice run. */
   #gpanel .grow { padding: 9px 0; border-bottom: 1px solid var(--line); }
   #gpanel .grow:last-child { border-bottom: 0; padding-bottom: 1px; }
-  #gpanel .gen { font-size: 12.8px; line-height: 1.72; color: var(--ink-1); }
+  #gpanel .gen { font-size: 12.8px; line-height: var(--line-spacing); color: var(--ink-1); }
   #gpanel .gen b { color: var(--ink); font-weight: 700; }
-  #gpanel .gfa { margin-top: 3px; font-size: 12px; line-height: 1.8; color: var(--ink-3); }
+  #gpanel .gfa { margin-top: 3px; font-size: 12px; line-height: var(--line-spacing); color: var(--ink-3); }
   #gpanel .gex { margin-top: 2px; }
   #gpanel .gacts { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
   #gpanel .gstart {
-    font: inherit; font-size: 12.5px; font-weight: 700; line-height: 1;
+    font: inherit; font-size: 12.5px; font-weight: 700; line-height: var(--line-spacing);
     padding: 10px 15px; border-radius: 999px; cursor: pointer;
     border: 1px solid transparent; background: var(--bk-accent); color: var(--on-fill);
     transition: transform .18s ease;
@@ -6582,7 +6582,7 @@
     border-color: color-mix(in srgb, var(--bk-accent) 38%, var(--line));
   }
   #gpanel .gstart:disabled { opacity: .42; cursor: not-allowed; transform: none; }
-  #gpanel .gnote { margin-top: 8px; font-size: 11.8px; line-height: 1.65; color: var(--muted); }
+  #gpanel .gnote { margin-top: 8px; font-size: 11.8px; line-height: var(--line-spacing); color: var(--muted); }
   /* The lesson and the shelf are flex columns, and the pager is the footer:
      it stays at the bottom of the panel while the page changes, so the next
      tap lands on the same button instead of chasing the page's height. */
@@ -6610,13 +6610,13 @@
     border: 1px solid var(--line);
     background: linear-gradient(155deg, var(--surf-1), var(--surf-2));
   }
-  #gpanel .gq { font-family: var(--font-display); font-size: 15px; line-height: 1.75; color: var(--ink); }
+  #gpanel .gq { font-family: var(--font-display); font-size: 15px; line-height: var(--line-spacing); color: var(--ink); }
   #gpanel .gblank {
     display: inline-block; width: 52px; height: 1em; margin: 0 3px;
     border-bottom: 1.5px solid color-mix(in srgb, var(--bk-accent) 55%, var(--line));
     vertical-align: baseline;
   }
-  #gpanel .gqfa { margin-top: 5px; font-size: 12.5px; line-height: 1.8; color: var(--ink-3); }
+  #gpanel .gqfa { margin-top: 5px; font-size: 12.5px; line-height: var(--line-spacing); color: var(--ink-3); }
   #gpanel .ginput {
     width: 100%; margin-top: 12px; padding: 11px 13px; font: inherit; font-size: 15px;
     color: var(--ink); background: var(--surf-1); border-radius: 12px;
@@ -6627,7 +6627,7 @@
 
   }
   #gpanel .ginput:disabled { color: var(--ink-2); opacity: .85; }
-  #gpanel .gfeedback { margin-top: 10px; padding: 9px 12px; border-radius: 10px; font-size: 12.5px; line-height: 1.65; }
+  #gpanel .gfeedback { margin-top: 10px; padding: 9px 12px; border-radius: 10px; font-size: 12.5px; line-height: var(--line-spacing); }
   #gpanel .gfeedback.ok { background: var(--leaf-soft); color: var(--leaf); font-weight: 700; }
   #gpanel .gfeedback.no { background: color-mix(in srgb, var(--red) 10%, var(--surf-1)); color: var(--red-ink); }
   #gpanel .gfeedback.warn { background: var(--line); color: var(--ink-2); }
@@ -6637,9 +6637,9 @@
     text-underline-offset: 3px;
   }
   #gpanel .gres { text-align: center; }
-  #gpanel .gscore { font-family: var(--font-display); font-size: 30px; line-height: 1.1; color: var(--ink); }
+  #gpanel .gscore { font-family: var(--font-display); font-size: 30px; line-height: var(--line-spacing); color: var(--ink); }
   #gpanel .gpercent { margin-top: 2px; font-size: 11.5px; font-weight: 800; letter-spacing: .08em; color: var(--bk-accent); }
-  #gpanel .gresultmsg { margin-top: 8px; font-size: 12.5px; line-height: 1.7; color: var(--ink-2); }
+  #gpanel .gresultmsg { margin-top: 8px; font-size: 12.5px; line-height: var(--line-spacing); color: var(--ink-2); }
   #gpanel .gres .gacts { justify-content: center; }
   @media (max-width: 460px) {
     #gpanel .gstart { padding: 9px 13px; }
@@ -6659,12 +6659,12 @@
   #gpanel .gctx-s {
     direction: ltr; text-align: left;
     margin: 0; font-family: var(--font-display); font-size: 14.5px;
-    line-height: 1.6; color: var(--ink);
+    line-height: var(--line-spacing); color: var(--ink);
   }
   #gpanel .gctx-f {
     direction: rtl; text-align: right;
     margin: 0; font-family: var(--font-fa);
-    font-size: 12px; line-height: 1.8; color: var(--ink-3);
+    font-size: 12px; line-height: var(--line-spacing); color: var(--ink-3);
   }
   /* The pattern page: English runs left to right, Persian runs right to
      left, each on its own line, so a formula and its translation never
@@ -6679,23 +6679,23 @@
   #gpanel .gpat-f {
     direction: ltr; text-align: left;
     font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
-    font-size: 13px; line-height: 1.6; font-weight: 700;
+    font-size: 13px; line-height: var(--line-spacing); font-weight: 700;
     color: var(--bk-accent); letter-spacing: -.01em; overflow-wrap: anywhere;
   }
   #gpanel .gpat-ff {
     direction: rtl; text-align: right;
     margin-top: 5px; font-family: var(--font-fa);
-    font-size: 12px; line-height: 1.8; color: var(--ink-3);
+    font-size: 12px; line-height: var(--line-spacing); color: var(--ink-3);
   }
   #gpanel .gpat-n {
     direction: ltr; text-align: left;
     margin: 12px 0 0; padding-top: 10px; border-top: 1px solid var(--line);
-    font-size: 12.6px; line-height: 1.7; color: var(--ink-1);
+    font-size: 12.6px; line-height: var(--line-spacing); color: var(--ink-1);
   }
   #gpanel .gpat-nf {
     direction: rtl; text-align: right;
     margin: 3px 0 0; font-family: var(--font-fa);
-    font-size: 11.8px; line-height: 1.8; color: var(--ink-3);
+    font-size: 11.8px; line-height: var(--line-spacing); color: var(--ink-3);
   }
   #gpanel .gpat-lab {
     display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px;
@@ -6709,12 +6709,12 @@
   }
   #gpanel .gpat-en2 {
     direction: ltr; text-align: left; margin: 5px 0 0;
-    font-size: 11.6px; line-height: 1.65; color: var(--ink-3);
+    font-size: 11.6px; line-height: var(--line-spacing); color: var(--ink-3);
   }
   #gpanel .gpat-nf2 {
     direction: rtl; text-align: right;
     margin: 12px 0 0; padding-top: 10px; border-top: 1px solid var(--line);
-    font-family: var(--font-fa); font-size: 12.6px; line-height: 1.9; color: var(--ink-1);
+    font-family: var(--font-fa); font-size: 12.6px; line-height: var(--line-spacing); color: var(--ink-1);
   }
   #gpanel .gwarn {
     direction: ltr;
@@ -6724,20 +6724,20 @@
     background: rgba(232, 191, 95, .14);
     border-inline-start: 3px solid rgba(207, 159, 60, .75);
   }
-  #gpanel .gwarn-i { font-size: 13px; line-height: 1.4; color: var(--gold-ink); }
+  #gpanel .gwarn-i { font-size: 13px; line-height: var(--line-spacing); color: var(--gold-ink); }
   #gpanel .gwarn-t {
     direction: ltr; text-align: left;
-    margin: 0; font-size: 12.7px; line-height: 1.72; color: var(--ink-1);
+    margin: 0; font-size: 12.7px; line-height: var(--line-spacing); color: var(--ink-1);
   }
   #gpanel .gwarn-f {
     direction: rtl; text-align: right;
     margin: 5px 0 0; font-family: var(--font-fa);
-    font-size: 12px; line-height: 1.8; color: var(--ink-3);
+    font-size: 12px; line-height: var(--line-spacing); color: var(--ink-3);
   }
   #gpanel .gwarn-f2 {
     direction: rtl; text-align: right;
     margin: 0; font-family: var(--font-fa);
-    font-size: 12.7px; line-height: 1.9; color: var(--ink-1);
+    font-size: 12.7px; line-height: var(--line-spacing); color: var(--ink-1);
   }
   #gpanel .gmis { display: grid; gap: 11px; }
   #gpanel .gmis-r {
@@ -6747,21 +6747,21 @@
   }
   #gpanel .gmis-w {
     direction: ltr; text-align: left;
-    font-size: 12.6px; line-height: 1.55; color: var(--ink-2);
+    font-size: 12.6px; line-height: var(--line-spacing); color: var(--ink-2);
     text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--red) 55%, transparent);
   }
   #gpanel .gmis-a {
     direction: ltr; text-align: left;
-    margin-top: 3px; font-size: 12.9px; line-height: 1.55; font-weight: 700; color: var(--leaf);
+    margin-top: 3px; font-size: 12.9px; line-height: var(--line-spacing); font-weight: 700; color: var(--leaf);
   }
   #gpanel .gmis-y {
     direction: ltr; text-align: left;
-    margin: 6px 0 0; font-size: 11.8px; line-height: 1.65; color: var(--ink-3);
+    margin: 6px 0 0; font-size: 11.8px; line-height: var(--line-spacing); color: var(--ink-3);
   }
   #gpanel .gmis-yf {
     direction: rtl; text-align: right;
     margin: 2px 0 0; font-family: var(--font-fa);
-    font-size: 11.5px; line-height: 1.8; color: var(--muted);
+    font-size: 11.5px; line-height: var(--line-spacing); color: var(--muted);
   }
   #gpanel .gmis-tag {
     display: inline-block; margin-top: 6px; padding: 1px 7px; border-radius: 999px;
@@ -6773,12 +6773,12 @@
   #gpanel .gctx-scene {
     direction: ltr; text-align: left;
     margin: 0; font-family: var(--font-display); font-size: 15px;
-    line-height: 1.62; color: var(--ink);
+    line-height: var(--line-spacing); color: var(--ink);
   }
   #gpanel .gctx-scenef {
     direction: rtl; text-align: right;
     margin: 4px 0 10px; font-family: var(--font-fa);
-    font-size: 12.2px; line-height: 1.8; color: var(--ink-3);
+    font-size: 12.2px; line-height: var(--line-spacing); color: var(--ink-3);
   }
   /* the pattern page: every form the lesson teaches, one row each, so a
      learner sees the negative and the question beside the affirmative */
@@ -6791,23 +6791,23 @@
   }
   #gpanel .gform-k {
     direction: ltr; text-align: left;
-    font-size: 10px; font-weight: 800; letter-spacing: .06em; line-height: 1.5;
+    font-size: 10px; font-weight: 800; letter-spacing: .06em; line-height: var(--line-spacing);
     text-transform: uppercase; color: var(--muted);
   }
   #gpanel .gform-k .fa {
     display: block; direction: rtl; text-align: left;
     font-family: var(--font-fa); font-style: normal; font-weight: 600;
-    font-size: 10.5px; line-height: 1.7; letter-spacing: 0; text-transform: none;
+    font-size: 10.5px; line-height: var(--line-spacing); letter-spacing: 0; text-transform: none;
   }
   #gpanel .gform-e {
     direction: ltr; text-align: left;
     font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
-    font-size: 12.2px; line-height: 1.55; font-weight: 700;
+    font-size: 12.2px; line-height: var(--line-spacing); font-weight: 700;
     color: var(--bk-accent); overflow-wrap: anywhere;
   }
   #gpanel .gform-f {
     direction: rtl; text-align: right; margin-top: 4px;
-    font-family: var(--font-fa); font-size: 11.8px; line-height: 1.8; color: var(--ink-3);
+    font-family: var(--font-fa); font-size: 11.8px; line-height: var(--line-spacing); color: var(--ink-3);
   }
   /* the contrast page: what Persian says, the English that follows it
      word for word, and the English that actually works */
@@ -6819,31 +6819,31 @@
   }
   #gpanel .gpair-fa {
     direction: rtl; text-align: right;
-    font-family: var(--font-fa); font-size: 12.4px; line-height: 1.8; color: var(--ink-2);
+    font-family: var(--font-fa); font-size: 12.4px; line-height: var(--line-spacing); color: var(--ink-2);
   }
   #gpanel .gpair-x {
     direction: ltr; text-align: left;
-    margin-top: 5px; font-size: 12.2px; line-height: 1.6; color: var(--muted);
+    margin-top: 5px; font-size: 12.2px; line-height: var(--line-spacing); color: var(--muted);
     text-decoration: line-through;
     text-decoration-color: color-mix(in srgb, var(--red) 50%, transparent);
   }
   #gpanel .gpair-ok {
     direction: ltr; text-align: left;
-    margin-top: 3px; font-size: 12.6px; line-height: 1.6; font-weight: 700; color: var(--leaf);
+    margin-top: 3px; font-size: 12.6px; line-height: var(--line-spacing); font-weight: 700; color: var(--leaf);
   }
   #gpanel .gpair-y {
     direction: ltr; text-align: left;
-    margin: 6px 0 0; font-size: 11.6px; line-height: 1.65; color: var(--muted);
+    margin: 6px 0 0; font-size: 11.6px; line-height: var(--line-spacing); color: var(--muted);
   }
   #gpanel .gpair-yf {
     direction: rtl; text-align: right;
     margin: 2px 0 0; font-family: var(--font-fa);
-    font-size: 11.5px; line-height: 1.8; color: var(--ink-3);
+    font-size: 11.5px; line-height: var(--line-spacing); color: var(--ink-3);
   }
   #gpanel .gpair-yf2 {
     direction: rtl; text-align: right;
     margin: 6px 0 0; font-family: var(--font-fa);
-    font-size: 11.8px; line-height: 1.85; color: var(--ink-1);
+    font-size: 11.8px; line-height: var(--line-spacing); color: var(--ink-1);
   }
   #gpanel .gkind {
     font-size: 10px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase;
@@ -6851,7 +6851,7 @@
   }
   #gpanel .gopts { display: grid; gap: 8px; }
   #gpanel .gopt {
-    font: inherit; font-size: 14px; line-height: 1.5; text-align: start;
+    font: inherit; font-size: 14px; line-height: var(--line-spacing); text-align: start;
     padding: 11px 13px; border-radius: 12px; cursor: pointer;
     color: var(--ink); background: var(--surf-1);
     border: 1.5px solid var(--line); transition: border-color .15s, background .15s;
@@ -6865,9 +6865,9 @@
     border-radius: 12px; border: 1px dashed color-mix(in srgb, var(--bk-accent) 42%, var(--line));
     background: var(--surf-1);
   }
-  #gpanel .gorder-h { font-size: 11.8px; line-height: 1.5; color: var(--muted); }
+  #gpanel .gorder-h { font-size: 11.8px; line-height: var(--line-spacing); color: var(--muted); }
   #gpanel .gchip.word {
-    font: inherit; font-size: 13.4px; line-height: 1.2; padding: 6px 11px;
+    font: inherit; font-size: 13.4px; line-height: var(--line-spacing); padding: 6px 11px;
     border-radius: 999px; cursor: pointer; color: var(--ink);
     background: var(--surf-1); border: 1px solid var(--line);
     transition: border-color .15s, background .15s, opacity .15s;
@@ -6905,7 +6905,7 @@
   #gpanel .gref[open] .gref-s { border-bottom-color: var(--line); }
   #gpanel .gref-s::-webkit-details-marker { display: none; }
   #gpanel .gref-s::before {
-    content: '\25b8'; font-size: 10px; line-height: 1; color: var(--muted);
+    content: '\25b8'; font-size: 10px; line-height: var(--line-spacing); color: var(--muted);
     align-self: center;
   }
   #gpanel .gref[open] .gref-s::before { content: '\25be'; }
@@ -6920,7 +6920,7 @@
     gap: 8px; flex-wrap: wrap;
     margin: 10px 0 12px; padding-bottom: 10px;
     border-bottom: 1px solid var(--line);
-    font-size: 11.4px; line-height: 1.6; color: var(--muted);
+    font-size: 11.4px; line-height: var(--line-spacing); color: var(--muted);
   }
   #gpanel .gref-count { font-weight: 700; color: var(--bk-accent); white-space: nowrap; }
   #gpanel .gref-step { --tint: var(--bk-accent); padding: 2px 0 13px; }
@@ -6943,10 +6943,10 @@
     font-variant-numeric: tabular-nums;
   }
   #gpanel .gref-ht b {
-    display: block; font-size: 13px; line-height: 1.4;
+    display: block; font-size: 13px; line-height: var(--line-spacing);
     letter-spacing: -.005em; color: var(--ink);
   }
-  #gpanel .gref-htf { margin-top: 1px; font-size: 11.5px; line-height: 1.6; color: var(--ink-3); }
+  #gpanel .gref-htf { margin-top: 1px; font-size: 11.5px; line-height: var(--line-spacing); color: var(--ink-3); }
   #gpanel .gref-forms { display: grid; gap: 7px; }
   #gpanel .gref-form {
     direction: ltr;
@@ -6968,13 +6968,13 @@
   #gpanel .gref-forme {
     direction: ltr; text-align: left;
     margin-top: 4px; font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
-    font-size: 12.4px; line-height: 1.55; font-weight: 700;
+    font-size: 12.4px; line-height: var(--line-spacing); font-weight: 700;
     color: var(--bk-accent); overflow-wrap: anywhere;
   }
   #gpanel .gref-fat {
     direction: rtl; text-align: right;
     margin-top: 4px; font-family: var(--font-fa);
-    font-size: 11.8px; line-height: 1.8; color: var(--ink-3);
+    font-size: 11.8px; line-height: var(--line-spacing); color: var(--ink-3);
   }
   #gpanel .gref-list-step { display: grid; gap: 9px; }
   #gpanel .gref-row {
@@ -6982,28 +6982,28 @@
     gap: 8px; align-items: start;
   }
   #gpanel .gref-rn {
-    font-size: 9.6px; font-weight: 800; line-height: 1.9; text-align: center;
+    font-size: 9.6px; font-weight: 800; line-height: var(--line-spacing); text-align: center;
     color: var(--tint); font-variant-numeric: tabular-nums;
     border-radius: 6px; background: color-mix(in srgb, var(--tint) 13%, transparent);
   }
   #gpanel .gref-en {
     direction: ltr; text-align: left;
-    margin: 0; font-size: 12.5px; line-height: 1.65; color: var(--ink-1);
+    margin: 0; font-size: 12.5px; line-height: var(--line-spacing); color: var(--ink-1);
   }
   #gpanel .gref-en b { font-weight: 800; color: var(--ink); }
   #gpanel .gref-fat2 {
     direction: rtl; text-align: right;
     margin: 0; font-family: var(--font-fa);
-    font-size: 12.8px; line-height: 1.9; color: var(--ink-1);
+    font-size: 12.8px; line-height: var(--line-spacing); color: var(--ink-1);
   }
   /* The English sentence of a Persian explanation: its own left-to-right
      line under the Persian, never a run inside it. */
   #gpanel .gref-ex {
     direction: ltr; text-align: left; margin: 5px 0 0;
-    font-size: 11.8px; line-height: 1.6; color: var(--ink-3);
+    font-size: 11.8px; line-height: var(--line-spacing); color: var(--ink-3);
   }
   #gpanel .gref-quote {
-    font-family: var(--font-display); font-size: 13.2px; line-height: 1.55;
+    font-family: var(--font-display); font-size: 13.2px; line-height: var(--line-spacing);
     color: var(--ink);
   }
   #gpanel .gref-quote b { color: var(--bk-accent); }
@@ -7028,7 +7028,7 @@
   #gpanel .gdash-chip:hover { background: color-mix(in srgb, var(--bk-accent) 10%, var(--surf-1)); }
   #gpanel .gdash-more { font-size: 11px; color: var(--muted); }
   #gpanel .gdash-weak { margin-top: 9px; display: grid; gap: 3px; }
-  #gpanel .gdash-line { font-size: 12.2px; line-height: 1.6; color: var(--ink-1); }
+  #gpanel .gdash-line { font-size: 12.2px; line-height: var(--line-spacing); color: var(--ink-1); }
   #gpanel .gdash-line::before { content: '\2022'; color: var(--gold-ink); margin-inline-end: 6px; }
   #gpanel .gdash-figs {
     display: grid; grid-template-columns: repeat(auto-fit, minmax(78px, 1fr));
@@ -7036,7 +7036,7 @@
   }
   #gpanel .gdash-fig { display: grid; gap: 1px; }
   #gpanel .gdash-fig b { font-family: var(--font-display); font-size: 16px; color: var(--ink); }
-  #gpanel .gdash-fig span { font-size: 10.5px; line-height: 1.4; color: var(--muted); }
+  #gpanel .gdash-fig span { font-size: 10.5px; line-height: var(--line-spacing); color: var(--muted); }
   #gpanel .gdash-fig em { font-size: 10px; font-style: normal; color: var(--dim, var(--muted)); }
   @media (min-width: 600px) {
     #gpanel .gctx-s { font-size: 15px; }
@@ -7061,12 +7061,12 @@
 
   }
   .pcard:last-child { margin-bottom: 0; }
-  .pcard .pen { font-size: 13px; line-height: 1.45; color: var(--text); }
+  .pcard .pen { font-size: 13px; line-height: var(--line-spacing); color: var(--text); }
   .pcard .pen::before {
     content: '▸'; color: var(--gold-ink); font-size: 10px; margin-inline-end: 6px;
     vertical-align: 1px;
   }
-  .pcard .pfa { font-size: 12px; line-height: 1.5; color: var(--muted); }
+  .pcard .pfa { font-size: 12px; line-height: var(--line-spacing); color: var(--muted); }
   .pcard .pfa::before {
     content: '↲'; color: var(--dim); font-size: 10px; margin-inline-end: 6px;
   }
@@ -7191,7 +7191,7 @@
   #vpanel h3, #gpanel h3, #fpanel h3, #lpanel h3 h3, #rpanel h3,
   #bpanel h3, #rdpanel h3, #stpanel h3, #lvlpanel h3, #wqpanel h3,
   #prpanel h3, #acpanel h3, #dpanel h3, #npanel h3, #hpanel h3 {
-    margin-bottom: 4px; line-height: 1.28;
+    margin-bottom: 4px; line-height: var(--line-spacing);
   }
   /* The chip cloud is the panel's own content now: the page scroller does the
      scrolling, and a second scroll box inside it trapped the last row. */
@@ -7266,7 +7266,7 @@
     transform: translate(-50%, -50%);
     z-index: 5; width: min(320px, calc(100% - 40px));
     padding: 16px 18px 15px; border-radius: 18px;
-    text-align: center; font-size: 12.5px; line-height: 1.7; color: var(--ink);
+    text-align: center; font-size: 12.5px; line-height: var(--line-spacing); color: var(--ink);
     border: 1px solid color-mix(in srgb, var(--gold2) 44%, transparent);
     background:
       radial-gradient(120% 120% at 12% 0%,
@@ -7383,7 +7383,7 @@
   }
   .stt-panel {
     display: flex; gap: 8px; align-items: center; flex-wrap: wrap;
-    padding: 9px 14px; margin: 0 10px 6px; font-size: 13.5px; line-height: 1.45;
+    padding: 9px 14px; margin: 0 10px 6px; font-size: 13.5px; line-height: var(--line-spacing);
     background: var(--surf-1); border: 1px solid var(--line);
     border-radius: 14px; color: var(--ice-ink);
   }
@@ -7416,14 +7416,14 @@
   }
   .lc-h1 {
     margin: 2px 0 0; font-family: var(--font-display); font-size: 19px;
-    line-height: 1.26; font-weight: 700; color: var(--ink);
+    line-height: var(--line-spacing); font-weight: 700; color: var(--ink);
   }
-  .lc-h2 { margin: 0; font-family: var(--font-display); font-size: 17px; line-height: 1.3; color: var(--ink); }
+  .lc-h2 { margin: 0; font-family: var(--font-display); font-size: 17px; line-height: var(--line-spacing); color: var(--ink); }
   .lc-h3 { margin: 0 0 2px; font-family: var(--font-display); font-size: 14px; color: var(--ink); }
   .lc-h2-fa, .lc-h1-fa { display: block; margin: 1px 0 0; font-size: 12px; color: var(--ink-3); }
-  .lc-sub { margin: 0; font-size: 12.5px; line-height: 1.55; color: var(--ink-2); }
-  .lc-sub-fa { margin: 4px 0 0; font-size: 12px; line-height: 1.6; color: var(--ink-3); }
-  .lc-note { margin: 0; font-size: 11.5px; line-height: 1.5; color: var(--ink-3); }
+  .lc-sub { margin: 0; font-size: 12.5px; line-height: var(--line-spacing); color: var(--ink-2); }
+  .lc-sub-fa { margin: 4px 0 0; font-size: 12px; line-height: var(--line-spacing); color: var(--ink-3); }
+  .lc-note { margin: 0; font-size: 11.5px; line-height: var(--line-spacing); color: var(--ink-3); }
   .lc-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
   /* The search toggle is the only item that moves: the band filters keep
      their place, and the toggle sits alone at the right end of the row -
@@ -7471,10 +7471,10 @@
   .lc-badge { inset-inline-start: 7px; }
   .lc-done { inset-inline-end: 7px; background: rgba(24,122,96,.86); }
   .lc-topic-body { display: flex; flex-direction: column; gap: 2px; padding: 8px 10px 10px; }
-  .lc-topic-name { font-family: var(--font-display); font-size: 12.5px; font-weight: 700; line-height: 1.3; }
-  .lc-topic-fa { font-size: 10.5px; color: var(--ink-3); line-height: 1.4; }
+  .lc-topic-name { font-family: var(--font-display); font-size: 12.5px; font-weight: 700; line-height: var(--line-spacing); }
+  .lc-topic-fa { font-size: 10.5px; color: var(--ink-3); line-height: var(--line-spacing); }
   .lc-topic-desc {
-    font-size: 11px; color: var(--ink-3); line-height: 1.4;
+    font-size: 11px; color: var(--ink-3); line-height: var(--line-spacing);
     display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
   }
   .lc-count { margin-top: 5px; font-size: 10px; font-weight: 600; color: var(--ink-2); }
@@ -7495,7 +7495,7 @@
   }
   .lc-alt-copy { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
   .lc-alt b { font-size: 12.5px; color: var(--ink); }
-  .lc-alt span { font-size: 10.5px; line-height: 1.45; color: var(--ink-3); }
+  .lc-alt span { font-size: 10.5px; line-height: var(--line-spacing); color: var(--ink-3); }
   .lc-alt-go { margin-inline-start: auto; font-size: 14px; color: var(--ink-3); }
   .lc-back {
     align-self: flex-start; min-height: 38px; padding: 7px 12px; border-radius: 10px;
@@ -7521,9 +7521,9 @@
   .lc-card:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
   .lc-card img { display: block; width: 100%; height: 100%; min-height: 104px; object-fit: cover; }
   .lc-card-body { display: flex; flex-direction: column; gap: 3px; padding: 9px 11px 10px; min-width: 0; }
-  .lc-card-title { font-family: var(--font-display); font-size: 13px; font-weight: 700; line-height: 1.35; }
-  .lc-card-title-fa { font-size: 11px; color: var(--ink-3); line-height: 1.4; }
-  .lc-card-desc { font-size: 11.5px; line-height: 1.45; color: var(--ink-3); }
+  .lc-card-title { font-family: var(--font-display); font-size: 13px; font-weight: 700; line-height: var(--line-spacing); }
+  .lc-card-title-fa { font-size: 11px; color: var(--ink-3); line-height: var(--line-spacing); }
+  .lc-card-desc { font-size: 11.5px; line-height: var(--line-spacing); color: var(--ink-3); }
   .lc-card-meta { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 2px; }
   .lc-chip {
     padding: 1px 7px; border-radius: 999px; font-size: 10px; font-weight: 700;
@@ -7613,8 +7613,8 @@
     font-size: 9.5px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase;
     color: var(--ink-3);
   }
-  .lc-now-text { font-size: 12.5px; line-height: 1.45; color: var(--ink); }
-  .lc-status { margin: 0; min-height: 15px; font-size: 11.5px; line-height: 1.4; color: var(--ink-2); }
+  .lc-now-text { font-size: 12.5px; line-height: var(--line-spacing); color: var(--ink); }
+  .lc-status { margin: 0; min-height: 15px; font-size: 11.5px; line-height: var(--line-spacing); color: var(--ink-2); }
   .lc-status.err { font-weight: 600; }
   .lc-keys {
     display: flex; flex-direction: column; gap: 6px; padding: 12px;
@@ -7627,15 +7627,15 @@
     color: var(--ink); font: inherit; cursor: pointer;
   }
   .lc-key:hover { border-color: var(--focus); }
-  .lc-key-en { font-size: 12px; font-weight: 600; line-height: 1.4; }
-  .lc-key-fa { font-size: 11px; line-height: 1.5; color: var(--ink-3); }
+  .lc-key-en { font-size: 12px; font-weight: 600; line-height: var(--line-spacing); }
+  .lc-key-fa { font-size: 11px; line-height: var(--line-spacing); color: var(--ink-3); }
   .lc-notes {
     border: 1px solid var(--line); border-radius: 14px; background: var(--surf-1);
     padding: 10px 12px; font-size: 12px; color: var(--ink-2);
   }
   .lc-notes summary { cursor: pointer; font-weight: 600; color: var(--ink); }
   .lc-notelist { margin: 8px 0 0; padding-inline-start: 18px; display: flex; flex-direction: column; gap: 6px; }
-  .lc-notelist li { font-size: 11.5px; line-height: 1.5; }
+  .lc-notelist li { font-size: 11.5px; line-height: var(--line-spacing); }
   .lc-note-fa { display: block; margin-top: 1px; font-size: 11px; color: var(--ink-3); }
   .lc-transcript {
     display: flex; flex-direction: column; gap: 2px; max-height: 430px; overflow: auto;
@@ -7678,8 +7678,8 @@
   }
   .lc-num { font-size: 9px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
   .lc-line { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-  .lc-en { font-size: 12.5px; line-height: 1.5; }
-  .lc-turn-fa { font-size: 11.5px; line-height: 1.6; color: var(--ink-3); }
+  .lc-en { font-size: 12.5px; line-height: var(--line-spacing); }
+  .lc-turn-fa { font-size: 11.5px; line-height: var(--line-spacing); color: var(--ink-3); }
   @media (min-width: 520px) {
     .lc-list { grid-template-columns: repeat(auto-fill, minmax(268px, 1fr)); }
     .lc-alts { grid-template-columns: 1fr; }
@@ -7748,7 +7748,7 @@
      pill left over from the dark list, sitting on a cream card */
   .bbc-lvl.lvl-none { background: var(--surf-4); color: var(--ink-2); }
   .bbc-title { font-size: 14.5px; color: var(--ink); font-weight: 600; }
-  .bbc-blurb { margin-top: 5px; font-size: 12.5px; color: var(--navy-ink); line-height: 1.5; }
+  .bbc-blurb { margin-top: 5px; font-size: 12.5px; color: var(--navy-ink); line-height: var(--line-spacing); }
   .bbc-meta { margin-top: 6px; font-size: 11.5px; color: var(--ink-3); }
   .bbc-actions { display: flex; gap: 7px; margin-top: 9px; flex-wrap: wrap; align-items: center; }
   .bbc-play {
@@ -8010,7 +8010,7 @@
     padding: 11px 15px; border-radius: 13px;
     background: var(--fill-navy);
     border: 1px solid var(--navy); color: var(--on-fill);
-    font-size: 13px; line-height: 1.5; text-align: center;
+    font-size: 13px; line-height: var(--line-spacing); text-align: center;
     box-shadow:none;
     animation: toastIn .32s cubic-bezier(.22,1,.36,1) both;
   }
@@ -8035,12 +8035,12 @@
     font-weight: 800; color: var(--muted); margin: 0 0 6px;
   }
   .path-h {
-    font-size: clamp(21px, 2.4vw, 27px); line-height: 1.25; margin: 0 0 8px;
+    font-size: clamp(21px, 2.4vw, 27px); line-height: var(--line-spacing); margin: 0 0 8px;
     font-family: var(--font-display); color: var(--ink); letter-spacing: -.3px;
   }
   .path-h-fa { font-size: 15px; color: var(--muted); font-weight: 600; margin: -4px 0 8px; }
   .path-sub {
-    font-size: 13.5px; line-height: 1.75; color: var(--muted);
+    font-size: 13.5px; line-height: var(--line-spacing); color: var(--muted);
     margin: 0 0 6px; max-width: 74ch;
   }
   .path-sub b { color: var(--ink); }
@@ -8108,8 +8108,8 @@
   .plv-state .fa { display: block; font-size: 10px; font-weight: 500; opacity: .85; }
   .plv-name { font-size: 16.5px; margin: 2px 0 0; font-family: var(--font-display); color: var(--ink); }
   .plv-fa { display: block; font-size: 12.5px; font-weight: 500; color: var(--muted); }
-  .plv-can { font-size: 12px; line-height: 1.65; color: var(--muted); margin: 0; }
-  .plv-note { font-size: 11.5px; line-height: 1.6; color: var(--dim); margin: 2px 0 0; }
+  .plv-can { font-size: 12px; line-height: var(--line-spacing); color: var(--muted); margin: 0; }
+  .plv-note { font-size: 11.5px; line-height: var(--line-spacing); color: var(--dim); margin: 2px 0 0; }
   .plv-prog { margin-top: 4px; }
   .plv-foot { font-size: 11px; color: var(--dim); margin: 2px 0 0; }
   .plv-actions { margin-top: auto; padding-top: 8px; }
@@ -8136,7 +8136,7 @@
 
   }
   .path-done b { display: block; font-size: 13.5px; margin: 0 0 3px; }
-  .path-done p { font-size: 11.5px; color: var(--muted); margin: 0; line-height: 1.6; }
+  .path-done p { font-size: 11.5px; color: var(--muted); margin: 0; line-height: var(--line-spacing); }
   .path-band-l { min-width: 0; flex: 1 1 220px; }
   .path-band-k {
     font-size: 10px; letter-spacing: .09em; text-transform: uppercase;
@@ -8146,7 +8146,7 @@
     font-size: 17px; font-weight: 700; color: var(--ink); margin: 0;
     font-family: var(--font-display); letter-spacing: -.2px;
   }
-  .path-band-s { font-size: 11.5px; color: var(--muted); margin: 3px 0 0; line-height: 1.55; }
+  .path-band-s { font-size: 11.5px; color: var(--muted); margin: 3px 0 0; line-height: var(--line-spacing); }
   .path-band-m { flex: 1 1 240px; min-width: 0; }
   .path-band-p { font-size: 11px; color: var(--dim); margin: 5px 0 0; }
   .path-band-r { flex: 0 0 auto; }
@@ -8172,9 +8172,9 @@
     font-weight: 800; color: var(--muted); margin: 0 0 10px;
   }
   .pcard .psk + .psk { margin-top: 9px; }
-  .pnext-t { font-size: 13.5px; font-weight: 700; color: var(--ink); margin: 0; line-height: 1.45; }
+  .pnext-t { font-size: 13.5px; font-weight: 700; color: var(--ink); margin: 0; line-height: var(--line-spacing); }
   .pnext-u { font-size: 10.5px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 0 0 4px; }
-  .pnext-s { font-size: 11.5px; line-height: 1.65; color: var(--muted); margin: 6px 0 10px; }
+  .pnext-s { font-size: 11.5px; line-height: var(--line-spacing); color: var(--muted); margin: 6px 0 10px; }
   .pcard .path-btn { width: 100%; }
 
   /* ---- a unit, with its number and its own count ---- */
@@ -8242,7 +8242,7 @@
   }
   .punit-title { font-size: 16px; margin: 0; font-family: var(--font-display); color: var(--ink); }
   .punit-fa { font-size: 12px; font-weight: 500; color: var(--muted); margin-inline-start: 8px; }
-  .punit-goal { font-size: 12px; line-height: 1.65; color: var(--muted); margin: 5px 0 0; }
+  .punit-goal { font-size: 12px; line-height: var(--line-spacing); color: var(--muted); margin: 5px 0 0; }
   .plessons { list-style: none; margin: 11px 0 0; padding: 0; }
   .plesson {
     display: grid; grid-template-columns: 26px minmax(0, 1fr) auto 42px;
@@ -8297,8 +8297,8 @@
     color: var(--muted); margin: 0 0 10px;
   }
   .pblock-sub { font-size: 12px; color: var(--dim); margin: -4px 0 10px; }
-  .plx-en { font-size: 13.5px; line-height: 1.8; color: var(--ink); margin: 0 0 4px; max-width: 74ch; }
-  .plx-fa { font-size: 12.5px; line-height: 1.9; color: var(--muted); margin: 0 0 14px; max-width: 74ch; }
+  .plx-en { font-size: 13.5px; line-height: var(--line-spacing); color: var(--ink); margin: 0 0 4px; max-width: 74ch; }
+  .plx-fa { font-size: 12.5px; line-height: var(--line-spacing); color: var(--muted); margin: 0 0 14px; max-width: 74ch; }
   .plexs { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
   .plex {
     display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 4px 10px;
@@ -8323,8 +8323,8 @@
   }
   .pexam-pass { border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; margin-bottom: 14px; background: var(--card); }
   .ppass-t { font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 0 0 8px; }
-  .ppass-en { font-size: 14px; line-height: 1.85; color: var(--ink); margin: 0 0 8px; max-width: 74ch; }
-  .ppass-fa { font-size: 12.5px; line-height: 1.95; color: var(--muted); margin: 0; max-width: 74ch; }
+  .ppass-en { font-size: 14px; line-height: var(--line-spacing); color: var(--ink); margin: 0 0 8px; max-width: 74ch; }
+  .ppass-fa { font-size: 12.5px; line-height: var(--line-spacing); color: var(--muted); margin: 0; max-width: 74ch; }
 
   .pdia { border: 1px solid var(--line); border-radius: 14px; padding: 13px 15px; margin: 0 0 18px; background: var(--card); }
   .pdia-k { font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0 0 8px; }
@@ -8351,8 +8351,8 @@
     background: rgba(60,64,91,.10);
   }
   .pex-kind { font-size: 10px; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; color: var(--dim); }
-  .pq { font-size: 14px; line-height: 1.6; color: var(--ink); margin: 0 0 4px; }
-  .pq-fa { font-size: 12px; line-height: 1.7; color: var(--muted); margin: 0 0 10px; }
+  .pq { font-size: 14px; line-height: var(--line-spacing); color: var(--ink); margin: 0 0 4px; }
+  .pq-fa { font-size: 12px; line-height: var(--line-spacing); color: var(--muted); margin: 0 0 10px; }
   .pops { display: flex; flex-direction: column; gap: 6px; }
   .popt {
     display: flex; align-items: center; gap: 9px; text-align: start;
@@ -8370,7 +8370,7 @@
     font-size: 10.5px; font-weight: 800; color: var(--muted);
     flex: 0 0 auto; width: 12px; min-width: 12px; box-sizing: border-box;
   }
-  .pwhy { font-size: 12px; line-height: 1.7; color: var(--muted); margin: 9px 0 0; }
+  .pwhy { font-size: 12px; line-height: var(--line-spacing); color: var(--muted); margin: 9px 0 0; }
   .pgap {
     font-family: inherit; font-size: 14px; width: 8.5em; padding: 4px 8px;
     border-radius: 8px; border: 1px dashed rgba(60,64,91,.4);
@@ -8379,7 +8379,7 @@
   .pgap:focus { outline: 2px solid var(--focus); outline-offset: 1px; }
   .phint { font-size: 11.5px; color: var(--dim); margin: 8px 0 0; }
   .pwrite {
-    font-family: inherit; font-size: 13.5px; line-height: 1.7; width: 100%;
+    font-family: inherit; font-size: 13.5px; line-height: var(--line-spacing); width: 100%;
     padding: 10px 12px; border-radius: 11px; resize: vertical;
     border: 1px solid rgba(60,64,91,.28); background: rgba(60,64,91,.06); color: var(--ink);
   }
@@ -8393,8 +8393,8 @@
   .pok-line { font-size: 12px; color: var(--muted); margin: 0; }
   .presult { margin-top: 12px; padding: 12px 14px; border-radius: 12px; background: rgba(60,64,91,.06); }
   .pres-h { font-size: 14px; font-weight: 700; color: var(--ink); margin: 0 0 4px; }
-  .pres-s { font-size: 12px; line-height: 1.65; color: var(--muted); margin: 0; }
-  .pnote { font-size: 12px; line-height: 1.7; color: var(--muted); margin: 0 0 12px; }
+  .pres-s { font-size: 12px; line-height: var(--line-spacing); color: var(--muted); margin: 0; }
+  .pnote { font-size: 12px; line-height: var(--line-spacing); color: var(--muted); margin: 0 0 12px; }
   .plexs .prec { padding: 7px 0; border-top: 1px solid var(--line2); }
   .plexs .prec:first-child { border-top: 0; }
   .prec-fa { display: block; font-size: 11.5px; color: var(--muted); margin-top: 1px; }
@@ -8408,9 +8408,9 @@
   .prep-pass { border-color: rgba(88,140,84,.6); background: rgba(88,140,84,.06); }
   .prep-fail { border-color: rgba(201,138,22,.5); }
   .prep-k { font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0; }
-  .prep-score { font-size: 42px; font-weight: 800; color: var(--ink); margin: 4px 0 0; line-height: 1; }
+  .prep-score { font-size: 42px; font-weight: 800; color: var(--ink); margin: 4px 0 0; line-height: var(--line-spacing); }
   .prep-verdict { font-size: 14px; font-weight: 700; color: var(--ink); margin: 6px 0 6px; }
-  .prep-line { font-size: 12.5px; line-height: 1.7; color: var(--muted); margin: 0; max-width: 74ch; }
+  .prep-line { font-size: 12.5px; line-height: var(--line-spacing); color: var(--muted); margin: 0; max-width: 74ch; }
   .preps { display: flex; flex-direction: column; gap: 10px; margin-bottom: 18px; }
   .prep-row {
     display: grid; grid-template-columns: minmax(0,1fr) 42px;
@@ -8451,7 +8451,7 @@
   }
   .tr-card:hover { transform: translateY(-1px); border-color: var(--line-strong, var(--line2)); }
   .tr-card:focus-visible { outline: 2px solid var(--navy-ink); outline-offset: 2px; }
-  .tr-card .tr-emoji { font-size: 30px; line-height: 1; }
+  .tr-card .tr-emoji { font-size: 30px; line-height: var(--line-spacing); }
   .tr-card .tr-ct { min-width: 0; }
   .tr-card .tr-ct b { display: block; font-size: 15.5px; letter-spacing: -.1px; }
   .tr-card .tr-go { margin-inline-start: auto; font-size: 12px; font-weight: 800; color: var(--navy-ink); white-space: nowrap; }
@@ -8478,17 +8478,17 @@
   @media (max-width: 560px) {
     .tr-card.jn-entry .jn-photo { width: 48px; height: 48px; border-radius: 12px; }
     .tr-card.jn-entry .tr-go {
-      flex: 1 1 100%; white-space: normal; text-align: end; line-height: 1.5;
+      flex: 1 1 100%; white-space: normal; text-align: end; line-height: var(--line-spacing);
     }
   }
 
   .tr-wrap { display: block; }
   .tr-head h4 { margin: 0 0 2px; font-size: 19px; color: var(--ink); }
-  .tr-head p { margin: 0 0 8px; font-size: 13px; line-height: 1.6; color: var(--ink-3); }
+  .tr-head p { margin: 0 0 8px; font-size: 13px; line-height: var(--line-spacing); color: var(--ink-3); }
   .tr-head .tr-fa { font-size: 12.5px; color: var(--ink-3); direction: rtl; text-align: right; }
   .tr-note {
     margin: 0 0 10px; padding: 9px 11px; border-radius: 10px; font-size: 12px;
-    line-height: 1.55; background: var(--surf-3); border: 1px solid var(--line);
+    line-height: var(--line-spacing); background: var(--surf-3); border: 1px solid var(--line);
     color: var(--ink-3);
   }
   .tr-note .tr-fa { direction: rtl; text-align: right; margin-top: 3px; }
@@ -8521,8 +8521,8 @@
   }
   .tr-cat:hover { transform: translateY(-2px); border-color: var(--line-strong, var(--line2)); }
   .tr-cat:focus-visible { outline: 2px solid var(--navy-ink); outline-offset: 2px; }
-  .tr-cat .tr-emoji { font-size: 22px; line-height: 1; }
-  .tr-cat b { font-size: 13.5px; line-height: 1.35; }
+  .tr-cat .tr-emoji { font-size: 22px; line-height: var(--line-spacing); }
+  .tr-cat b { font-size: 13.5px; line-height: var(--line-spacing); }
   .tr-cat .tr-fa { font-size: 11.5px; color: var(--ink-3); direction: rtl; text-align: right; }
   .tr-cat .tr-n { margin-top: auto; font-size: 11px; color: var(--ink-4); font-weight: 700; }
 
@@ -8532,11 +8532,11 @@
     background: var(--raise); animation: trIn .3s cubic-bezier(.22,1,.36,1) both;
   }
   .tr-s-top { display: flex; align-items: flex-start; gap: 8px; }
-  .tr-en { flex: 1 1 auto; margin: 0; font-size: 14.5px; font-weight: 700; line-height: 1.5; color: var(--ink); }
-  .tr-fa { font-size: 13px; line-height: 1.9; color: var(--ink-3); direction: rtl; text-align: right; margin-top: 3px; }
+  .tr-en { flex: 1 1 auto; margin: 0; font-size: 14.5px; font-weight: 700; line-height: var(--line-spacing); color: var(--ink); }
+  .tr-fa { font-size: 13px; line-height: var(--line-spacing); color: var(--ink-3); direction: rtl; text-align: right; margin-top: 3px; }
   .tr-play, .tr-star {
     flex: none; width: 38px; height: 38px; border-radius: 10px; cursor: pointer;
-    font-family: inherit; font-size: 14px; line-height: 1;
+    font-family: inherit; font-size: 14px; line-height: var(--line-spacing);
     border: 1.5px solid var(--line2); background: var(--surf-2); color: var(--ink-3);
   }
   .tr-play.on { background: var(--gold-soft); border-color: var(--gold2); color: var(--ink); }
@@ -8548,7 +8548,7 @@
     padding: 3px 7px; border-radius: 999px; background: var(--surf-3);
     border: 1px solid var(--line); color: var(--ink-4);
   }
-  .tr-use { margin: 6px 0 0; font-size: 12.5px; line-height: 1.55; color: var(--ink-3); }
+  .tr-use { margin: 6px 0 0; font-size: 12.5px; line-height: var(--line-spacing); color: var(--ink-3); }
   .tr-alt { display: flex; flex-wrap: wrap; gap: 6px; align-items: baseline; margin-top: 7px; font-size: 12px; }
   .tr-alt-k { font-weight: 800; color: var(--ink-4); font-size: 10.5px; text-transform: uppercase; letter-spacing: .04em; }
   .tr-alt-en { color: var(--ink); }
@@ -8580,7 +8580,7 @@
   .tr-opt.ok { background: var(--leaf-soft); border-color: var(--leaf); color: var(--leaf); }
   .tr-opt.no { background: var(--surf-4); border-color: var(--red); color: var(--red); }
   .tr-opt[disabled] { cursor: default; }
-  .tr-why { margin-top: 6px; font-size: 12px; line-height: 1.6; color: var(--ink-3); }
+  .tr-why { margin-top: 6px; font-size: 12px; line-height: var(--line-spacing); color: var(--ink-3); }
   .tr-why .tr-fa { margin-top: 2px; }
   .tr-picked { min-height: 40px; display: flex; flex-wrap: wrap; gap: 5px; padding: 5px; border-radius: 10px; border: 1.5px dashed var(--line2); background: var(--raise); margin-bottom: 6px; }
   .tr-bank { display: flex; flex-wrap: wrap; gap: 5px; }
@@ -8601,11 +8601,11 @@
   .jn-back { align-self: flex-start; font: inherit; font-size: 11.5px; font-weight: 700; cursor: pointer; padding: 7px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--surf-2); color: var(--ink-3); }
   .jn-back:hover { border-color: var(--line2); color: var(--ink); }
   .jn-hero { display: flex; align-items: flex-start; gap: 12px; padding: 14px; border-radius: 16px; border: 1px solid var(--line); background: linear-gradient(150deg, var(--surf-1), var(--surf-3)); }
-  .jn-heroicon { font-size: 30px; line-height: 1; flex: none; }
+  .jn-heroicon { font-size: 30px; line-height: var(--line-spacing); flex: none; }
   .jn-herocopy { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
   .jn-herocopy h4 { margin: 0; font-size: 19px; color: var(--ink); }
-  .jn-herocopy p { margin: 2px 0 0; font-size: 12.5px; line-height: 1.55; color: var(--ink-2); }
-  .jn-fa { display: block; direction: rtl; font-family: var(--font-fa); color: var(--ink-3); font-size: 12px; line-height: 1.7; }
+  .jn-herocopy p { margin: 2px 0 0; font-size: 12.5px; line-height: var(--line-spacing); color: var(--ink-2); }
+  .jn-fa { display: block; direction: rtl; font-family: var(--font-fa); color: var(--ink-3); font-size: 12px; line-height: var(--line-spacing); }
   .jn-kicker { font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-4); font-weight: 700; }
   .jn-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
   .jn-stat { display: flex; flex-direction: column; gap: 2px; padding: 9px 10px; border-radius: 12px; border: 1px solid var(--line); background: var(--surf-2); }
@@ -8625,7 +8625,7 @@
   .jn-stage.done { border-color: var(--leaf); background: var(--leaf-soft); }
   .jn-num { flex: none; width: 24px; height: 24px; border-radius: 8px; display: grid; place-items: center; font-size: 11px; font-weight: 800; background: var(--surf-4); color: var(--ink-3); border: 1px solid var(--line); }
   .jn-stage.done .jn-num { background: var(--leaf); color: var(--surf-1); border-color: var(--leaf); }
-  .jn-sicon { font-size: 19px; line-height: 1.2; flex: none; }
+  .jn-sicon { font-size: 19px; line-height: var(--line-spacing); flex: none; }
   .jn-sbody { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
   .jn-sbody b { font-size: 13px; }
   .jn-smeta { font-size: 10px; color: var(--ink-4); }
@@ -8635,20 +8635,20 @@
   .jn-sech h5 { margin: 0; font-size: 14px; color: var(--ink); }
   .jn-secfa { font-size: 11px; color: var(--ink-3); }
   .jn-goals { margin: 0; padding-inline-start: 18px; display: flex; flex-direction: column; gap: 6px; }
-  .jn-goals li { font-size: 12.5px; line-height: 1.5; color: var(--ink-2); }
+  .jn-goals li { font-size: 12.5px; line-height: var(--line-spacing); color: var(--ink-2); }
   .jn-goalfa { font-size: 11px; }
   .jn-card { display: flex; flex-direction: column; gap: 5px; padding: 11px; border-radius: 12px; border: 1px solid var(--line); background: var(--surf-1); }
   .jn-cardtop { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-  .jn-en { font-size: 13.5px; line-height: 1.45; color: var(--ink); }
-  .jn-def { margin: 2px 0 0; font-size: 11.5px; line-height: 1.55; color: var(--ink-3); }
+  .jn-en { font-size: 13.5px; line-height: var(--line-spacing); color: var(--ink); }
+  .jn-def { margin: 2px 0 0; font-size: 11.5px; line-height: var(--line-spacing); color: var(--ink-3); }
   .jn-deffa { font-size: 11px; }
-  .jn-ex { margin: 2px 0 0; font-size: 12px; line-height: 1.5; color: var(--ink-2); font-style: italic; }
+  .jn-ex { margin: 2px 0 0; font-size: 12px; line-height: var(--line-spacing); color: var(--ink-2); font-style: italic; }
   .jn-alt { margin: 0; font-size: 11px; color: var(--ink-4); }
   .jn-kind, .jn-reg, .jn-lvl, .jn-pos { font-size: 9px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; padding: 2px 6px; border-radius: 999px; border: 1px solid var(--line2); background: var(--surf-3); color: var(--ink-3); }
   .jn-kind { background: var(--ice); color: var(--ice-ink); border-color: var(--ice2); }
   .jn-kind.k-idiom { background: var(--gold-soft); color: var(--amber); border-color: var(--gold2); }
   .jn-lvl { background: var(--surf-4); }
-  .jn-play, .jn-star { font: inherit; font-size: 12px; line-height: 1; cursor: pointer; width: 30px; height: 30px; border-radius: 9px; border: 1px solid var(--line2); background: var(--surf-2); color: var(--ink-3); }
+  .jn-play, .jn-star { font: inherit; font-size: 12px; line-height: var(--line-spacing); cursor: pointer; width: 30px; height: 30px; border-radius: 9px; border: 1px solid var(--line2); background: var(--surf-2); color: var(--ink-3); }
   .jn-star { margin-inline-start: auto; }
   .jn-play.on, .jn-star.on { background: var(--gold-soft); border-color: var(--gold2); color: var(--amber); }
   .jn-more { margin-top: 2px; }
@@ -8677,7 +8677,7 @@
   .jn-results { display: flex; flex-direction: column; gap: 8px; }
   .jn-result { border-inline-start: 3px solid var(--ice2); }
   .jn-next { margin-top: 4px; font-size: 11.5px; color: var(--ink-2); }
-  .jn-note { margin: 0; font-size: 10.5px; line-height: 1.5; color: var(--ink-4); }
+  .jn-note { margin: 0; font-size: 10.5px; line-height: var(--line-spacing); color: var(--ink-4); }
   .jn-empty { margin: 0; font-size: 12px; color: var(--ink-3); text-align: center; padding: 14px 6px; }
 
 
@@ -8686,7 +8686,7 @@
      dark-mode variant, and it is the same offline as on the web. */
   .jn-art { display: inline-flex; flex: none; width: 22px; height: 22px; color: inherit; }
   .jn-art svg { width: 100%; height: 100%; display: block; }
-  .jn-art.jn-emoji { font-size: 20px; line-height: 1; width: auto; height: auto; }
+  .jn-art.jn-emoji { font-size: 20px; line-height: var(--line-spacing); width: auto; height: auto; }
   .jn-heroicon.jn-art { width: 34px; height: 34px; color: var(--ink-2); }
   /* the flat list: one card per sentence, the same card on every journey */
   .jn-flat { display: flex; flex-direction: column; gap: 8px; }
@@ -8712,7 +8712,7 @@
     font-size: 9px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase;
     color: var(--ink-4);
   }
-  .jn-meta { margin: 0; font-size: 11px; line-height: 1.5; color: var(--ink-3); }
+  .jn-meta { margin: 0; font-size: 11px; line-height: var(--line-spacing); color: var(--ink-3); }
   .jn-chips { display: flex; gap: 5px; flex-wrap: wrap; }
   .jn-sports { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 10px; }
   .jn-sport {
@@ -8722,7 +8722,7 @@
   .jn-sporthead { display: flex; gap: 10px; align-items: center; }
   .jn-sporthead .jn-art { width: 34px; height: 34px; color: var(--ice-ink); }
   .jn-sportcopy { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
-  .jn-terms { margin: 0; padding-inline-start: 16px; display: flex; flex-direction: column; gap: 5px; font-size: 11.5px; line-height: 1.45; color: var(--ink-2); }
+  .jn-terms { margin: 0; padding-inline-start: 16px; display: flex; flex-direction: column; gap: 5px; font-size: 11.5px; line-height: var(--line-spacing); color: var(--ink-2); }
   .jn-terms b { color: var(--ink); }
   .jn-sporttalk { display: flex; flex-direction: column; gap: 2px; padding: 8px; border-radius: 10px; background: var(--surf-3); }
 
@@ -9049,7 +9049,7 @@
     opacity: .6;
   }
   #rpanel .rcard .rword {
-    font-family: var(--font-display); font-size: 32px; line-height: 1.1;
+    font-family: var(--font-display); font-size: 32px; line-height: var(--line-spacing);
     letter-spacing: -.5px;
   }
   #rpanel .rcard .rpos {
@@ -9091,7 +9091,7 @@
     font-size: 9.5px; letter-spacing: .14em; text-transform: uppercase;
     color: var(--ink-4); font-weight: 800; margin-top: 12px;
   }
-  #dpanel .dline { font-size: 13.5px; line-height: 1.7; }
+  #dpanel .dline { font-size: 13.5px; line-height: var(--line-spacing); }
   #dpanel .dchip {
     border-radius: 999px; border: 1px solid var(--line2); background: transparent;
     font-size: 11.5px; padding: 4px 10px;
@@ -9161,7 +9161,7 @@
   #npanel .nsum div { background: var(--surf-1); padding: 9px 8px 8px; text-align: center; }
   #npanel .nsum b {
     display: block; font-family: var(--font-display); font-size: 15px;
-    line-height: 1.2; color: var(--desk);
+    line-height: var(--line-spacing); color: var(--desk);
   }
   #npanel .nsum span {
     display: block; font-size: 8.5px; letter-spacing: .13em; text-transform: uppercase;
@@ -9297,7 +9297,7 @@
   }
   #acpanel .ac-fact b {
     display: block; margin-top: 2px; font-family: var(--font-display); font-size: 13.5px;
-    line-height: 1.3; color: var(--ink); overflow-wrap: anywhere;
+    line-height: var(--line-spacing); color: var(--ink); overflow-wrap: anywhere;
   }
   #acpanel .ac-ver, #acpanel .ac-av { border-radius: 13px; }
   /* Cloud sync card inside the Account panel. It uses the same card shape
@@ -9319,7 +9319,7 @@
     gap: 10px; margin-top: 8px;
   }
   #acpanel .cloud-sync-state { font-size: 12.5px; font-weight: 700; color: var(--ink); }
-  #acpanel .cloud-sync-meta { font-size: 10.5px; line-height: 1.8; color: var(--ink-3); }
+  #acpanel .cloud-sync-meta { font-size: 10.5px; line-height: var(--line-spacing); color: var(--ink-3); }
   #acpanel .cloud-sync-btn {
     margin-top: 9px; width: 100%; padding: 8px 12px; border-radius: 11px;
     border: 1px solid var(--line); background: var(--surf-2); color: var(--ink);
@@ -9374,9 +9374,9 @@
   #acpanel .ac-ico svg { width: 20px; height: 20px; display: block; }
   #acpanel .ac-row .ac-t {
     flex: 1 1 auto; min-width: 0; font-size: 13.5px; font-weight: 700;
-    line-height: 1.45; color: var(--ink);
+    line-height: var(--line-spacing); color: var(--ink);
   }
-  #acpanel .ac-chev { flex: none; font-size: 17px; line-height: 1; color: var(--ink-4); }
+  #acpanel .ac-chev { flex: none; font-size: 17px; line-height: var(--line-spacing); color: var(--ink-4); }
 
   /* ---- a destination ---------------------------------------------------
      One page under the list: the way back, its own name, then the blocks
@@ -9400,11 +9400,11 @@
   #acpanel .ac-back:hover { background: var(--surf-2); color: var(--ink); }
   #acpanel .ac-back:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
   #acpanel .ac-empty {
-    margin: 0; font-size: 12.5px; line-height: 1.9; color: var(--ink-3);
+    margin: 0; font-size: 12.5px; line-height: var(--line-spacing); color: var(--ink-3);
     text-align: right;
   }
   #acpanel .ac-hint {
-    margin: 9px 0 0; font-size: 11.5px; line-height: 1.85; color: var(--ink-3);
+    margin: 9px 0 0; font-size: 11.5px; line-height: var(--line-spacing); color: var(--ink-3);
     text-align: right;
   }
   /* The five ranks: one card each, the mark in the rank's colour, the name
@@ -9438,11 +9438,11 @@
   #acpanel .ac-goalmeta { min-width: 0; }
   #acpanel .ac-goalmeta b {
     display: block; font-size: 13px; font-weight: 800; color: var(--ink);
-    line-height: 1.35;
+    line-height: var(--line-spacing);
   }
   #acpanel .ac-goalmeta small { display: block; font-size: 11px; color: var(--ink-3); }
   #acpanel .ac-goalfb {
-    margin: 8px 0 0; font-size: 11.5px; line-height: 1.7; color: var(--leaf);
+    margin: 8px 0 0; font-size: 11.5px; line-height: var(--line-spacing); color: var(--leaf);
     text-align: right;
   }
   /* The terrarium sits on the page's bottom edge: it is the last thing on the
@@ -9511,7 +9511,7 @@
   #acpanel .ac-sub .ac-stats { border-radius: 14px; }
   /* A study time is a sentence, not a digit: at the hero's size "29 ساعت و 37
      دقیقه" in a quarter-width cell was cut in two. */
-  #acpanel .ac-sub .ac-stat b { font-size: 11.5px; line-height: 1.35; }
+  #acpanel .ac-sub .ac-stat b { font-size: 11.5px; line-height: var(--line-spacing); }
   #acpanel .ac-sub .ac-stat span { font-size: 8px; }
   #acpanel .ac-sub .ac-week { margin: 0; }
   #acpanel .ac-actions .lv-btn { border-radius: 999px; }
@@ -9560,7 +9560,7 @@
     display: flex; flex-direction: column; gap: 3px; flex: 1 1 auto; min-width: 0;
   }
   body:not(.kids) #fpanel .tr-card.jn-entry .tr-ct b {
-    font-family: var(--font-display); font-size: 14.5px; line-height: 1.3;
+    font-family: var(--font-display); font-size: 14.5px; line-height: var(--line-spacing);
     letter-spacing: -.2px; color: var(--ink);
   }
   body:not(.kids) #fpanel .tr-card.jn-entry .tr-go {
@@ -9606,7 +9606,7 @@
     padding: 9px 10px; border: 0; border-radius: 0; gap: 1px; background: var(--surf-1);
   }
   body:not(.kids) #fpanel .jn-stat b {
-    font-family: var(--font-display); font-size: 16px; line-height: 1.2; color: var(--desk);
+    font-family: var(--font-display); font-size: 16px; line-height: var(--line-spacing); color: var(--desk);
   }
   body:not(.kids) #fpanel .jn-stat span { font-size: 8.5px; letter-spacing: .12em; }
   body:not(.kids) #fpanel .jn-bar { height: 7px; background: var(--line); }
@@ -9657,7 +9657,7 @@
   body:not(.kids) #fpanel .jn-secfa { font-size: 10.5px; color: var(--ink-4); }
   body:not(.kids) #fpanel .jn-goals { list-style: none; padding-inline-start: 0; gap: 7px; }
   body:not(.kids) #fpanel .jn-goals li {
-    position: relative; padding-inline-start: 15px; font-size: 12px; line-height: 1.5;
+    position: relative; padding-inline-start: 15px; font-size: 12px; line-height: var(--line-spacing);
   }
   body:not(.kids) #fpanel .jn-goals li::before {
     content: ''; position: absolute; inset-inline-start: 0; top: 7px;
@@ -9673,7 +9673,7 @@
   body:not(.kids) #fpanel .jn-flatcard,
   body:not(.kids) #fpanel .jn-scn { border-inline-start: 3px solid var(--desk); }
   body:not(.kids) #fpanel .jn-en {
-    font-family: var(--font-display); font-size: 14px; line-height: 1.45;
+    font-family: var(--font-display); font-size: 14px; line-height: var(--line-spacing);
     letter-spacing: -.1px; color: var(--ink);
   }
   body:not(.kids) #fpanel .jn-def { font-size: 11.5px; color: var(--ink-3); }
@@ -9935,10 +9935,10 @@
   }
   body:not(.kids) #lvlpanel .lv-h {
     font-family: var(--font-display); font-size: 23px; letter-spacing: -.4px;
-    line-height: 1.2; margin-bottom: 6px;
+    line-height: var(--line-spacing); margin-bottom: 6px;
   }
-  body:not(.kids) #lvlpanel .lv-sub { font-size: 12.5px; line-height: 1.6; }
-  body:not(.kids) #lvlpanel .lv-fa { font-size: 12.5px; line-height: 2; color: var(--ink-3); }
+  body:not(.kids) #lvlpanel .lv-sub { font-size: 12.5px; line-height: var(--line-spacing); }
+  body:not(.kids) #lvlpanel .lv-fa { font-size: 12.5px; line-height: var(--line-spacing); color: var(--ink-3); }
 
   /* the result band: a rounded tile of the band's own colour, the way the
      account panel shows the last assessment */
@@ -9990,7 +9990,7 @@
   }
   body:not(.kids) #lvlpanel .lv-bigband[data-band="PRE"] p,
   body:not(.kids) #lvlpanel .lv-hero[data-band="PRE"] .lv-bigband p {
-    font-size: 12.5px; line-height: 1.65; color: var(--ink-2);
+    font-size: 12.5px; line-height: var(--line-spacing); color: var(--ink-2);
   }
   body:not(.kids) #lvlpanel .lv-hero[data-band="PRE"] {
     background: radial-gradient(120% 100% at 100% 0%,
@@ -10074,7 +10074,7 @@
   body:not(.kids) #lvlpanel .lv-tick { color: var(--leaf); }
   body:not(.kids) #lvlpanel .lv-stem {
     font-family: var(--font-display); font-size: 14px; letter-spacing: -.1px;
-    line-height: 1.5;
+    line-height: var(--line-spacing);
   }
   body:not(.kids) #lvlpanel .lv-opts { gap: 7px; margin-top: 10px; }
   body:not(.kids) #lvlpanel .lv-opt {
@@ -10375,7 +10375,7 @@
   }
   body:not(.kids) #lvlpanel .lv-insight > span {
     background: var(--surf-1); padding: 9px 11px; gap: 2px;
-    font-size: 11px; line-height: 1.5; color: var(--ink-3);
+    font-size: 11px; line-height: var(--line-spacing); color: var(--ink-3);
   }
   body:not(.kids) #lvlpanel .lv-insight b {
     display: block; font-size: 8.5px; letter-spacing: .12em;
@@ -10398,7 +10398,7 @@
   body:not(.kids) #lvlpanel .lv-hero > .lv-fa {
     margin-top: 10px; padding: 9px 12px; border-radius: 12px;
     background: var(--surf-2); border: 1px solid var(--line);
-    font-size: 12px; line-height: 1.95; color: var(--ink-3);
+    font-size: 12px; line-height: var(--line-spacing); color: var(--ink-3);
   }
   body:not(.kids) #lvlpanel .lv-sub { font-size: 13px; color: var(--ink-2); }
 
@@ -10417,7 +10417,7 @@
   }
   body:not(.kids) #lvlpanel .lv-skname {
     font-family: var(--font-display); font-size: 13.5px; letter-spacing: -.15px;
-    line-height: 1.3;
+    line-height: var(--line-spacing);
   }
   body:not(.kids) #lvlpanel .lv-skself,
   body:not(.kids) #lvlpanel .lv-conf {
@@ -10429,7 +10429,7 @@
   body:not(.kids) #lvlpanel .lv-conf.c-low { background: var(--surf-3); color: var(--pink-ink); }
   body:not(.kids) #lvlpanel .lv-skev,
   body:not(.kids) #lvlpanel .lv-evidence {
-    grid-column: 1 / -1; font-size: 11px; line-height: 1.55; color: var(--ink-3);
+    grid-column: 1 / -1; font-size: 11px; line-height: var(--line-spacing); color: var(--ink-3);
   }
   body:not(.kids) #lvlpanel .lv-skband { justify-content: flex-start; grid-row: 2; }
   body:not(.kids) #lvlpanel .lv-scale { grid-column: 1 / -1; gap: 3px; margin-top: 5px; }
@@ -10555,14 +10555,14 @@
   body:not(.kids) #pathpanel .path-mark svg { width: 15px; height: 15px; }
   body:not(.kids) #pathpanel .path-h {
     font-family: var(--font-display); font-size: 23px; letter-spacing: -.4px;
-    line-height: 1.2; margin: 0 0 6px;
+    line-height: var(--line-spacing); margin: 0 0 6px;
   }
   body:not(.kids) #pathpanel .path-sub {
-    font-size: 12.5px; line-height: 1.7; color: var(--ink-3);
+    font-size: 12.5px; line-height: var(--line-spacing); color: var(--ink-3);
     margin: 0 0 4px; max-width: 76ch;
   }
   body:not(.kids) #pathpanel .path-sub b { color: var(--ink); }
-  body:not(.kids) #pathpanel .path-sub.fa { font-size: 12px; line-height: 1.95; }
+  body:not(.kids) #pathpanel .path-sub.fa { font-size: 12px; line-height: var(--line-spacing); }
   body:not(.kids) #pathpanel .path-empty {
     padding: 22px 16px; border-radius: 14px; border: 1px dashed var(--line2);
     background: var(--surf-1); color: var(--ink-3); font-size: 12.5px;
@@ -10580,7 +10580,7 @@
   }
   body:not(.kids) #pathpanel .path-facts b {
     display: block; font-family: var(--font-display); font-size: 16px;
-    line-height: 1.2; color: var(--desk);
+    line-height: var(--line-spacing); color: var(--desk);
   }
   body:not(.kids) #pathpanel .path-facts span {
     display: block; font-size: 8.5px; letter-spacing: .1em;
@@ -10709,13 +10709,13 @@
     font-size: 9.5px; letter-spacing: 0; text-transform: none; margin-top: 1px;
   }
   body:not(.kids) #pathpanel .plv-name {
-    font-size: 15.5px; letter-spacing: -.2px; margin-top: 1px; line-height: 1.25;
+    font-size: 15.5px; letter-spacing: -.2px; margin-top: 1px; line-height: var(--line-spacing);
   }
   body:not(.kids) #pathpanel .plv-fa {
     font-size: 11px; color: var(--ink-4); margin-top: 1px;
   }
   body:not(.kids) #pathpanel .plv-can {
-    font-size: 11px; line-height: 1.55; color: var(--ink-3);
+    font-size: 11px; line-height: var(--line-spacing); color: var(--ink-3);
   }
   body:not(.kids) #pathpanel .plv-can.fa { font-size: 11px; color: var(--ink-4); }
   body:not(.kids) #pathpanel .plv-note {
@@ -10786,7 +10786,7 @@
   }
   body:not(.kids) #pathpanel .punit-fa { font-size: 11px; color: var(--ink-4); }
   body:not(.kids) #pathpanel .punit-goal {
-    font-size: 11.5px; line-height: 1.6; color: var(--ink-3);
+    font-size: 11.5px; line-height: var(--line-spacing); color: var(--ink-3);
   }
   body:not(.kids) #pathpanel .punit-count {
     font-size: 8.5px; letter-spacing: .08em; text-transform: uppercase;
@@ -10851,10 +10851,10 @@
   body:not(.kids) #pathpanel .pblock { margin: 0 0 12px; }
   body:not(.kids) #pathpanel .pblock-sub { font-size: 11px; color: var(--ink-4); }
   body:not(.kids) #pathpanel .plx-en {
-    font-size: 13px; line-height: 1.75; color: var(--ink); max-width: 80ch;
+    font-size: 13px; line-height: var(--line-spacing); color: var(--ink); max-width: 80ch;
   }
   body:not(.kids) #pathpanel .plx-fa {
-    font-size: 12px; line-height: 1.9; color: var(--ink-3); max-width: 80ch;
+    font-size: 12px; line-height: var(--line-spacing); color: var(--ink-3); max-width: 80ch;
   }
   body:not(.kids) #pathpanel .plexs { gap: 6px; }
   body:not(.kids) #pathpanel .plex {
@@ -10879,7 +10879,7 @@
     padding: 12px 13px; border-radius: 14px; margin: 0 0 12px;
     background: var(--surf-2); border: 1px solid var(--line);
   }
-  body:not(.kids) #pathpanel .ppass-en { font-size: 13px; line-height: 1.8; }
+  body:not(.kids) #pathpanel .ppass-en { font-size: 13px; line-height: var(--line-spacing); }
   body:not(.kids) #pathpanel .ppass-fa { font-size: 12px; color: var(--ink-3); }
 
   /* the dialogue: a card, speaker names as accent chips */
@@ -10932,7 +10932,7 @@
   }
   body:not(.kids) #pathpanel .pq {
     font-family: var(--font-display); font-size: 13.5px; letter-spacing: -.1px;
-    line-height: 1.5;
+    line-height: var(--line-spacing);
   }
   body:not(.kids) #pathpanel .pq-fa { font-size: 11.5px; color: var(--ink-3); }
   body:not(.kids) #pathpanel .popt {
@@ -10945,7 +10945,7 @@
   }
   body:not(.kids) #pathpanel .popt-k {
     flex: 0 0 20px; width: 20px; height: 20px; box-sizing: border-box;
-    display: grid; place-items: center; line-height: 1;
+    display: grid; place-items: center; line-height: var(--line-spacing);
     overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
     border-radius: 999px; font-size: 10px;
     background: var(--surf-2); border: 1px solid var(--line2); color: var(--ink-3);
@@ -10961,7 +10961,7 @@
   body:not(.kids) #pathpanel .pok-line,
   body:not(.kids) #pathpanel .ess-hint,
   body:not(.kids) #pathpanel .ess-note {
-    font-size: 11px; line-height: 1.6; color: var(--ink-3);
+    font-size: 11px; line-height: var(--line-spacing); color: var(--ink-3);
     padding: 8px 10px; border-radius: 11px;
     background: var(--surf-2); border: 1px solid var(--line);
   }
@@ -10969,7 +10969,7 @@
   body:not(.kids) #pathpanel .pwrite textarea,
   body:not(.kids) #pathpanel .ess-area {
     border-radius: 12px; background: var(--surf-2); border: 1px solid var(--line);
-    font-size: 13px; line-height: 1.65; color: var(--ink);
+    font-size: 13px; line-height: var(--line-spacing); color: var(--ink);
   }
   body:not(.kids) #pathpanel .pessay-area:focus,
   body:not(.kids) #pathpanel .ess-area:focus {
@@ -11049,7 +11049,7 @@
     letter-spacing: 0; text-transform: none;
   }
   body:not(.kids) #dpanel .dkind {
-    font-family: var(--font-fa); font-size: 13px; line-height: 1.5;
+    font-family: var(--font-fa); font-size: 13px; line-height: var(--line-spacing);
   }
   body:not(.kids) #dpanel .dkind small { font-family: var(--font-body); font-size: 10px; }
   body:not(.kids) #dpanel .dlabel { font-family: var(--font-fa); font-size: 11px; }
@@ -11069,11 +11069,11 @@
   }
   body:not(.kids) #dpanel .dfacts b {
     font-family: var(--font-display); font-size: 15px;
-    line-height: 1.2; color: var(--desk); font-variant-numeric: tabular-nums;
+    line-height: var(--line-spacing); color: var(--desk); font-variant-numeric: tabular-nums;
   }
   body:not(.kids) #dpanel .dfacts span {
     font-size: 9px; letter-spacing: .06em;
-    text-transform: uppercase; color: var(--ink-4); line-height: 1.4;
+    text-transform: uppercase; color: var(--ink-4); line-height: var(--line-spacing);
   }
   body:not(.kids) #dpanel .dfacts span .fa {
     font-family: var(--font-fa); letter-spacing: 0; text-transform: none;
@@ -11135,9 +11135,9 @@
   /* the lead line: the one line each item is decided on */
   body:not(.kids) #dpanel .dlead { margin-top: 0; }
   body:not(.kids) #dpanel .dword {
-    font-size: 23px; letter-spacing: -.4px; color: var(--ink); line-height: 1.2;
+    font-size: 23px; letter-spacing: -.4px; color: var(--ink); line-height: var(--line-spacing);
   }
-  body:not(.kids) #dpanel .dquote { font-size: 15px; line-height: 1.35; color: var(--ink); }
+  body:not(.kids) #dpanel .dquote { font-size: 15px; line-height: var(--line-spacing); color: var(--ink); }
   body:not(.kids) #dpanel .dipa { font-size: 11.5px; color: var(--desk); }
   body:not(.kids) #dpanel .dpos {
     margin-top: 1px; font-size: 9px; letter-spacing: .08em;
@@ -11171,7 +11171,7 @@
   body:not(.kids) #dpanel .dlabel {
     margin-top: 11px; font-size: 9px; letter-spacing: .13em; color: var(--ink-4);
   }
-  body:not(.kids) #dpanel .dline { font-size: 13px; line-height: 1.65; color: var(--ink-2); }
+  body:not(.kids) #dpanel .dline { font-size: 13px; line-height: var(--line-spacing); color: var(--ink-2); }
   body:not(.kids) #dpanel .dline.fa { color: var(--ink-4); }
   body:not(.kids) #dpanel .dex { gap: 6px; margin-top: 6px; }
   body:not(.kids) #dpanel .dex .exrow {
@@ -11308,7 +11308,7 @@
   body:not(.kids) #prpanel .pr-h {
     display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px;
     margin: 0 0 5px; font-family: var(--font-display);
-    font-size: 23px; letter-spacing: -.4px; line-height: 1.2; color: var(--ink);
+    font-size: 23px; letter-spacing: -.4px; line-height: var(--line-spacing); color: var(--ink);
   }
   body:not(.kids) #prpanel .pr-h .fa {
     font-family: var(--font-fa); font-size: 13px; font-weight: 600;
@@ -11316,7 +11316,7 @@
   }
   body:not(.kids) #prpanel .pr-sub {
     margin: 0; max-width: 72ch;
-    font-size: 12.5px; line-height: 1.7; color: var(--ink-3);
+    font-size: 12.5px; line-height: var(--line-spacing); color: var(--ink-3);
   }
   body:not(.kids) #prpanel .prfacts {
     display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
@@ -11326,11 +11326,11 @@
   body:not(.kids) #prpanel .prfacts > div { background: var(--surf-1); padding: 9px 11px; }
   body:not(.kids) #prpanel .prfacts b {
     display: block; font-family: var(--font-display); font-size: 16px;
-    line-height: 1.2; color: var(--desk); font-variant-numeric: tabular-nums;
+    line-height: var(--line-spacing); color: var(--desk); font-variant-numeric: tabular-nums;
   }
   body:not(.kids) #prpanel .prfacts span {
     display: block; margin-top: 1px; font-size: 8.5px; letter-spacing: .1em;
-    text-transform: uppercase; color: var(--ink-4); line-height: 1.5;
+    text-transform: uppercase; color: var(--ink-4); line-height: var(--line-spacing);
   }
 
   /* the question: one card, its top rule the section's colour */
@@ -12351,7 +12351,7 @@ body.low-level .lowguide {
   text-align: right; font-family: var(--font-fa);
 }
 .lowguide b { display: block; font-size: 14px; color: var(--ink-1); margin-bottom: 4px; }
-.lowguide p { margin: 0 0 6px; font-size: 12.5px; line-height: 1.8; color: var(--ink-3); }
+.lowguide p { margin: 0 0 6px; font-size: 12.5px; line-height: var(--line-spacing); color: var(--ink-3); }
 .lowguide span {
   display: block; font-size: 10.5px; color: var(--ink-4);
   direction: ltr; text-align: left; font-family: var(--font-body);

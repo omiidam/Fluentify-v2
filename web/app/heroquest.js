@@ -1554,7 +1554,7 @@ const Quest = (() => {
     if (!props) return;
     const line = el('div');
     line.style.cssText = 'position:absolute;left:6%;right:6%;top:40%;text-align:center;' +
-      'font-size:17px;line-height:1.5';
+      'font-size:17px;line-height:var(--line-spacing)';
     line.innerHTML = esc(ch.sentence).replace('___',
       '<b style="display:inline-block;min-width:64px;border-bottom:2px dashed #b98b3c">____</b>');
     props.appendChild(line);

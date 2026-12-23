@@ -34,6 +34,10 @@
   }
 
   :root {
+    /* ---- line spacing engine -------------------------------------------
+       One value sets the line height of all content in both versions of
+       Fluentify (adults and kids). Change --line-spacing here only. */
+    --line-spacing: 1.4;
     /* Four colors, taken from the poster this theme is set in: its sand band
        (#EBE2B7), its slate band (#3C405B), the gold of its linework (#E8BF5F)
        and the steel blue of its water (#33526E, #E4ECF3). Everything below is
@@ -553,6 +557,7 @@
 
   body {
     font-family: var(--font-body);
+    line-height: var(--line-spacing);
     background: var(--bg1);
     color: var(--text);
     display: flex; align-items: center; justify-content: center;
