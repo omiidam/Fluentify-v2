@@ -3588,13 +3588,7 @@
   }
   .rdhero .rdhero-fa { font-size: 12.5px; color: var(--leaf); margin-top: 3px; }
 
-  /* --- worked example, mistakes, tips, checklist --- */
-  .rdexample {
-    background: var(--surf-1); border: 1px solid var(--line);
-    border-inline-start: 3px solid var(--leaf);
-    border-radius: 11px; padding: 9px 12px;
-  }
-  .rdexample p { margin: 0; font-size: 12.5px; line-height: var(--line-spacing); color: var(--ink-1); }
+  /* --- mistakes, tips, checklist --- */
   .rdlist2 {
     list-style: none; margin: 0; padding: 0;
     display: flex; flex-direction: column; gap: 6px;
@@ -3656,18 +3650,6 @@
     direction: rtl; text-align: right; margin-top: 2px; color: var(--ink-2);
     line-height: var(--line-spacing);
   }
-
-  .rdsteps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
-  .rdsteps li { display: flex; gap: 8px; align-items: flex-start; }
-  .rdsteps .sn {
-    flex: 0 0 18px; height: 18px; border-radius: 50%; margin-top: 1px;
-    display: grid; place-items: center; font-size: 10px; font-weight: 700;
-    background: var(--leaf-soft); color: var(--leaf);
-    border: 1px solid rgba(47,107,79,.25);
-  }
-  .rdsteps .stx { flex: 1; min-width: 0; }
-  .rdsteps .sen { font-size: 12.5px; line-height: var(--line-spacing); color: var(--ink-1); }
-  .rdsteps .sfa { font-size: 11.5px; line-height: var(--line-spacing); color: var(--muted); }
 
   /* --- the passage --- */
   .rdpassage {
@@ -7645,6 +7627,7 @@
   .lc-transcript[hidden] { display: none; }
   .lc-transcript.nofa .lc-turn-fa { display: none; }
   .lc-turn {
+    flex: 0 0 auto;
     display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 8px; align-items: start;
     padding: 7px 8px; border: 0; border-radius: 9px; background: transparent;
     color: var(--ink); text-align: start; cursor: pointer; font-family: inherit;
@@ -7707,6 +7690,87 @@
     .lc-topic:hover { transform: none; }
     .lc-topic:hover .lc-shot img { transform: none; }
     .lc-transcript { scroll-behavior: auto; }
+  }
+
+  /* ---- Listen details on the Reading/Stories shelf model ----------------
+     The catalog, a topic and one conversation now use the same slabs, card
+     language, section cards and previous/next footer as Reading and Mini
+     stories. The player keeps its controls and transcript, flat inside the
+     Listen-first section instead of a second card stacked on a card. */
+  .lc-rd { width: 100%; max-width: 760px; margin-inline: auto; gap: 14px; }
+  .lc-rd .stbar { margin-bottom: 2px; }
+  .lc-rd .rdhero {
+    background: linear-gradient(158deg, var(--surf-1), var(--surf-2));
+    border: 1px solid var(--line); border-radius: 18px;
+    padding: 14px 16px 15px;
+  }
+  .lc-rd .rdhero h4 {
+    margin: 2px 0 0; font-size: 17px; line-height: var(--line-spacing);
+    letter-spacing: -.01em; font-family: var(--font-display);
+    color: var(--ink); display: flex; align-items: center; gap: 7px; flex-wrap: wrap;
+  }
+  .lc-rd .rdhero .lvl {
+    font-size: 9.5px; font-weight: 800; letter-spacing: .09em;
+    text-transform: uppercase; color: var(--leaf);
+    background: none; padding: 0; border-radius: 0;
+  }
+  .lc-rd .rdhero .rdhero-fa { font-size: 13px; color: var(--leaf); margin-top: 4px; }
+  .lc-rd .rdhero-desc {
+    margin: 6px 0 0; font-size: 12px; line-height: var(--line-spacing); color: var(--ink-2);
+  }
+  .lc-rd .rdhero-desc.fa { color: var(--ink-3); font-size: 11.5px; margin-top: 3px; }
+  .lc-rd .rdherometa { font-size: 11px; margin-top: 6px; color: var(--muted); }
+  .lc-rd .rdsec {
+    background: var(--surf-1); border: 1px solid var(--line);
+    border-radius: 16px; padding: 14px 16px; border-top: 1px solid var(--line);
+  }
+  .lc-rd .rdsec:first-of-type { border-top: 1px solid var(--line); padding-top: 14px; }
+  .lc-rd .rdlabel {
+    display: flex; align-items: baseline; gap: 7px; flex-wrap: wrap;
+    font-size: 10px; letter-spacing: .1em; font-weight: 800;
+    color: var(--leaf); margin-bottom: 10px;
+    padding-bottom: 8px; border-bottom: 1px solid var(--line);
+  }
+  .lc-rd .rdlabel .fa {
+    color: var(--ink-5); text-transform: none; letter-spacing: 0; font-weight: 400;
+  }
+  .lc-rd .stlisten .lc-player {
+    border: 0; border-radius: 0; background: none; padding: 0; gap: 9px;
+  }
+  .lc-trans-tools { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+  .lc-trans-tools .lc-trans { margin-inline-start: 0; }
+  .lc-rd .lc-transcript { max-height: 440px; }
+  .lc-rd .lc-key-sec .lc-keygrid { margin-top: 2px; }
+  .lc-rd .lc-notes-sec .lc-notelist { margin-top: 0; padding-inline-start: 18px; }
+  .lc-rd .lc-notes-sec .lc-notelist li { font-size: 12px; line-height: var(--line-spacing); color: var(--ink-2); }
+  .lc-rd .rdfoot { margin-top: 2px; }
+  .lc-rd .rdgo {
+    padding: 8px 16px; border-radius: 999px; border: 0;
+    background: var(--leaf); color: var(--on-fill); font-family: inherit;
+    font-size: 12px; font-weight: 700; cursor: pointer;
+  }
+  .lc-rd .rdgo:hover { filter: brightness(1.06); }
+  .lc-rd .stnext { display: flex; gap: 10px; margin-top: 0; }
+  .lc-rd .stnext > span { flex: 1; }
+  .lc-rd .stjump {
+    flex: 1; display: flex; flex-direction: column; gap: 3px; align-items: flex-start;
+    padding: 11px 13px; border: 1px solid var(--line); border-radius: 14px;
+    background: var(--surf-1); color: var(--ink); cursor: pointer; font-family: inherit;
+    text-align: start; min-width: 0;
+  }
+  .lc-rd .stjump.next { align-items: flex-end; text-align: end; }
+  .lc-rd .stjump:hover { border-color: rgba(47,107,79,.5); background: var(--surf-2); }
+  .lc-rd .stjump .k {
+    font-size: 9.5px; font-weight: 800; letter-spacing: .09em;
+    text-transform: uppercase; color: var(--leaf);
+  }
+  .lc-rd .stjump b { font-size: 12.5px; line-height: var(--line-spacing); overflow-wrap: anywhere; }
+  .lc-rd .rdcard.is-locked { opacity: .78; }
+  .lc-rd .rdmeta .lockbadge { flex: none; }
+  @media (max-width: 430px) {
+    .lc-rd .rdhero { padding: 12px 13px; border-radius: 16px; }
+    .lc-rd .rdsec { padding: 12px 13px; border-radius: 14px; }
+    .lc-rd .stnext { flex-direction: column; }
   }
 
   /* ------------------------------------------------ BBC listening ------- */

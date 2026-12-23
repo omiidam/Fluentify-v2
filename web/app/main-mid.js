@@ -802,6 +802,8 @@ const Panels = (() => {
     lvlpanel: 'brand/hero/level.webp',
     lpanel: 'brand/listen/hero.webp',
     hpanel: 'brand/hero/home.webp',
+    acpanel: 'brand/hero/account.webp',
+    npanel: 'brand/hero/analyze.webp',
   };
   /* Short Persian-first guidance for Pre-A1 and A1 learners. The cards are in
      every study panel, and CSS shows them only when body.low-level is set. */
@@ -1979,6 +1981,12 @@ const Listen = (() => {
     n.dir = 'rtl';
     return n;
   };
+  const faP = (text, cls) => {
+    const n = el('p', cls || 'rdhero-fa', text);
+    n.lang = 'fa';
+    n.dir = 'rtl';
+    return n;
+  };
   const img = (src, alt, cls, eager) => {
     const n = document.createElement('img');
     n.src = src;
@@ -2097,6 +2105,53 @@ const Listen = (() => {
     return b;
   }
 
+  /* The shelf slab shared by Reading, Stories and Books, built with the same
+     class names and the same parts so Listen's shelves read as one family. */
+  function shelfCard(o) {
+    const card = el('div', 'rdcard' + (o.done ? ' done' : '') + (o.locked ? ' is-locked' : ''));
+    card.setAttribute('role', 'button');
+    card.tabIndex = 0;
+    card.setAttribute('aria-label', o.ariaLabel || o.titleEn || 'Open');
+    if (o.locked) card.dataset.locked = 'true';
+    const num = el('span', 'rdnum', o.done ? '\u2713' : String((o.index || 0) + 1));
+    num.setAttribute('aria-hidden', 'true');
+    const main = el('span', 'rdmain');
+    if (o.level) {
+      const eye = el('span', 'rdeyebrow');
+      eye.appendChild(el('span', 'lvl', o.level));
+      main.appendChild(eye);
+    }
+    const name = el('span', 'rdname');
+    name.appendChild(el('b', '', o.titleEn || ''));
+    if (o.titleFa) name.appendChild(faLine(o.titleFa, 'rdnamefa'));
+    main.appendChild(name);
+    if (o.blurbEn) main.appendChild(el('span', 'rdblurb', o.blurbEn));
+    if (o.blurbFa) main.appendChild(faLine(o.blurbFa, 'rdblurb'));
+    const meta = el('span', 'rdmeta');
+    meta.appendChild(el('span', 'rdfacts', o.meta || ''));
+    if (o.state) meta.appendChild(el('span', 'rdstate', o.state));
+    if (o.locked) meta.appendChild(lockBadge());
+    main.appendChild(meta);
+    card.append(num, main);
+    if (o.cta) {
+      const start = el('span', 'rdstart');
+      start.appendChild(document.createTextNode(o.cta));
+      const arrow = el('i', '', '\u2192');
+      arrow.setAttribute('aria-hidden', 'true');
+      start.appendChild(arrow);
+      card.appendChild(start);
+    }
+    const go = () => o.onOpen();
+    card.onclick = () => go();
+    card.onkeydown = (ev) => {
+      if (ev.key === 'Enter' || ev.key === ' ') {
+        ev.preventDefault();
+        go();
+      }
+    };
+    return card;
+  }
+
   function markHeard(id) {
     if (heard.has(id)) return;
     heard.add(id);
@@ -2186,47 +2241,35 @@ const Listen = (() => {
           'Try a topic like “travel” or clear the filter.'));
         return;
       }
-      const grid = el('div', 'lc-topics');
-      shown.forEach((t) => {
+      const grid = el('div', 'rdlist');
+      shown.forEach((t, idx) => {
         const n = t.talks.length;
         const done = t.talks.filter((x) => heard.has(x.conv.id)).length;
-        const card = el('button', 'lc-topic');
-        card.type = 'button';
-        card.setAttribute('aria-label', t.title.en + ' — ' + plural(n, 'conversation', 'conversations'));
-        const shot = el('span', 'lc-shot');
-        shot.appendChild(img(t.image, t.meta.alt || t.title.en + ' scene', '', false));
-        if (t.band) shot.appendChild(el('span', 'lc-badge', t.band));
-        if (done) shot.appendChild(el('span', 'lc-done', '✓ ' + done));
-        card.appendChild(shot);
-        const body = el('span', 'lc-topic-body');
-        body.appendChild(el('span', 'lc-topic-name', t.title.en));
-        if (t.title.fa) body.appendChild(faLine(t.title.fa, 'lc-topic-fa'));
-        if (t.meta.description_en) body.appendChild(el('span', 'lc-topic-desc', t.meta.description_en));
-        body.appendChild(el('span', 'lc-count',
-          plural(n, 'conversation', 'conversations') + (done ? ' · ' + done + ' listened' : '')));
-        card.appendChild(body);
         /* Every topic is listed, whatever its state: a learner should see the
            whole catalog and only meet the seal where content is held back.
            A topic that is fully paid still opens the market instead of a
            page with nothing to press; a partly free one keeps its open talks
-           and shows the seal beside its count. */
+           and says how many are free beside its count. */
         const freeTalks = t.talks.filter((x) => x.row && !x.row.locked).length;
         const topicLocked = t.talks.length > 0 && freeTalks === 0;
-        /* The seal belongs only to a topic with nothing to open. A topic
-           that keeps some talks free carries no seal: its count line says
-           how many, so the first topic of the shelf does not read as paid. */
-        if (topicLocked) {
-          card.classList.add('is-locked');
-          card.dataset.locked = 'true';
-          card.setAttribute('aria-label', (card.getAttribute('aria-label') || '') +
-            ' — Premium');
-          body.appendChild(lockBadge());
-        } else if (freeTalks < t.talks.length) {
-          body.appendChild(el('span', 'lc-count',
-            freeTalks + ' of ' + t.talks.length + ' open free'));
-        }
-        card.onclick = () => (topicLocked ? openMarket() : paintTopic(t.id));
-        grid.appendChild(card);
+        grid.appendChild(shelfCard({
+          index: idx,
+          level: t.band,
+          titleEn: t.title.en,
+          titleFa: t.title.fa,
+          blurbEn: t.meta.description_en || '',
+          blurbFa: t.meta.description_fa || '',
+          meta: plural(n, 'conversation', 'conversations') +
+            (done ? ' · ' + done + ' listened' : ''),
+          state: !topicLocked && freeTalks < t.talks.length
+            ? freeTalks + ' of ' + t.talks.length + ' open free' : '',
+          cta: topicLocked ? 'Premium' : 'Open',
+          done: n > 0 && done === n,
+          locked: topicLocked,
+          ariaLabel: t.title.en + ' — ' + plural(n, 'conversation', 'conversations') +
+            (topicLocked ? ' — Premium' : ''),
+          onOpen: () => (topicLocked ? openMarket() : paintTopic(t.id)),
+        }));
       });
       gridHost.appendChild(grid);
     }
@@ -2270,54 +2313,50 @@ const Listen = (() => {
     parts = null;
     turns = [];
     box.innerHTML = '';
-    const root = el('div', 'lc');
-    root.appendChild(back('All conversations', paintHome));
+    const root = el('div', 'lc lc-rd');
+    const bar = el('div', 'stbar');
+    const backBtn = el('button', 'rdback', '‹ All conversations');
+    backBtn.type = 'button';
+    backBtn.onclick = paintHome;
+    bar.appendChild(backBtn);
+    root.appendChild(bar);
 
-    const head = el('div', 'lc-thead');
-    const kicker = el('p', 'lc-kicker', 'Topic · ' + plural(t.talks.length, 'conversation', 'conversations'));
-    head.appendChild(kicker);
-    head.appendChild(el('h4', 'lc-h2', t.title.en));
-    if (t.title.fa) head.appendChild(faLine(t.title.fa, 'lc-h2-fa'));
-    if (t.meta.description_en) head.appendChild(el('p', 'lc-sub', t.meta.description_en));
-    if (t.meta.description_fa) head.appendChild(faLine(t.meta.description_fa, 'lc-sub-fa'));
-    if (t.band) {
-      const chips = el('div', 'lc-topic-meta');
-      chips.appendChild(el('span', 'lc-chip', t.band));
-      chips.appendChild(el('span', 'lc-meta', plural(t.talks.length, 'dialogue', 'dialogues')));
-      head.appendChild(chips);
-    }
-    root.appendChild(head);
+    const hero = el('div', 'rdhero');
+    const h4 = el('h4');
+    h4.appendChild(document.createTextNode(t.title.en));
+    if (t.band) h4.appendChild(el('span', 'lvl', t.band));
+    hero.appendChild(h4);
+    if (t.title.fa) hero.appendChild(faP(t.title.fa, 'rdhero-fa'));
+    if (t.meta.description_en) hero.appendChild(el('p', 'rdhero-desc', t.meta.description_en));
+    if (t.meta.description_fa) hero.appendChild(faP(t.meta.description_fa, 'rdhero-desc fa'));
+    const done = t.talks.filter((x) => heard.has(x.conv.id)).length;
+    hero.appendChild(el('div', 'rdherometa',
+      plural(t.talks.length, 'conversation', 'conversations') +
+      (done ? ' · ' + done + ' listened' : '')));
+    root.appendChild(hero);
 
-    const list = el('div', 'lc-list');
-    t.talks.forEach(({row, conv}) => {
-      const card = el('button', 'lc-card');
-      card.type = 'button';
+    const list = el('div', 'rdlist');
+    t.talks.forEach(({row, conv}, i) => {
       const title = talkTitle(row, conv);
-      const setting = (conv.setting || {}).en || '';
-      card.setAttribute('aria-label', 'Listen: ' + title + (setting ? '. ' + setting : ''));
-      card.appendChild(img(talkImage(row), row.alt || title + ' scene', '', false));
-      const body = el('span', 'lc-card-body');
-      body.appendChild(el('span', 'lc-card-title', title));
-      if (row.title_fa) body.appendChild(faLine(row.title_fa, 'lc-card-title-fa'));
-      if (setting) body.appendChild(el('span', 'lc-card-desc', setting));
-      const meta = el('span', 'lc-card-meta');
-      if (conv.level) meta.appendChild(el('span', 'lc-chip', conv.level));
+      const setting = conv.setting || {};
       const n = lineCount(conv);
-      if (n) meta.appendChild(el('span', 'lc-meta', plural(n, 'line', 'lines')));
-      if (heard.has(conv.id)) meta.appendChild(el('span', 'lc-heard', '✓ listened'));
-      body.appendChild(meta);
-      body.appendChild(el('span', 'lc-card-go', 'Listen →'));
-      card.appendChild(body);
-      if (row.locked) {
-        card.classList.add('is-locked');
-        card.dataset.locked = 'true';
-        card.setAttribute('aria-label', (card.getAttribute('aria-label') || '') + ' — Premium');
-        card.appendChild(lockBadge());
-        card.onclick = () => openMarket();
-      } else {
-        card.onclick = () => paintTalk(conv.id);
-      }
-      list.appendChild(card);
+      const listened = heard.has(conv.id);
+      list.appendChild(shelfCard({
+        index: i,
+        level: conv.level || '',
+        titleEn: title,
+        titleFa: row.title_fa || (conv.title || {}).fa || '',
+        blurbEn: setting.en || '',
+        blurbFa: setting.fa || '',
+        meta: n ? plural(n, 'line', 'lines') : (row.locked ? 'Premium conversation' : ''),
+        state: listened ? '✓ listened' : '',
+        cta: row.locked ? 'Premium' : 'Listen',
+        done: listened,
+        locked: !!row.locked,
+        ariaLabel: 'Listen: ' + title + (setting.en ? '. ' + setting.en : '') +
+          (row.locked ? ' — Premium' : ''),
+        onOpen: () => (row.locked ? openMarket() : paintTalk(conv.id)),
+      }));
     });
     root.appendChild(list);
     box.appendChild(root);
@@ -2340,18 +2379,23 @@ const Listen = (() => {
     statusErr = false;
     turns = Array.isArray(c.turns) ? c.turns.filter((x) => x && x.en) : [];
     box.innerHTML = '';
-    const root = el('div', 'lc');
-    root.appendChild(back(t.title.en, () => paintTopic(t.id)));
+    const root = el('div', 'lc lc-rd');
+    const bar = el('div', 'stbar');
+    const backBtn = el('button', 'rdback', '‹ ' + t.title.en);
+    backBtn.type = 'button';
+    backBtn.onclick = () => paintTopic(t.id);
+    bar.appendChild(backBtn);
+    root.appendChild(bar);
 
-    const stage = el('section', 'lc-stage');
-    stage.appendChild(img(talkImage(row), row.alt || talkTitle(row, c) + ' scene', 'lc-stage-art', true));
-    const sbody = el('div', 'lc-stage-body');
-    sbody.appendChild(el('p', 'lc-kicker', t.title.en + (c.level ? ' · ' + c.level : '')));
-    sbody.appendChild(el('h4', 'lc-h1', talkTitle(row, c)));
-    if (row.title_fa) sbody.appendChild(faLine(row.title_fa, 'lc-h1-fa'));
-    if ((c.setting || {}).en) sbody.appendChild(el('p', 'lc-sub', c.setting.en));
-    if ((c.setting || {}).fa) sbody.appendChild(faLine(c.setting.fa, 'lc-sub-fa'));
     const speakers = speakersOf(c);
+    const hero = el('div', 'rdhero');
+    const h4 = el('h4');
+    h4.appendChild(document.createTextNode(talkTitle(row, c)));
+    if (c.level) h4.appendChild(el('span', 'lvl', c.level));
+    hero.appendChild(h4);
+    if (row.title_fa) hero.appendChild(faP(row.title_fa, 'rdhero-fa'));
+    if ((c.setting || {}).en) hero.appendChild(el('p', 'rdhero-desc', c.setting.en));
+    if ((c.setting || {}).fa) hero.appendChild(faP(c.setting.fa, 'rdhero-desc fa'));
     if (speakers.length) {
       const who = el('p', 'lc-speakers');
       speakers.forEach((name) => {
@@ -2359,12 +2403,19 @@ const Listen = (() => {
         chip.append(el('i', '', initials(name)), el('span', '', name));
         who.appendChild(chip);
       });
-      sbody.appendChild(who);
+      hero.appendChild(who);
     }
-    stage.appendChild(sbody);
-    root.appendChild(stage);
+    const bits = [plural(turns.length, 'line', 'lines')];
+    if (speakers.length) bits.push(plural(speakers.length, 'speaker', 'speakers'));
+    if (t.title.en) bits.push(t.title.en);
+    hero.appendChild(el('div', 'rdherometa', bits.join(' · ')));
+    root.appendChild(hero);
 
-    const player = el('section', 'lc-player');
+    const playerSec = el('section', 'rdsec stlisten');
+    const plabel = el('div', 'rdlabel');
+    plabel.append(document.createTextNode('Listen first '), faLine('اول گوش کن'));
+    playerSec.appendChild(plabel);
+    const player = el('div', 'lc-player');
     player.setAttribute('aria-label', 'Conversation player');
     const controls = el('div', 'lc-controls');
     const play = el('button', 'lc-play');
@@ -2438,20 +2489,24 @@ const Listen = (() => {
       remember();
       sync();
     };
-    speedRow.append(transBtn, faBtn);
+    const transTools = el('div', 'lc-trans-tools');
+    transTools.append(transBtn, faBtn);
 
     const status = el('p', 'lc-status');
     status.setAttribute('role', 'status');
     status.setAttribute('aria-live', 'polite');
     player.append(controls, track, pos, now, speedRow, status);
-    root.appendChild(player);
-    root.appendChild(el('p', 'lc-note', 'No recording is streamed here: the dialogue is spoken ' +
+    playerSec.appendChild(player);
+    playerSec.appendChild(el('p', 'lc-note', 'No recording is streamed here: the dialogue is spoken ' +
       'by the device voice, so the progress bar follows the line rather than word timestamps. ' +
       'The voice stops at 1.5×.'));
+    root.appendChild(playerSec);
 
     if (Array.isArray(c.key) && c.key.length) {
-      const keys = el('section', 'lc-keys');
-      keys.appendChild(el('h5', 'lc-h3', 'Key phrases'));
+      const keys = el('section', 'rdsec lc-key-sec');
+      const kh = el('div', 'rdlabel');
+      kh.append(document.createTextNode('Key phrases '), faLine('عبارت‌های کلیدی'));
+      keys.appendChild(kh);
       keys.appendChild(el('p', 'lc-note', 'Tap a phrase to hear it on its own.'));
       const kgrid = el('div', 'lc-keygrid');
       c.key.forEach((k) => {
@@ -2475,8 +2530,10 @@ const Listen = (() => {
     }
 
     if (Array.isArray(c.notes) && c.notes.length) {
-      const notes = el('details', 'lc-notes');
-      notes.appendChild(el('summary', '', 'Language notes'));
+      const notes = el('section', 'rdsec lc-notes-sec');
+      const nh = el('div', 'rdlabel');
+      nh.append(document.createTextNode('Language notes '), faLine('نکته‌های زبان'));
+      notes.appendChild(nh);
       const ul = el('ul', 'lc-notelist');
       c.notes.forEach((n) => {
         if (!n || !n.en) return;
@@ -2489,6 +2546,11 @@ const Listen = (() => {
       root.appendChild(notes);
     }
 
+    const transSec = el('section', 'rdsec lc-trans-sec');
+    const th = el('div', 'rdlabel');
+    th.append(document.createTextNode('Transcript '), faLine('متن گفت‌وگو'));
+    transSec.appendChild(th);
+    transSec.appendChild(transTools);
     const trans = el('div', 'lc-transcript');
     trans.setAttribute('aria-label', 'Transcript');
     const rows = [];
@@ -2514,7 +2576,35 @@ const Listen = (() => {
       trans.appendChild(r);
       rows.push(r);
     });
-    root.appendChild(trans);
+    transSec.appendChild(trans);
+    playerSec.appendChild(transSec);
+
+    const at = t.talks.findIndex((x) => x.conv.id === id);
+    const prevTalk = at > 0 ? t.talks[at - 1] : null;
+    const nextTalk = at >= 0 && at < t.talks.length - 1 ? t.talks[at + 1] : null;
+    const jumpTalk = (item) => {
+      if (!item) return;
+      if (item.row && item.row.locked) { openMarket(); return; }
+      paintTalk(item.conv.id);
+      const panel = document.getElementById('lpanel');
+      if (panel) panel.scrollTop = 0;
+    };
+    const allBtn = el('button', 'rdgo', 'All conversations ›');
+    allBtn.type = 'button';
+    allBtn.onclick = paintHome;
+    root.appendChild(el('div', 'rdfoot', allBtn));
+    const nav = el('div', 'stnext');
+    const jumpBtn = (item, nextSide) => {
+      const b = el('button', 'stjump' + (nextSide ? ' next' : ''));
+      b.type = 'button';
+      b.append(el('span', 'k', nextSide ? 'Next ›' : '‹ Previous'),
+        el('b', '', talkTitle(item.row, item.conv)));
+      b.onclick = () => jumpTalk(item);
+      return b;
+    };
+    nav.append(prevTalk ? jumpBtn(prevTalk, false) : el('span'),
+      nextTalk ? jumpBtn(nextTalk, true) : el('span'));
+    root.appendChild(nav);
     box.appendChild(root);
 
     parts = {play, replay, prev, next, wave, track, fill, posText, status, speeds, transBtn, faBtn,

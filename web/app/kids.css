@@ -599,13 +599,13 @@
     background: linear-gradient(180deg, var(--k-plum-wash), var(--k-surface));
   }
   body.kids .cw-scene i {
-    position: absolute; top: 0; left: 0; font-size: 15px; line-height: var(--line-spacing);
+    position: absolute; top: 0; left: 0; font-size: 15px; line-height: 1;
     animation-name: cwDrift; animation-timing-function: linear;
     animation-iteration-count: infinite;
   }
   body.kids .cw-scene b {
     position: absolute; top: 50%; left: 10px; transform: translateY(-50%);
-    font-size: 12.5px; font-weight: 800; color: var(--k-plum-ink);
+    font-size: 12.5px; font-weight: 800; line-height: 1; color: var(--k-plum-ink);
   }
   @keyframes cwDrift {
     from { transform: translate3d(-40px, 0, 0); }

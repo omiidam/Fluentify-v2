@@ -262,13 +262,16 @@ const LocalTutor = (() => {
   let data = window.FluentifyLocalChat || {};
   let dataPromise = null;
   function ensureData() {
-    if (window.FluentifyLocalChat) { data = window.FluentifyLocalChat; return Promise.resolve(); }
+    if (window.FluentifyLocalChat) {
+      if (data !== window.FluentifyLocalChat) { data = window.FluentifyLocalChat; buildData(); }
+      return Promise.resolve();
+    }
     if (!dataPromise) {
       dataPromise = new Promise((resolve) => {
         const tag = document.createElement('script');
         tag.src = 'app/local-chat.js';
         tag.async = true;
-        tag.onload = () => { data = window.FluentifyLocalChat || data; resolve(); };
+        tag.onload = () => { data = window.FluentifyLocalChat || data; buildData(); resolve(); };
         tag.onerror = () => { dataPromise = null; resolve(); };
         document.head.appendChild(tag);
       });
@@ -376,7 +379,7 @@ const LocalTutor = (() => {
   ];
   const LEX_ANT_PATTERNS = [
     /antonyms? (?:of|for)\s+(.+)/i,
-    /(?:opposite|contrary) (?:of|to)\s+(.+)/i,
+    /(?:opposites?|contrary) (?:of|to)\s+(.+)/i,
     /(?:متضاد|مخالف|برعکس)\s*(?:های|ها|ی|کلمه|واژه)?\s*(.+)/,
   ];
   const LEX_FORM_PATTERNS = {
@@ -410,6 +413,7 @@ const LocalTutor = (() => {
   const LOOKUP_ASK_FA = ['معنی', 'ترجمه', 'به انگلیسی'];
   const EN_LOOKUP_PATTERNS = [
     /explain (?:the )?(?:word |meaning of )?(.+)/i,
+    /\b(?:pronunciation|pronounce|how to pronounce)\s+(?:of\s+)?(.+)/i,
     /what is the (?:english|persian|farsi) (?:word|translation) for\s+(.+)/i,
     /how do (?:i|you) say\s+(.+?)\s+in\s+(?:english|persian|farsi)/i,
     /how (?:do|can) i say\s+(.+)/i,
@@ -422,6 +426,7 @@ const LocalTutor = (() => {
     /(.+?)\s+in\s+(english|persian|farsi)\s*[?.!]*$/i,
   ];
   const FA_LOOKUP_PATTERNS = [
+    /تلفظ\s+(.+)/,
     /معنی\s+(.+?)\s*(?:چیه|چیست|هست)/,
     /معنی\s+(.+)/,
     /(.+?)\s*یعنی\s*چه/,
@@ -451,6 +456,8 @@ const LocalTutor = (() => {
     let indexPromise = null;
     let faDoc = null;
     let faPromise = null;
+    let formsDoc = null;
+    let formsPromise = null;
     const fetchJSON = async (url) => {
       const res = await fetch(url, {credentials: 'same-origin'});
       if (!res.ok) throw new Error('missing ' + url);
@@ -465,6 +472,16 @@ const LocalTutor = (() => {
       loading.set(name, job);
       return job;
     }
+    async function loadForms() {
+      if (formsDoc !== null) return formsDoc;
+      if (!formsPromise) {
+        formsPromise = fetchJSON('lexicon/_forms.json')
+          .then((doc) => (doc && doc.f) || {})
+          .catch(() => ({}));
+      }
+      try { formsDoc = await formsPromise; } catch (e) { formsDoc = {}; }
+      return formsDoc;
+    }
     async function loadFor(text) {
       if (indexNames === null) {
         if (!indexPromise) {
@@ -478,20 +495,34 @@ const LocalTutor = (() => {
         if (!faPromise) faPromise = fetchJSON('lexicon/_fa.json').catch(() => null);
         try { faDoc = await faPromise; } catch (e) { faDoc = null; }
       }
-      const words = String(text || '').match(/[A-Za-z][A-Za-z'’-]*/g) || [];
+      let forms = {};
+      try { forms = await loadForms(); } catch (e) { forms = {}; }
       const jobs = [];
-      for (const word of words) {
+      const queue = (word) => {
         for (const name of lexShardNames(word)) {
           if (indexNames.size && !indexNames.has(name)) continue;
           if (shards.has(name) || loading.has(name)) continue;
           jobs.push(loadShard(name));
+        }
+      };
+      const words = String(text || '').match(/[A-Za-z][A-Za-z'’-]*/g) || [];
+      for (const word of words) {
+        queue(word);
+        const base = forms[normalizeWord(word)];
+        if (base) queue(base);
+      }
+      if (faDoc && faDoc.p) {
+        const faWords = String(text || '').match(/[\u0600-\u06FF\u200c]+/g) || [];
+        for (const token of faWords) {
+          for (const head of (faDoc.p[normalizeFa(token)] || [])) queue(head);
         }
       }
       if (jobs.length) await Promise.all(jobs);
     }
     const shard = (name) => (shards.has(name) ? shards.get(name) : null);
     const persianIndex = () => ((faDoc && faDoc.p) || {});
-    return {loadFor, shard, persianIndex};
+    const formBase = (key) => ((formsDoc && formsDoc[key]) || '');
+    return {loadFor, shard, persianIndex, formBase};
   })();
 
   function lexFind(word) {
@@ -506,6 +537,13 @@ const LocalTutor = (() => {
       if (!s || !s.f) continue;
       const base = s.f[key];
       if (base && s.w && Object.prototype.hasOwnProperty.call(s.w, base)) return {head: base, entry: s.w[base]};
+    }
+    const irregular = Lexicon.formBase(key);
+    if (irregular) {
+      for (const name of lexShardNames(irregular)) {
+        const s = Lexicon.shard(name);
+        if (s && s.w && Object.prototype.hasOwnProperty.call(s.w, irregular)) return {head: irregular, entry: s.w[irregular]};
+      }
     }
     return null;
   }
@@ -817,32 +855,42 @@ const LocalTutor = (() => {
   const enIndex = new Map();
   const faIndex = new Map();
   const domains = new Map();
-  (data.w || []).forEach((row) => {
-    if (!row || !row[0]) return;
-    const en = String(row[0]);
-    const fa = String(row[1] == null ? '' : row[1]);
-    const group = row[2] ? String(row[2]) : 'Vocabulary';
-    const domainId = row[3] ? String(row[3]) : '';
-    const groupFa = row[4] ? String(row[4]) : '';
-    const entry = {en, fa, group, domainId};
-    const enKey = norm(en);
-    if (enKey && !enIndex.has(enKey)) enIndex.set(enKey, entry);
-    const faKey = norm(fa);
-    if (faKey && !faIndex.has(faKey)) faIndex.set(faKey, entry);
-    if (domainId) {
-      let domain = domains.get(domainId);
-      if (!domain) {
-        domain = {id: domainId, title: group, fa: groupFa, words: []};
-        domains.set(domainId, domain);
+  const phraseById = new Map();
+  let phraseList = [];
+  let listenList = [];
+  function buildData() {
+    enIndex.clear();
+    faIndex.clear();
+    domains.clear();
+    (data.w || []).forEach((row) => {
+      if (!row || !row[0]) return;
+      const en = String(row[0]);
+      const fa = String(row[1] == null ? '' : row[1]);
+      const group = row[2] ? String(row[2]) : 'Vocabulary';
+      const domainId = row[3] ? String(row[3]) : '';
+      const groupFa = row[4] ? String(row[4]) : '';
+      const entry = {en, fa, group, domainId};
+      const enKey = norm(en);
+      if (enKey && !enIndex.has(enKey)) enIndex.set(enKey, entry);
+      const faKey = norm(fa);
+      if (faKey && !faIndex.has(faKey)) faIndex.set(faKey, entry);
+      if (domainId) {
+        let domain = domains.get(domainId);
+        if (!domain) {
+          domain = {id: domainId, title: group, fa: groupFa, words: []};
+          domains.set(domainId, domain);
+        }
+        domain.words.push([en, fa]);
       }
-      domain.words.push([en, fa]);
-    }
-  });
-  const phraseList = Array.isArray(data.p)
-    ? data.p.map((row, i) => ({ ...(row || {}), id: (row && row.id) || String(i) }))
-    : Object.entries(data.p || {}).map(([id, row]) => ({ ...(row || {}), id }));
-  const phraseById = new Map(phraseList.map((row) => [row.id, row]));
-  const listenList = Array.isArray(data.l) ? data.l : [];
+    });
+    phraseList = Array.isArray(data.p)
+      ? data.p.map((row, i) => ({ ...(row || {}), id: (row && row.id) || String(i) }))
+      : Object.entries(data.p || {}).map(([id, row]) => ({ ...(row || {}), id }));
+    phraseById.clear();
+    phraseList.forEach((row) => phraseById.set(row.id, row));
+    listenList = Array.isArray(data.l) ? data.l : [];
+  }
+  buildData();
   const phrasePairs = (row) => {
     if (!row || !Array.isArray(row.p) || !row.p.length) return [];
     return Array.isArray(row.p[0]) ? row.p : [row.p];
@@ -899,7 +947,8 @@ const LocalTutor = (() => {
     if (!target || isLookupStopword(target)) return null;
     const targetFa = detectLang(target) === 'fa';
     const single = !/\s/.test(target.trim());
-    const asksDefinition = isDefinitionAsk(raw) || raw.includes('معنی');
+    const asksDefinition = isDefinitionAsk(raw) || raw.includes('معنی') ||
+      /pronunc|pronounc|تلفظ/i.test(raw);
     if (asksDefinition && single && !targetFa) {
       const found = lexFind(target);
       if (found && (found.entry.s || []).length) return formatLexEntry(found.head, found.entry, target, lang);
@@ -920,7 +969,7 @@ const LocalTutor = (() => {
     return w;
   };
   const topicTokens = (text) => norm(text).split(' ')
-    .filter((w) => w && !TOPIC_STOP.has(w)).map(singularTopic);
+    .filter((w) => w && w.length >= 2 && !TOPIC_STOP.has(w)).map(singularTopic);
   const cleanQuery = (raw, text) => text
     .replace(/^(?:please\s+)?(?:tell me about|show me|what about|explain|open)\s+/, '')
     .replace(/\s+please$/, '').trim();
@@ -937,6 +986,7 @@ const LocalTutor = (() => {
     clothes: ['clothing'],
     jobs: ['jobs'],
     house: ['house'],
+    school: ['school'],
     shopping: ['shopping_clothes'],
     feelings: ['emotions'],
     health: ['body_health'],
@@ -947,9 +997,13 @@ const LocalTutor = (() => {
   const PHRASE_ROUTES = {
     slang: 'informal_slang',
     restaurant: 'restaurant',
+    'how are you': 'greetings_intro',
+    'thank you': 'compliments_thanks',
+    'good night': 'greetings_intro',
+    'days of the week': 'daily_routine',
   };
   const LISTEN_RE = /\blisten(?:ing)?\b[\s\S]*\b(a1|a2|b1|b2|c1|c2)\b|\b(a1|a2|b1|b2|c1|c2)\b[\s\S]*\blisten(?:ing)?\b/;
-  const TOPIC_LOOKUP_RE = /\b(?:meaning|mean|means|translate|define|definition|synonym|antonym|examples?|plural|past tense of|past participle|comparative of|superlative of|third person|gerund|how do i say|how to say|in persian|in farsi|in english|word for)\b|\u0645\u0639\u0646\u06cc|\u062a\u0631\u062c\u0645\u0647|\u06cc\u0639\u0646\u06cc|\u0686\u0637\u0648\u0631/;
+  const TOPIC_LOOKUP_RE = /\b(?:meaning|mean|means|translate|define|definition|synonym|antonym|examples?|plural|past tense of|past participle|comparative of|superlative of|third person|gerund|pronunciation|pronounce|how do i say|how to say|in persian|in farsi|in english|word for)\b|\u0645\u0639\u0646\u06cc|\u062a\u0631\u062c\u0645\u0647|\u062a\u0644\u0641\u0638|\u06cc\u0639\u0646\u06cc|\u0686\u0637\u0648\u0631/;
   const isTopicLookup = (text) => TOPIC_LOOKUP_RE.test(String(text || ''));
 
   function domainReply(ids) {
@@ -1028,7 +1082,7 @@ const LocalTutor = (() => {
       let hits = 0;
       q.forEach((token) => {
         if (hay.has(token)) hits += 1;
-        else if (token.length >= 4 && [...hay].some((h) => h.includes(token) || token.includes(h))) {
+        else if (token.length >= 4 && [...hay].some((h) => h.length >= 4 && (h.includes(token) || token.includes(h)))) {
           hits += 0.5;
         }
       });
@@ -1054,7 +1108,7 @@ const LocalTutor = (() => {
       let hits = 0;
       q.forEach((token) => {
         if (hay.has(token)) hits += 1;
-        else if (token.length >= 4 && [...hay].some((h) => h.includes(token) || token.includes(h))) {
+        else if (token.length >= 4 && [...hay].some((h) => h.length >= 4 && (h.includes(token) || token.includes(h)))) {
           hits += 0.5;
         }
       });
@@ -1106,6 +1160,10 @@ const LocalTutor = (() => {
     try { await Lexicon.loadFor(String(message || '')); } catch (e) { /* glossary still answers */ }
   }
   function reply(message) {
+    if (window.FluentifyLocalChat && data !== window.FluentifyLocalChat) {
+      data = window.FluentifyLocalChat;
+      buildData();
+    }
     const raw = String(message == null ? '' : message).trim();
     const text = norm(raw);
     const lang = detectLang(raw);
@@ -1566,11 +1624,11 @@ const STARTERS = [
   ['sport', 'Sports', 'ورزش'],
 ];
 
-/* Which four of the pool are today's. The pool is one weekday after another
-   (step = four for the adult week), so a day owns a window of its own; the
-   window then turns by the week number, which is how a new week shows the same
-   drills in a new order. The turn runs on an eight-week cycle - four turns,
-   the second four reversed - so no two weeks in a row are laid out alike. */
+/* Which four of the pool are today's. Every day consumes the next four cards
+   from a shuffled deck of the whole pool; when the deck is used up, the next
+   one is shuffled with a new seed. A day therefore never repeats yesterday's
+   four, every item comes round before any comes back, and a new cycle is not
+   laid out in the same order as the last one. */
 const STARTER_DAY_MS = 24 * 60 * 60 * 1000;
 function starterDayIndex(date) {
   const t = date || new Date();
@@ -1581,23 +1639,60 @@ function starterDayIndex(date) {
 function startersToday(pool, step, when) {
   const list = pool || [];
   if (!list.length) return [];
-  const t = when || new Date();
-  const days = starterDayIndex(t);
-  /* 1 January 1970 was a Thursday: +3 puts the week boundary on Monday */
-  const week = Math.floor((days + 3) / 7);
   const size = Math.min(4, list.length);
-  const start = (t.getDay() * (step || 4)) % list.length;
-  const out = [];
-  for (let i = 0; i < size; i += 1) out.push(list[(start + i) % list.length]);
-  const turn = week % size;
-  const turned = out.slice(turn).concat(out.slice(0, turn));
-  return (week % (size * 2)) >= size ? turned.reverse() : turned;
+  const len = list.length;
+  const cycleDays = Math.max(1, Math.floor(len / size));
+  const round = (n) => {
+    let seed = (Math.imul(n + 1, 0x9e3779b1) ^ 0x85ebca6b) >>> 0;
+    const rnd = () => {
+      seed = (seed + 0x6D2B79F5) >>> 0;
+      let t = seed;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+    const order = list.slice();
+    for (let i = len - 1; i > 0; i -= 1) {
+      const j = Math.floor(rnd() * (i + 1));
+      const pick = order[i]; order[i] = order[j]; order[j] = pick;
+    }
+    return order;
+  };
+  const day = starterDayIndex(when);
+  const cycle = Math.floor(day / cycleDays);
+  const dayInCycle = ((day % cycleDays) + cycleDays) % cycleDays;
+  /* Walk the cycles up to this one so the first day of a new cycle can move
+     the previous cycle's last four cards to the back. That keeps every day
+     different from the day before, while each cycle still uses a fresh
+     shuffle and never repeats a card inside its own run. */
+  const cycles = Math.max(0, cycle);
+  let order = round(1);
+  let prevSet = null;
+  for (let c = 0; c <= cycles; c += 1) {
+    order = round(c + 1);
+    if (prevSet) {
+      order = order.filter((x) => !prevSet.has(x)).concat(order.filter((x) => prevSet.has(x)));
+    }
+    const lastStart = (cycleDays - 1) * size;
+    prevSet = new Set(order.slice(lastStart, lastStart + size));
+  }
+  return order.slice(dayInCycle * size, dayInCycle * size + size);
 }
 
 /* A phone left open overnight must not still be showing yesterday's drills. */
 let startersDay = '';
+let starterRollover = 0;
+function scheduleStarterRollover() {
+  if (starterRollover) clearTimeout(starterRollover);
+  const t = new Date();
+  const next = new Date(t.getFullYear(), t.getMonth(), t.getDate() + 1, 0, 0, 1);
+  starterRollover = setTimeout(() => {
+    if (document.getElementById('starters')) renderStarters();
+  }, Math.max(1000, next.getTime() - t.getTime()));
+}
 document.addEventListener('visibilitychange', () => {
-  if (!document.hidden && starterDayIndex() !== startersDay) renderStarters();
+  if (!document.hidden && starterDayIndex() !== startersDay &&
+      document.getElementById('starters')) renderStarters();
 });
 
 function renderStarters() {
@@ -1669,6 +1764,7 @@ function renderStarters() {
 
   wrap.append(row);
   chat.appendChild(wrap);
+  scheduleStarterRollover();
 }
 
 function now() {

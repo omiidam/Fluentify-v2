@@ -848,33 +848,6 @@ export function createAuth(ports: AuthPorts): AuthApi {
     return r ? String(r.overall) : '';
   }
 
-  /* The age the experience was chosen from, stated plainly - and, for an
-     account made before the question existed, the one control that asks it.
-     The same record is edited either way: the gate never makes an account. */
-  /* Which of the two rooms this account opens into. The band has been on the
-     account since the gate started asking for an age, but this is the first
-     place it is something the learner can change afterwards - a parent handing
-     the tablet over, or an adult who signed up in the child's room. */
-  function versionBlock(account: any) {
-    const now = experience().current() || experience().bandFor(experience().cleanAge(account.age)) || '';
-    const rooms = [
-      ['kids', '🧸', 'کودکان', 'کاشی‌های بزرگ، رنگ‌ها و بازی‌ها'],
-      ['adults', '🎓', 'بزرگسالان', 'دورهٔ کامل، گفت‌وگو و مرور'],
-    ];
-    return '<div class="ac-block">' +
-      '<div class="ac-blockh"><b lang="fa" dir="rtl">نسخه برنامه</b></div>' +
-      '<div class="ac-versions" role="group" aria-label="نسخه برنامه">' +
-      rooms.map(([id, ico, faText, note]) =>
-        '<button type="button" class="ac-ver" data-ac="band" data-band="' + id + '" ' +
-        'aria-pressed="' + (now === id ? 'true' : 'false') + '">' +
-        '<span class="ac-ver-ico" aria-hidden="true">' + ico + '</span>' +
-        '<b lang="fa" dir="rtl">' + faText + '</b>' +
-        '<small>' + note + '</small>' +
-        '<span class="ac-ver-tag">الان</span>' +
-        '</button>').join('') +
-      '</div></div>';
-  }
-
   /* The one switch in the app that changes the shell rather than a setting:
      the band is written, Experience repaints the page in place, and the panel
      is redrawn so the room that is now open says so. A child's room lands on
@@ -1457,8 +1430,8 @@ export function createAuth(ports: AuthPorts): AuthApi {
        settings page draws its name where the reference puts it: on the page. */
     const title = '<h2 class="ac-title">حساب من</h2>';
     body.innerHTML = acView === 'root'
-      ? title + hero + versionBlock(account) + acMenu()
-      : (pages[acView] || title + hero + versionBlock(account) + acMenu());
+      ? title + hero + acMenu()
+      : (pages[acView] || title + hero + acMenu());
 
     /* بازارچه is the market page: the Premium module owns its contents
        (prices, packs, orders), this panel only gives it the room. */

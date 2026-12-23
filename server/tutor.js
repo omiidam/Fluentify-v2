@@ -126,7 +126,7 @@ const singular = (word) => {
   return w;
 };
 const topicTokens = (text) => norm(text).split(' ')
-  .filter((w) => w && !TOPIC_STOP.has(w)).map(singular);
+  .filter((w) => w && w.length >= 2 && !TOPIC_STOP.has(w)).map(singular);
 const cleanQuery = (raw, text) => text
   .replace(/^(?:please\s+)?(?:tell me about|show me|what about|explain|open)\s+/, '')
   .replace(/\s+please$/, '').trim();
@@ -144,6 +144,7 @@ const DOMAIN_ROUTES = {
   clothes: ['clothing'],
   jobs: ['jobs'],
   house: ['house'],
+  school: ['school'],
   shopping: ['shopping_clothes'],
   feelings: ['emotions'],
   health: ['body_health'],
@@ -154,9 +155,13 @@ const DOMAIN_ROUTES = {
 const PHRASE_ROUTES = {
   slang: 'informal_slang',
   restaurant: 'restaurant',
+  'how are you': 'greetings_intro',
+  'thank you': 'compliments_thanks',
+  'good night': 'greetings_intro',
+  'days of the week': 'daily_routine',
 };
 const LISTEN_RE = /\blisten(?:ing)?\b[\s\S]*\b(a1|a2|b1|b2|c1|c2)\b|\b(a1|a2|b1|b2|c1|c2)\b[\s\S]*\blisten(?:ing)?\b/;
-const TOPIC_LOOKUP_RE = /\b(?:meaning|mean|means|translate|define|definition|synonym|antonym|examples?|plural|past tense of|past participle|comparative of|superlative of|third person|gerund|how do i say|how to say|in persian|in farsi|in english|word for)\b|\u0645\u0639\u0646\u06cc|\u062a\u0631\u062c\u0645\u0647|\u06cc\u0639\u0646\u06cc|\u0686\u0637\u0648\u0631/;
+const TOPIC_LOOKUP_RE = /\b(?:meaning|mean|means|translate|define|definition|synonym|antonym|examples?|plural|past tense of|past participle|comparative of|superlative of|third person|gerund|pronunciation|pronounce|how do i say|how to say|in persian|in farsi|in english|word for)\b|\u0645\u0639\u0646\u06cc|\u062a\u0631\u062c\u0645\u0647|\u062a\u0644\u0641\u0638|\u06cc\u0639\u0646\u06cc|\u0686\u0637\u0648\u0631/;
 
 function isTopicLookup(text) {
   return TOPIC_LOOKUP_RE.test(String(text || ''));
@@ -243,7 +248,7 @@ function phraseMatch(text) {
     let hits = 0;
     q.forEach((token) => {
       if (hay.has(token)) hits += 1;
-      else if (token.length >= 4 && [...hay].some((h) => h.includes(token) || token.includes(h))) {
+      else if (token.length >= 4 && [...hay].some((h) => h.length >= 4 && (h.includes(token) || token.includes(h)))) {
         hits += 0.5;
       }
     });
@@ -272,7 +277,7 @@ function domainMatch(text) {
     let hits = 0;
     q.forEach((token) => {
       if (hay.has(token)) hits += 1;
-      else if (token.length >= 4 && [...hay].some((h) => h.includes(token) || token.includes(h))) {
+      else if (token.length >= 4 && [...hay].some((h) => h.length >= 4 && (h.includes(token) || token.includes(h)))) {
         hits += 0.5;
       }
     });
@@ -329,7 +334,8 @@ function lookupReply(raw, text, lang) {
   if (!target || dictionary.isLookupStopword(target)) return null;
   const targetFa = dictionary.detectLang(target) === 'fa';
   const single = !/\s/.test(target.trim());
-  const asksDefinition = dictionary.isDefinitionAsk(raw) || raw.includes('معنی');
+  const asksDefinition = dictionary.isDefinitionAsk(raw) || raw.includes('معنی') ||
+    /pronunc|pronounc|تلفظ/i.test(raw);
 
   if (asksDefinition && single && !targetFa) {
     const found = dictionary.find(target);

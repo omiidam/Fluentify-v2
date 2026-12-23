@@ -29,7 +29,7 @@
 .gbtn[data-locked="true"] .gb-open{display:none}
 
 /* دکمهٔ «+» کنار شمار توکن */
-.seedplus{width:18px;height:18px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:700 13px/var(--line-spacing) inherit;display:inline-grid;place-items:center;cursor:pointer;padding:0;flex:0 0 auto}
+.seedplus{width:18px;height:18px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-family:inherit;font-size:13px;font-weight:700;line-height:1;display:inline-grid;place-items:center;cursor:pointer;padding:0;flex:0 0 auto}
 .seedplus:hover{border-color:var(--gold2);color:var(--navy-ink)}
 .seedwrap{display:inline-flex;align-items:center;gap:5px}
 body.kids .seedplus{display:none}

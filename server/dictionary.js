@@ -130,7 +130,7 @@ const LEX_SYN_PATTERNS = [
 ];
 const LEX_ANT_PATTERNS = [
   /antonyms? (?:of|for)\s+(.+)/i,
-  /(?:opposite|contrary) (?:of|to)\s+(.+)/i,
+  /(?:opposites?|contrary) (?:of|to)\s+(.+)/i,
   /(?:متضاد|مخالف|برعکس)\s*(?:های|ها|ی|کلمه|واژه)?\s*(.+)/,
 ];
 const LEX_FORM_PATTERNS = {
@@ -168,6 +168,7 @@ const SWITCH_ASK_RE = /^\s*(?:please\s+)?(?:speak|reply|answer|respond|write|tal
 
 const EN_LOOKUP_PATTERNS = [
   /explain (?:the )?(?:word |meaning of )?(.+)/i,
+  /\b(?:pronunciation|pronounce|how to pronounce)\s+(?:of\s+)?(.+)/i,
   /what is the (?:english|persian|farsi) (?:word|translation) for\s+(.+)/i,
   /how do (?:i|you) say\s+(.+?)\s+in\s+(?:english|persian|farsi)/i,
   /how (?:do|can) i say\s+(.+)/i,
@@ -180,6 +181,7 @@ const EN_LOOKUP_PATTERNS = [
   /(.+?)\s+in\s+(english|persian|farsi)\s*[?.!]*$/i,
 ];
 const FA_LOOKUP_PATTERNS = [
+  /تلفظ\s+(.+)/,
   /معنی\s+(.+?)\s*(?:چیه|چیست|هست)/,
   /معنی\s+(.+)/,
   /(.+?)\s*یعنی\s*چه/,
@@ -223,6 +225,18 @@ function prefetch(text) {
   }
 }
 
+let formsCache = null;
+function formBase(key) {
+  if (formsCache === null) {
+    try {
+      formsCache = JSON.parse(fs.readFileSync(path.join(LEXICON_DIR, '_forms.json'), 'utf8')).f || {};
+    } catch (e) {
+      formsCache = {};
+    }
+  }
+  return formsCache[key] || '';
+}
+
 function find(word) {
   const key = normalizeWord(word);
   if (!key || !/^[a-z][a-z' -]*$/.test(key)) return null;
@@ -238,6 +252,17 @@ function find(word) {
     const base = data.f[key];
     if (base && data.w && Object.prototype.hasOwnProperty.call(data.w, base)) {
       return { head: base, entry: data.w[base] };
+    }
+  }
+  /* Irregular forms such as went -> go live in the headword's shard, not the
+     form's shard; the small cross-shard map sends them to the right place. */
+  const irregular = formBase(key);
+  if (irregular) {
+    for (const name of lexShardNames(irregular)) {
+      const data = shard(name);
+      if (data && data.w && Object.prototype.hasOwnProperty.call(data.w, irregular)) {
+        return { head: irregular, entry: data.w[irregular] };
+      }
     }
   }
   return null;
