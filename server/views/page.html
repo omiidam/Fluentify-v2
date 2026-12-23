@@ -82,8 +82,11 @@
 <script>
   if ('serviceWorker' in navigator && location.protocol !== 'file:') {
     window.addEventListener('load', function () {
-      var band = window.__FF_BAND === 'kids' ? '?band=kids' : '';
-      navigator.serviceWorker.register('sw.js' + band).catch(function () {});
+      var params = [];
+      if (window.__FF_BAND === 'kids') params.push('band=kids');
+      if (window.__FF_APP_BASE__) params.push('base=' + encodeURIComponent(window.__FF_APP_BASE__));
+      navigator.serviceWorker.register('sw.js' + (params.length ? '?' + params.join('&') : ''))
+        .catch(function () {});
     });
   }
 </script>

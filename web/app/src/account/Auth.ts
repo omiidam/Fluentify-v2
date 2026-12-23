@@ -929,10 +929,7 @@ export function createAuth(ports: AuthPorts): AuthApi {
       return '<button class="lv-btn" data-ac="age" type="button" ' +
         'style="margin-top:6px">سنت را بنویس</button>';
     }
-    const kids = account.band === 'kids' ||
-      (account.band == null && age < experience().kidsUnder());
-    return '<span class="ac-mail">' + faNum(age) + ' ساله · ' +
-      (kids ? 'نسخهٔ کودکان' : 'دورهٔ بزرگسالان') + '</span>';
+    return '<span class="ac-mail">' + faNum(age) + ' ساله</span>';
   }
 
   /* Which face of the account panel is showing. Adults only have one; a child
@@ -1426,12 +1423,9 @@ export function createAuth(ports: AuthPorts): AuthApi {
       about: acSub(AC_TITLE.about, aboutPage),
     };
 
-    /* The panel's own title is hidden for adults by the shell, so the
-       settings page draws its name where the reference puts it: on the page. */
-    const title = '<h2 class="ac-title">حساب من</h2>';
     body.innerHTML = acView === 'root'
-      ? title + hero + acMenu()
-      : (pages[acView] || title + hero + acMenu());
+      ? hero + acMenu()
+      : (pages[acView] || hero + acMenu());
 
     /* بازارچه is the market page: the Premium module owns its contents
        (prices, packs, orders), this panel only gives it the room. */

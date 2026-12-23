@@ -352,10 +352,11 @@ function renderPageUncached(platform = 'web', apiBase = '') {
   };
   const extras = [serverScript(cloud.apiBase, cloud.platform), apiRedirect(),
     NET_ALERT, SERVER_PROBE].join('\n');
+  const appBase = platform === 'android' ? '' : '/app';
   return template
     .replace('/*__STT_CONFIG__*/', `window.STT_CONFIG = ${JSON.stringify(stt())};`)
     .replace('/*__LOCAL_CHAT__*/', () => `window.FluentifyLocalChat = ${LOCAL_CHAT_JSON};`)
-    .replace('/*__CLOUD_CONFIG__*/', () => `window.CLOUD_CONFIG = ${JSON.stringify(cloud)};\n${extras}`)
+    .replace('/*__CLOUD_CONFIG__*/', () => `window.CLOUD_CONFIG = ${JSON.stringify(cloud)};\nwindow.__FF_APP_BASE__ = ${JSON.stringify(appBase)};\n${extras}`)
     .replace('/*__CLOUD_JS__*/', () => cloudJs())
     .replace('/*__ADULTS_UI__*/', () => adultsJs().split('</' + 'script').join('<\\/script'))
     .replace('/*__BOOT__*/', () => bootJs())

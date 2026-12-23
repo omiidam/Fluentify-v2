@@ -15,6 +15,7 @@ const fs = require('fs');
 const path = require('path');
 const content = require('./content');
 const lessons = require('./lessons');
+const siteData = require('./site-data');
 
 const router = express.Router();
 router.use(express.json({ limit: '8mb' }));
@@ -423,6 +424,37 @@ router.get('/app/releases', (req, res) => {
   const rows = db.prepare("SELECT * FROM releases WHERE status = 'published' ORDER BY version_code DESC").all();
   return ok(res, { releases: rows });
 });
+
+/* One public document for the Next.js website. It reads the same release,
+   announcement, maintenance and feature tables as the APK bootstrap call,
+   and the same content files the app panels use. Admin edits and a new
+   release.json therefore appear on the website without a separate upload. */
+function siteSummary() {
+  const { version, document } = activeConfig();
+  const release = latestRelease('android');
+  const releases = db.prepare(`SELECT id, platform, channel, version_name, version_code,
+    minimum_version, update_policy, notes_en, notes_fa, download_url, file_size,
+    sha256, released_at, created_at FROM releases
+    WHERE status = 'published' AND platform = 'android'
+    ORDER BY version_code DESC LIMIT 5`).all();
+  const contentVersion = db.prepare("SELECT MAX(version) AS v FROM content_packages WHERE status = 'published'").get();
+  return {
+    schema_version: 1,
+    server_time: auth.iso(),
+    config_version: version,
+    content_version: contentVersion.v || 0,
+    maintenance: document.maintenance,
+    application: document.application,
+    announcements: publicAnnouncements('adult', 'web'),
+    features: featureFlags('web', 'adult'),
+    release: release || null,
+    releases,
+    stats: siteData.stats(),
+    demo: siteData.demo(),
+  };
+}
+
+router.get('/site', (req, res) => okMaybe304(req, res, siteSummary()));
 
 /* -------------------------------------------------------------- content */
 router.get('/content/manifest', (req, res) => {

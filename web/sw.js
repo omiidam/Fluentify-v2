@@ -15,13 +15,20 @@ const BAND = (() => {
   catch (e) { return 'adult'; }
 })();
 const CACHE = 'fluentify-shell-' + BAND + '-' + VERSION;
+/* The web app lives at /app while the APK shell lives at /; the page passes
+   its base so the offline fallback is its own route, never the website root. */
+const APP_BASE = (() => {
+  try { return new URL(self.location.href).searchParams.get('base') || ''; }
+  catch (e) { return ''; }
+})();
+const SHELL = APP_BASE || './';
 /* Public GET content the worker may keep for offline use. Gated responses
    (grammar, vocabulary, bbc, daily, listen_map) are never cached here. */
 const CACHE_API = new Set(['/api/kids', '/api/wordquest', '/api/heroquest', '/api/journeys',
   '/api/path', '/api/reading', '/api/reading_loop', '/api/stories', '/api/books',
   '/api/phrases', '/api/listening', '/api/travel', '/api/level_test', '/api/foxes']);
 const EVERY = [
-  "./",
+  SHELL,
   "app/page-head.css",
   "app/home.css",
   "app/boot.css",
@@ -300,11 +307,11 @@ self.addEventListener('fetch', (event) => {
         .then((res) => {
           if (res && res.ok) {
             const copy = res.clone();
-            caches.open(CACHE).then((cache) => cache.put('./', copy)).catch(() => {});
+            caches.open(CACHE).then((cache) => cache.put(SHELL, copy)).catch(() => {});
           }
           return res;
         })
-        .catch(() => caches.match(req).then((hit) => hit || caches.match('./')))
+        .catch(() => caches.match(req).then((hit) => hit || caches.match(SHELL)))
     );
     return;
   }

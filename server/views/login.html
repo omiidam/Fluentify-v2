@@ -85,7 +85,7 @@
         device: {id: 'web-login', label: 'Browser', platform: 'web'},
       });
       show($('msg'), 'Signed in. Opening Fluentify…', 'ok');
-      location.href = '/';
+      location.href = '/app';
     } catch (err) { show($('msg'), err.message, 'err'); }
   });
   $('keyform').addEventListener('submit', async (event) => {
@@ -93,7 +93,7 @@
     try {
       await post('/api/v1/auth/key', {key: $('key').value.trim()});
       show($('keymsg'), 'Key accepted. Opening Fluentify…', 'ok');
-      location.href = '/';
+      location.href = '/app';
     } catch (err) { show($('keymsg'), err.message, 'err'); }
   });
 })();

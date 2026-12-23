@@ -8,15 +8,19 @@ Android app built by GitHub Actions.
 
 ```bash
 npm install
+npm run site:build   # writes the Next.js landing site to website/out
 npm run dev
 ```
 
-- App: http://localhost:8765
+- Website (Persian landing page): http://localhost:8765
+- Web app: http://localhost:8765/app
 - Admin: http://localhost:8765/admin
 - Sign in: http://localhost:8765/login
 
 `npm run dev`, `npm start` and `npm run serve` all start the same server:
-frontend and backend in one process.
+the website, the web app, the admin panel and the API in one process on one
+port. The website is already built in `website/out`, so `npm run dev` works
+after a clone; run `npm run site:build` after changing files in `website/`.
 
 ## Accounts
 
@@ -27,7 +31,11 @@ The default learner, the default admin and the hardcoded sign-in key are in
 
 | Path | What it is |
 | --- | --- |
-| `server/index.js` | Express app: page, assets, `/api/*`, `/api/v1`, `/admin` |
+| `server/index.js` | Express supervisor and single-server entry |
+| `server/app.js` | Express app: website, web app at `/app`, assets, `/api/*`, `/api/v1`, `/admin` |
+| `server/site-data.js` | Live content stats and demo data for the website |
+| `website/` | Next.js + TypeScript + Tailwind landing site (static export) |
+| `scripts/build-site.js` | Builds the website into `website/out` |
 | `server/db.js` | SQLite3 schema, migrations and seed |
 | `server/api.js` | Accounts, sessions, bootstrap, sync, admin API |
 | `server/content.js` | The content routes the page reads (`/api/vocabulary` and the rest) |
@@ -40,6 +48,37 @@ The default learner, the default admin and the hardcoded sign-in key are in
 | `android/` | Capacitor Android project |
 | `www/` | Capacitor web assets |
 | `.github/workflows/android-release.yml` | Release APK build |
+
+## Website
+
+The Persian landing page lives in `website/` and uses Next.js (App Router),
+TypeScript, Tailwind CSS, `framer-motion`, `lucide-react`, `next-themes`,
+`sonner`, `react-countup`, `tailwindcss-animate`, `class-variance-authority`,
+`clsx` and `tailwind-merge`.
+
+```bash
+npm run site:build
+npm run dev
+```
+
+The Express server serves the exported site from `website/out` at `/`. The old
+web learner app moved to `/app`; its assets stay on the same routes
+(`/app/main-core.js` etc.), the APK keeps loading its own local `www/` copy,
+and `/admin` is unchanged.
+
+- **Live data:** the site fetches `GET /api/v1/site`, which reads the same
+  SQLite release, announcement, maintenance and feature rows as the APK
+  bootstrap call and the same content files as the app panels. Admin changes
+  and new `release.json` values appear without a separate upload.
+- **Open app / download:** on Android the button tries
+  `fluentify://open` (registered in `AndroidManifest.xml`) with a release
+  download fallback. If the APK is not installed, the browser downloads the
+  latest APK link from the release row. On other systems it goes straight to
+  the APK download.
+- **Release workflow:** `.github/workflows/android-release.yml` runs
+  `npm run site:build` after writing the new `release.json`, then commits both
+  `release.json` and `website/out`, so a new APK and the updated website arrive
+  in the same pull and the supervisor restarts the single server.
 
 ## Android
 
@@ -156,7 +195,7 @@ same files are packed into the APK for the offline chat.
 The app opens without a server. Sign-in, sync and chat need one.
 
 1. Start it on the phone: `npm start`. It listens on `0.0.0.0:8765`.
-2. Check `http://localhost:8765` in the phone browser.
+2. Check `http://localhost:8765/app` in the phone browser (the public site is at `http://localhost:8765`).
 3. Open the app. When the server is not found, a red bar shows the address
    it tried. Tap **Server** and type the right one:
    - `http://localhost:8765` for the server on the same phone (Termux)

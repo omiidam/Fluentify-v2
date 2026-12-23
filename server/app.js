@@ -216,6 +216,30 @@ app.get('/login', (req, res) => {
   res.type('html').sendFile(path.join(__dirname, 'views', 'login.html'));
 });
 
+/* The existing web app lives at /app. The public Next.js landing site owns
+   the root path, while the APK keeps loading the same page from its local
+   copy. Relative app/... links on /app resolve to /app/<file>, which is the
+   asset route above, so the page and its scripts need no folder changes. */
+function serveLearnerPage(req, res) {
+  const ua = String(req.headers['user-agent'] || '');
+  const platform = /Android/i.test(ua) && /wv|Version\/4\.0/i.test(ua) ? 'android' : 'web';
+  const apiBase = String(process.env.FLUENTIFY_API_BASE || '').replace(/\/+$/, '');
+  const html = page.renderPage(platform, apiBase);
+  const key = platform + '|' + apiBase;
+  let tag = pageTags.get(key);
+  if (!tag) { tag = etagOf(html); pageTags.set(key, tag); }
+  res.set('ETag', tag).set('Cache-Control', 'private, no-cache');
+  if (ifNoneMatch(req, tag)) return res.status(304).end();
+  return res.type('html').send(html);
+}
+/* Express ignores a trailing slash by default. The relative shell paths on
+   the web app need /app exactly, so /app/ goes to /app first. */
+app.use((req, res, next) => {
+  if (req.method === 'GET' && req.path === '/app/') return res.redirect(301, '/app');
+  return next();
+});
+app.get('/app', serveLearnerPage);
+
 function etagOf(text) {
   return '"' + crypto.createHash('sha1').update(text).digest('base64url') + '"';
 }
@@ -236,17 +260,20 @@ app.get('/favicon.ico', (req, res) => {
   res.sendFile(path.join(config.ROOT, 'brand', 'fox-face.png'));
 });
 
+/* Next.js static export (npm run site:build writes website/out). It is part
+   of this same server process, so the landing site, web app, admin panel and
+   API share one port, one database and one release.json. */
+const siteDir = path.join(config.ROOT, 'website', 'out');
+const siteIndex = path.join(siteDir, 'index.html');
+if (fs.existsSync(siteDir)) {
+  app.use(express.static(siteDir, { index: false, etag: true, lastModified: true, maxAge: 0 }));
+}
 app.get('/', (req, res) => {
-  const ua = String(req.headers['user-agent'] || '');
-  const platform = /Android/i.test(ua) && /wv|Version\/4\.0/i.test(ua) ? 'android' : 'web';
-  const apiBase = String(process.env.FLUENTIFY_API_BASE || '').replace(/\/+$/, '');
-  const html = page.renderPage(platform, apiBase);
-  const key = platform + '|' + apiBase;
-  let tag = pageTags.get(key);
-  if (!tag) { tag = etagOf(html); pageTags.set(key, tag); }
-  res.set('ETag', tag).set('Cache-Control', 'private, no-cache');
-  if (ifNoneMatch(req, tag)) return res.status(304).end();
-  res.type('html').send(html);
+  if (fs.existsSync(siteIndex)) {
+    res.set('Cache-Control', 'no-cache');
+    return res.sendFile(siteIndex);
+  }
+  return serveLearnerPage(req, res);
 });
 
 app.use((req, res) => res.status(404).json({ ok: false, error: { code: 'not_found', message: 'No such route.' } }));
@@ -259,6 +286,8 @@ app.use((err, req, res, next) => {
 
 const server = app.listen(config.PORT, config.HOST, () => {
   console.log(`Fluentify (Node.js) running at http://localhost:${config.PORT}`);
+  console.log(`Website: http://localhost:${config.PORT}/`);
+  console.log(`Web app: http://localhost:${config.PORT}/app`);
   console.log(`Admin panel: http://localhost:${config.PORT}/admin`);
   console.log(`Android and LAN clients: http://<your-ip>:${config.PORT}`);
 });

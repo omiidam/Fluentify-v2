@@ -1,5 +1,7 @@
 node_modules/
 data/
+website/.next/
+website/*.tsbuildinfo
 # Built by scripts/build-www.js for the APK
 www/
 android-server.txt

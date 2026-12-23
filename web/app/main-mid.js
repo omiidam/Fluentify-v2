@@ -2098,21 +2098,20 @@ const Listen = (() => {
     if (parts) sync();
   }
 
-  function back(label, fn) {
-    const b = el('button', 'lc-back', '\u2190 ' + label);
-    b.type = 'button';
-    b.onclick = fn;
-    return b;
-  }
-
   /* The shelf slab shared by Reading, Stories and Books, built with the same
      class names and the same parts so Listen's shelves read as one family. */
   function shelfCard(o) {
-    const card = el('div', 'rdcard' + (o.done ? ' done' : '') + (o.locked ? ' is-locked' : ''));
+    const card = el('div', 'rdcard' + (o.done ? ' done' : '') +
+      (o.locked ? ' is-locked' : '') + (o.image ? ' has-thumb' : ''));
     card.setAttribute('role', 'button');
     card.tabIndex = 0;
     card.setAttribute('aria-label', o.ariaLabel || o.titleEn || 'Open');
     if (o.locked) card.dataset.locked = 'true';
+    if (o.image) {
+      const thumb = el('span', 'rdthumb');
+      thumb.appendChild(img(o.image, o.alt || '', '', false));
+      card.appendChild(thumb);
+    }
     const num = el('span', 'rdnum', o.done ? '\u2713' : String((o.index || 0) + 1));
     num.setAttribute('aria-hidden', 'true');
     const main = el('span', 'rdmain');
@@ -2255,6 +2254,8 @@ const Listen = (() => {
         grid.appendChild(shelfCard({
           index: idx,
           level: t.band,
+          image: t.image,
+          alt: t.meta.alt || (t.title.en + ' scene'),
           titleEn: t.title.en,
           titleFa: t.title.fa,
           blurbEn: t.meta.description_en || '',
@@ -2344,6 +2345,8 @@ const Listen = (() => {
       list.appendChild(shelfCard({
         index: i,
         level: conv.level || '',
+        image: talkImage(row),
+        alt: row.alt || (title + ' scene'),
         titleEn: title,
         titleFa: row.title_fa || (conv.title || {}).fa || '',
         blurbEn: setting.en || '',
@@ -2388,14 +2391,17 @@ const Listen = (() => {
     root.appendChild(bar);
 
     const speakers = speakersOf(c);
-    const hero = el('div', 'rdhero');
+    const hero = el('div', 'rdhero lc-talk-hero');
+    hero.appendChild(img(talkImage(row), row.alt || talkTitle(row, c) + ' scene',
+      'lc-talk-art', true));
+    const heroBody = el('div', 'lc-talk-body');
     const h4 = el('h4');
     h4.appendChild(document.createTextNode(talkTitle(row, c)));
     if (c.level) h4.appendChild(el('span', 'lvl', c.level));
-    hero.appendChild(h4);
-    if (row.title_fa) hero.appendChild(faP(row.title_fa, 'rdhero-fa'));
-    if ((c.setting || {}).en) hero.appendChild(el('p', 'rdhero-desc', c.setting.en));
-    if ((c.setting || {}).fa) hero.appendChild(faP(c.setting.fa, 'rdhero-desc fa'));
+    heroBody.appendChild(h4);
+    if (row.title_fa) heroBody.appendChild(faP(row.title_fa, 'rdhero-fa'));
+    if ((c.setting || {}).en) heroBody.appendChild(el('p', 'rdhero-desc', c.setting.en));
+    if ((c.setting || {}).fa) heroBody.appendChild(faP(c.setting.fa, 'rdhero-desc fa'));
     if (speakers.length) {
       const who = el('p', 'lc-speakers');
       speakers.forEach((name) => {
@@ -2403,12 +2409,13 @@ const Listen = (() => {
         chip.append(el('i', '', initials(name)), el('span', '', name));
         who.appendChild(chip);
       });
-      hero.appendChild(who);
+      heroBody.appendChild(who);
     }
     const bits = [plural(turns.length, 'line', 'lines')];
     if (speakers.length) bits.push(plural(speakers.length, 'speaker', 'speakers'));
     if (t.title.en) bits.push(t.title.en);
-    hero.appendChild(el('div', 'rdherometa', bits.join(' · ')));
+    heroBody.appendChild(el('div', 'rdherometa', bits.join(' · ')));
+    hero.appendChild(heroBody);
     root.appendChild(hero);
 
     const playerSec = el('section', 'rdsec stlisten');
@@ -2497,9 +2504,6 @@ const Listen = (() => {
     status.setAttribute('aria-live', 'polite');
     player.append(controls, track, pos, now, speedRow, status);
     playerSec.appendChild(player);
-    playerSec.appendChild(el('p', 'lc-note', 'No recording is streamed here: the dialogue is spoken ' +
-      'by the device voice, so the progress bar follows the line rather than word timestamps. ' +
-      'The voice stops at 1.5×.'));
     root.appendChild(playerSec);
 
     if (Array.isArray(c.key) && c.key.length) {
@@ -2592,7 +2596,9 @@ const Listen = (() => {
     const allBtn = el('button', 'rdgo', 'All conversations ›');
     allBtn.type = 'button';
     allBtn.onclick = paintHome;
-    root.appendChild(el('div', 'rdfoot', allBtn));
+    const foot = el('div', 'rdfoot');
+    foot.appendChild(allBtn);
+    root.appendChild(foot);
     const nav = el('div', 'stnext');
     const jumpBtn = (item, nextSide) => {
       const b = el('button', 'stjump' + (nextSide ? ' next' : ''));

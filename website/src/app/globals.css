@@ -1,0 +1,134 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@font-face {
+  font-family: 'Vazirmatn';
+  src: url('/fonts/vazirmatn.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Inter';
+  src: url('/fonts/inter-latin.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: light;
+}
+
+.dark {
+  color-scheme: dark;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  font-family: 'Vazirmatn', Tahoma, 'Segoe UI', sans-serif;
+  overflow-x: hidden;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: rgba(238, 180, 58, 0.4);
+  color: #20263d;
+}
+
+@layer base {
+  * {
+    @apply border-olive-900/10 dark:border-white/10;
+  }
+}
+
+@layer components {
+  .section-shell {
+    @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
+  }
+
+  .glass-panel {
+    @apply border border-white/70 bg-white/70 shadow-card backdrop-blur-xl dark:border-white/10 dark:bg-white/[0.06];
+  }
+
+  .eyebrow {
+    @apply inline-flex items-center gap-2 rounded-full border border-olive-900/10 bg-white/70 px-4 py-1.5 text-xs font-bold text-olive-800 shadow-sm backdrop-blur dark:border-white/10 dark:bg-white/10 dark:text-amber-200;
+  }
+
+  .heading-xl {
+    @apply text-4xl font-black leading-[1.25] tracking-tight text-ink sm:text-5xl lg:text-[4.2rem] lg:leading-[1.18] dark:text-white;
+  }
+
+  .heading-lg {
+    @apply text-3xl font-black leading-[1.35] text-ink sm:text-4xl dark:text-white;
+  }
+
+  .body-muted {
+    @apply text-base leading-8 text-ink/65 dark:text-white/65;
+  }
+
+  .card-hover {
+    @apply transition duration-300 hover:-translate-y-1 hover:shadow-soft;
+  }
+}
+
+@layer utilities {
+  .text-gradient-olive {
+    @apply bg-gradient-to-l from-olive-700 via-olive-500 to-amber-500 bg-clip-text text-transparent dark:from-amber-300 dark:via-amber-400 dark:to-olive-300;
+  }
+
+  .text-gradient-warm {
+    @apply bg-gradient-to-l from-clay-500 via-amber-500 to-olive-600 bg-clip-text text-transparent dark:from-clay-300 dark:via-amber-300 dark:to-olive-200;
+  }
+
+  .bg-grid-fade {
+    background-image:
+      linear-gradient(to left, rgba(56, 72, 29, 0.08) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(56, 72, 29, 0.08) 1px, transparent 1px);
+    background-size: 42px 42px;
+    mask-image: radial-gradient(ellipse 70% 65% at 50% 35%, #000 35%, transparent 100%);
+  }
+
+  .bg-grid-fade-dark {
+    background-image:
+      linear-gradient(to left, rgba(255, 255, 255, 0.07) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(255, 255, 255, 0.07) 1px, transparent 1px);
+    background-size: 42px 42px;
+    mask-image: radial-gradient(ellipse 70% 65% at 50% 35%, #000 35%, transparent 100%);
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  .mask-fade-x {
+    mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
+  }
+
+  .direction-ltr {
+    direction: ltr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}
