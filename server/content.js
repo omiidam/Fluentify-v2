@@ -188,7 +188,7 @@ function vocabularySearch(gate, query) {
   const hits = [];
   let total = 0;
   for (const { items } of list) {
-    for (const { d, locked } of items) {
+    for (const { row, d, locked } of items) {
       if (locked) continue;
       const title = fold((d.list_label.en || '') + ' ' + (d.list_label.fa || ''));
       for (const pair of d.words || []) {
@@ -199,7 +199,7 @@ function vocabularySearch(gate, query) {
         if (!terms.every((t) => hay.includes(t))) continue;
         total += 1;
         if (hits.length < 120) {
-          hits.push({ dom: d.id, title_en: d.list_label.en, title_fa: d.list_label.fa,
+          hits.push({ dom: row.id, title_en: d.list_label.en, title_fa: d.list_label.fa,
             level: d.level || 'A1', pair: [pair[0], pair[1] == null ? '' : pair[1]] });
         }
       }
