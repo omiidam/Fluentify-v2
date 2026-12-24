@@ -16,20 +16,20 @@ import { InstallButton } from '@/components/install-button';
 import { faNum, formatBytes } from '@/lib/format';
 import type { SiteSummary } from '@/lib/site';
 
-const marqueeItems = [
-  'دیکشنری ۷۰٬۳۹۲ واژه‌ای',
-  'معلم هوشمند آفلاین',
-  'شنیداری با مکالمه‌های واقعی',
-  '۲۵ داستان کوتاه',
-  '۴۸ مبحث گرامر',
-  'واژگان دسته‌بندی‌شده',
-  'حالت کودک',
-  'همگام‌سازی ابری',
-  'تمرین تلفظ آمریکایی',
-  'تحلیل جمله',
-];
-
 export function Hero({ summary }: { summary: SiteSummary }) {
+  const stats = summary.stats;
+  const marqueeItems = [
+    `دیکشنری ${faNum(stats.dictionary_words)} واژه‌ای`,
+    'معلم هوشمند آفلاین',
+    'شنیداری با مکالمه‌های واقعی',
+    `${faNum(stats.stories)} داستان کوتاه`,
+    `${faNum(stats.grammar_topics)} مبحث گرامر`,
+    'واژگان دسته‌بندی‌شده',
+    'حالت کودک',
+    'همگام‌سازی ابری',
+    'تمرین تلفظ آمریکایی',
+    'تحلیل جمله',
+  ];
   const release = summary.release;
   const word = summary.demo?.word;
   const expression = summary.demo?.expression;
@@ -194,7 +194,7 @@ export function Hero({ summary }: { summary: SiteSummary }) {
                   <p className="mt-2 text-xs font-bold text-olive-800 dark:text-amber-200">
                     {word?.fa || 'شلوغ، سرش شلوغ'}
                   </p>
-                  <p className="mt-1 text-[10px] leading-5 text-ink/55 dark:text-white/55">
+                  <p dir="ltr" className="mt-1 text-left text-[10px] leading-5 text-ink/55 dark:text-white/55">
                     {word?.example_en || "I'm busy this morning, but I'm free after lunch."}
                   </p>
                 </div>
@@ -259,7 +259,7 @@ export function Hero({ summary }: { summary: SiteSummary }) {
               initial={{ opacity: 0, x: -18 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ delay: 0.65, duration: 0.5 }}
-              className="absolute -right-5 top-28 hidden rounded-2xl border border-white/70 bg-white/90 px-3 py-2 shadow-card backdrop-blur sm:block dark:border-white/10 dark:bg-[#151d2c]/90"
+              className="absolute -right-5 top-2 hidden rounded-2xl border border-white/70 bg-white/90 px-3 py-2 shadow-card backdrop-blur sm:block dark:border-white/10 dark:bg-[#151d2c]/90"
             >
               <span className="flex items-center gap-2 text-[10px] font-black text-ink dark:text-white">
                 <span className="grid h-6 w-6 place-items-center rounded-lg bg-teal-500/15 text-teal-700 dark:text-teal-300">
@@ -273,7 +273,7 @@ export function Hero({ summary }: { summary: SiteSummary }) {
               initial={{ opacity: 0, x: 18 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ delay: 0.8, duration: 0.5 }}
-              className="absolute -left-6 bottom-24 hidden rounded-2xl border border-white/70 bg-white/90 px-3 py-2 shadow-card backdrop-blur sm:block dark:border-white/10 dark:bg-[#151d2c]/90"
+              className="absolute -left-6 top-2 hidden rounded-2xl border border-white/70 bg-white/90 px-3 py-2 shadow-card backdrop-blur sm:block dark:border-white/10 dark:bg-[#151d2c]/90"
             >
               <span className="flex items-center gap-2 text-[10px] font-black text-ink dark:text-white">
                 <span className="grid h-6 w-6 place-items-center rounded-lg bg-amber-300/40 text-amber-800 dark:text-amber-200">

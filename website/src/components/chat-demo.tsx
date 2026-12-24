@@ -110,7 +110,7 @@ export function ChatDemo() {
                       <Bot className="h-8 w-8 text-amber-300/80" aria-hidden="true" />
                       <p className="mt-3 text-sm font-bold text-cream/80">یک پرسش را انتخاب کن یا خودت بنویس</p>
                       <p dir="ltr" className="font-en mt-1 text-xs text-cream/45">
-                        Try “meaning of apple” or “معنی کتاب”
+                        Try “meaning of apple” or “pronunciation of apple”
                       </p>
                     </div>
                   )}

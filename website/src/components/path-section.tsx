@@ -61,7 +61,7 @@ export function PathSection({ summary }: { summary: SiteSummary }) {
         </Reveal>
 
         <div className="relative">
-          <div aria-hidden="true" className="absolute bottom-8 right-[27px] top-8 hidden w-px bg-gradient-to-b from-amber-400 via-olive-400 to-teal-400 opacity-40 sm:block" />
+          <div aria-hidden="true" className="absolute bottom-8 right-[43px] top-8 hidden w-px bg-gradient-to-b from-amber-400 via-olive-400 to-teal-400 opacity-40 sm:block sm:right-[47px]" />
           <div className="space-y-3">
             {levels.map((level, index) => (
               <Reveal key={level.id || level.label} delay={index * 0.04}>

@@ -18,14 +18,29 @@ import { SectionHeading } from '@/components/section-heading';
 import { faNum } from '@/lib/format';
 import type { SiteSummary } from '@/lib/site';
 
+type FeatureCard = {
+  title: string;
+  text: string;
+  icon: typeof Sparkles;
+  span?: string;
+  className: string;
+  iconClass: string;
+  textClass?: string;
+  tags: string[];
+  decoration?: 'message' | 'sync';
+  image?: string;
+  wide?: boolean;
+};
+
 export function Features({ summary }: { summary: SiteSummary }) {
   const stats = summary.stats;
-  const cards = [
+  const cards: FeatureCard[] = [
     {
       title: 'معلم هوشمند، همیشه در دسترس',
       text: `از «معنی سیب» تا «opposites of happy» و تحلیل گرامر. دیکشنری ${faNum(stats.dictionary_words)} واژه‌ای روی دستگاه هم کار می‌کند؛ حتی وقتی اینترنت قطع است.`,
       icon: Sparkles,
-      className: 'md:col-span-2 lg:col-span-2 bg-gradient-to-br from-olive-800 to-olive-950 text-cream',
+      span: 'md:col-span-2',
+      className: 'bg-gradient-to-br from-olive-800 to-olive-950 text-cream',
       iconClass: 'bg-amber-300 text-olive-950',
       textClass: 'text-cream/75',
       tags: ['دیکشنری آفلاین', 'پاسخ فارسی', 'تلفظ آمریکایی'],
@@ -73,21 +88,23 @@ export function Features({ summary }: { summary: SiteSummary }) {
       tags: ['زیر ۱۵ سال', 'بازی و تصویر', 'رابط ساده'],
     },
     {
-      title: 'همگام‌سازی کامل',
-      text: 'وب، اپلیکیشن اندروید و پنل مدیریت از یک سرور و یک محتوا می‌خوانند. پیشرفت، اطلاعیه‌ها و نسخه‌های تازه بلافاصله در هر سه دیده می‌شوند.',
-      icon: CloudCog,
-      className: 'md:col-span-2 lg:col-span-2 bg-white/80 dark:bg-white/[0.05]',
-      iconClass: 'bg-olive-500/15 text-olive-700 dark:text-olive-200',
-      tags: ['وب و اندروید', 'پنل مدیریت', 'اطلاعیه و نسخه'],
-      decoration: 'sync',
-    },
-    {
       title: 'تحلیل جمله و تلفظ',
       text: `${faNum(stats.dictionary_senses)} معنی ثبت‌شده، صورت‌های فعل، مترادف و متضاد، و تحلیل واژه‌به‌واژهٔ جمله‌های انگلیسی.`,
       icon: ScanText,
       className: 'bg-white/80 dark:bg-white/[0.05]',
       iconClass: 'bg-amber-400/20 text-amber-800 dark:text-amber-200',
       tags: ['مترادف و متضاد', 'صورت‌های فعل', 'تلفظ'],
+    },
+    {
+      title: 'همگام‌سازی کامل',
+      text: 'وب، اپلیکیشن اندروید و پنل مدیریت از یک سرور و یک محتوا می‌خوانند. پیشرفت، اطلاعیه‌ها و نسخه‌های تازه بلافاصله در هر سه دیده می‌شوند.',
+      icon: CloudCog,
+      span: 'md:col-span-2 lg:col-span-4',
+      className: 'bg-gradient-to-br from-teal-50 to-cream dark:from-teal-500/10 dark:to-transparent',
+      iconClass: 'bg-teal-500/15 text-teal-700 dark:text-teal-300',
+      tags: ['وب و اندروید', 'پنل مدیریت', 'اطلاعیه و نسخه'],
+      decoration: 'sync',
+      wide: true,
     },
   ];
 
@@ -111,18 +128,36 @@ export function Features({ summary }: { summary: SiteSummary }) {
           {cards.map((card, index) => {
             const Icon = card.icon;
             const isDark = card.className.includes('from-olive-800');
+            const isWide = card.wide === true;
+            const tagClass = isDark
+              ? 'bg-white/10 text-cream/85'
+              : 'bg-olive-900/[0.06] text-ink/65 dark:bg-white/10 dark:text-white/70';
+            const iconBox = (
+              <span className={`relative grid h-11 w-11 shrink-0 place-items-center rounded-2xl ${card.iconClass}`}>
+                <Icon className="h-5 w-5" aria-hidden="true" />
+              </span>
+            );
+            const tags = (
+              <div className={`relative flex flex-wrap gap-1.5 ${isWide ? 'mt-4 lg:mt-0 lg:max-w-xs lg:justify-end' : 'mt-4'}`}>
+                {card.tags.map((tag) => (
+                  <span key={tag} className={`rounded-full px-2.5 py-1 text-[10px] font-bold ${tagClass}`}>
+                    {tag}
+                  </span>
+                ))}
+              </div>
+            );
             return (
-              <Reveal key={card.title} delay={index * 0.05} className={card.className.includes('md:col-span-2') ? 'md:col-span-2' : ''}>
+              <Reveal key={card.title} delay={index * 0.05} className={card.span}>
                 <motion.article
                   whileHover={{ y: -5 }}
                   transition={{ duration: 0.25 }}
-                  className={`relative flex h-full min-h-[220px] flex-col overflow-hidden rounded-[2rem] border border-olive-900/10 p-6 shadow-card dark:border-white/10 ${card.className}`}
+                  className={`relative flex h-full ${isWide ? 'min-h-[150px]' : 'min-h-[220px]'} flex-col overflow-hidden rounded-[2rem] border border-olive-900/10 p-6 shadow-card dark:border-white/10 ${card.className}`}
                 >
                   {card.decoration === 'message' && (
                     <div aria-hidden="true" className="pointer-events-none absolute -left-8 -top-8 h-40 w-40 rounded-full bg-amber-300/20 blur-2xl" />
                   )}
                   {card.decoration === 'sync' && (
-                    <div aria-hidden="true" className="pointer-events-none absolute -bottom-10 -left-6 h-40 w-40 rounded-full bg-teal-300/20 blur-2xl" />
+                    <div aria-hidden="true" className="pointer-events-none absolute -bottom-10 -left-6 h-40 w-40 rounded-full bg-amber-300/15 blur-2xl" />
                   )}
                   {card.image && (
                     <div className="pointer-events-none absolute inset-x-0 top-0 h-24 opacity-[0.14] dark:opacity-[0.2]">
@@ -131,31 +166,33 @@ export function Features({ summary }: { summary: SiteSummary }) {
                     </div>
                   )}
 
-                  <span className={`relative grid h-11 w-11 place-items-center rounded-2xl ${card.iconClass}`}>
-                    <Icon className="h-5 w-5" aria-hidden="true" />
-                  </span>
-
-                  <h3 className={`relative mt-4 text-lg font-black ${isDark ? 'text-cream' : 'text-ink dark:text-white'}`}>
-                    {card.title}
-                  </h3>
-                  <p className={`relative mt-2 flex-1 text-sm leading-7 ${isDark ? card.textClass : 'text-ink/60 dark:text-white/60'}`}>
-                    {card.text}
-                  </p>
-
-                  <div className="relative mt-4 flex flex-wrap gap-1.5">
-                    {card.tags.map((tag) => (
-                      <span
-                        key={tag}
-                        className={`rounded-full px-2.5 py-1 text-[10px] font-bold ${
-                          isDark
-                            ? 'bg-white/10 text-cream/85'
-                            : 'bg-olive-900/[0.06] text-ink/65 dark:bg-white/10 dark:text-white/70'
-                        }`}
-                      >
-                        {tag}
-                      </span>
-                    ))}
-                  </div>
+                  {isWide ? (
+                    <div className="relative flex flex-1 flex-col gap-4 lg:flex-row lg:items-center lg:gap-8">
+                      <div className="flex flex-1 items-start gap-4">
+                        {iconBox}
+                        <div className="min-w-0 flex-1">
+                          <h3 className={`text-lg font-black ${isDark ? 'text-cream' : 'text-ink dark:text-white'}`}>
+                            {card.title}
+                          </h3>
+                          <p className={`mt-2 text-sm leading-7 ${isDark ? card.textClass : 'text-ink/60 dark:text-white/60'}`}>
+                            {card.text}
+                          </p>
+                        </div>
+                      </div>
+                      {tags}
+                    </div>
+                  ) : (
+                    <>
+                      <span className="relative w-fit">{iconBox}</span>
+                      <h3 className={`relative mt-4 text-lg font-black ${isDark ? 'text-cream' : 'text-ink dark:text-white'}`}>
+                        {card.title}
+                      </h3>
+                      <p className={`relative mt-2 flex-1 text-sm leading-7 ${isDark ? card.textClass : 'text-ink/60 dark:text-white/60'}`}>
+                        {card.text}
+                      </p>
+                      {tags}
+                    </>
+                  )}
                 </motion.article>
               </Reveal>
             );

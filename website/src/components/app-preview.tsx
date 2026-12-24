@@ -53,7 +53,7 @@ export function AppPreview({ summary }: { summary: SiteSummary }) {
 
         <Reveal className="mt-10" delay={0.08}>
           <div className="glass-panel overflow-hidden rounded-[2.25rem] p-2 sm:p-3">
-            <div className="flex gap-1.5 overflow-x-auto rounded-[1.6rem] bg-olive-900/[0.05] p-1.5 no-scrollbar dark:bg-white/[0.06] sm:justify-center">
+            <div className="grid grid-cols-2 gap-1.5 rounded-[1.6rem] bg-olive-900/[0.05] p-1.5 dark:bg-white/[0.06] sm:flex sm:justify-center">
               {tabs.map((tab) => (
                 <button
                   key={tab.id}
@@ -61,7 +61,7 @@ export function AppPreview({ summary }: { summary: SiteSummary }) {
                   onClick={() => setActive(tab.id)}
                   aria-pressed={active === tab.id}
                   className={cn(
-                    'inline-flex shrink-0 items-center gap-2 rounded-2xl px-4 py-2.5 text-xs font-extrabold transition sm:text-sm',
+                    'inline-flex shrink-0 items-center justify-center gap-2 rounded-2xl px-4 py-2.5 text-xs font-extrabold transition sm:text-sm',
                     active === tab.id
                       ? 'bg-olive-800 text-cream shadow-[0_10px_24px_-14px_rgba(47,61,28,.9)] dark:bg-amber-300 dark:text-olive-950'
                       : 'text-ink/60 hover:bg-white/60 hover:text-ink dark:text-white/60 dark:hover:bg-white/10 dark:hover:text-white',
@@ -106,7 +106,7 @@ export function AppPreview({ summary }: { summary: SiteSummary }) {
                             <Sparkles className="h-3 w-3" aria-hidden="true" />
                             معلم هوشمند
                           </span>
-                          <h3 className="mt-3 text-2xl font-black text-cream sm:text-3xl">
+                          <h3 className="mt-3 text-xl font-black text-cream sm:text-3xl">
                             بپرس، توضیح بگیر، تمرین کن.
                           </h3>
                           <p className="mt-2 max-w-md text-sm leading-7 text-cream/75">
@@ -121,7 +121,7 @@ export function AppPreview({ summary }: { summary: SiteSummary }) {
                             <Headphones className="h-3 w-3" aria-hidden="true" />
                             شنیداری واقعی
                           </span>
-                          <h3 className="mt-3 text-2xl font-black text-cream sm:text-3xl">
+                          <h3 className="mt-3 text-xl font-black text-cream sm:text-3xl">
                             {conversation?.topic_fa || 'گوش کن، بعد تکرار کن'}
                           </h3>
                           <p className="mt-2 max-w-md text-sm leading-7 text-cream/75">
@@ -136,7 +136,7 @@ export function AppPreview({ summary }: { summary: SiteSummary }) {
                             <BookOpenText className="h-3 w-3" aria-hidden="true" />
                             داستان کوتاه
                           </span>
-                          <h3 className="mt-3 text-2xl font-black text-cream sm:text-3xl">
+                          <h3 className="mt-3 text-xl font-black text-cream sm:text-3xl">
                             {faNum(stats.stories)} داستان برای هر سطح
                           </h3>
                           <p className="mt-2 max-w-md text-sm leading-7 text-cream/75">
@@ -150,7 +150,7 @@ export function AppPreview({ summary }: { summary: SiteSummary }) {
                             <Layers3 className="h-3 w-3" aria-hidden="true" />
                             واژگان کاربردی
                           </span>
-                          <h3 className="mt-3 text-2xl font-black text-cream sm:text-3xl">
+                          <h3 className="mt-3 text-xl font-black text-cream sm:text-3xl">
                             {faNum(stats.vocabulary_words)} واژه در {faNum(stats.vocabulary_domains)} دسته
                           </h3>
                           <p className="mt-2 max-w-md text-sm leading-7 text-cream/75">
@@ -206,8 +206,8 @@ export function AppPreview({ summary }: { summary: SiteSummary }) {
                       </div>
 
                       <div className="mt-auto flex items-center gap-2 rounded-2xl border border-olive-900/10 bg-white px-4 py-3 text-xs text-ink/45 dark:border-white/10 dark:bg-white/[0.06] dark:text-white/45">
-                        <MessageCircle className="h-4 w-4" aria-hidden="true" />
-                        بپرس: معنی کتاب، تلفظ apple، opposite of happy…
+                        <MessageCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+                        <span className="min-w-0 truncate">بپرس: معنی کتاب، تلفظ apple…</span>
                       </div>
                     </motion.div>
                   )}

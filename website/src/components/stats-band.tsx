@@ -28,7 +28,7 @@ export function StatsBand({ summary }: { summary: SiteSummary }) {
                 className="group relative bg-white/80 px-4 py-6 text-center transition hover:bg-white dark:bg-[#111827]/80 dark:hover:bg-[#151f30]"
               >
                 <span className={`mx-auto grid h-10 w-10 place-items-center rounded-2xl ${item.accent}`}>
-                  <item.icon className="h-4.5 w-4.5 h-[18px] w-[18px]" aria-hidden="true" />
+                  <item.icon className="h-[18px] w-[18px]" aria-hidden="true" />
                 </span>
                 <strong className="mt-3 block text-2xl font-black tracking-tight text-ink dark:text-white">
                   <CountUp
