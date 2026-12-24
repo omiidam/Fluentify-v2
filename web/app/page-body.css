@@ -12335,3 +12335,7 @@ body.low-level .lowguide {
   direction: ltr; text-align: left; font-family: var(--font-body);
 }
 .rdkeyrow { display: inline-flex; align-items: center; gap: 4px; max-width: 100%; }
+  #gpanel .gexp { display: flex; flex-direction: column; gap: 8px; }
+  #gpanel .gexp-r { padding: 10px 12px; border-radius: 12px; background: var(--ice); border: 1px solid var(--line); }
+  #gpanel .gexp-f { margin: 0; font-size: 14px; line-height: 1.9; color: var(--ink); }
+  #gpanel .gexp-e { margin: 6px 0 0; font-size: 12.5px; line-height: 1.55; color: var(--muted); }

@@ -29,7 +29,6 @@ export interface ProgressBook {
   items: Record<string, ProgressRecord>;
 }
 
-export type ProgressKind = 'recognize' | 'recall' | 'practice' | 'produce' | 'review';
 export type ProgressField = 'seen' | 'recog' | 'recall' | 'pract' | 'prod' | 'rev';
 
 export interface VocabProgressApi {

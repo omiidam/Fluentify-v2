@@ -7,7 +7,7 @@
  * second copy of the domains is fetched.
  */
 import { useSyncExternalStore } from 'react';
-import { fold, isKids, ports, readUse, resetReads, speak, todayKey } from './ports';
+import { fold, ports, readUse, resetReads, speak, todayKey } from './ports';
 import { VocabProgress } from './progress';
 import type {
   Collection,
@@ -510,8 +510,4 @@ export const book = new VocabBook();
 
 export function useVocab(): Snap {
   return useSyncExternalStore(book.subscribe, book.snapshot, book.snapshot);
-}
-
-export function adultsHere(): boolean {
-  return !isKids();
 }

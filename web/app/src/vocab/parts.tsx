@@ -3,7 +3,7 @@
  * two card shapes. Each one keeps the class names the stylesheet already
  * styles, so the panel looks the same while React owns the markup.
  */
-import { useState, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import type { Domain } from './types';
 
 export function Fa({ children }: { children: ReactNode }) {
@@ -82,60 +82,6 @@ export function Bar({ back, en, fa, meta, onBack }: {
       </div>
       {meta ? <span className="vlevel">{meta}</span> : null}
     </div>
-  );
-}
-
-/** A three-choice question. The answer is marked and the reason stays put. */
-export function Quiz({ prompt, options, answer, why, onPick }: {
-  prompt: string;
-  options: string[];
-  answer: number;
-  why?: string;
-  onPick(ok: boolean): void;
-}) {
-  const [picked, setPicked] = useState<number | null>(null);
-  const done = picked !== null;
-  return (
-    <div className="vlquiz">
-      {prompt ? <p className="vlq">{prompt}</p> : null}
-      <div className="vlopts">
-        {options.map((text, at) => (
-          <button
-            key={`${at}-${text}`}
-            type="button"
-            className={'vlopt' + (done && at === answer ? ' right' : '')
-              + (done && at === picked && at !== answer ? ' wrong' : '')}
-            disabled={done}
-            onClick={() => {
-              if (done) return;
-              setPicked(at);
-              onPick(at === answer);
-            }}
-          >
-            {text}
-          </button>
-        ))}
-      </div>
-      {done && why ? <p className="vlwhy">{why}</p> : null}
-    </div>
-  );
-}
-
-/** A word as a chip: the English, and its Persian when there is one. */
-export function WordChip({ en, fa, onPick }: {
-  en: string;
-  fa?: string;
-  onPick?(): void;
-}) {
-  const inner = (
-    <>
-      <b>{en}</b>
-      {fa ? <Fa>{fa}</Fa> : null}
-    </>
-  );
-  if (!onPick) return <span className="vlword">{inner}</span>;
-  return (
-    <button type="button" className="vlword" onClick={onPick}>{inner}</button>
   );
 }
 

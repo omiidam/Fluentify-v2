@@ -161,19 +161,6 @@ export interface SensesRecord {
   senses?: Sense[];
 }
 
-export interface CollocationEntry {
-  blank?: string;
-  answer?: string;
-  wrong?: string[];
-  phrase?: string;
-  fa?: string;
-  example?: { en?: string };
-}
-
-export interface CollocationDoc {
-  entries?: CollocationEntry[];
-}
-
 /* ---- the page's own modules, reached through ports.ts ------------------ */
 
 export type ProgressState =

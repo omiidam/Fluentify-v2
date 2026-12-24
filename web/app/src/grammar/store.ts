@@ -19,11 +19,11 @@ import type {
   Stage,
 } from './types';
 
-export const GRAMMAR_KEY = 'fluentify.grammar.v1';
 export const DAY = 864e5;
 export const STEPS = [1, 3, 7, 21]; // days between reviews after a clean check
 
 export const LEVEL_NAMES: Record<string, [string, string]> = {
+  PRE: ['Pre-A1', 'مبتدی مطلق'],
   A1: ['Beginner', 'مبانی'],
   A2: ['Elementary', 'پایه'],
   B1: ['Intermediate', 'متوسط'],

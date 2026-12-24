@@ -32,7 +32,10 @@ const LABELS: Record<string, string> = {
   Practice: 'تمرین',
   Exam: 'آزمون',
   Result: 'نتیجه',
+  Explanation: 'توضیح',
 };
+
+const BAND_ORDER = ['PRE', 'A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
 
 const KIND_LABEL: Record<string, string> = {
   fix: 'Correct this sentence',
@@ -278,6 +281,7 @@ function LessonView({ book, topic, onStart, onBack }: {
      it: only the parts a lesson has are pages, so a lesson with no mistakes
      never shows an empty page. */
   const keys = [
+    refHow.length ? 'explain' : '',
     (topic.scene?.en || (topic.context || []).length) ? 'context' : '',
     (pattern || topic.tip?.en) ? 'pattern' : '',
     topic.contrast?.en ? 'contrast' : '',
@@ -285,6 +289,7 @@ function LessonView({ book, topic, onStart, onBack }: {
     'practice',
   ].filter(Boolean);
   const titles: Record<string, string> = {
+    explain: 'Explanation',
     context: 'In context',
     pattern: 'The pattern',
     contrast: 'Persian contrast',
@@ -297,6 +302,19 @@ function LessonView({ book, topic, onStart, onBack }: {
   return (
     <>
       <TopBar back="Grammar" titleEn={topic.title_en} titleFa={topic.title_fa} meta={meta} onBack={onBack} />
+
+      {on('explain') && refHow.length ? (
+        <Section title="Explanation">
+          <div className="gexp">
+            {refHow.map((r, i) => (
+              <div className="gexp-r" key={i}>
+                {r.fa ? <p className="gexp-f" dir="rtl" lang="fa"><Bi text={noMark(r.fa)} /></p> : null}
+                {r.en ? <p className="gexp-e" dir="ltr" lang="en"><Marked text={r.en} /></p> : null}
+              </div>
+            ))}
+          </div>
+        </Section>
+      ) : null}
 
       {on('context') && (topic.scene?.en || (topic.context || []).length) ? (
         <Section title="In context">
@@ -354,8 +372,8 @@ function LessonView({ book, topic, onStart, onBack }: {
                     <div className="gref-row" key={r.en}>
                       <span className="gref-rn">{i + 1}</span>
                       <div className="gref-rb">
-                        <p className="gref-en" dir="ltr" lang="en"><Marked text={r.en} /></p>
                         {r.fa ? <Fa text={noMark(r.fa)} cls="gref-fat" /> : null}
+                        <p className="gref-en" dir="ltr" lang="en"><Marked text={r.en} /></p>
                       </div>
                     </div>
                   ))}
@@ -382,8 +400,8 @@ function LessonView({ book, topic, onStart, onBack }: {
               <div className="gref-step" data-kind="tip">
                 <RefStepHead n={nextStop()} en="Remember" fa="نکته" />
                 <div className="gref-tip">
-                  <p className="gref-en" dir="ltr" lang="en"><Marked text={remember.en} /></p>
                   {remember.fa ? <Fa text={noMark(remember.fa)} cls="gref-fat" /> : null}
+                  <p className="gref-en" dir="ltr" lang="en"><Marked text={remember.en} /></p>
                 </div>
               </div>
             ) : null}
@@ -459,11 +477,9 @@ function LessonView({ book, topic, onStart, onBack }: {
               <div className="gmis-r" key={i} dir="ltr">
                 <div className="gmis-w" dir="ltr" lang="en">{'\u274c ' + m.wrong}</div>
                 <div className="gmis-a" dir="ltr" lang="en">{'\u2705 ' + m.right}</div>
+                {m.why?.fa ? <p className="gmis-yf"><Fa text={plain(m.why.fa)} /></p> : null}
                 {m.why?.en ? (
-                  <>
-                    <p className="gmis-y" dir="ltr" lang="en">{plain(m.why.en)}</p>
-                    {m.why.fa ? <p className="gmis-yf"><Fa text={plain(m.why.fa)} /></p> : null}
-                  </>
+                  <p className="gmis-y" dir="ltr" lang="en">{plain(m.why.en)}</p>
                 ) : null}
                 {m.tag ? <span className="gmis-tag">{m.tag}</span> : null}
               </div>
@@ -895,7 +911,12 @@ function Shelf({ book, at, onGo, onOpen, onStart }: {
   }
   /* Only bands that still hold a shown lesson are pages, so a search that
      empties a band never leaves an empty page behind. */
-  const levels = [...groups.keys()].sort()
+  const levels = [...groups.keys()]
+    .sort((a, b) => {
+      const ia = BAND_ORDER.indexOf(a);
+      const ib = BAND_ORDER.indexOf(b);
+      return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib) || a.localeCompare(b);
+    })
     .filter((lv) => (groups.get(lv) || []).some((t) => book.shown(t)));
   const page = Math.max(0, Math.min(at, levels.length - 1));
   const lv = levels[page] ?? '';
@@ -912,8 +933,8 @@ function Shelf({ book, at, onGo, onOpen, onStart }: {
         {rows.length ? (
           <div className="glevel" key={lv}>
             <div className="glevel-head">
-              {lv + ' · '}
-              <b>{band ? band[0] : lv}</b>
+              <b>{lv === 'PRE' ? 'Pre-A1' : lv}</b>
+              {lv !== 'PRE' && band ? <span>{'· ' + band[0]}</span> : null}
               {band ? <span className="fa">{band[1]}</span> : null}
               <span className="count">{rows.length}</span>
             </div>
@@ -931,7 +952,7 @@ function Shelf({ book, at, onGo, onOpen, onStart }: {
                       onClick={() => { if (t.locked) { askPremium(); return; } onOpen(t); }}
                     >
                       <span className="gb-top">
-                        <span className="gb-lv">{lv}</span>
+                        <span className="gb-lv">{lv === 'PRE' ? 'Pre-A1' : lv}</span>
                         {t.locked ? (<span className="lockbadge" aria-hidden="true">{LOCK_SVG}<span>Premium</span></span>) : (<span className="gb-open">{'\u203a'}</span>)}
                       </span>
                       <span className="gb-t">{t.title_en}</span>

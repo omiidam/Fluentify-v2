@@ -9,7 +9,6 @@
  * schedule.
  */
 import type {
-  CollocationDoc,
   ExamplesDoc,
   LedgerItem,
   MasteryStats,
@@ -62,10 +61,6 @@ export function ports(): VocabPorts {
   return current;
 }
 
-export function hasPorts(): boolean {
-  return current !== null;
-}
-
 /* The progress ledger is the panel's own (progress.ts); the page no
    longer hands it over, and the day key arrives through dayKey below.
    The reads the panel does, each with one in-flight promise: the knowledge
@@ -73,7 +68,6 @@ export function hasPorts(): boolean {
 
 let useRead: Promise<UseDoc> | null = null;
 let examplesRead: Promise<ExamplesDoc> | null = null;
-let collocationsRead: Promise<CollocationDoc> | null = null;
 
 /* The reads are per-tier: a guest's word book is a locked subset and a
    premium reader's is the whole file. On sign-in or sign-out the panel
@@ -81,15 +75,12 @@ let collocationsRead: Promise<CollocationDoc> | null = null;
    tier's copy. The page's own JSON cache is cleared beside them. */
 let useOnceGen = 0;
 let examplesOnceGen = 0;
-let collocationsOnceGen = 0;
 
 export function resetReads(): void {
   useRead = null;
   examplesRead = null;
-  collocationsRead = null;
   useOnceGen++;
   examplesOnceGen++;
-  collocationsOnceGen++;
   try {
     const w = globalThis as unknown as { FluentifyPorts?: { clearJsonCache?(names: string[]): void } };
     w.FluentifyPorts?.clearJsonCache?.(['vocabulary', 'vocabulary_index', 'vocabulary_theme', 'vocabulary_search', 'vocab_use', 'vocab_examples', 'senses', 'collocations']);
@@ -116,7 +107,6 @@ function once<T>(name: string, gen: () => number): () => Promise<T> {
 
 const useOnce = once<UseDoc>('vocab_use', () => useOnceGen);
 const examplesOnce = once<ExamplesDoc>('vocab_examples', () => examplesOnceGen);
-const collocationsOnce = once<CollocationDoc>('collocations', () => collocationsOnceGen);
 
 export function readUse(): Promise<UseDoc> {
   useRead = useRead ?? useOnce();
@@ -135,11 +125,6 @@ export function readExamplesFor(word: string): Promise<ExamplesDoc> {
   return ports().detail?.('vocab_examples', key).then((record) => ({
     words: record ? { [key]: record } : {},
   } as unknown as ExamplesDoc)).catch(() => ({ words: {} } as unknown as ExamplesDoc)) ?? Promise.resolve({ words: {} } as unknown as ExamplesDoc);
-}
-
-export function readCollocations(): Promise<CollocationDoc> {
-  collocationsRead = collocationsRead ?? collocationsOnce();
-  return collocationsRead;
 }
 
 export function speak(text: string): void {

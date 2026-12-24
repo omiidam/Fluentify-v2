@@ -8,9 +8,6 @@
  * must step behind the gate, and the Android print bridge.
  */
 
-/** One line of a form's error, in both languages. */
-export type Pair = [string, string];
-
 export interface AccountRecord {
   name: string;
   user: string;
@@ -42,16 +39,6 @@ export interface StrengthResult {
   ok: boolean;
   weak: boolean;
   rules: Record<string, boolean>;
-}
-
-export interface ValidateResult {
-  ok: boolean;
-  errors: Pair[];
-  name: string;
-  user: string;
-  email: string;
-  pass: string;
-  age: number | null;
 }
 
 /** The certificate's data, as the level report builds it. */
