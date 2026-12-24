@@ -146,7 +146,7 @@ export function ChatDemo() {
                         <pre
                           dir="auto"
                           style={{ unicodeBidi: 'plaintext' }}
-                          className="whitespace-pre-wrap break-words text-right font-sans text-xs leading-6 text-cream/90"
+                          className="whitespace-pre-wrap break-words text-start font-sans text-xs leading-6 text-cream/90"
                         >
                           {reply}
                         </pre>
