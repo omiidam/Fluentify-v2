@@ -6634,20 +6634,6 @@
      so a learner can find the one they came back for without reading the page:
      the warning is the only amber box, the mistakes are the only place with a
      cross, and the formula is the only monospaced line. */
-  #gpanel .gctx { display: grid; gap: 12px; }
-  /* each context line: the English sentence on its own left-to-right line,
-     its Persian translation on the next line, right to left */
-  #gpanel .gctx-r { display: grid; gap: 3px; }
-  #gpanel .gctx-s {
-    direction: ltr; text-align: left;
-    margin: 0; font-family: var(--font-display); font-size: 14.5px;
-    line-height: var(--line-spacing); color: var(--ink);
-  }
-  #gpanel .gctx-f {
-    direction: rtl; text-align: right;
-    margin: 0; font-family: var(--font-fa);
-    font-size: 12px; line-height: var(--line-spacing); color: var(--ink-3);
-  }
   /* The pattern page: English runs left to right, Persian runs right to
      left, each on its own line, so a formula and its translation never
      collide in one mixed-direction paragraph. */
@@ -6729,18 +6715,6 @@
     display: inline-block; margin-top: 6px; padding: 1px 7px; border-radius: 999px;
     font-size: 9.8px; font-weight: 800; letter-spacing: .07em; text-transform: uppercase;
     color: var(--muted); border: 1px solid var(--line);
-  }
-  /* the scene that opens a lesson: the situation the form lives in, before
-     any formula is named */
-  #gpanel .gctx-scene {
-    direction: ltr; text-align: left;
-    margin: 0; font-family: var(--font-display); font-size: 15px;
-    line-height: var(--line-spacing); color: var(--ink);
-  }
-  #gpanel .gctx-scenef {
-    direction: rtl; text-align: right;
-    margin: 4px 0 10px; font-family: var(--font-fa);
-    font-size: 12.2px; line-height: var(--line-spacing); color: var(--ink-3);
   }
   /* the pattern page: every form the lesson teaches, one row each, so a
      learner sees the negative and the question beside the affirmative */
@@ -7001,7 +6975,6 @@
   #gpanel .gdash-fig span { font-size: 10.5px; line-height: var(--line-spacing); color: var(--muted); }
   #gpanel .gdash-fig em { font-size: 10px; font-style: normal; color: var(--dim, var(--muted)); }
   @media (min-width: 600px) {
-    #gpanel .gctx-s { font-size: 15px; }
     #gpanel .gpat-f { font-size: 13.8px; }
   }
 
@@ -12318,7 +12291,6 @@ body.low-level .lowguide {
   #gpanel .gexp { display: flex; flex-direction: column; gap: 8px; }
   #gpanel .gexp-r { padding: 10px 12px; border-radius: 12px; background: var(--ice); border: 1px solid var(--line); }
   #gpanel .gexp-f { margin: 0; font-size: 14px; line-height: 1.9; color: var(--ink); }
-  #gpanel .gexp + .gctx { margin-top: 14px; }
   /* One example line: English left to right, its Persian translation right
      to left on the next line, set apart from the explanation it belongs to. */
   #gpanel .g-ex {

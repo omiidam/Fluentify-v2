@@ -67,11 +67,9 @@ export interface GrammarTopic {
   tip?: Pair;
   practice?: PracticeItem[];
   exam?: PracticeItem[];
-  context?: Pair[];
   contrast?: Partial<Pair> & { pairs?: ContrastPair[] };
   mistakes?: Mistake[];
   minutes?: number;
-  scene?: Pair | null;
 }
 
 export type Stage = 'practice' | 'quick' | 'exam';

@@ -7,9 +7,9 @@
  * dashboard are one tree over one store, so they cannot disagree.
  *
  * The lesson teaches first: the Persian explanation cards with an example
- * each and the in-context scene together, then the pattern, the Persian
- * contrast, the common mistakes, and the drill buttons. The full reference
- * (forms, uses, examples) is folded away inside the explanation part only.
+ * each, then the pattern, the Persian contrast, the common mistakes, and the
+ * drill buttons. The full reference (forms, uses, examples) is folded away
+ * inside the context part only.
  */
 import { useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import {
@@ -28,7 +28,7 @@ const LABELS: Record<string, string> = {
   Practice: 'تمرین',
   Exam: 'آزمون',
   Result: 'نتیجه',
-  'Explanation & context': 'توضیح و کاربرد',
+  Context: 'کاربرد',
 };
 
 const BAND_ORDER = ['PRE', 'A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
@@ -277,14 +277,14 @@ function LessonView({ book, topic, onStart, onBack }: {
      it: only the parts a lesson has are pages, so a lesson with no mistakes
      never shows an empty page. */
   const keys = [
-    (explainCards.length || topic.scene?.en || (topic.context || []).length) ? 'understand' : '',
+    (explainCards.length || refForms.length || refWhen.length || refEx.length || remember) ? 'understand' : '',
     (pattern || topic.tip?.en) ? 'pattern' : '',
     topic.contrast?.en ? 'contrast' : '',
     (topic.mistakes || []).length ? 'mistakes' : '',
     'practice',
   ].filter(Boolean);
   const titles: Record<string, string> = {
-    understand: 'Explanation & context',
+    understand: 'Context',
     pattern: 'The pattern',
     contrast: 'Persian contrast',
     mistakes: 'Common mistakes',
@@ -298,7 +298,7 @@ function LessonView({ book, topic, onStart, onBack }: {
       <TopBar back="Grammar" titleEn={topic.title_en} titleFa={topic.title_fa} meta={meta} onBack={onBack} />
 
       {on('understand') ? (
-        <Section title="Explanation & context">
+        <Section title="Context">
           {explainCards.length ? (
             <div className="gexp">
               {explainCards.map((r, i) => (
@@ -315,22 +315,6 @@ function LessonView({ book, topic, onStart, onBack }: {
             </div>
           ) : null}
 
-          {(topic.scene?.en || (topic.context || []).length) ? (
-            <div className="gctx">
-              {topic.scene?.en ? (
-                <>
-                  <p className="gctx-scene" dir="ltr" lang="en">{plain(topic.scene.en)}</p>
-                  {topic.scene.fa ? <p className="gctx-scenef"><Fa text={plain(topic.scene.fa)} /></p> : null}
-                </>
-              ) : null}
-              {(topic.context || []).slice(0, 3).map((c, i) => (
-                <div className="gctx-r" key={i}>
-                  <p className="gctx-s" dir="ltr" lang="en">{plain(c.en)}</p>
-                  {c.fa ? <p className="gctx-f"><Fa text={plain(c.fa)} /></p> : null}
-                </div>
-              ))}
-            </div>
-          ) : null}
         <details className="gref vnode">
           <summary className="gref-s">
             <b className="gref-st">Reference</b>
