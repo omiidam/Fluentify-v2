@@ -1,13 +1,13 @@
 {
   "platform": "android",
   "channel": "stable",
-  "version_name": "1.0.83",
-  "version_code": 62443437,
+  "version_name": "1.0.84",
+  "version_code": 62496540,
   "minimum_version": "1.0.0",
   "update_policy": "required",
-  "download_url": "https://github.com/omiidam/Fluentify-v2/releases/download/v1.0.83/app-release.apk",
-  "sha256": "1eae03122fbb57cab4d7d1ecd2763f905633b291ecfdb75548905abbaa201614",
-  "file_size": 14829086,
-  "notes_en": "Fluentify 1.0.83 is available.",
-  "notes_fa": "نسخهٔ 1.0.83 آماده است."
+  "download_url": "https://github.com/omiidam/Fluentify-v2/releases/download/v1.0.84/app-release.apk",
+  "sha256": "4c3a0c65b429876c2c390e2cfe766d485d968a605ac4983e2e2506ca0915aa39",
+  "file_size": 14817185,
+  "notes_en": "Fluentify 1.0.84 is available.",
+  "notes_fa": "نسخهٔ 1.0.84 آماده است."
 }
