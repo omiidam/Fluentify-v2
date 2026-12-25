@@ -336,28 +336,24 @@ const NLP = (() => {
      learner already has; tools/check_analyser.py fails if one stops being a
      keyword in grammar.json. */
   const TOPIC = {
-    simple_present: 'simple present', third_person_s: 'subject verb agreement',
-    simple_past: 'simple past', past_simple: 'simple past',
-    future_simple: 'simple future', present_continuous: 'present continuous',
-    past_continuous: 'past continuous', future_continuous: 'future continuous',
+    third_person_s: 'subject verb agreement',
+    future_continuous: 'future continuous',
     present_perfect: 'present perfect',
     present_perfect_continuous: 'present perfect continuous',
     past_perfect: 'past perfect',
     past_perfect_continuous: 'perfect continuous',
     future_perfect: 'future perfect',
     future_perfect_continuous: 'future perfect progressive',
-    modal_verb: 'modal verbs', modal_verbs: 'modal verbs', modal_perfect: 'must have',
+    modal_perfect: 'must have',
     passive_voice: 'passive voice',
     zero_conditional: 'conditionals', first_conditional: 'conditionals',
     second_conditional: 'conditionals', third_conditional: 'conditionals',
     gerund: 'gerunds and infinitives', infinitive: 'gerunds and infinitives',
     verb_infinitive: 'gerunds and infinitives', past_participle: 'be verb past participle',
     articles: 'articles', pronouns: 'pronouns', adjectives: 'adjective order',
-    comparison: 'comparatives', adverbs: 'adverbs',
-    prepositional_phrase: 'prepositions of time', conjunction: 'conjunctions',
+    conjunction: 'conjunctions',
     negation: 'word order', declarative: 'word order', imperative: 'word order',
-    exclamative: 'word order', yes_no_question: 'how to ask a question',
-    wh_question: 'question words', copular: 'to be',
+    exclamative: 'word order', copular: 'to be',
   };
 
   return {load, analyze, TOPIC, ready: () => !!window.FluentifyNLP};

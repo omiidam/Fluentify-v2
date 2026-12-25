@@ -6,9 +6,10 @@
  * and no string-built DOM - and that the shelf, the lesson, the drill and the
  * dashboard are one tree over one store, so they cannot disagree.
  *
- * The lesson teaches first: the scene, the pattern, the Persian contrast,
- * the common mistakes, then the drill buttons. The full reference (forms,
- * uses, examples) is folded away inside the In context part only.
+ * The lesson teaches first: the Persian explanation cards with an example
+ * each and the in-context scene together, then the pattern, the Persian
+ * contrast, the common mistakes, and the drill buttons. The full reference
+ * (forms, uses, examples) is folded away inside the explanation part only.
  */
 import { useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import {
@@ -24,15 +25,10 @@ import { SearchCount, SearchEmpty } from './search';
 import type { DrillItem, GrammarTopic, Pair, Stage } from './types';
 
 const LABELS: Record<string, string> = {
-  Structure: 'ساختار',
-  'How it works': 'چطور کار می‌کند',
-  'When to use it': 'کجا به کار می‌رود',
-  Examples: 'نمونه‌ها',
-  Remember: 'یادت باشد',
   Practice: 'تمرین',
   Exam: 'آزمون',
   Result: 'نتیجه',
-  Explanation: 'توضیح',
+  'Explanation & context': 'توضیح و کاربرد',
 };
 
 const BAND_ORDER = ['PRE', 'A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
@@ -263,9 +259,9 @@ function LessonView({ book, topic, onStart, onBack }: {
         <button type="button" className="gstart ghost" onClick={onBack}>Back</button></div>
       </div></div></Section></>);
   }
-  const pattern = (topic.structure || [])[0];
+  const pattern = topic.pattern || null;
   const refForms = (topic.structure || []).filter((r) => r && r.en);
-  const refHow = (topic.explain || []).filter((r) => r && r.en);
+  const explainCards = (topic.explain || []).filter((r) => r && r.fa);
   const refWhen = (topic.function || []).filter((r) => r && r.en);
   const refEx = (topic.examples || []).filter((r) => r && r.en);
   const remember = topic.tip?.en ? topic.tip : null;
@@ -281,16 +277,14 @@ function LessonView({ book, topic, onStart, onBack }: {
      it: only the parts a lesson has are pages, so a lesson with no mistakes
      never shows an empty page. */
   const keys = [
-    refHow.length ? 'explain' : '',
-    (topic.scene?.en || (topic.context || []).length) ? 'context' : '',
+    (explainCards.length || topic.scene?.en || (topic.context || []).length) ? 'understand' : '',
     (pattern || topic.tip?.en) ? 'pattern' : '',
     topic.contrast?.en ? 'contrast' : '',
     (topic.mistakes || []).length ? 'mistakes' : '',
     'practice',
   ].filter(Boolean);
   const titles: Record<string, string> = {
-    explain: 'Explanation',
-    context: 'In context',
+    understand: 'Explanation & context',
     pattern: 'The pattern',
     contrast: 'Persian contrast',
     mistakes: 'Common mistakes',
@@ -303,35 +297,40 @@ function LessonView({ book, topic, onStart, onBack }: {
     <>
       <TopBar back="Grammar" titleEn={topic.title_en} titleFa={topic.title_fa} meta={meta} onBack={onBack} />
 
-      {on('explain') && refHow.length ? (
-        <Section title="Explanation">
-          <div className="gexp">
-            {refHow.map((r, i) => (
-              <div className="gexp-r" key={i}>
-                {r.fa ? <p className="gexp-f" dir="rtl" lang="fa"><Bi text={noMark(r.fa)} /></p> : null}
-                {r.en ? <p className="gexp-e" dir="ltr" lang="en"><Marked text={r.en} /></p> : null}
-              </div>
-            ))}
-          </div>
-        </Section>
-      ) : null}
+      {on('understand') ? (
+        <Section title="Explanation & context">
+          {explainCards.length ? (
+            <div className="gexp">
+              {explainCards.map((r, i) => (
+                <div className="gexp-r" key={i}>
+                  <p className="gexp-f" dir="rtl" lang="fa"><Bi text={noMark(r.fa)} /></p>
+                  {r.example?.en ? (
+                    <div className="g-ex">
+                      <p className="g-ex-en" dir="ltr" lang="en"><Marked text={r.example.en} /></p>
+                      {r.example.fa ? <p className="g-ex-fa" dir="rtl" lang="fa"><Fa text={noMark(r.example.fa)} /></p> : null}
+                    </div>
+                  ) : null}
+                </div>
+              ))}
+            </div>
+          ) : null}
 
-      {on('context') && (topic.scene?.en || (topic.context || []).length) ? (
-        <Section title="In context">
-          <div className="gctx">
-            {topic.scene?.en ? (
-              <>
-                <p className="gctx-scene" dir="ltr" lang="en">{plain(topic.scene.en)}</p>
-                {topic.scene.fa ? <p className="gctx-scenef"><Fa text={plain(topic.scene.fa)} /></p> : null}
-              </>
-            ) : null}
-            {(topic.context || []).slice(0, 3).map((c, i) => (
-              <div className="gctx-r" key={i}>
-                <p className="gctx-s" dir="ltr" lang="en">{plain(c.en)}</p>
-                {c.fa ? <p className="gctx-f"><Fa text={plain(c.fa)} /></p> : null}
-              </div>
-            ))}
-          </div>
+          {(topic.scene?.en || (topic.context || []).length) ? (
+            <div className="gctx">
+              {topic.scene?.en ? (
+                <>
+                  <p className="gctx-scene" dir="ltr" lang="en">{plain(topic.scene.en)}</p>
+                  {topic.scene.fa ? <p className="gctx-scenef"><Fa text={plain(topic.scene.fa)} /></p> : null}
+                </>
+              ) : null}
+              {(topic.context || []).slice(0, 3).map((c, i) => (
+                <div className="gctx-r" key={i}>
+                  <p className="gctx-s" dir="ltr" lang="en">{plain(c.en)}</p>
+                  {c.fa ? <p className="gctx-f"><Fa text={plain(c.fa)} /></p> : null}
+                </div>
+              ))}
+            </div>
+          ) : null}
         <details className="gref vnode">
           <summary className="gref-s">
             <b className="gref-st">Reference</b>
@@ -345,22 +344,6 @@ function LessonView({ book, topic, onStart, onBack }: {
                 <RefStepHead n={nextStop()} en="The forms" fa="ساختارها" />
                 <div className="gref-forms">
                   {refForms.map((r, i) => <RefFormCard key={i} r={r} i={i} />)}
-                </div>
-              </div>
-            ) : null}
-            {refHow.length ? (
-              <div className="gref-step" data-kind="how">
-                <RefStepHead n={nextStop()} en="How it is built" fa="چطور ساخته می‌شود" />
-                <div className="gref-list-step">
-                  {refHow.map((r) => (
-                    <div className="gref-row" key={r.en}>
-                      <span className="gref-rn" />
-                      <div className="gref-rb">
-                        {r.fa ? <p className="gref-fat2" dir="rtl" lang="fa"><Bi text={noMark(r.fa)} /></p> : null}
-                        <p className="gref-en gref-ex" dir="ltr" lang="en"><Marked text={r.en} /></p>
-                      </div>
-                    </div>
-                  ))}
                 </div>
               </div>
             ) : null}
@@ -413,24 +396,20 @@ function LessonView({ book, topic, onStart, onBack }: {
       {on('pattern') && (pattern || topic.tip?.en) ? (
         <Section title="The pattern">
           <div className="gpat">
-            {pattern ? (() => {
-              const head = splitForm(pattern);
-              /* Name the form before the formula: "Subject + V1" alone does
-                 not say whether it is the affirmative, the negative or the
-                 question, and every lesson starts from a different one. */
-              return (
+            {pattern ? (
+              <>
                 <div className="gpat-head">
-                  {head.label ? (
-                    <div className="gpat-lab" dir="ltr" lang="en">
-                      {head.label}
-                      {head.faLabel ? <em dir="rtl" lang="fa">{head.faLabel}</em> : null}
-                    </div>
-                  ) : null}
-                  <div className="gpat-f" dir="ltr" lang="en">{head.body}</div>
-                  {head.faBody ? <div className="gpat-ff"><Fa text={head.faBody} /></div> : null}
+                  <div className="gpat-f" dir="ltr" lang="en">{pattern.en}</div>
+                  <div className="gpat-ff" dir="rtl" lang="fa"><Bi text={pattern.fa} /></div>
                 </div>
-              );
-            })() : null}
+                {pattern.example?.en ? (
+                  <div className="g-ex gpat-ex">
+                    <p className="g-ex-en" dir="ltr" lang="en"><Marked text={pattern.example.en} /></p>
+                    {pattern.example.fa ? <p className="g-ex-fa" dir="rtl" lang="fa"><Fa text={noMark(pattern.example.fa)} /></p> : null}
+                  </div>
+                ) : null}
+              </>
+            ) : null}
             {topic.tip?.fa ? (
               <p className="gpat-nf2" dir="rtl" lang="fa"><Bi text={plain(topic.tip.fa)} /></p>
             ) : null}

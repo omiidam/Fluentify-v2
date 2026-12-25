@@ -36,16 +36,11 @@ export const LEVEL_NAMES: Record<string, [string, string]> = {
    lesson by itself. These are the claims whose lesson is called something
    else, because the tagger's word for the claim is not the lesson's name. */
 export const ALIAS: Record<string, string> = {
-  'present continuous': 'present_progressive',
-  'past continuous': 'past_progressive',
   'perfect continuous': 'present_perfect_continuous',
   'future perfect progressive': 'future_perfect_continuous',
   'must have': 'modals_past',
   'be verb past participle': 'passive_voice',
   conjunctions: 'linking_words',
-  'how to ask a question': 'wh_questions',
-  'question words': 'wh_questions',
-  'to be': 'to_be',
 };
 
 /* An example as a sentence: the emphasis markers out, the bracketed aside

@@ -275,6 +275,7 @@ function grammar(gate) {
       unlocked: true,
       locked: false,
       structure: t.structure || [], explain: t.explain || [],
+      pattern: t.pattern || null,
       function: t.function || [], examples: t.examples || [],
       tip: t.tip || {}, practice: t.practice || [], exam: t.exam || [],
       context: t.context || [], contrast: t.contrast || {},

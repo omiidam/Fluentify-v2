@@ -10,6 +10,19 @@ export interface Pair {
   fa: string;
 }
 
+/** One explanation card: the Persian explanation and its example sentence. */
+export interface ExplainCard {
+  fa: string;
+  example?: Pair;
+}
+
+/** The lesson's main pattern: English formula, Persian line, and one example. */
+export interface PatternInfo {
+  en: string;
+  fa: string;
+  example?: Pair;
+}
+
 export interface Mistake {
   wrong: string;
   right: string;
@@ -47,7 +60,8 @@ export interface GrammarTopic {
   locked?: boolean;
   level?: string;
   structure?: Pair[];
-  explain?: Pair[];
+  explain?: ExplainCard[];
+  pattern?: PatternInfo;
   function?: Pair[];
   examples?: Pair[];
   tip?: Pair;

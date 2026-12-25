@@ -6669,26 +6669,6 @@
     margin-top: 5px; font-family: var(--font-fa);
     font-size: 12px; line-height: var(--line-spacing); color: var(--ink-3);
   }
-  #gpanel .gpat-n {
-    direction: ltr; text-align: left;
-    margin: 12px 0 0; padding-top: 10px; border-top: 1px solid var(--line);
-    font-size: 12.6px; line-height: var(--line-spacing); color: var(--ink-1);
-  }
-  #gpanel .gpat-nf {
-    direction: rtl; text-align: right;
-    margin: 3px 0 0; font-family: var(--font-fa);
-    font-size: 11.8px; line-height: var(--line-spacing); color: var(--ink-3);
-  }
-  #gpanel .gpat-lab {
-    display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px;
-    direction: ltr; text-align: left; margin: 0 0 3px;
-    font-size: 9.6px; font-weight: 800; letter-spacing: .07em;
-    text-transform: uppercase; color: var(--tint);
-  }
-  #gpanel .gpat-lab em {
-    font-style: normal; font-weight: 600; font-size: 10.5px;
-    letter-spacing: 0; text-transform: none; color: var(--ink-3);
-  }
   #gpanel .gpat-en2 {
     direction: ltr; text-align: left; margin: 5px 0 0;
     font-size: 11.6px; line-height: var(--line-spacing); color: var(--ink-3);
@@ -12338,4 +12318,21 @@ body.low-level .lowguide {
   #gpanel .gexp { display: flex; flex-direction: column; gap: 8px; }
   #gpanel .gexp-r { padding: 10px 12px; border-radius: 12px; background: var(--ice); border: 1px solid var(--line); }
   #gpanel .gexp-f { margin: 0; font-size: 14px; line-height: 1.9; color: var(--ink); }
-  #gpanel .gexp-e { margin: 6px 0 0; font-size: 12.5px; line-height: 1.55; color: var(--muted); }
+  #gpanel .gexp + .gctx { margin-top: 14px; }
+  /* One example line: English left to right, its Persian translation right
+     to left on the next line, set apart from the explanation it belongs to. */
+  #gpanel .g-ex {
+    display: grid; gap: 3px; margin-top: 8px;
+    padding-inline-start: 10px; border-inline-start: 2px solid var(--bk-accent);
+  }
+  #gpanel .g-ex-en {
+    direction: ltr; text-align: left; margin: 0;
+    font-family: var(--font-display); font-size: 13.5px; line-height: 1.55;
+    color: var(--ink);
+  }
+  #gpanel .g-ex-fa {
+    direction: rtl; text-align: right; margin: 0;
+    font-family: var(--font-fa); font-size: 12px; line-height: 1.75;
+    color: var(--ink-3);
+  }
+  #gpanel .gpat-ex { margin-top: 12px; }
