@@ -41,6 +41,7 @@ export const ALIAS: Record<string, string> = {
   'must have': 'modals_past',
   'be verb past participle': 'passive_voice',
   conjunctions: 'linking_words',
+  conditionals: 'second_conditional',
 };
 
 /* An example as a sentence: the emphasis markers out, the bracketed aside
