@@ -359,7 +359,7 @@ function reply(message) {
   const lang = dictionary.detectLang(raw);
 
   if (/^(hi|hello|hey|salam|سلام)\b/.test(text)) {
-    return 'Hello. Ask me "meaning of trip", "how do I say سفر", or "simple present".';
+    return 'Hello. Ask me "meaning of trip", "how do I say سفر", or "present perfect".';
   }
   if (/^(help|what can you do|commands)\b/.test(text)) {
     return 'I can give a word\'s Persian meaning, define an English word, show its synonyms, ' +
@@ -414,7 +414,7 @@ function reply(message) {
   }
 
   return 'I do not have that one yet. Try a single word, "meaning of <word>", ' +
-    '"how do I say <Persian word>", or a grammar topic such as "simple present".';
+    '"how do I say <Persian word>", or a grammar topic such as "present perfect".';
 }
 
 function exampleFor(word) {

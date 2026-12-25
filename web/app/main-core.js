@@ -1169,7 +1169,7 @@ const LocalTutor = (() => {
     const lang = detectLang(raw);
     if (!text) return 'Ask me for a word, a sentence, or a grammar point.';
     if (/^(hi|hello|hey|salam|سلام)\b/.test(text)) {
-      return 'Hello. Ask me "meaning of trip", "how do I say سفر", or "simple present".';
+      return 'Hello. Ask me "meaning of trip", "how do I say سفر", or "present perfect".';
     }
     if (/^(help|what can you do|commands)\b/.test(text)) {
       return 'I can give a word\'s Persian meaning, define an English word, show its synonyms, ' +
@@ -1209,7 +1209,7 @@ const LocalTutor = (() => {
       if (dictFound) return dictFound;
     }
     return 'I do not have that one yet. Try a single word, "meaning of <word>", ' +
-      '"how do I say <Persian word>", or a grammar topic such as "simple present".';
+      '"how do I say <Persian word>", or a grammar topic such as "present perfect".';
   }
   /* One word's dictionary entry, for the story reader's tap-a-word card:
      the headword, its IPA, parts of speech and the senses the lexicon holds
@@ -1590,13 +1590,11 @@ const STARTERS = [
   ['slang', 'Slang', 'اصطلاح‌های عامیانه'],
   ['phrases', 'Sentence banks', 'بانک جمله‌ها'],
   ['restaurant', 'Restaurant', 'رستوران و غذا'],
-  // Monday — the tenses, and articles
-  // It used to send 'present simple', which the lesson accepted as a keyword
-  // but echoed back reversed, under a chip that said "Simple present".
-  ['simple present', 'Simple present', 'درس حال ساده'],
-  ['simple past', 'Simple past', 'درس گذشته ساده'],
+  // Monday — the tenses
   ['present perfect', 'Present perfect', 'درس حال کامل'],
-  ['articles', 'Articles', 'حروف تعیین'],
+  ['present perfect continuous', 'Present perfect continuous', 'درس حال کامل استمراری'],
+  ['past perfect', 'Past perfect', 'درس گذشته کامل'],
+  ['future perfect', 'Future perfect', 'درس آینده کامل'],
   // Tuesday — the words a beginner starts with
   ['colors', 'Colors', 'واژگان رنگ‌ها'],
   ['animals', 'Animals', 'جانوران'],
@@ -1607,11 +1605,11 @@ const STARTERS = [
   ['listen a2', 'Listen A2', 'شنیدن سطح A2'],
   ['listen b1', 'Listen B1', 'شنیدن سطح B1'],
   ['directions', 'Directions', 'جهت‌ها'],
-  // Thursday — the grammar that asks and compares
-  ['question words', 'Question words', 'کلمات پرسشی'],
-  ['comparatives', 'Comparatives', 'صفت‌های تفضیلی'],
+  // Thursday — the grammar of conditions and actions
   ['conditionals', 'Conditionals', 'جملات شرطی'],
   ['passive voice', 'Passive voice', 'فعل مجهول'],
+  ['reported speech', 'Reported speech', 'گفتار غیرمستقیم'],
+  ['modal perfects', 'Modal perfects', 'افعال وجهی کامل'],
   // Friday — the words of an ordinary day
   ['clothes', 'Clothes', 'واژگان لباس'],
   ['jobs', 'Jobs', 'واژه‌های شغلی'],

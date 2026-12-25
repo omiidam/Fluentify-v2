@@ -226,8 +226,7 @@
      "note": {
       "en": "Finished actions in a story use the past: want → wanted, look → looked, marry → married.",
       "fa": "کارهای تمام‌شده در داستان با گذشتهٔ ساده می‌آیند: want → wanted و marry → married."
-     },
-     "topic": "simple_past"
+     }
     },
     {
      "name": {
@@ -444,8 +443,7 @@
      "note": {
       "en": "'Grow' + comparative shows slow change over time.",
       "fa": "«grow» با صفت برتر تغییر تدریجی در طول زمان را نشان می‌دهد."
-     },
-     "topic": "comparatives"
+     }
     },
     {
      "name": {
@@ -686,8 +684,7 @@
      "note": {
       "en": "Here it is not about ability but about being unwilling.",
       "fa": "اینجا دربارهٔ توانایی نیست، بلکه دربارهٔ نخواستن است."
-     },
-     "topic": "modals"
+     }
     }
    ]
   },
@@ -1158,8 +1155,7 @@
      "note": {
       "en": "'Won't' is the short form of 'will not'. It appears in refusals and promises.",
       "fa": "«won't» شکل کوتاه «will not» است و در رد کردن و قول دادن می‌آید."
-     },
-     "topic": "simple_future"
+     }
     },
     {
      "name": {
@@ -1170,8 +1166,7 @@
      "note": {
       "en": "Strong → stronger + than. One-syllable adjectives take -er.",
       "fa": "strong → stronger + than. صفت‌های یک‌هجایی -er می‌گیرند."
-     },
-     "topic": "comparatives"
+     }
     },
     {
      "name": {
@@ -1194,8 +1189,7 @@
      "note": {
       "en": "Knock → knocked, want → wanted (regular -ed); fall → fell is irregular.",
       "fa": "knock → knocked و want → wanted باقاعده‌اند؛ fall → fell بی‌قاعده است."
-     },
-     "topic": "simple_past"
+     }
     }
    ]
   },
@@ -2160,8 +2154,7 @@
      "note": {
       "en": "'Until' marks the moment when a long action stops.",
       "fa": "«until» لحظه‌ای را نشان می‌دهد که کاری طولانی پایان می‌یابد."
-     },
-     "topic": "prepositions_time_place"
+     }
     },
     {
      "name": {
@@ -2172,8 +2165,7 @@
      "note": {
       "en": "The second clause shows the change the first one caused.",
       "fa": "جملهٔ دوم تغییری را نشان می‌دهد که جملهٔ اول ایجاد کرد."
-     },
-     "topic": "modals"
+     }
     }
    ]
   },
@@ -2398,8 +2390,7 @@
      "note": {
       "en": "The godmother sets a condition, and the whole ending depends on it.",
       "fa": "پری‌مادر شرطی می‌گذارد و تمام پایان داستان به آن بند است."
-     },
-     "topic": "modals"
+     }
     }
    ]
   },
@@ -2604,8 +2595,7 @@
      "note": {
       "en": "Short past simple clauses move the story quickly.",
       "fa": "جمله‌های کوتاه گذشتهٔ ساده داستان را تند پیش می‌برند."
-     },
-     "topic": "simple_past"
+     }
     },
     {
      "name": {
@@ -3038,8 +3028,7 @@
      "note": {
       "en": "One action is the signal for the other.",
       "fa": "یک کار نشانهٔ کار دیگر است."
-     },
-     "topic": "simple_past"
+     }
     },
     {
      "name": {
@@ -3243,8 +3232,7 @@
      "note": {
       "en": "The long action is interrupted by the short one.",
       "fa": "کار طولانی با کار کوتاه قطع می‌شود."
-     },
-     "topic": "past_progressive"
+     }
     },
     {
      "name": {
@@ -3255,8 +3243,7 @@
      "note": {
       "en": "'Too' adds him to the person who already cried.",
       "fa": "«too» او را به کسی که پیش‌تر گریه کرد اضافه می‌کند."
-     },
-     "topic": "adverbs"
+     }
     }
    ]
   },
@@ -3655,8 +3642,7 @@
      "note": {
       "en": "As + adjective + as shows two things are equal.",
       "fa": "as + صفت + as نشان می‌دهد دو چیز برابرند."
-     },
-     "topic": "comparatives"
+     }
     },
     {
      "name": {
@@ -3679,8 +3665,7 @@
      "note": {
       "en": "Two past verbs joined by and happen one after the other.",
       "fa": "دو فعل گذشته با and پشت سر هم می‌آیند."
-     },
-     "topic": "simple_past"
+     }
     }
    ]
   },
@@ -4111,8 +4096,7 @@
      "note": {
       "en": "Until marks the point where the action stops.",
       "fa": "until نقطه‌ای را نشان می‌دهد که کار در آن می‌ایستد."
-     },
-     "topic": "prepositions_time_place"
+     }
     },
     {
      "name": {
@@ -4135,8 +4119,7 @@
      "note": {
       "en": "Necessity in the past, with no choice.",
       "fa": "ناچاری در گذشته، بی‌آنکه انتخابی باشد."
-     },
-     "topic": "modals"
+     }
     }
    ]
   },
@@ -4361,8 +4344,7 @@
      "note": {
       "en": "The present tense with never states a fact that stays true.",
       "fa": "حال ساده با never واقعیتی را می‌گوید که همیشه صادق است."
-     },
-     "topic": "simple_present"
+     }
     },
     {
      "name": {
@@ -4575,8 +4557,7 @@
      "note": {
       "en": "With adds what was there during the action.",
       "fa": "with چیزی را اضافه می‌کند که هنگام کار آنجا بود."
-     },
-     "topic": "prepositions_time_place"
+     }
     },
     {
      "name": {
@@ -4813,8 +4794,7 @@
      "note": {
       "en": "The long action is interrupted by the short one.",
       "fa": "کار طولانی با کار کوتاه قطع می‌شود."
-     },
-     "topic": "past_progressive"
+     }
     },
     {
      "name": {
@@ -4825,8 +4805,7 @@
      "note": {
       "en": "The belief clause keeps its own subject and verb.",
       "fa": "جملهٔ باور، فاعل و فعل خودش را نگه می‌دارد."
-     },
-     "topic": "simple_past"
+     }
     },
     {
      "name": {
@@ -4837,8 +4816,7 @@
      "note": {
       "en": "Each takes one thing at a time, with a singular noun.",
       "fa": "each هر بار یک چیز را می‌گیرد، با اسم مفرد."
-     },
-     "topic": "determiners_some_any"
+     }
     },
     {
      "name": {
@@ -5989,8 +5967,7 @@
      "note": {
       "en": "Show takes two objects, person first.",
       "fa": "show دو مفعول می‌گیرد، اول شخص."
-     },
-     "topic": "word_order"
+     }
     }
    ]
   },

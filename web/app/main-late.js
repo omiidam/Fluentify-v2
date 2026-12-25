@@ -341,18 +341,17 @@ const NLP = (() => {
     present_perfect: 'present perfect',
     present_perfect_continuous: 'present perfect continuous',
     past_perfect: 'past perfect',
-    past_perfect_continuous: 'perfect continuous',
+    past_perfect_continuous: 'past perfect continuous',
     future_perfect: 'future perfect',
     future_perfect_continuous: 'future perfect progressive',
     modal_perfect: 'must have',
     passive_voice: 'passive voice',
     second_conditional: 'second conditional',
+    third_conditional: 'third conditional',
     gerund: 'gerunds and infinitives', infinitive: 'gerunds and infinitives',
     verb_infinitive: 'gerunds and infinitives', past_participle: 'be verb past participle',
-    articles: 'articles', pronouns: 'pronouns', adjectives: 'adjective order',
+    adjectives: 'adjective order',
     conjunction: 'conjunctions',
-    negation: 'word order', declarative: 'word order', imperative: 'word order',
-    exclamative: 'word order', copular: 'to be',
   };
 
   return {load, analyze, TOPIC, ready: () => !!window.FluentifyNLP};
