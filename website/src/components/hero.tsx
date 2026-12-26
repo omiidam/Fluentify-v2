@@ -62,7 +62,7 @@ export function Hero({ summary }: { summary: SiteSummary }) {
             className="body-muted mx-auto mt-7 max-w-xl text-base sm:text-lg lg:mx-0"
           >
             یک همراه دو زبانه برای هر روز: دیکشنری هوشمند با تلفظ آمریکایی، مکالمه‌های واقعی، داستان کوتاه،
-            گرامر و واژگان؛ همه‌چیز روی وب و اپلیکیشن اندروید همگام است؛ حتی وقتی اینترنت نداری
+            گرامر و واژگان؛ همه‌چیز روی وب و اپلیکیشن اندروید همگام است؛ استفادهٔ عادی به اینترنت نیاز دارد و حالت آفلاین مخصوص کاربران ویژه است
           </motion.p>
 
           <motion.div
@@ -94,7 +94,7 @@ export function Hero({ summary }: { summary: SiteSummary }) {
             </span>
             <span className="inline-flex items-center gap-1.5">
               <WifiOff className="h-3.5 w-3.5 text-[#8fd8b5]" aria-hidden="true" />
-              قابل استفاده آفلاین
+              آفلاین مخصوص کاربران ویژه
             </span>
             <span className="inline-flex items-center gap-1.5">
               <Volume2 className="h-3.5 w-3.5 text-[#8fd8b5]" aria-hidden="true" />
@@ -160,7 +160,7 @@ export function Hero({ summary }: { summary: SiteSummary }) {
                 </span>
                 <span className="text-right leading-tight">
                   <strong className="block text-[11px] font-black">معلم هوشمند</strong>
-                  <small className="block text-[9px] font-medium text-[#2b3049]/55">همیشه آنلاین و آفلاین</small>
+                  <small className="block text-[9px] font-medium text-[#2b3049]/55">همیشه در دسترس و همراه</small>
                 </span>
                 <span className="ms-1 h-2 w-2 rounded-full bg-[#2f8f7a]" />
               </div>

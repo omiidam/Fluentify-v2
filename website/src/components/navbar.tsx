@@ -122,7 +122,7 @@ export function Navbar({ downloadUrl }: { downloadUrl?: string | null }) {
             </div>
             <p className="mt-3 flex items-center justify-center gap-1.5 text-[11px] text-[#f1f0f3]/40">
               <Sparkles className="h-3 w-3 text-[#e6bf73]" aria-hidden="true" />
-              یادگیری واقعی، آنلاین و آفلاین
+              یادگیری واقعی، با حالت آفلاین برای کاربران ویژه
             </p>
           </div>
         </div>

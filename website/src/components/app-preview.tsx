@@ -116,7 +116,7 @@ export function AppPreview({ summary }: { summary: SiteSummary }) {
                           </h3>
                           <p className="mt-2 max-w-md text-sm leading-7 text-[#f7f1e0]/75">
                             دیکشنری {faNum(stats.dictionary_words)} واژه‌ای، ترجمهٔ فارسی، مترادف و متضاد،
-                            صورت‌های فعل و تحلیل جمله — آنلاین و آفلاین
+                            صورت‌های فعل و تحلیل جمله؛ آنلاین برای همه و آفلاین برای کاربران ویژه
                           </p>
                         </>
                       )}

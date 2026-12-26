@@ -3,7 +3,7 @@ import type { SiteSummary } from '@/lib/site';
 
 export function Footer({ summary }: { summary: SiteSummary }) {
   const release = summary.release;
-  const year = new Intl.NumberFormat('en-US', { useGrouping: false }).format(2026);
+  const year = new Intl.NumberFormat('en-US', { useGrouping: false }).format(2027);
 
   return (
     <footer className="relative overflow-hidden border-t border-white/[0.08] bg-[#07090d] pb-8 pt-14">
@@ -87,23 +87,13 @@ export function Footer({ summary }: { summary: SiteSummary }) {
           </div>
         </div>
 
-        <div className="mt-10 flex flex-col items-center justify-between gap-3 border-t border-white/[0.08] pt-5 text-[11px] text-[#f1f0f3]/35 sm:flex-row">
-          <div className="flex flex-col items-center gap-1 sm:items-start">
-            <span dir="ltr" lang="en" className="font-en block">
-              © {year} Fluentify
-            </span>
-            <span dir="rtl" lang="fa" className="block">
-              همهٔ حقوق محفوظ است
-            </span>
-          </div>
-          <div className="flex flex-col items-center gap-1 sm:items-end">
-            <span dir="rtl" lang="fa" className="block">
-              ساخته‌شده با
-            </span>
-            <span dir="ltr" lang="en" className="font-en block text-[#f1f0f3]/50">
-              Next.js · Tailwind CSS
-            </span>
-          </div>
+        <div className="mt-10 flex flex-col items-center gap-1 border-t border-white/[0.08] pt-5 text-[11px] text-[#f1f0f3]/35">
+          <span dir="ltr" lang="en" className="font-en block">
+            © {year} Fluentify
+          </span>
+          <span dir="rtl" lang="fa" className="block">
+            همهٔ حقوق محفوظ است
+          </span>
         </div>
       </div>
     </footer>

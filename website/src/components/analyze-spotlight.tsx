@@ -353,8 +353,8 @@ const benefits = [
     icon: BookOpen,
   },
   {
-    title: 'آفلاین، سریع و خصوصی',
-    text: 'تحلیل روی گوشی یا مرورگر تو انجام می‌شود؛ جمله‌ات جایی فرستاده نمی‌شود',
+    title: 'سریع و خصوصی',
+    text: 'تحلیل روی گوشی یا مرورگر تو انجام می‌شود؛ جمله‌ات جایی فرستاده نمی‌شود؛ استفادهٔ آفلاین از تحلیل مخصوص کاربران ویژه است',
     icon: WifiOff,
   },
 ];
@@ -478,7 +478,7 @@ export function AnalyzeSpotlight() {
                   <div className="flex items-center gap-2">
                     <span className="hidden items-center gap-1 rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-1 text-[9px] font-bold text-[#f1f0f3]/65 sm:inline-flex">
                       <WifiOff className="h-3 w-3 text-[#8fd8b5]" aria-hidden="true" />
-                      بدون اینترنت
+                      روی دستگاه
                     </span>
                     <span className="h-10 w-12 shrink-0 overflow-hidden rounded-xl border border-[#e6bf73]/25">
                       <img

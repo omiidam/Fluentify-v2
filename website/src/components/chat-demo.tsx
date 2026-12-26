@@ -83,7 +83,7 @@ export function ChatDemo() {
                 </h2>
                 <p className="mt-4 text-sm leading-8 text-[#f1f0f3]/60 sm:text-base">
                   این جعبه به همان سرور و همان معلمی وصل است که اپلیکیشن و نسخهٔ وب استفاده می‌کنند؛
-                  یک واژه، ترجمه یا پرسش گرامری بنویس؛ اگر سرویس هوش مصنوعی فعال نباشد، دیکشنری محلی
+                  یک واژه، ترجمه یا پرسش گرامری بنویس؛ اگر سرویس هوش مصنوعی فعال نباشد، دیکشنری سرور
                   پاسخ می‌دهد
                 </p>
                 <ul className="mt-5 space-y-2.5 text-xs text-[#f1f0f3]/60">
@@ -167,7 +167,7 @@ export function ChatDemo() {
                         </pre>
                         {source && (
                           <span className="mt-2 block text-[9px] text-[#2b3049]/40">
-                            منبع پاسخ: {source === 'gateway' ? 'هوش مصنوعی' : 'دیکشنری محلی'}
+                            منبع پاسخ: {source === 'gateway' ? 'هوش مصنوعی' : 'دیکشنری سرور'}
                           </span>
                         )}
                       </div>

@@ -23,9 +23,9 @@ export function Features({ summary }: { summary: SiteSummary }) {
   const primary = [
     {
       title: 'معلم هوشمند، همیشه در دسترس',
-      text: `از معنی یک واژه تا متضادها و تحلیل گرامر؛ دیکشنری ${faNum(stats.dictionary_words)} واژه‌ای روی دستگاه هم کار می‌کند؛ حتی وقتی اینترنت قطع است`,
+      text: `از معنی یک واژه تا متضادها و تحلیل گرامر؛ دیکشنری ${faNum(stats.dictionary_words)} واژه‌ای؛ استفادهٔ عادی به اینترنت نیاز دارد و حالت آفلاین مخصوص کاربران ویژه است`,
       icon: Sparkles,
-      tags: ['دیکشنری آفلاین', 'پاسخ فارسی', 'تلفظ آمریکایی'],
+      tags: ['دیکشنری هوشمند', 'پاسخ فارسی', 'تلفظ آمریکایی'],
       href: '#chat',
     },
     {
@@ -54,7 +54,7 @@ export function Features({ summary }: { summary: SiteSummary }) {
   const secondary = [
     {
       title: 'تحلیل جمله؛ ویژهٔ فلوئنتیفای',
-      text: 'هر جمله را واژه‌به‌واژه ببین: نقش هر واژه، زمان و ساختار جمله، و درس گرامر مرتبط؛ روی دستگاه و بدون اینترنت',
+      text: 'هر جمله را واژه‌به‌واژه ببین: نقش هر واژه، زمان و ساختار جمله، و درس گرامر مرتبط؛ روی دستگاه و با حفظ حریم خصوصی',
       icon: ScanText,
       href: '#analyze',
     },
@@ -89,7 +89,7 @@ export function Features({ summary }: { summary: SiteSummary }) {
           <SectionHeading
             title={
               <>
-                یادگیری‌ای که <span className="gold-text">به روزت می‌آید</span>
+                یادگیری که <span className="gold-text">به کارت می‌آید</span>
               </>
             }
             description="از یک کلمهٔ روزانه تا مکالمهٔ کامل؛ هر بخش برای استفادهٔ واقعی ساخته شده، نه فقط برای پر کردن صفحه"
