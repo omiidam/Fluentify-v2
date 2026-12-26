@@ -135,27 +135,46 @@ jobs:
               --title "Fluentify ${VERSION_NAME}" \
               --notes "Fluentify ${VERSION_NAME} signed Android release."
           fi
-          VERSION_NAME="$VERSION_NAME" VERSION_CODE="$VERSION_CODE" DOWNLOAD_URL="$URL" \
-            SHA="$SHA" SIZE="$SIZE" node -e '
-              const fs = require("fs");
-              fs.writeFileSync("release.json", JSON.stringify({
-                platform: "android",
-                channel: "stable",
-                version_name: process.env.VERSION_NAME,
-                version_code: Number(process.env.VERSION_CODE),
-                minimum_version: "1.0.0",
-                update_policy: "required",
-                download_url: process.env.DOWNLOAD_URL,
-                sha256: process.env.SHA,
-                file_size: Number(process.env.SIZE),
-                notes_en: "Fluentify " + process.env.VERSION_NAME + " is available.",
-                notes_fa: "\u0646\u0633\u062e\u0647\u0654 " + process.env.VERSION_NAME + " \u0622\u0645\u0627\u062f\u0647 \u0627\u0633\u062a."
-              }, null, 2) + "\n");
-            '
-          npm run site:build
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add release.json website/out
-          git commit -m "Publish Android release ${VERSION_NAME} [skip ci]"
-          git pull --rebase origin main
-          git push origin HEAD:main
+          git fetch origin main
+          for attempt in 1 2 3; do
+            git switch --detach "origin/main"
+
+            VERSION_NAME="$VERSION_NAME" VERSION_CODE="$VERSION_CODE" DOWNLOAD_URL="$URL" \
+              SHA="$SHA" SIZE="$SIZE" node -e '
+                const fs = require("fs");
+                fs.writeFileSync("release.json", JSON.stringify({
+                  platform: "android",
+                  channel: "stable",
+                  version_name: process.env.VERSION_NAME,
+                  version_code: Number(process.env.VERSION_CODE),
+                  minimum_version: "1.0.0",
+                  update_policy: "required",
+                  download_url: process.env.DOWNLOAD_URL,
+                  sha256: process.env.SHA,
+                  file_size: Number(process.env.SIZE),
+                  notes_en: "Fluentify " + process.env.VERSION_NAME + " is available.",
+                  notes_fa: "\u0646\u0633\u062e\u0647\u0654 " + process.env.VERSION_NAME + " \u0622\u0645\u0627\u062f\u0647 \u0627\u0633\u062a."
+                }, null, 2) + "\n");
+              '
+            npm run site:build
+            git add release.json website/out
+
+            if git diff --cached --quiet; then
+              echo "Release metadata and website are already up to date."
+              exit 0
+            fi
+
+            git commit -m "Publish Android release ${VERSION_NAME} [skip ci]"
+            if git push origin HEAD:main; then
+              exit 0
+            fi
+
+            if [ "$attempt" -lt 3 ]; then
+              echo "Main changed while publishing; refreshing and retrying."
+              git fetch origin main
+            fi
+          done
+          echo "Could not publish release metadata after 3 attempts because main kept changing."
+          exit 1
