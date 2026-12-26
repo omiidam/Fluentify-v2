@@ -1,3 +1,5 @@
+import { cleanCopy } from './format';
+
 export type Announcement = {
   id: string;
   message_en: string;
@@ -132,8 +134,83 @@ export async function fetchSiteSummary(signal?: AbortSignal): Promise<SiteSummar
   }
 }
 
-export function mergeSummary(initial: SiteSummary, live: SiteSummary): SiteSummary {
+function cleanRelease(release?: ReleaseInfo | null): ReleaseInfo | null {
+  if (!release) return null;
   return {
+    ...release,
+    notes_en: cleanCopy(release.notes_en),
+    notes_fa: cleanCopy(release.notes_fa),
+  };
+}
+
+/** Strip sentence-ending periods from the live and snapshot copy shown on the site. */
+export function cleanSiteSummary(summary: SiteSummary): SiteSummary {
+  const demo = summary.demo || {};
+  const word = demo.word
+    ? {
+        ...demo.word,
+        fa: cleanCopy(demo.word.fa),
+        definition_fa: cleanCopy(demo.word.definition_fa),
+        example_en: cleanCopy(demo.word.example_en),
+        example_fa: cleanCopy(demo.word.example_fa),
+      }
+    : demo.word;
+  const expression = demo.expression
+    ? {
+        ...demo.expression,
+        en: cleanCopy(demo.expression.en),
+        fa: cleanCopy(demo.expression.fa),
+        when_fa: cleanCopy(demo.expression.when_fa),
+      }
+    : demo.expression;
+  const conversation = demo.conversation
+    ? {
+        ...demo.conversation,
+        topic_fa: cleanCopy(demo.conversation.topic_fa),
+        topic_en: cleanCopy(demo.conversation.topic_en),
+        setting_fa: cleanCopy(demo.conversation.setting_fa),
+        turns: demo.conversation.turns?.map((turn) => ({
+          ...turn,
+          en: cleanCopy(turn.en),
+          fa: cleanCopy(turn.fa),
+        })),
+      }
+    : demo.conversation;
+
+  return {
+    ...summary,
+    maintenance: summary.maintenance
+      ? {
+          ...summary.maintenance,
+          message_en: cleanCopy(summary.maintenance.message_en),
+          message_fa: cleanCopy(summary.maintenance.message_fa),
+        }
+      : summary.maintenance,
+    announcements: (summary.announcements || []).map((item) => ({
+      ...item,
+      message_en: cleanCopy(item.message_en),
+      message_fa: cleanCopy(item.message_fa),
+    })),
+    release: cleanRelease(summary.release),
+    releases: (summary.releases || [])
+      .map((release) => cleanRelease(release))
+      .filter((release): release is ReleaseInfo => Boolean(release)),
+    demo: {
+      ...demo,
+      word,
+      expression,
+      conversation,
+      levels: demo.levels?.map((level) => ({
+        ...level,
+        name_fa: cleanCopy(level.name_fa),
+        can_fa: cleanCopy(level.can_fa),
+      })),
+    },
+  };
+}
+
+export function mergeSummary(initial: SiteSummary, live: SiteSummary): SiteSummary {
+  return cleanSiteSummary({
     ...initial,
     ...live,
     stats: { ...initial.stats, ...(live.stats || {}) },
@@ -142,5 +219,5 @@ export function mergeSummary(initial: SiteSummary, live: SiteSummary): SiteSumma
     releases: live.releases?.length ? live.releases : initial.releases || [],
     announcements: live.announcements || [],
     maintenance: live.maintenance || initial.maintenance,
-  };
+  });
 }

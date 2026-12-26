@@ -6,7 +6,6 @@ import {
   BookOpen,
   Briefcase,
   CheckCircle2,
-  Compass,
   Flag,
   GraduationCap,
   MessageCircle,
@@ -20,13 +19,13 @@ import { faNum } from '@/lib/format';
 import type { PathLevel, SiteSummary } from '@/lib/site';
 
 const fallbackLevels: PathLevel[] = [
-  { id: 'PRE', label: 'Pre-A1', name_fa: 'مبتدی مطلق', can_fa: 'سلام و احوال‌پرسی، عدد و چند واژهٔ روزمره را می‌شناسی.' },
-  { id: 'A1', label: 'A1', name_fa: 'مبتدی', can_fa: 'جمله‌های کوتاه دربارهٔ خودت و کارهای روزمره را می‌سازی.' },
-  { id: 'A2', label: 'A2', name_fa: 'پایه', can_fa: 'خرید، سفر و پیام‌های سادهٔ روزمره را از عهده برمی‌آیی.' },
-  { id: 'B1', label: 'B1', name_fa: 'میانی', can_fa: 'گفت‌وگوهای روزمره و متن‌های آشنا را دنبال می‌کنی.' },
-  { id: 'B2', label: 'B2', name_fa: 'میانی بالا', can_fa: 'در موضوع‌های گوناگون روان صحبت می‌کنی و نظرت را می‌گویی.' },
-  { id: 'C1', label: 'C1', name_fa: 'پیشرفته', can_fa: 'متن‌های طولانی و مفاهیم پیچیده را می‌فهمی.' },
-  { id: 'C2', label: 'C2', name_fa: 'تسلط', can_fa: 'تقریباً مثل زبان مادری انگلیسی را دقیق و طبیعی به کار می‌بری.' },
+  { id: 'PRE', label: 'Pre-A1', name_fa: 'مبتدی مطلق', can_fa: 'سلام و احوال‌پرسی، عدد و چند واژهٔ روزمره را می‌شناسی' },
+  { id: 'A1', label: 'A1', name_fa: 'مبتدی', can_fa: 'جمله‌های کوتاه دربارهٔ خودت و کارهای روزمره را می‌سازی' },
+  { id: 'A2', label: 'A2', name_fa: 'پایه', can_fa: 'خرید، سفر و پیام‌های سادهٔ روزمره را از عهده برمی‌آیی' },
+  { id: 'B1', label: 'B1', name_fa: 'میانی', can_fa: 'گفت‌وگوهای روزمره و متن‌های آشنا را دنبال می‌کنی' },
+  { id: 'B2', label: 'B2', name_fa: 'میانی بالا', can_fa: 'در موضوع‌های گوناگون روان صحبت می‌کنی و نظرت را می‌گویی' },
+  { id: 'C1', label: 'C1', name_fa: 'پیشرفته', can_fa: 'متن‌های طولانی و مفاهیم پیچیده را می‌فهمی' },
+  { id: 'C2', label: 'C2', name_fa: 'تسلط', can_fa: 'تقریباً مثل زبان مادری انگلیسی را دقیق و طبیعی به کار می‌بری' },
 ];
 
 const topics = [
@@ -71,20 +70,16 @@ export function PathSection({ summary }: { summary: SiteSummary }) {
       <div className="section-shell relative">
         <div className="grid gap-12 lg:grid-cols-[1.04fr_.96fr] lg:items-center">
           <Reveal>
-            <span className="eyebrow-light">
-              <Compass className="h-3.5 w-3.5" aria-hidden="true" />
-              مسیر روشن یادگیری
-            </span>
-            <h2 className="mt-4 text-3xl font-black leading-[1.4] text-[#2b3049] sm:text-4xl lg:text-[2.75rem]">
+            <h2 className="text-3xl font-black leading-[1.4] text-[#2b3049] sm:text-4xl lg:text-[2.75rem]">
               از «سلام» تا <span className="text-[#8a5a00]">تسلط</span>، یک قدم در روز
             </h2>
             <p className="mt-4 max-w-xl text-sm leading-8 text-[#2b3049]/65 sm:text-base">
-              مسیر فلوئنتیفای از مبتدی مطلق شروع می‌شود و تا C2 ادامه دارد. هر سطح می‌گوید در پایان
-              چه کارهایی را می‌توانی انجام دهی؛ پس همیشه می‌دانی کجای راه ایستاده‌ای.
+              مسیر فلوئنتیفای از مبتدی مطلق شروع می‌شود و تا C2 ادامه دارد؛ هر سطح می‌گوید در پایان
+              چه کارهایی را می‌توانی انجام دهی؛ پس همیشه می‌دانی کجای راه ایستاده‌ای
             </p>
 
             <div className="mt-7 grid gap-3 sm:grid-cols-2">
-              <div className="flex items-start gap-3 rounded-2xl border border-[#2b3049]/10 bg-[#fffcef]/80 p-4 shadow-[0_18px_40px_-34px_rgba(43,48,73,.45)]">
+              <div className="glass-paper flex items-start gap-3 rounded-2xl p-4">
                 <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#22375e] text-[#f4d99c]">
                   <BookOpen className="h-4 w-4" aria-hidden="true" />
                 </span>
@@ -93,7 +88,7 @@ export function PathSection({ summary }: { summary: SiteSummary }) {
                   <span className="mt-1 block text-[11px] leading-5 text-[#2b3049]/55">از Pre-A1 تا C2 با هدف مشخص در هر سطح</span>
                 </div>
               </div>
-              <div className="flex items-start gap-3 rounded-2xl border border-[#2b3049]/10 bg-[#fffcef]/80 p-4 shadow-[0_18px_40px_-34px_rgba(43,48,73,.45)]">
+              <div className="glass-paper flex items-start gap-3 rounded-2xl p-4">
                 <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#22375e] text-[#f4d99c]">
                   <GraduationCap className="h-4 w-4" aria-hidden="true" />
                 </span>
@@ -138,7 +133,7 @@ export function PathSection({ summary }: { summary: SiteSummary }) {
               </div>
 
               <div className="animate-float-soft absolute -right-3 top-8 sm:-right-6">
-                <div className="flex items-center gap-3 rounded-2xl border border-[#2b3049]/10 bg-[#fffcef] px-4 py-3 text-[#2b3049] shadow-[0_24px_56px_-30px_rgba(43,48,73,.55)]">
+                <div className="glass-cream flex items-center gap-3 rounded-2xl px-4 py-3 text-[#2b3049] shadow-[0_24px_56px_-30px_rgba(43,48,73,.55)]">
                   <span className="icon-disc h-9 w-9">
                     <Sparkles className="h-4 w-4" aria-hidden="true" />
                   </span>
@@ -150,7 +145,7 @@ export function PathSection({ summary }: { summary: SiteSummary }) {
               </div>
 
               <div className="animate-float-reverse absolute -left-2 bottom-10 sm:-left-5">
-                <div className="flex items-center gap-2.5 rounded-2xl border border-[#2b3049]/10 bg-[#22375e] px-4 py-3 text-[#f7f1e0] shadow-[0_24px_56px_-28px_rgba(34,55,94,.65)]">
+                <div className="flex items-center gap-2.5 rounded-2xl border border-white/15 bg-[#22375e]/85 px-4 py-3 text-[#f7f1e0] shadow-[0_24px_56px_-28px_rgba(34,55,94,.65)] backdrop-blur-xl">
                   <CheckCircle2 className="h-4 w-4 text-[#e6bf73]" aria-hidden="true" />
                   <span className="text-[10px] font-black">هر روز یک قدم تازه</span>
                 </div>
@@ -164,7 +159,7 @@ export function PathSection({ summary }: { summary: SiteSummary }) {
             <div className="flex flex-wrap items-end justify-between gap-3">
               <div>
                 <h3 className="text-xl font-black text-[#2b3049] sm:text-2xl">سطوح یادگیری</h3>
-                <p className="mt-1.5 text-xs leading-6 text-[#2b3049]/55">در پایان هر سطح دقیقاً می‌دانی چه کارهایی را می‌توانی انجام دهی.</p>
+                <p className="mt-1.5 text-xs leading-6 text-[#2b3049]/55">در پایان هر سطح دقیقاً می‌دانی چه کارهایی را می‌توانی انجام دهی</p>
               </div>
               <span className="rounded-full border border-[#2b3049]/10 bg-[#fffcef]/70 px-3.5 py-1.5 text-[10px] font-black text-[#8a5a00]">
                 {faNum(levels.length)} سطح
@@ -178,7 +173,7 @@ export function PathSection({ summary }: { summary: SiteSummary }) {
                 <motion.div
                   whileHover={{ y: -4 }}
                   transition={{ duration: 0.22 }}
-                  className="group relative flex h-full flex-col overflow-hidden rounded-[1.5rem] border border-[#2b3049]/10 bg-[#fffcef] p-5 shadow-[0_22px_50px_-40px_rgba(43,48,73,.6)] transition hover:border-[#c99a45]/40 hover:shadow-[0_28px_60px_-38px_rgba(43,48,73,.5)]"
+                  className="glass-paper group relative flex h-full flex-col overflow-hidden rounded-[1.5rem] p-5 transition hover:-translate-y-1 hover:border-[#c99a45]/45"
                 >
                   <div aria-hidden="true" className="absolute inset-x-0 top-0 h-1 bg-gradient-to-l from-transparent via-[#e6bf73] to-transparent opacity-0 transition group-hover:opacity-100" />
                   <div className="flex items-center justify-between gap-2">
@@ -200,7 +195,7 @@ export function PathSection({ summary }: { summary: SiteSummary }) {
                   </div>
                   <h4 className="mt-4 text-base font-black text-[#2b3049]">{level.name_fa || level.label}</h4>
                   <p className="mt-2 text-xs leading-6 text-[#2b3049]/60">
-                    {level.can_fa || 'در این سطح مهارت‌های تازه‌ای برای گفت‌وگو و فهم انگلیسی به دست می‌آوری.'}
+                    {level.can_fa || 'در این سطح مهارت‌های تازه‌ای برای گفت‌وگو و فهم انگلیسی به دست می‌آوری'}
                   </p>
                 </motion.div>
               </Reveal>
@@ -211,10 +206,9 @@ export function PathSection({ summary }: { summary: SiteSummary }) {
         <div className="mt-16">
           <Reveal>
             <div className="text-center">
-              <span className="eyebrow-light">موضوع‌های محبوب</span>
-              <h3 className="mt-3 text-2xl font-black text-[#2b3049] sm:text-3xl">برای یادگیری امروز چه موضوعی داری؟</h3>
+              <h3 className="text-2xl font-black text-[#2b3049] sm:text-3xl">برای یادگیری امروز چه موضوعی داری؟</h3>
               <p className="mx-auto mt-2 max-w-xl text-xs leading-7 text-[#2b3049]/55 sm:text-sm">
-                از سفر و کار تا رستوران و گفت‌وگوی روزمره؛ واژه‌ها و جمله‌های هر موقعیت را همان‌جا تمرین کن.
+                از سفر و کار تا رستوران و گفت‌وگوی روزمره؛ واژه‌ها و جمله‌های هر موقعیت را همان‌جا تمرین کن
               </p>
             </div>
           </Reveal>
@@ -226,7 +220,7 @@ export function PathSection({ summary }: { summary: SiteSummary }) {
                 <Reveal key={topic.title} delay={index * 0.05} className="h-full">
                   <a
                     href="/app"
-                    className="group flex h-full flex-col overflow-hidden rounded-[1.75rem] border border-[#2b3049]/10 bg-[#fffcef] shadow-[0_24px_56px_-42px_rgba(43,48,73,.6)] transition hover:-translate-y-1 hover:border-[#c99a45]/45 hover:shadow-[0_32px_66px_-40px_rgba(43,48,73,.55)]"
+                    className="glass-paper group flex h-full flex-col overflow-hidden rounded-[1.75rem] transition hover:-translate-y-1 hover:border-[#c99a45]/45"
                   >
                     <div className="relative h-44 overflow-hidden">
                       <img
@@ -238,7 +232,7 @@ export function PathSection({ summary }: { summary: SiteSummary }) {
                       <div className="absolute inset-0 bg-gradient-to-t from-[#07090d]/45 via-transparent to-transparent" />
                     </div>
                     <div className="relative px-5 pb-5 pt-10 text-center">
-                      <span className="icon-disc absolute -top-7 left-1/2 h-14 w-14 -translate-x-1/2 ring-4 ring-[#fffcef]">
+                      <span className="icon-disc absolute -top-7 left-1/2 h-14 w-14 -translate-x-1/2 ring-4 ring-white/75">
                         <Icon className="h-5 w-5" aria-hidden="true" />
                       </span>
                       <h4 className="text-base font-black text-[#2b3049]">{topic.title}</h4>

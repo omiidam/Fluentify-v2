@@ -39,29 +39,15 @@ export function Hero({ summary }: { summary: SiteSummary }) {
 
       <div className="section-shell grid items-center gap-14 lg:grid-cols-[1.02fr_.98fr] lg:gap-10">
         <div className="relative z-10 text-center lg:text-right">
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
-            className="inline-flex items-center gap-2 rounded-full border border-[#e6bf73]/25 bg-[#e6bf73]/10 px-4 py-2 text-xs font-bold text-[#f4d99c] shadow-[0_14px_34px_-20px_rgba(230,191,115,.65)] backdrop-blur"
-          >
-            <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>انگلیسی را با فلوئنتیفای زندگی کن</span>
-            <span className="hidden h-1 w-1 rounded-full bg-[#e6bf73]/70 sm:block" />
-            <span dir="ltr" className="font-en text-[11px] font-semibold text-[#f4d99c]/75">
-              A step a day
-            </span>
-          </motion.div>
-
           <motion.h1
             initial={{ opacity: 0, y: 22 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7, delay: 0.08 }}
-            className="heading-xl mt-6"
+            className="heading-xl"
           >
             مسیر یادگیری بهتر،
             <br />
-            <span className="gold-text">از همین‌جا شروع می‌شود.</span>
+            <span className="gold-text">از همین‌جا شروع می‌شود</span>
           </motion.h1>
 
           <motion.p
@@ -71,7 +57,7 @@ export function Hero({ summary }: { summary: SiteSummary }) {
             className="body-muted mx-auto mt-7 max-w-xl text-base sm:text-lg lg:mx-0"
           >
             یک همراه دو زبانه برای هر روز: دیکشنری هوشمند با تلفظ آمریکایی، مکالمه‌های واقعی، داستان کوتاه،
-            گرامر و واژگان. همه‌چیز روی وب و اپلیکیشن اندروید همگام است؛ حتی وقتی اینترنت نداری.
+            گرامر و واژگان؛ همه‌چیز روی وب و اپلیکیشن اندروید همگام است؛ حتی وقتی اینترنت نداری
           </motion.p>
 
           <motion.div
@@ -146,7 +132,7 @@ export function Hero({ summary }: { summary: SiteSummary }) {
               transition={{ delay: 0.55, duration: 0.5 }}
               className="absolute -right-2 top-7 hidden sm:block lg:-right-7"
             >
-              <div className="animate-float-soft flex items-center gap-3 rounded-2xl border border-white/40 bg-[#fffcef] px-3.5 py-3 text-[#2b3049] shadow-[0_24px_60px_-28px_rgba(0,0,0,.75)]">
+              <div className="glass-cream animate-float-soft flex items-center gap-3 rounded-2xl px-3.5 py-3 text-[#2b3049] shadow-[0_24px_60px_-28px_rgba(0,0,0,.75)]">
                 <span className="grid h-9 w-9 place-items-center rounded-full bg-[#2b3049]">
                   <img src="/brand/fox-face.png" alt="" width={24} height={24} className="h-6 w-6 rounded-md" />
                 </span>
@@ -164,7 +150,7 @@ export function Hero({ summary }: { summary: SiteSummary }) {
               transition={{ delay: 0.7, duration: 0.5 }}
               className="absolute -left-3 top-1/2 hidden -translate-y-1/2 lg:-left-9 lg:block"
             >
-              <div className="animate-float-reverse flex items-center gap-3 rounded-2xl border border-white/40 bg-[#fffcef] px-4 py-3 text-[#2b3049] shadow-[0_24px_60px_-28px_rgba(0,0,0,.75)]">
+              <div className="glass-cream animate-float-reverse flex items-center gap-3 rounded-2xl px-4 py-3 text-[#2b3049] shadow-[0_24px_60px_-28px_rgba(0,0,0,.75)]">
                 <span className="grid h-9 w-9 place-items-center rounded-full bg-[#e6bf73]/25 text-[#8a5a00]">
                   <GraduationCap className="h-4.5 w-4.5" aria-hidden="true" />
                 </span>
@@ -181,7 +167,7 @@ export function Hero({ summary }: { summary: SiteSummary }) {
               transition={{ delay: 0.82, duration: 0.5 }}
               className="absolute -bottom-4 right-2 hidden sm:block lg:-right-4"
             >
-              <div className="animate-float-reverse flex items-center gap-3 rounded-2xl border border-white/40 bg-[#fffcef] px-4 py-3 text-[#2b3049] shadow-[0_24px_60px_-28px_rgba(0,0,0,.75)]">
+              <div className="glass-cream animate-float-reverse flex items-center gap-3 rounded-2xl px-4 py-3 text-[#2b3049] shadow-[0_24px_60px_-28px_rgba(0,0,0,.75)]">
                 <span className="grid h-9 w-9 place-items-center rounded-full bg-[#22375e] text-[#f7f1e0]">
                   <BookOpen className="h-4 w-4" aria-hidden="true" />
                 </span>
@@ -201,7 +187,7 @@ export function Hero({ summary }: { summary: SiteSummary }) {
           <div className="mt-10 flex items-center justify-center gap-2 sm:hidden">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-[#e6bf73]/25 bg-[#e6bf73]/10 px-3 py-1.5 text-[10px] font-bold text-[#f4d99c]">
               <MessageCircle className="h-3 w-3" aria-hidden="true" />
-              {expression?.en || 'That makes sense.'}
+              {expression?.en || 'That makes sense'}
             </span>
             <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-[10px] font-bold text-[#f1f0f3]/70">
               <Headphones className="h-3 w-3 text-[#e6bf73]" aria-hidden="true" />

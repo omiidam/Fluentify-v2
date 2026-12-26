@@ -6,6 +6,7 @@ import { InstallButton } from '@/components/install-button';
 import { cn } from '@/lib/format';
 
 const links = [
+  { href: '#analyze', label: 'تحلیل جمله' },
   { href: '#features', label: 'امکانات' },
   { href: '#preview', label: 'داخل برنامه' },
   { href: '#path', label: 'مسیر یادگیری' },
@@ -52,7 +53,7 @@ export function Navbar({ downloadUrl }: { downloadUrl?: string | null }) {
           </span>
         </a>
 
-        <div className="hidden items-center gap-0.5 rounded-full border border-white/[0.06] bg-white/[0.025] p-1 lg:flex">
+        <div className="hidden items-center gap-0.5 rounded-full border border-white/[0.06] bg-white/[0.025] p-1 xl:flex">
           {links.map((link) => (
             <a
               key={link.href}
@@ -85,7 +86,7 @@ export function Navbar({ downloadUrl }: { downloadUrl?: string | null }) {
             onClick={() => setOpen((value) => !value)}
             aria-label={open ? 'بستن منو' : 'باز کردن منو'}
             aria-expanded={open}
-            className="grid h-10 w-10 place-items-center rounded-full border border-white/[0.12] bg-white/[0.04] text-[#fffcef] lg:hidden"
+            className="grid h-10 w-10 place-items-center rounded-full border border-white/[0.12] bg-white/[0.04] text-[#fffcef] xl:hidden"
           >
             {open ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
           </button>
@@ -93,7 +94,7 @@ export function Navbar({ downloadUrl }: { downloadUrl?: string | null }) {
       </nav>
 
       {open && (
-        <div className="border-t border-white/[0.08] bg-[#0b0d12]/96 px-4 pb-5 pt-3 backdrop-blur-xl lg:hidden">
+        <div className="border-t border-white/[0.08] bg-[#0b0d12]/96 px-4 pb-5 pt-3 backdrop-blur-xl xl:hidden">
           <div className="mx-auto flex max-w-2xl flex-col gap-1">
             {links.map((link) => (
               <a

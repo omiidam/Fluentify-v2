@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent } from 'react';
 import { motion } from 'framer-motion';
-import { Bot, Loader2, RotateCcw, Send, Sparkles, User } from 'lucide-react';
+import { Bot, Loader2, RotateCcw, Send, User } from 'lucide-react';
 import { Reveal } from '@/components/reveal';
 import { cleanReply } from '@/lib/format';
 
@@ -33,7 +33,7 @@ export function ChatDemo() {
       setReply(cleanReply(String(data.reply || '')));
       setSource(data.ai?.source || 'local');
     } catch {
-      setError('فعلاً نتوانستم پاسخ را بگیرم. اتصال سرور را بررسی کن و دوباره امتحان کن.');
+      setError('فعلاً نتوانستم پاسخ را بگیرم؛ اتصال سرور را بررسی کن و دوباره امتحان کن');
     } finally {
       setLoading(false);
     }
@@ -66,17 +66,13 @@ export function ChatDemo() {
 
             <div className="relative grid grid-cols-1 gap-8 lg:grid-cols-[.85fr_1.15fr] lg:items-center">
               <div className="min-w-0">
-                <span className="eyebrow">
-                  <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-                  همین‌جا امتحان کن
-                </span>
-                <h2 className="mt-4 text-3xl font-black leading-[1.4] text-[#fffcef] sm:text-4xl">
+                <h2 className="text-3xl font-black leading-[1.4] text-[#fffcef] sm:text-4xl">
                   از معلم هوشمند فلوئنتیفای بپرس
                 </h2>
                 <p className="mt-4 text-sm leading-8 text-[#f1f0f3]/60 sm:text-base">
-                  این جعبه به همان سرور و همان معلمی وصل است که اپلیکیشن و نسخهٔ وب استفاده می‌کنند.
+                  این جعبه به همان سرور و همان معلمی وصل است که اپلیکیشن و نسخهٔ وب استفاده می‌کنند؛
                   یک واژه، ترجمه یا پرسش گرامری بنویس؛ اگر سرویس هوش مصنوعی فعال نباشد، دیکشنری محلی
-                  پاسخ می‌دهد.
+                  پاسخ می‌دهد
                 </p>
                 <ul className="mt-5 space-y-2.5 text-xs text-[#f1f0f3]/60">
                   {[
@@ -92,7 +88,7 @@ export function ChatDemo() {
                 </ul>
               </div>
 
-              <div className="min-w-0 w-full rounded-[2rem] border border-[#2b3049]/10 bg-[#f7f1e0] p-4 text-[#2b3049] shadow-[0_34px_80px_-40px_rgba(0,0,0,.8)] sm:p-5">
+              <div className="glass-cream min-w-0 w-full rounded-[2rem] p-4 text-[#2b3049] shadow-[0_34px_80px_-40px_rgba(0,0,0,.8)] sm:p-5">
                 <div className="flex items-center gap-2.5 border-b border-[#2b3049]/10 pb-4">
                   <span className="icon-disc h-10 w-10 rounded-2xl">
                     <img src="/brand/fox-face.png" alt="" width={28} height={28} className="h-7 w-7 rounded-lg" />
@@ -109,7 +105,7 @@ export function ChatDemo() {
 
                 <div className="mt-4 min-h-[190px] space-y-3 sm:min-h-[210px]" aria-live="polite">
                   {!asked && !loading && !error && (
-                    <div className="flex h-full min-h-[170px] flex-col items-center justify-center rounded-2xl border border-dashed border-[#2b3049]/15 bg-[#fffcef]/60 p-5 text-center">
+                    <div className="flex h-full min-h-[170px] flex-col items-center justify-center rounded-2xl border border-dashed border-white/65 bg-white/35 p-5 text-center backdrop-blur-md">
                       <Bot className="h-8 w-8 text-[#8a5a00]" aria-hidden="true" />
                       <p className="mt-3 text-sm font-bold text-[#2b3049]/75">یک پرسش را انتخاب کن یا خودت بنویس</p>
                       <p dir="ltr" className="font-en mt-1 text-xs text-[#2b3049]/45">
@@ -120,7 +116,7 @@ export function ChatDemo() {
 
                   {asked && (
                     <div className="flex items-start justify-end gap-2">
-                      <div className="max-w-[85%] rounded-2xl rounded-tl-md bg-[#22375e] px-4 py-2.5 text-sm font-bold text-[#f7f1e0]">
+                      <div className="max-w-[85%] rounded-2xl rounded-tl-md border border-white/10 bg-[#22375e]/90 px-4 py-2.5 text-sm font-bold text-[#f7f1e0] backdrop-blur-md">
                         {asked}
                       </div>
                       <span className="grid h-7 w-7 shrink-0 place-items-center rounded-xl bg-[#22375e]/[0.08] text-[#22375e]">
@@ -130,7 +126,7 @@ export function ChatDemo() {
                   )}
 
                   {loading && (
-                    <div className="flex items-center gap-2 rounded-2xl rounded-tr-md border border-[#2b3049]/10 bg-[#fffcef] px-4 py-3 text-xs text-[#2b3049]/65">
+                    <div className="glass-soft flex items-center gap-2 rounded-2xl rounded-tr-md px-4 py-3 text-xs text-[#2b3049]/65">
                       <Loader2 className="h-4 w-4 animate-spin text-[#8a5a00]" aria-hidden="true" />
                       در حال خواندن دیکشنری…
                     </div>
@@ -145,7 +141,7 @@ export function ChatDemo() {
                       <span className="icon-disc h-7 w-7 shrink-0 rounded-xl">
                         <img src="/brand/fox-face.png" alt="" width={20} height={20} className="h-5 w-5 rounded-md" />
                       </span>
-                      <div className="min-w-0 flex-1 rounded-2xl rounded-tr-md border border-[#2b3049]/10 bg-[#fffcef] px-4 py-3">
+                      <div className="glass-soft min-w-0 flex-1 rounded-2xl rounded-tr-md px-4 py-3">
                         <pre
                           dir="auto"
                           style={{ unicodeBidi: 'plaintext' }}
@@ -178,7 +174,7 @@ export function ChatDemo() {
                         setQuery(sample);
                         void ask(sample);
                       }}
-                      className="rounded-full border border-[#2b3049]/10 bg-[#fffcef]/70 px-3 py-1.5 text-[11px] font-bold text-[#2b3049]/70 transition hover:border-[#c99a45]/45 hover:bg-[#e6bf73]/20 hover:text-[#2b3049]"
+                      className="rounded-full border border-white/60 bg-white/45 px-3 py-1.5 text-[11px] font-bold text-[#2b3049]/70 backdrop-blur-md transition hover:border-[#c99a45]/45 hover:bg-[#e6bf73]/20 hover:text-[#2b3049]"
                     >
                       {sample}
                     </button>
@@ -191,7 +187,7 @@ export function ChatDemo() {
                     onChange={(event) => setQuery(event.target.value)}
                     placeholder="پرسشت را بنویس…"
                     aria-label="پرسش از معلم هوشمند"
-                    className="min-w-0 flex-1 rounded-full border border-[#2b3049]/12 bg-[#fffcef] px-4 py-3 text-sm text-[#2b3049] placeholder:text-[#2b3049]/35 focus:border-[#c99a45]/55 focus:outline-none focus:ring-2 focus:ring-[#e6bf73]/30"
+                    className="min-w-0 flex-1 rounded-full border border-[#2b3049]/12 bg-white/50 px-4 py-3 text-sm text-[#2b3049] backdrop-blur-md placeholder:text-[#2b3049]/35 focus:border-[#c99a45]/55 focus:outline-none focus:ring-2 focus:ring-[#e6bf73]/30"
                   />
                   {reply && (
                     <button
@@ -199,7 +195,7 @@ export function ChatDemo() {
                       onClick={reset}
                       aria-label="پاک کردن گفت‌وگو"
                       title="پاک کردن"
-                      className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-[#2b3049]/12 bg-[#fffcef] text-[#2b3049]/60 transition hover:bg-white"
+                      className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-[#2b3049]/12 bg-white/50 text-[#2b3049]/60 backdrop-blur-md transition hover:bg-white"
                     >
                       <RotateCcw className="h-4 w-4" aria-hidden="true" />
                     </button>

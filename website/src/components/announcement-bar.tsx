@@ -75,7 +75,7 @@ export function AnnouncementBar({ announcements }: { announcements: Announcement
         <button
           type="button"
           onClick={() => setOpen(false)}
-          className="absolute left-4 top-4 inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#2b3049]/10 bg-[#f7f1e0] text-[#2b3049]/50 transition hover:bg-white hover:text-[#2b3049]"
+          className="absolute left-4 top-4 inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/60 bg-white/50 text-[#2b3049]/50 backdrop-blur-md transition hover:bg-white hover:text-[#2b3049]"
           aria-label="بستن اطلاعیه"
         >
           <X className="h-5 w-5" aria-hidden="true" />
@@ -119,7 +119,7 @@ export function MaintenanceBanner({ maintenance }: { maintenance?: MaintenanceIn
     <div className="relative z-[55] border-b border-[#a8493a]/25 bg-[#a8493a]/15 px-4 py-3 text-[#f7d6d0]">
       <div className="section-shell flex items-start justify-center gap-3 text-center text-xs leading-6 sm:text-sm">
         <Wrench className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-        <span>{maintenance.message_fa || maintenance.message_en || 'سرویس موقتاً در حال به‌روزرسانی است.'}</span>
+        <span>{maintenance.message_fa || maintenance.message_en || 'سرویس موقتاً در حال به‌روزرسانی است'}</span>
       </div>
     </div>
   );

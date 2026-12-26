@@ -33,6 +33,17 @@ export function shortHash(value?: string | null) {
   return value.length > 14 ? `${value.slice(0, 8)}…${value.slice(-6)}` : value;
 }
 
+/** Remove sentence-ending full stops from website copy. */
+export function cleanCopy(value?: string | null) {
+  const text = String(value ?? '').trim();
+  if (!text) return '';
+  const joiner = /[\u0600-\u06FF]/.test(text) ? '؛ ' : ' — ';
+  return text
+    .replace(/\.\s+/g, joiner)
+    .replace(/\.+$/, '')
+    .trim();
+}
+
 export function cleanReply(text: string) {
   return String(text || '')
     .replace(/\*\*(.+?)\*\*/g, '$1')

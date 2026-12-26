@@ -14,7 +14,7 @@ import {
 } from 'lucide-react';
 import { Reveal } from '@/components/reveal';
 import { SectionHeading } from '@/components/section-heading';
-import { faNum } from '@/lib/format';
+import { cn, faNum } from '@/lib/format';
 import type { SiteSummary } from '@/lib/site';
 
 export function Features({ summary }: { summary: SiteSummary }) {
@@ -23,28 +23,28 @@ export function Features({ summary }: { summary: SiteSummary }) {
   const primary = [
     {
       title: 'معلم هوشمند، همیشه در دسترس',
-      text: `از «معنی سیب» تا «opposites of happy» و تحلیل گرامر. دیکشنری ${faNum(stats.dictionary_words)} واژه‌ای روی دستگاه هم کار می‌کند؛ حتی وقتی اینترنت قطع است.`,
+      text: `از «معنی سیب» تا «opposites of happy» و تحلیل گرامر؛ دیکشنری ${faNum(stats.dictionary_words)} واژه‌ای روی دستگاه هم کار می‌کند؛ حتی وقتی اینترنت قطع است`,
       icon: Sparkles,
       tags: ['دیکشنری آفلاین', 'پاسخ فارسی', 'تلفظ آمریکایی'],
       href: '#chat',
     },
     {
       title: 'شنیداری واقعی',
-      text: `${faNum(stats.listen_conversations)} مکالمهٔ واقعی در ${faNum(stats.listen_topics)} موضوع، به‌علاوهٔ ${faNum(stats.bbc_episodes)} قسمت BBC 6 Minute با متن و ترجمه.`,
+      text: `${faNum(stats.listen_conversations)} مکالمهٔ واقعی در ${faNum(stats.listen_topics)} موضوع، به‌علاوهٔ ${faNum(stats.bbc_episodes)} قسمت BBC 6 Minute با متن و ترجمه`,
       icon: Headphones,
       tags: ['متن و ترجمه', 'پخش خط‌به‌خط', 'عبارت‌های کلیدی'],
       href: '#preview',
     },
     {
       title: 'داستان‌های کوتاه',
-      text: `${faNum(stats.stories)} داستان سطح‌بندی‌شده با واژه‌نامهٔ همراه، ترجمهٔ فارسی و پرسش‌های فهم مطلب.`,
+      text: `${faNum(stats.stories)} داستان سطح‌بندی‌شده با واژه‌نامهٔ همراه، ترجمهٔ فارسی و پرسش‌های فهم مطلب`,
       icon: BookOpenText,
       tags: ['A1 تا C1', 'واژه‌نامهٔ همراه', 'پرسش و پاسخ'],
       href: '#preview',
     },
     {
       title: 'گرامر ساده‌شده',
-      text: `${faNum(stats.grammar_topics)} مبحث از زمان‌ها تا جمله‌واره‌ها، با مثال دوزبانه، اشتباه‌های رایج و تمرین.`,
+      text: `${faNum(stats.grammar_topics)} مبحث از زمان‌ها تا جمله‌واره‌ها، با مثال دوزبانه، اشتباه‌های رایج و تمرین`,
       icon: GraduationCap,
       tags: ['توضیح فارسی', 'اشتباه‌های رایج', 'تمرین'],
       href: '#path',
@@ -53,40 +53,44 @@ export function Features({ summary }: { summary: SiteSummary }) {
 
   const secondary = [
     {
+      title: 'تحلیل جمله؛ ویژهٔ فلوئنتیفای',
+      text: 'هر جمله را واژه‌به‌واژه ببین: نقش هر واژه، زمان و ساختار جمله، و درس گرامر مرتبط؛ روی دستگاه و بدون اینترنت',
+      icon: ScanText,
+      href: '#analyze',
+    },
+    {
       title: 'واژگان دسته‌بندی‌شده',
-      text: `${faNum(stats.vocabulary_words)} واژه در ${faNum(stats.vocabulary_domains)} دستهٔ کاربردی؛ از فرودگاه و رستوران تا کار و سلامت.`,
+      text: `${faNum(stats.vocabulary_words)} واژه در ${faNum(stats.vocabulary_domains)} دستهٔ کاربردی؛ از فرودگاه و رستوران تا کار و سلامت`,
       icon: Layers3,
     },
     {
       title: 'حالت کودک',
-      text: 'تجربه‌ای روشن و بازی‌گونه برای کودکان زیر ۱۵ سال: واژه‌های تصویری، داستان کوتاه و بازی‌های یادگیری.',
+      text: 'تجربه‌ای روشن و بازی‌گونه برای کودکان زیر ۱۵ سال: واژه‌های تصویری، داستان کوتاه و بازی‌های یادگیری',
       icon: Baby,
     },
     {
-      title: 'تحلیل جمله و تلفظ',
-      text: `${faNum(stats.dictionary_senses)} معنی ثبت‌شده، صورت‌های فعل، مترادف و متضاد، و تحلیل واژه‌به‌واژهٔ جمله‌های انگلیسی.`,
-      icon: ScanText,
-    },
-    {
       title: 'همگام‌سازی کامل',
-      text: 'وب، اپلیکیشن اندروید و پنل مدیریت از یک سرور و یک محتوا می‌خوانند. پیشرفت و نسخه‌های تازه در همه‌جا همگام‌اند.',
+      text: 'وب، اپلیکیشن اندروید و پنل مدیریت از یک سرور و یک محتوا می‌خوانند؛ پیشرفت و نسخه‌های تازه در همه‌جا همگام‌اند',
       icon: CloudCog,
     },
   ];
 
   return (
     <section id="features" className="relative scroll-mt-24 overflow-hidden py-16 sm:py-24">
-      <div aria-hidden="true" className="pointer-events-none absolute left-1/2 top-10 -z-10 h-80 w-80 -translate-x-1/2 rounded-full bg-[#e6bf73]/[0.07] blur-3xl" />
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
+        <div className="absolute left-1/2 top-10 h-80 w-80 -translate-x-1/2 rounded-full bg-[#e6bf73]/[0.09] blur-3xl" />
+        <div className="absolute -left-16 bottom-10 h-72 w-72 rounded-full bg-[#475e92]/25 blur-3xl" />
+        <div className="absolute -right-10 top-1/3 h-64 w-64 rounded-full bg-[#e6bf73]/10 blur-3xl" />
+      </div>
       <div className="section-shell">
         <Reveal>
           <SectionHeading
-            eyebrow="همه‌چیز در یک اپلیکیشن"
             title={
               <>
                 یادگیری‌ای که <span className="gold-text">به روزت می‌آید</span>
               </>
             }
-            description="از یک کلمهٔ روزانه تا مکالمهٔ کامل؛ هر بخش برای استفادهٔ واقعی ساخته شده، نه فقط برای پر کردن صفحه."
+            description="از یک کلمهٔ روزانه تا مکالمهٔ کامل؛ هر بخش برای استفادهٔ واقعی ساخته شده، نه فقط برای پر کردن صفحه"
           />
         </Reveal>
 
@@ -137,13 +141,37 @@ export function Features({ summary }: { summary: SiteSummary }) {
             const Icon = card.icon;
             return (
               <Reveal key={card.title} delay={index * 0.05} className="h-full">
-                <article className="group flex h-full items-start gap-4 rounded-3xl border border-white/[0.08] bg-white/[0.025] p-5 transition hover:border-[#e6bf73]/25 hover:bg-white/[0.045]">
+                <article
+                  className={cn(
+                    'glass-dark group flex h-full items-start gap-4 rounded-3xl p-5 transition',
+                    card.href
+                      ? 'border-[#e6bf73]/35 bg-[#e6bf73]/[0.07] hover:border-[#e6bf73]/55 hover:bg-[#e6bf73]/[0.11]'
+                      : 'hover:border-[#e6bf73]/30 hover:bg-white/[0.055]',
+                  )}
+                >
                   <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-[#e6bf73]/25 bg-[#e6bf73]/10 text-[#f4d99c]">
                     <Icon className="h-5 w-5" aria-hidden="true" />
                   </span>
                   <div className="min-w-0">
-                    <h3 className="text-sm font-black text-[#fffcef]">{card.title}</h3>
+                    <h3 className="text-sm font-black text-[#fffcef]">
+                      {card.href ? (
+                        <a href={card.href} className="transition hover:text-[#f4d99c]">
+                          {card.title}
+                        </a>
+                      ) : (
+                        card.title
+                      )}
+                    </h3>
                     <p className="mt-1.5 text-xs leading-6 text-[#f1f0f3]/50">{card.text}</p>
+                    {card.href && (
+                      <a
+                        href={card.href}
+                        className="mt-2 inline-flex items-center gap-1 text-[10px] font-black text-[#e6bf73] transition group-hover:gap-2"
+                      >
+                        امتحان کن
+                        <ArrowLeft className="h-3 w-3" aria-hidden="true" />
+                      </a>
+                    )}
                   </div>
                 </article>
               </Reveal>

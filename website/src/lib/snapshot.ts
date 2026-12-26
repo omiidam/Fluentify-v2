@@ -1,13 +1,14 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import type {
-  DemoConversation,
-  DemoExpression,
-  DemoWord,
-  PathLevel,
-  ReleaseInfo,
-  SiteStats,
-  SiteSummary,
+import {
+  cleanSiteSummary,
+  type DemoConversation,
+  type DemoExpression,
+  type DemoWord,
+  type PathLevel,
+  type ReleaseInfo,
+  type SiteStats,
+  type SiteSummary,
 } from './site';
 
 function rootDir() {
@@ -177,7 +178,7 @@ export function getSiteSnapshot(): SiteSummary {
       }
     : null;
 
-  return {
+  return cleanSiteSummary({
     schema_version: 1,
     config_version: 0,
     content_version: 0,
@@ -188,5 +189,5 @@ export function getSiteSnapshot(): SiteSummary {
     releases: release ? [release] : [],
     stats: computeStats(root),
     demo: computeDemo(root),
-  };
+  });
 }

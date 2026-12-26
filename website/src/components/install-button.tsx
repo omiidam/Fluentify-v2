@@ -55,7 +55,7 @@ export function InstallButton({
   function handleClick() {
     if (isAndroid) {
       toast.message('در حال باز کردن اپلیکیشن…', {
-        description: 'اگر روی گوشی نصب نباشد، دانلود نسخهٔ اندروید آغاز می‌شود.',
+        description: 'اگر روی گوشی نصب نباشد، دانلود نسخهٔ اندروید آغاز می‌شود',
       });
     } else {
       toast.message('در حال رفتن به صفحهٔ دانلود…');
@@ -81,7 +81,7 @@ export function InstallButton({
       </button>
       {showHint && (
         <span className={cn('text-center text-[11px] leading-5', hintClassName || 'text-[#f1f0f3]/45')}>
-          اگر برنامه نصب باشد باز می‌شود؛ وگرنه فایل APK دانلود می‌شود.
+          اگر برنامه نصب باشد باز می‌شود؛ وگرنه فایل APK دانلود می‌شود
         </span>
       )}
     </div>

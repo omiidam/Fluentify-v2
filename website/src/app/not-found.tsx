@@ -14,7 +14,7 @@ export default function NotFound() {
         <p className="mt-6 text-xs font-black tracking-[0.2em] text-[#e6bf73]">ERROR 404</p>
         <h1 className="mt-2 text-3xl font-black text-[#fffcef]">این صفحه پیدا نشد</h1>
         <p className="mt-3 leading-8 text-[#f1f0f3]/55">
-          به نظر می‌رسد این نشانی وجود ندارد. به صفحهٔ اصلی برگرد و مسیر یادگیری‌ات را ادامه بده.
+          به نظر می‌رسد این نشانی وجود ندارد؛ به صفحهٔ اصلی برگرد و مسیر یادگیری‌ات را ادامه بده
         </p>
         <Link href="/" className="btn-gold mt-7 px-7 py-3.5 text-sm">
           بازگشت به خانه

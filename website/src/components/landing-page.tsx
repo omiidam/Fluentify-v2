@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { AnalyzeSpotlight } from '@/components/analyze-spotlight';
 import { AnnouncementBar, MaintenanceBanner } from '@/components/announcement-bar';
 import { AppPreview } from '@/components/app-preview';
 import { ChatDemo } from '@/components/chat-demo';
@@ -54,6 +55,7 @@ export function LandingPage({ initial }: { initial: SiteSummary }) {
       <Navbar downloadUrl={summary.release?.download_url} />
       <main>
         <Hero summary={summary} />
+        <AnalyzeSpotlight />
         <Features summary={summary} />
         <StatsBand summary={summary} />
         <AppPreview summary={summary} />

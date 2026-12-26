@@ -38,13 +38,12 @@ export function ReleasesSection({ summary }: { summary: SiteSummary }) {
       <div className="section-shell">
         <Reveal>
           <SectionHeading
-            eyebrow="نسخهٔ تازه، همیشه همراه تو"
             title={
               <>
                 دانلود اپلیکیشن و <span className="gold-text">تغییرات نسخه‌ها</span>
               </>
             }
-            description="با هر نسخهٔ تازهٔ اپلیکیشن، همین وب‌سایت هم به‌روز می‌شود. اگر برنامه روی گوشی نصب باشد دکمهٔ باز کردن آن را اجرا می‌کند؛ وگرنه فایل APK را می‌گیرد."
+            description="با هر نسخهٔ تازهٔ اپلیکیشن، همین وب‌سایت هم به‌روز می‌شود؛ اگر برنامه روی گوشی نصب باشد دکمهٔ باز کردن آن را اجرا می‌کند؛ وگرنه فایل APK را می‌گیرد"
           />
         </Reveal>
 
@@ -67,7 +66,7 @@ export function ReleasesSection({ summary }: { summary: SiteSummary }) {
                     </span>
                   </h3>
                   <p className="mt-2 max-w-xl text-sm leading-7 text-[#2b3049]/65">
-                    {release?.notes_fa || release?.notes_en || 'نسخهٔ تازهٔ اپلیکیشن آمادهٔ نصب است.'}
+                    {release?.notes_fa || release?.notes_en || 'نسخهٔ تازهٔ اپلیکیشن آمادهٔ نصب است'}
                   </p>
                 </div>
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-[#2f8f7a]/12 px-3 py-1.5 text-[10px] font-black text-[#1f7455]">
@@ -85,7 +84,7 @@ export function ReleasesSection({ summary }: { summary: SiteSummary }) {
                 ].map(([label, value]) => (
                   <div
                     key={label}
-                    className="rounded-2xl border border-[#2b3049]/10 bg-[#f7f1e0] px-3.5 py-3"
+                    className="glass-soft rounded-2xl px-3.5 py-3"
                   >
                     <span className="block text-[10px] font-semibold text-[#2b3049]/45">{label}</span>
                     <strong className="mt-1 block text-xs font-black text-[#2b3049]">{value}</strong>
@@ -94,7 +93,7 @@ export function ReleasesSection({ summary }: { summary: SiteSummary }) {
               </div>
 
               {release?.sha256 && (
-                <div className="relative mt-3 flex flex-wrap items-center gap-2 rounded-2xl border border-dashed border-[#2b3049]/15 px-4 py-2.5 text-[10px] text-[#2b3049]/50">
+                <div className="relative mt-3 flex flex-wrap items-center gap-2 rounded-2xl border border-dashed border-white/65 bg-white/25 px-4 py-2.5 text-[10px] text-[#2b3049]/50 backdrop-blur-md">
                   <ShieldCheck className="h-3.5 w-3.5 text-[#2f6b4f]" aria-hidden="true" />
                   <span>کد یکتای فایل (SHA-256):</span>
                   <code dir="ltr" className="font-en font-bold text-[#2b3049]/70">
@@ -143,7 +142,7 @@ export function ReleasesSection({ summary }: { summary: SiteSummary }) {
                         href={url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="group flex items-center gap-3 rounded-2xl border border-white/[0.08] bg-white/[0.03] p-3.5 transition hover:border-[#e6bf73]/30 hover:bg-white/[0.06]"
+                        className="glass-dark group flex items-center gap-3 rounded-2xl p-3.5 transition hover:border-[#e6bf73]/30 hover:bg-white/[0.06]"
                       >
                         <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#e6bf73] text-[#141925]">
                           <Smartphone className="h-4 w-4" aria-hidden="true" />
@@ -167,7 +166,7 @@ export function ReleasesSection({ summary }: { summary: SiteSummary }) {
                   })}
                   {!releases.length && (
                     <p className="rounded-2xl border border-dashed border-white/10 p-4 text-center text-xs text-[#f1f0f3]/45">
-                      هنوز نسخه‌ای منتشر نشده است.
+                      هنوز نسخه‌ای منتشر نشده است
                     </p>
                   )}
                 </div>
@@ -187,8 +186,8 @@ export function ReleasesSection({ summary }: { summary: SiteSummary }) {
                     <div
                       key={label}
                       className={cn(
-                        'rounded-2xl border border-white/[0.08] bg-white/[0.03] px-2 py-3',
-                        index === 1 && 'border-[#e6bf73]/30 bg-[#e6bf73]/10',
+                        'glass-dark rounded-2xl px-2 py-3',
+                        index === 1 && 'border-[#e6bf73]/35 bg-[#e6bf73]/10',
                       )}
                     >
                       <Cloud className="mx-auto mb-1.5 h-4 w-4 text-[#e6bf73]" aria-hidden="true" />
@@ -201,7 +200,7 @@ export function ReleasesSection({ summary }: { summary: SiteSummary }) {
                 </div>
                 <p className="mt-3 flex items-start gap-1.5 text-[11px] leading-6 text-[#f1f0f3]/55">
                   <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#8fd8b5]" aria-hidden="true" />
-                  با انتشار نسخهٔ تازه، اپلیکیشن، وب‌سایت و پنل مدیریت همگی از یک فایل نسخه و یک پایگاه داده تغذیه می‌شوند.
+                  با انتشار نسخهٔ تازه، اپلیکیشن، وب‌سایت و پنل مدیریت همگی از یک فایل نسخه و یک پایگاه داده تغذیه می‌شوند
                 </p>
                 <p className="mt-2 text-[10px] text-[#f1f0f3]/35">
                   محتوای فعال: نسخهٔ {faNum(summary.content_version || summary.config_version || 1)}

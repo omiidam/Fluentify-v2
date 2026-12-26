@@ -50,7 +50,7 @@ export function StatsBand({ summary }: { summary: SiteSummary }) {
           </div>
         </Reveal>
         <p className="mt-7 text-center text-[11px] text-[#2b3049]/45">
-          اعداد از همان فایل‌های محتوای اپلیکیشن خوانده می‌شوند و با انتشار نسخهٔ تازه به‌روز می‌شوند.
+          اعداد از همان فایل‌های محتوای اپلیکیشن خوانده می‌شوند و با انتشار نسخهٔ تازه به‌روز می‌شوند
         </p>
       </div>
     </section>

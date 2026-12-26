@@ -22,8 +22,8 @@ export function Footer({ summary }: { summary: SiteSummary }) {
               </span>
             </a>
             <p className="mt-4 max-w-sm text-sm leading-8 text-[#f1f0f3]/50">
-              همراه دو زبانهٔ یادگیری انگلیسی؛ از واژه و مکالمه تا داستان، گرامر و آزمون سطح.
-              ساخته‌شده برای وب و اندروید، روی یک سرور مشترک.
+              همراه دو زبانهٔ یادگیری انگلیسی؛ از واژه و مکالمه تا داستان، گرامر و آزمون سطح؛
+              ساخته‌شده برای وب و اندروید، روی یک سرور مشترک
             </p>
             <div className="mt-5 inline-flex flex-wrap items-center gap-2 rounded-full border border-white/[0.08] bg-white/[0.035] px-3.5 py-2 text-[11px] font-bold text-[#f1f0f3]/55">
               <ShieldCheck className="h-4 w-4 text-[#8fd8b5]" aria-hidden="true" />
@@ -79,7 +79,7 @@ export function Footer({ summary }: { summary: SiteSummary }) {
         </div>
 
         <div className="mt-10 flex flex-col items-center justify-between gap-3 border-t border-white/[0.08] pt-5 text-[11px] text-[#f1f0f3]/35 sm:flex-row">
-          <span>© {year} Fluentify — همهٔ حقوق محفوظ است.</span>
+          <span>© {year} Fluentify — همهٔ حقوق محفوظ است</span>
           <span className="inline-flex items-center gap-1.5">
             ساخته‌شده با
             <span className="font-en text-[#f1f0f3]/50">Next.js</span>

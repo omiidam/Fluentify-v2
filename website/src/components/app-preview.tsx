@@ -44,19 +44,18 @@ export function AppPreview({ summary }: { summary: SiteSummary }) {
       <div className="section-shell">
         <Reveal>
           <SectionHeading
-            eyebrow="نگاهی به داخل برنامه"
             title={
               <>
                 همان تجربه، روی <span className="gold-text">موبایل و وب</span>
               </>
             }
-            description="چهار بخش اصلی برنامه را ببین. محتوای این پیش‌نمایش از همان داده‌های زندهٔ اپلیکیشن می‌آید."
+            description="چهار بخش اصلی برنامه را ببین؛ محتوای این پیش‌نمایش از همان داده‌های زندهٔ اپلیکیشن می‌آید"
           />
         </Reveal>
 
         <Reveal className="mt-10" delay={0.08}>
           <div className="night-card overflow-hidden p-2 sm:p-3">
-            <div className="grid grid-cols-2 gap-1.5 rounded-[1.5rem] bg-white/[0.04] p-1.5 sm:flex sm:justify-center">
+            <div className="grid grid-cols-2 gap-1.5 rounded-[1.5rem] border border-white/10 bg-white/[0.05] p-1.5 backdrop-blur-xl sm:flex sm:justify-center">
               {tabs.map((tab) => (
                 <button
                   key={tab.id}
@@ -110,11 +109,11 @@ export function AppPreview({ summary }: { summary: SiteSummary }) {
                             معلم هوشمند
                           </span>
                           <h3 className="mt-3 text-xl font-black text-[#fffcef] sm:text-3xl">
-                            بپرس، توضیح بگیر، تمرین کن.
+                            بپرس، توضیح بگیر، تمرین کن
                           </h3>
                           <p className="mt-2 max-w-md text-sm leading-7 text-[#f7f1e0]/75">
                             دیکشنری {faNum(stats.dictionary_words)} واژه‌ای، ترجمهٔ فارسی، مترادف و متضاد،
-                            صورت‌های فعل و تحلیل جمله — آنلاین و آفلاین.
+                            صورت‌های فعل و تحلیل جمله — آنلاین و آفلاین
                           </p>
                         </>
                       )}
@@ -129,7 +128,7 @@ export function AppPreview({ summary }: { summary: SiteSummary }) {
                           </h3>
                           <p className="mt-2 max-w-md text-sm leading-7 text-[#f7f1e0]/75">
                             {faNum(stats.listen_conversations)} مکالمه در {faNum(stats.listen_topics)} موضوع،
-                            با متن، ترجمه و عبارت‌های کلیدی.
+                            با متن، ترجمه و عبارت‌های کلیدی
                           </p>
                         </>
                       )}
@@ -143,7 +142,7 @@ export function AppPreview({ summary }: { summary: SiteSummary }) {
                             {faNum(stats.stories)} داستان برای هر سطح
                           </h3>
                           <p className="mt-2 max-w-md text-sm leading-7 text-[#f7f1e0]/75">
-                            واژه‌های داستان را همان‌جا بزن و معنی‌شان را ببین؛ از مبتدی تا پیشرفته.
+                            واژه‌های داستان را همان‌جا بزن و معنی‌شان را ببین؛ از مبتدی تا پیشرفته
                           </p>
                         </>
                       )}
@@ -157,7 +156,7 @@ export function AppPreview({ summary }: { summary: SiteSummary }) {
                             {faNum(stats.vocabulary_words)} واژه در {faNum(stats.vocabulary_domains)} دسته
                           </h3>
                           <p className="mt-2 max-w-md text-sm leading-7 text-[#f7f1e0]/75">
-                            از سفر و رستوران تا کار، سلامت و فناوری؛ هر دسته با ترجمهٔ فارسی.
+                            از سفر و رستوران تا کار، سلامت و فناوری؛ هر دسته با ترجمهٔ فارسی
                           </p>
                         </>
                       )}
@@ -166,7 +165,7 @@ export function AppPreview({ summary }: { summary: SiteSummary }) {
                 </AnimatePresence>
               </div>
 
-              <div className="relative min-h-[340px] rounded-[1.6rem] border border-[#2b3049]/10 bg-[#f7f1e0] p-5 text-[#2b3049] sm:min-h-[420px] sm:p-6">
+              <div className="glass-cream relative min-h-[340px] rounded-[1.6rem] p-5 text-[#2b3049] sm:min-h-[420px] sm:p-6">
                 <AnimatePresence mode="wait">
                   {active === 'chat' && (
                     <motion.div
@@ -189,7 +188,7 @@ export function AppPreview({ summary }: { summary: SiteSummary }) {
                         <div dir="ltr" className="mr-auto max-w-[88%] rounded-2xl rounded-tl-md bg-[#22375e] px-4 py-3 text-left text-sm font-bold text-[#f7f1e0]">
                           What does “{word?.en || 'busy'}” mean?
                         </div>
-                        <div className="max-w-[94%] rounded-2xl rounded-tr-md border border-[#2b3049]/10 bg-[#fffcef] p-4 shadow-[0_16px_34px_-28px_rgba(43,48,73,.6)]">
+                        <div className="glass-soft max-w-[94%] rounded-2xl rounded-tr-md p-4 shadow-[0_16px_34px_-28px_rgba(43,48,73,.6)]">
                           <strong dir="ltr" className="font-en block text-lg font-black text-[#2b3049]">
                             {word?.en || 'busy'}
                           </strong>
@@ -200,15 +199,15 @@ export function AppPreview({ summary }: { summary: SiteSummary }) {
                             {word?.fa || 'شلوغ، سرش شلوغ'}
                           </p>
                           <p className="mt-1 text-xs leading-6 text-[#2b3049]/60">
-                            {word?.definition_fa || 'کسی که کار زیادی دارد یا جایی پر از رفت‌وآمد است.'}
+                            {word?.definition_fa || 'کسی که کار زیادی دارد یا جایی پر از رفت‌وآمد است'}
                           </p>
-                          <div className="mt-3 rounded-xl bg-[#f7f1e0] px-3 py-2 text-[11px] leading-5 text-[#2b3049]/65">
-                            {word?.example_en || "I'm busy this morning, but I'm free after lunch."}
+                          <div className="glass-soft mt-3 rounded-xl px-3 py-2 text-[11px] leading-5 text-[#2b3049]/65">
+                            {word?.example_en || "I'm busy this morning, but I'm free after lunch"}
                           </div>
                         </div>
                       </div>
 
-                      <div className="mt-auto flex items-center gap-2 rounded-full border border-[#2b3049]/10 bg-[#fffcef] px-4 py-3 text-xs text-[#2b3049]/40">
+                      <div className="glass-soft mt-auto flex items-center gap-2 rounded-full px-4 py-3 text-xs text-[#2b3049]/40">
                         <MessageCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
                         <span className="min-w-0 truncate">بپرس: معنی کتاب، تلفظ apple…</span>
                       </div>
@@ -230,22 +229,22 @@ export function AppPreview({ summary }: { summary: SiteSummary }) {
                           {conversation?.level || 'A2'}
                         </span>
                       </div>
-                      <div className="mt-3 rounded-2xl border border-[#2b3049]/10 bg-[#fffcef] p-4">
+                      <div className="glass-soft mt-3 rounded-2xl p-4">
                         <strong className="text-sm font-black text-[#2b3049]">
                           {conversation?.topic_fa || 'برنامه ریختن'}
                         </strong>
                         <p className="mt-1 text-[11px] leading-5 text-[#2b3049]/55">
-                          {conversation?.setting_fa || 'دو دوست تصمیم می‌گیرند آخر هفته چه کار کنند.'}
+                          {conversation?.setting_fa || 'دو دوست تصمیم می‌گیرند آخر هفته چه کار کنند'}
                         </p>
                       </div>
                       <div className="mt-3 space-y-2">
                         {(conversation?.turns || [
                           { who: 'Alex', en: 'Are you free this weekend?', fa: 'آخر هفته آزادی؟' },
-                          { who: 'Sara', en: 'I think so. What did you have in mind?', fa: 'فکر می‌کنم بله. چه فکری داری؟' },
+                          { who: 'Sara', en: 'I think so — what did you have in mind?', fa: 'فکر می‌کنم بله؛ چه فکری داری؟' },
                         ]).map((turn, index) => (
                           <div
                             key={`${turn.who}-${index}`}
-                            className="rounded-2xl border border-[#2b3049]/10 bg-[#fffcef]/85 px-4 py-3"
+                            className="glass-soft rounded-2xl px-4 py-3"
                           >
                             <div className="flex items-center justify-between">
                               <span className="text-[10px] font-black text-[#8a5a00]">{turn.who}</span>
@@ -258,7 +257,7 @@ export function AppPreview({ summary }: { summary: SiteSummary }) {
                           </div>
                         ))}
                       </div>
-                      <div className="mt-auto flex items-center gap-3 rounded-full bg-[#22375e] px-4 py-3 text-[#f7f1e0]">
+                      <div className="mt-auto flex items-center gap-3 rounded-full border border-white/15 bg-[#22375e]/90 px-4 py-3 text-[#f7f1e0] backdrop-blur-xl">
                         <span className="grid h-8 w-8 place-items-center rounded-full bg-[#e6bf73] text-[#141925]">
                           <Play className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
                         </span>
@@ -293,7 +292,7 @@ export function AppPreview({ summary }: { summary: SiteSummary }) {
                         ].map(([title, level, desc], index) => (
                           <div
                             key={title}
-                            className="flex items-center gap-3 rounded-2xl border border-[#2b3049]/10 bg-[#fffcef] p-3.5"
+                            className="glass-soft flex items-center gap-3 rounded-2xl p-3.5"
                           >
                             <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-[#e6bf73]/35 to-[#22375e]/10 text-[#8a5a00]">
                               <BookOpenText className="h-5 w-5" aria-hidden="true" />
@@ -347,7 +346,7 @@ export function AppPreview({ summary }: { summary: SiteSummary }) {
                         ].map((item) => (
                           <div
                             key={item.en}
-                            className="rounded-2xl border border-[#2b3049]/10 bg-[#fffcef] p-3.5 transition hover:-translate-y-0.5 hover:shadow-[0_16px_32px_-24px_rgba(43,48,73,.55)]"
+                            className="glass-soft rounded-2xl p-3.5 transition hover:-translate-y-0.5 hover:shadow-[0_16px_32px_-24px_rgba(43,48,73,.55)]"
                           >
                             <div className="flex items-center justify-between">
                               <strong dir="ltr" className="font-en text-sm font-black text-[#2b3049]">
@@ -361,7 +360,7 @@ export function AppPreview({ summary }: { summary: SiteSummary }) {
                           </div>
                         ))}
                       </div>
-                      <div className="mt-auto rounded-2xl border border-dashed border-[#2b3049]/15 bg-[#fffcef]/55 p-3.5 text-center text-[11px] font-bold text-[#2b3049]/55">
+                      <div className="mt-auto rounded-2xl border border-dashed border-white/65 bg-white/35 p-3.5 text-center text-[11px] font-bold text-[#2b3049]/55 backdrop-blur-md">
                         {faNum(stats.vocabulary_words)} واژهٔ کاربردی با تمرین و مرور
                       </div>
                     </motion.div>
