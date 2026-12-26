@@ -107,25 +107,6 @@ function endpoint(base) {
   return `${value}/chat/completions`;
 }
 
-function headers(cfg) {
-  const out = { 'Content-Type': 'application/json' };
-  let extra = {};
-  try {
-    extra = JSON.parse(cfg.extra_headers || '{}');
-  } catch (e) {
-    extra = {};
-  }
-  for (const [key, value] of Object.entries(extra)) {
-    if (value !== undefined && value !== null) out[key] = String(value);
-  }
-  const hasAuth = Object.keys(out).some((key) => {
-    const name = key.toLowerCase();
-    return name === 'authorization' || name === 'api-key' || name === 'x-api-key';
-  });
-  if (cfg.api_key && !hasAuth) out.Authorization = `Bearer ${cfg.api_key}`;
-  return out;
-}
-
 function configured(cfg = settings()) {
   return !!(cfg.enabled && cfg.base_url && cfg.model);
 }
