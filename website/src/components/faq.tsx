@@ -38,14 +38,18 @@ export function Faq() {
   const [open, setOpen] = useState<number | null>(0);
 
   return (
-    <section id="faq" className="relative scroll-mt-24 py-16 sm:py-24">
+    <section id="faq" className="relative scroll-mt-24 overflow-hidden py-16 sm:py-24">
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
+        <div className="absolute inset-0 grid-lines-gold opacity-50" />
+        <div className="absolute left-1/2 top-1/3 h-80 w-80 -translate-x-1/2 rounded-full bg-[#e6bf73]/[0.06] blur-3xl" />
+      </div>
       <div className="section-shell">
         <Reveal>
           <SectionHeading
             eyebrow="پرسش‌های پرتکرار"
             title={
               <>
-                هر چه لازم است <span className="text-gradient-olive">بدانی</span>
+                هر چه لازم است <span className="gold-text">بدانی</span>
               </>
             }
             description="اگر پاسخ پرسشت را پیدا نکردی، نسخهٔ وب را باز کن یا از پنل مدیریت پیام بگذار."
@@ -59,10 +63,10 @@ export function Faq() {
               <Reveal key={item.q} delay={index * 0.04}>
                 <div
                   className={cn(
-                    'overflow-hidden rounded-[1.5rem] border bg-white/75 backdrop-blur transition dark:bg-white/[0.05]',
+                    'overflow-hidden rounded-[1.5rem] border bg-gradient-to-b from-[#181d28] to-[#11151e] transition',
                     isOpen
-                      ? 'border-amber-500/35 shadow-card'
-                      : 'border-olive-900/10 hover:border-olive-900/20 dark:border-white/10',
+                      ? 'border-[#e6bf73]/35 shadow-[0_24px_60px_-40px_rgba(230,191,115,.45)]'
+                      : 'border-white/[0.08] hover:border-white/[0.16]',
                   )}
                 >
                   <button
@@ -75,15 +79,18 @@ export function Faq() {
                       className={cn(
                         'grid h-8 w-8 shrink-0 place-items-center rounded-xl transition',
                         isOpen
-                          ? 'bg-olive-800 text-amber-200 dark:bg-amber-300 dark:text-olive-950'
-                          : 'bg-olive-900/[0.06] text-ink/50 dark:bg-white/10 dark:text-white/50',
+                          ? 'bg-[#e6bf73] text-[#141925]'
+                          : 'bg-white/[0.05] text-[#f1f0f3]/45',
                       )}
                     >
                       <HelpCircle className="h-4 w-4" aria-hidden="true" />
                     </span>
-                    <span className="flex-1 text-sm font-black text-ink sm:text-base dark:text-white">{item.q}</span>
+                    <span className="flex-1 text-sm font-black text-[#fffcef] sm:text-base">{item.q}</span>
                     <ChevronDown
-                      className={cn('h-4 w-4 shrink-0 text-ink/40 transition', isOpen && 'rotate-180 text-amber-600 dark:text-amber-300')}
+                      className={cn(
+                        'h-4 w-4 shrink-0 text-[#f1f0f3]/35 transition',
+                        isOpen && 'rotate-180 text-[#e6bf73]',
+                      )}
                       aria-hidden="true"
                     />
                   </button>
@@ -95,7 +102,7 @@ export function Faq() {
                         exit={{ height: 0, opacity: 0 }}
                         transition={{ duration: 0.25 }}
                       >
-                        <p className="px-5 pb-5 pr-16 text-sm leading-8 text-ink/65 dark:text-white/65">{item.a}</p>
+                        <p className="px-5 pb-5 pr-16 text-sm leading-8 text-[#f1f0f3]/55">{item.a}</p>
                       </motion.div>
                     )}
                   </AnimatePresence>

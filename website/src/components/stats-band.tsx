@@ -9,28 +9,31 @@ import type { SiteSummary } from '@/lib/site';
 export function StatsBand({ summary }: { summary: SiteSummary }) {
   const stats = summary.stats;
   const items = [
-    { label: 'واژه در دیکشنری', value: stats.dictionary_words, icon: BookMarked, accent: 'text-olive-700 bg-olive-100 dark:text-olive-200 dark:bg-olive-500/15' },
-    { label: 'واژهٔ دسته‌بندی‌شده', value: stats.vocabulary_words, icon: LibraryBig, accent: 'text-teal-700 bg-teal-100 dark:text-teal-200 dark:bg-teal-500/15' },
-    { label: 'مبحث گرامر', value: stats.grammar_topics, icon: GraduationCap, accent: 'text-clay-700 bg-clay-100 dark:text-clay-200 dark:bg-clay-500/15' },
-    { label: 'داستان کوتاه', value: stats.stories, icon: BookOpenText, accent: 'text-amber-800 bg-amber-100 dark:text-amber-200 dark:bg-amber-500/15' },
-    { label: 'موضوع جملهٔ روزمره', value: stats.phrase_topics, icon: MessageSquareText, accent: 'text-olive-700 bg-olive-100 dark:text-olive-200 dark:bg-olive-500/15' },
-    { label: 'قسمت BBC 6 Minute', value: stats.bbc_episodes, icon: Headphones, accent: 'text-teal-700 bg-teal-100 dark:text-teal-200 dark:bg-teal-500/15' },
+    { label: 'واژه در دیکشنری', value: stats.dictionary_words, icon: BookMarked },
+    { label: 'واژهٔ دسته‌بندی‌شده', value: stats.vocabulary_words, icon: LibraryBig },
+    { label: 'مبحث گرامر', value: stats.grammar_topics, icon: GraduationCap },
+    { label: 'داستان کوتاه', value: stats.stories, icon: BookOpenText },
+    { label: 'موضوع جملهٔ روزمره', value: stats.phrase_topics, icon: MessageSquareText },
+    { label: 'قسمت BBC 6 Minute', value: stats.bbc_episodes, icon: Headphones },
   ];
 
   return (
-    <section className="relative -mt-2 pb-16 sm:pb-20" aria-label="آمار محتوای فلوئنتیفای">
-      <div className="section-shell">
+    <section className="paper-section relative overflow-hidden border-y border-[#2b3049]/10 py-12 sm:py-14" aria-label="آمار محتوای فلوئنتیفای">
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-70">
+        <div className="absolute inset-0 grid-lines-ink" />
+        <div className="absolute -left-16 top-0 h-52 w-52 dot-grid-ink" />
+        <div className="absolute -right-10 bottom-0 h-44 w-44 rounded-full bg-[#e6bf73]/20 blur-3xl" />
+      </div>
+
+      <div className="section-shell relative">
         <Reveal>
-          <div className="glass-panel grid grid-cols-2 gap-px overflow-hidden rounded-[2rem] bg-olive-900/10 p-px dark:bg-white/10 sm:grid-cols-3 lg:grid-cols-6">
+          <div className="grid grid-cols-2 gap-x-3 gap-y-8 sm:grid-cols-3 lg:grid-cols-6">
             {items.map((item) => (
-              <div
-                key={item.label}
-                className="group relative bg-white/80 px-4 py-6 text-center transition hover:bg-white dark:bg-[#111827]/80 dark:hover:bg-[#151f30]"
-              >
-                <span className={`mx-auto grid h-10 w-10 place-items-center rounded-2xl ${item.accent}`}>
+              <div key={item.label} className="group text-center">
+                <span className="mx-auto grid h-11 w-11 place-items-center rounded-full bg-[#22375e] text-[#f4d99c] shadow-[0_14px_30px_-16px_rgba(34,55,94,.75)] transition group-hover:-translate-y-1">
                   <item.icon className="h-[18px] w-[18px]" aria-hidden="true" />
                 </span>
-                <strong className="mt-3 block text-2xl font-black tracking-tight text-ink dark:text-white">
+                <strong className="mt-3 block text-2xl font-black tracking-tight text-[#2b3049]">
                   <CountUp
                     end={item.value}
                     duration={1.8}
@@ -39,14 +42,14 @@ export function StatsBand({ summary }: { summary: SiteSummary }) {
                     formattingFn={(value) => faNum(Math.round(value))}
                   />
                 </strong>
-                <span className="mt-1 block text-[11px] font-semibold leading-5 text-ink/55 dark:text-white/55">
+                <span className="mt-1 block text-[11px] font-semibold leading-5 text-[#2b3049]/55">
                   {item.label}
                 </span>
               </div>
             ))}
           </div>
         </Reveal>
-        <p className="mt-4 text-center text-[11px] text-ink/45 dark:text-white/45">
+        <p className="mt-7 text-center text-[11px] text-[#2b3049]/45">
           اعداد از همان فایل‌های محتوای اپلیکیشن خوانده می‌شوند و با انتشار نسخهٔ تازه به‌روز می‌شوند.
         </p>
       </div>

@@ -40,13 +40,13 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
-  themeColor: '#fbf7ec',
+  themeColor: '#0b0d12',
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="fa" dir="rtl" suppressHydrationWarning>
-      <body className="min-h-screen bg-cream text-ink antialiased transition-colors duration-300 selection:bg-amber-300/50 dark:bg-[#0b1019] dark:text-[#f4f1e4]">
+      <body className="min-h-screen bg-night-900 text-[#f1f0f3] antialiased">
         <Providers>{children}</Providers>
       </body>
     </html>

@@ -53,63 +53,66 @@ export function ChatDemo() {
   }
 
   return (
-    <section id="chat" className="relative scroll-mt-24 py-16 sm:py-24">
+    <section id="chat" className="relative scroll-mt-24 overflow-hidden py-16 sm:py-24">
       <div className="section-shell">
         <Reveal>
-          <div className="relative overflow-hidden rounded-[2.5rem] bg-gradient-to-br from-olive-900 via-olive-800 to-olive-950 p-5 text-cream shadow-[0_40px_90px_-42px_rgba(25,33,14,.9)] sm:p-8 lg:p-12">
-            <div aria-hidden="true" className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-amber-300/20 blur-3xl" />
-            <div aria-hidden="true" className="pointer-events-none absolute -bottom-24 -left-20 h-72 w-72 rounded-full bg-teal-300/10 blur-3xl" />
-            <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-grid-fade-dark opacity-50" />
+          <div className="night-card relative overflow-hidden rounded-[2.5rem] p-5 sm:p-8 lg:p-12">
+            <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+              <div className="absolute inset-0 grid-lines-gold opacity-70" />
+              <div className="absolute -right-24 -top-24 h-80 w-80 rounded-full bg-[#e6bf73]/15 blur-3xl" />
+              <div className="absolute -bottom-28 -left-24 h-80 w-80 rounded-full bg-[#475e92]/25 blur-3xl" />
+              <div className="absolute left-1/2 top-0 h-px w-2/3 -translate-x-1/2 bg-gradient-to-l from-transparent via-[#e6bf73]/40 to-transparent" />
+            </div>
 
             <div className="relative grid grid-cols-1 gap-8 lg:grid-cols-[.85fr_1.15fr] lg:items-center">
               <div className="min-w-0">
-                <span className="inline-flex items-center gap-2 rounded-full border border-amber-300/25 bg-amber-300/10 px-4 py-1.5 text-xs font-bold text-amber-200">
+                <span className="eyebrow">
                   <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
                   همین‌جا امتحان کن
                 </span>
-                <h2 className="mt-4 text-3xl font-black leading-[1.4] sm:text-4xl">
+                <h2 className="mt-4 text-3xl font-black leading-[1.4] text-[#fffcef] sm:text-4xl">
                   از معلم هوشمند فلوئنتیفای بپرس
                 </h2>
-                <p className="mt-4 text-sm leading-8 text-cream/70 sm:text-base">
+                <p className="mt-4 text-sm leading-8 text-[#f1f0f3]/60 sm:text-base">
                   این جعبه به همان سرور و همان معلمی وصل است که اپلیکیشن و نسخهٔ وب استفاده می‌کنند.
                   یک واژه، ترجمه یا پرسش گرامری بنویس؛ اگر سرویس هوش مصنوعی فعال نباشد، دیکشنری محلی
                   پاسخ می‌دهد.
                 </p>
-                <ul className="mt-5 space-y-2 text-xs text-cream/65">
+                <ul className="mt-5 space-y-2.5 text-xs text-[#f1f0f3]/60">
                   {[
                     'معنی فارسی و تعریف انگلیسی',
                     'تلفظ، مترادف، متضاد و صورت‌های فعل',
                     'پاسخ به فارسی یا انگلیسی، بسته به پرسش تو',
                   ].map((item) => (
-                    <li key={item} className="flex items-center gap-2">
-                      <span className="h-1.5 w-1.5 rounded-full bg-amber-300" aria-hidden="true" />
+                    <li key={item} className="flex items-center gap-2.5">
+                      <span className="h-1.5 w-1.5 rounded-full bg-[#e6bf73]" aria-hidden="true" />
                       {item}
                     </li>
                   ))}
                 </ul>
               </div>
 
-              <div className="min-w-0 w-full rounded-[2rem] border border-white/10 bg-white/[0.06] p-4 backdrop-blur-xl sm:p-5">
-                <div className="flex items-center gap-2.5 border-b border-white/10 pb-4">
-                  <span className="grid h-10 w-10 place-items-center rounded-2xl bg-cream">
-                    <img src="/brand/fox-face.png" alt="" width={30} height={30} className="h-7 w-7 rounded-lg" />
+              <div className="min-w-0 w-full rounded-[2rem] border border-[#2b3049]/10 bg-[#f7f1e0] p-4 text-[#2b3049] shadow-[0_34px_80px_-40px_rgba(0,0,0,.8)] sm:p-5">
+                <div className="flex items-center gap-2.5 border-b border-[#2b3049]/10 pb-4">
+                  <span className="icon-disc h-10 w-10 rounded-2xl">
+                    <img src="/brand/fox-face.png" alt="" width={28} height={28} className="h-7 w-7 rounded-lg" />
                   </span>
                   <div className="min-w-0">
-                    <strong className="block text-sm font-black">معلم فلوئنتیفای</strong>
-                    <span className="block text-[10px] text-cream/50">متصل به محتوای زندهٔ سرور</span>
+                    <strong className="block text-sm font-black text-[#2b3049]">معلم فلوئنتیفای</strong>
+                    <span className="block text-[10px] text-[#2b3049]/50">متصل به محتوای زندهٔ سرور</span>
                   </div>
-                  <span className="mr-auto inline-flex items-center gap-1.5 rounded-full bg-teal-400/15 px-2.5 py-1 text-[10px] font-bold text-teal-200">
-                    <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-teal-300" />
+                  <span className="mr-auto inline-flex items-center gap-1.5 rounded-full bg-[#2f8f7a]/12 px-2.5 py-1 text-[10px] font-bold text-[#1f7455]">
+                    <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#2f8f7a]" />
                     آنلاین
                   </span>
                 </div>
 
                 <div className="mt-4 min-h-[190px] space-y-3 sm:min-h-[210px]" aria-live="polite">
                   {!asked && !loading && !error && (
-                    <div className="flex h-full min-h-[170px] flex-col items-center justify-center rounded-2xl border border-dashed border-white/15 bg-white/[0.03] p-5 text-center">
-                      <Bot className="h-8 w-8 text-amber-300/80" aria-hidden="true" />
-                      <p className="mt-3 text-sm font-bold text-cream/80">یک پرسش را انتخاب کن یا خودت بنویس</p>
-                      <p dir="ltr" className="font-en mt-1 text-xs text-cream/45">
+                    <div className="flex h-full min-h-[170px] flex-col items-center justify-center rounded-2xl border border-dashed border-[#2b3049]/15 bg-[#fffcef]/60 p-5 text-center">
+                      <Bot className="h-8 w-8 text-[#8a5a00]" aria-hidden="true" />
+                      <p className="mt-3 text-sm font-bold text-[#2b3049]/75">یک پرسش را انتخاب کن یا خودت بنویس</p>
+                      <p dir="ltr" className="font-en mt-1 text-xs text-[#2b3049]/45">
                         Try “meaning of apple” or “pronunciation of apple”
                       </p>
                     </div>
@@ -117,18 +120,18 @@ export function ChatDemo() {
 
                   {asked && (
                     <div className="flex items-start justify-end gap-2">
-                      <div className="max-w-[85%] rounded-2xl rounded-tl-md bg-amber-300 px-4 py-2.5 text-sm font-bold text-olive-950">
+                      <div className="max-w-[85%] rounded-2xl rounded-tl-md bg-[#22375e] px-4 py-2.5 text-sm font-bold text-[#f7f1e0]">
                         {asked}
                       </div>
-                      <span className="grid h-7 w-7 shrink-0 place-items-center rounded-xl bg-white/10 text-cream/70">
+                      <span className="grid h-7 w-7 shrink-0 place-items-center rounded-xl bg-[#22375e]/[0.08] text-[#22375e]">
                         <User className="h-3.5 w-3.5" aria-hidden="true" />
                       </span>
                     </div>
                   )}
 
                   {loading && (
-                    <div className="flex items-center gap-2 rounded-2xl rounded-tr-md border border-white/10 bg-white/[0.06] px-4 py-3 text-xs text-cream/70">
-                      <Loader2 className="h-4 w-4 animate-spin text-amber-300" aria-hidden="true" />
+                    <div className="flex items-center gap-2 rounded-2xl rounded-tr-md border border-[#2b3049]/10 bg-[#fffcef] px-4 py-3 text-xs text-[#2b3049]/65">
+                      <Loader2 className="h-4 w-4 animate-spin text-[#8a5a00]" aria-hidden="true" />
                       در حال خواندن دیکشنری…
                     </div>
                   )}
@@ -139,19 +142,19 @@ export function ChatDemo() {
                       animate={{ opacity: 1, y: 0 }}
                       className="flex items-start gap-2.5"
                     >
-                      <span className="grid h-7 w-7 shrink-0 place-items-center rounded-xl bg-cream">
-                        <img src="/brand/fox-face.png" alt="" width={22} height={22} className="h-5 w-5 rounded-md" />
+                      <span className="icon-disc h-7 w-7 shrink-0 rounded-xl">
+                        <img src="/brand/fox-face.png" alt="" width={20} height={20} className="h-5 w-5 rounded-md" />
                       </span>
-                      <div className="min-w-0 flex-1 rounded-2xl rounded-tr-md border border-white/10 bg-white/[0.09] px-4 py-3">
+                      <div className="min-w-0 flex-1 rounded-2xl rounded-tr-md border border-[#2b3049]/10 bg-[#fffcef] px-4 py-3">
                         <pre
                           dir="auto"
                           style={{ unicodeBidi: 'plaintext' }}
-                          className="whitespace-pre-wrap break-words text-start font-sans text-xs leading-6 text-cream/90"
+                          className="whitespace-pre-wrap break-words text-start font-sans text-xs leading-6 text-[#2b3049]"
                         >
                           {reply}
                         </pre>
                         {source && (
-                          <span className="mt-2 block text-[9px] text-cream/35">
+                          <span className="mt-2 block text-[9px] text-[#2b3049]/40">
                             منبع پاسخ: {source === 'gateway' ? 'هوش مصنوعی' : 'دیکشنری محلی'}
                           </span>
                         )}
@@ -160,7 +163,7 @@ export function ChatDemo() {
                   )}
 
                   {error && (
-                    <div className="rounded-2xl border border-clay-300/30 bg-clay-500/15 px-4 py-3 text-xs leading-6 text-clay-100">
+                    <div className="rounded-2xl border border-[#a8493a]/20 bg-[#a8493a]/10 px-4 py-3 text-xs leading-6 text-[#8a3a32]">
                       {error}
                     </div>
                   )}
@@ -175,7 +178,7 @@ export function ChatDemo() {
                         setQuery(sample);
                         void ask(sample);
                       }}
-                      className="rounded-full border border-white/10 bg-white/[0.06] px-3 py-1.5 text-[11px] font-bold text-cream/75 transition hover:border-amber-300/40 hover:bg-amber-300/15 hover:text-amber-100"
+                      className="rounded-full border border-[#2b3049]/10 bg-[#fffcef]/70 px-3 py-1.5 text-[11px] font-bold text-[#2b3049]/70 transition hover:border-[#c99a45]/45 hover:bg-[#e6bf73]/20 hover:text-[#2b3049]"
                     >
                       {sample}
                     </button>
@@ -188,7 +191,7 @@ export function ChatDemo() {
                     onChange={(event) => setQuery(event.target.value)}
                     placeholder="پرسشت را بنویس…"
                     aria-label="پرسش از معلم هوشمند"
-                    className="min-w-0 flex-1 rounded-2xl border border-white/10 bg-white/[0.08] px-4 py-3 text-sm text-cream placeholder:text-cream/35 focus:border-amber-300/50 focus:outline-none focus:ring-2 focus:ring-amber-300/20"
+                    className="min-w-0 flex-1 rounded-full border border-[#2b3049]/12 bg-[#fffcef] px-4 py-3 text-sm text-[#2b3049] placeholder:text-[#2b3049]/35 focus:border-[#c99a45]/55 focus:outline-none focus:ring-2 focus:ring-[#e6bf73]/30"
                   />
                   {reply && (
                     <button
@@ -196,16 +199,12 @@ export function ChatDemo() {
                       onClick={reset}
                       aria-label="پاک کردن گفت‌وگو"
                       title="پاک کردن"
-                      className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl border border-white/10 bg-white/[0.06] text-cream/65 transition hover:bg-white/10"
+                      className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-[#2b3049]/12 bg-[#fffcef] text-[#2b3049]/60 transition hover:bg-white"
                     >
                       <RotateCcw className="h-4 w-4" aria-hidden="true" />
                     </button>
                   )}
-                  <button
-                    type="submit"
-                    disabled={loading || !query.trim()}
-                    className="inline-flex h-11 shrink-0 items-center gap-2 rounded-2xl bg-amber-300 px-4 text-sm font-black text-olive-950 transition hover:bg-amber-200 disabled:cursor-not-allowed disabled:opacity-50"
-                  >
+                  <button type="submit" disabled={loading || !query.trim()} className="btn-gold h-11 shrink-0 px-4 text-sm">
                     {loading ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Send className="h-4 w-4" aria-hidden="true" />}
                     بپرس
                   </button>

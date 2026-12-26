@@ -1,7 +1,19 @@
 'use client';
 
 import { motion } from 'framer-motion';
-import { ArrowLeft, CheckCircle2, Compass, Flag, Sparkles } from 'lucide-react';
+import {
+  ArrowLeft,
+  BookOpen,
+  Briefcase,
+  CheckCircle2,
+  Compass,
+  Flag,
+  GraduationCap,
+  MessageCircle,
+  Plane,
+  Sparkles,
+  Utensils,
+} from 'lucide-react';
 import { InstallButton } from '@/components/install-button';
 import { Reveal } from '@/components/reveal';
 import { faNum } from '@/lib/format';
@@ -17,89 +29,229 @@ const fallbackLevels: PathLevel[] = [
   { id: 'C2', label: 'C2', name_fa: 'تسلط', can_fa: 'تقریباً مثل زبان مادری انگلیسی را دقیق و طبیعی به کار می‌بری.' },
 ];
 
+const topics = [
+  {
+    title: 'سفر و فرودگاه',
+    desc: 'واژه‌ها و جمله‌های کاربردی برای سفر، هتل و فرودگاه',
+    image: '/brand/journey-travel.webp',
+    icon: Plane,
+  },
+  {
+    title: 'کار و مصاحبه',
+    desc: 'مکالمه‌های حرفه‌ای، رزومه و محیط کار',
+    image: '/brand/journey-work.webp',
+    icon: Briefcase,
+  },
+  {
+    title: 'غذا و رستوران',
+    desc: 'سفارش دادن، خرید و گفت‌وگو دربارهٔ غذا',
+    image: '/brand/journey-food.webp',
+    icon: Utensils,
+  },
+  {
+    title: 'مکالمهٔ روزمره',
+    desc: 'شروع گفت‌وگو، دوستی و موقعیت‌های واقعی',
+    image: '/brand/journey-social.webp',
+    icon: MessageCircle,
+  },
+];
+
 export function PathSection({ summary }: { summary: SiteSummary }) {
   const levels = summary.demo?.levels?.length ? summary.demo.levels : fallbackLevels;
   const release = summary.release;
 
   return (
-    <section id="path" className="relative scroll-mt-24 py-16 sm:py-24">
-      <div className="section-shell grid gap-10 lg:grid-cols-[.85fr_1.15fr] lg:items-start">
-        <Reveal className="lg:sticky lg:top-28">
-          <span className="eyebrow">
-            <Compass className="h-3.5 w-3.5" aria-hidden="true" />
-            مسیر روشن یادگیری
-          </span>
-          <h2 className="heading-lg mt-4">
-            از «سلام» تا <span className="text-gradient-olive">تسلط</span>، یک قدم در روز
-          </h2>
-          <p className="body-muted mt-4">
-            مسیر فلوئنتیفای از مبتدی مطلق شروع می‌شود و تا C2 ادامه دارد. هر سطح می‌گوید در پایان
-            چه کارهایی را می‌توانی انجام دهی؛ پس همیشه می‌دانی کجای راه ایستاده‌ای.
-          </p>
-          <div className="mt-6 grid grid-cols-2 gap-3">
-            <div className="glass-panel rounded-2xl p-4">
-              <strong className="block text-2xl font-black text-ink dark:text-white">{faNum(levels.length)}</strong>
-              <span className="mt-1 block text-xs font-semibold text-ink/55 dark:text-white/55">سطح یادگیری</span>
-            </div>
-            <div className="glass-panel rounded-2xl p-4">
-              <strong className="block text-2xl font-black text-ink dark:text-white">
-                {faNum(summary.stats.grammar_topics)}
-              </strong>
-              <span className="mt-1 block text-xs font-semibold text-ink/55 dark:text-white/55">مبحث گرامر</span>
-            </div>
-          </div>
-          <div className="mt-6 flex flex-wrap items-center gap-3">
-            <InstallButton downloadUrl={release?.download_url} size="md" variant="primary" />
-            <a
-              href="/app"
-              className="inline-flex items-center gap-1.5 rounded-2xl border border-olive-900/15 bg-white/70 px-5 py-3 text-sm font-extrabold text-olive-900 transition hover:border-olive-900/30 hover:bg-white dark:border-white/15 dark:bg-white/10 dark:text-white"
-            >
-              ادامه در نسخهٔ وب
-              <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-            </a>
-          </div>
-        </Reveal>
+    <section id="path" className="paper-section relative scroll-mt-24 overflow-hidden border-y border-[#2b3049]/10 py-16 sm:py-24">
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+        <div className="absolute inset-0 grid-lines-ink" />
+        <div className="absolute -right-20 top-20 h-64 w-64 dot-grid-ink opacity-80" />
+        <div className="absolute -left-16 bottom-16 h-72 w-72 rounded-full bg-[#e6bf73]/20 blur-3xl" />
+      </div>
 
-        <div className="relative">
-          <div aria-hidden="true" className="absolute bottom-8 right-[43px] top-8 hidden w-px bg-gradient-to-b from-amber-400 via-olive-400 to-teal-400 opacity-40 sm:block sm:right-[47px]" />
-          <div className="space-y-3">
-            {levels.map((level, index) => (
-              <Reveal key={level.id || level.label} delay={index * 0.04}>
-                <motion.div
-                  whileHover={{ x: -4 }}
-                  transition={{ duration: 0.2 }}
-                  className="group relative flex items-start gap-4 rounded-[1.5rem] border border-olive-900/10 bg-white/75 p-4 shadow-sm backdrop-blur transition hover:border-amber-500/30 hover:shadow-card sm:p-5 dark:border-white/10 dark:bg-white/[0.05]"
-                >
-                  <span className="relative z-10 grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-olive-700 to-olive-900 text-sm font-black text-amber-200 shadow-[0_12px_24px_-14px_rgba(47,61,28,.9)] dark:from-amber-300 dark:to-amber-500 dark:text-olive-950">
-                    {level.label}
-                  </span>
-                  <div className="min-w-0 flex-1 pt-0.5">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <h3 className="text-base font-black text-ink dark:text-white">{level.name_fa || level.label}</h3>
-                      {index === levels.length - 1 && (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-amber-300/50 px-2.5 py-1 text-[10px] font-black text-olive-950 dark:bg-amber-300/20 dark:text-amber-200">
-                          <Flag className="h-3 w-3" aria-hidden="true" />
-                          مقصد
-                        </span>
-                      )}
-                      {index === 0 && (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-teal-500/15 px-2.5 py-1 text-[10px] font-black text-teal-700 dark:text-teal-300">
-                          <Sparkles className="h-3 w-3" aria-hidden="true" />
-                          شروع از صفر
-                        </span>
-                      )}
-                    </div>
-                    <p className="mt-2 text-sm leading-7 text-ink/60 dark:text-white/60">
-                      {level.can_fa || 'در این سطح مهارت‌های تازه‌ای برای گفت‌وگو و فهم انگلیسی به دست می‌آوری.'}
-                    </p>
-                  </div>
-                  <CheckCircle2
-                    className="mt-1 hidden h-5 w-5 shrink-0 text-olive-300 transition group-hover:text-amber-500 sm:block dark:text-white/20"
-                    aria-hidden="true"
+      <div className="section-shell relative">
+        <div className="grid gap-12 lg:grid-cols-[1.04fr_.96fr] lg:items-center">
+          <Reveal>
+            <span className="eyebrow-light">
+              <Compass className="h-3.5 w-3.5" aria-hidden="true" />
+              مسیر روشن یادگیری
+            </span>
+            <h2 className="mt-4 text-3xl font-black leading-[1.4] text-[#2b3049] sm:text-4xl lg:text-[2.75rem]">
+              از «سلام» تا <span className="text-[#8a5a00]">تسلط</span>، یک قدم در روز
+            </h2>
+            <p className="mt-4 max-w-xl text-sm leading-8 text-[#2b3049]/65 sm:text-base">
+              مسیر فلوئنتیفای از مبتدی مطلق شروع می‌شود و تا C2 ادامه دارد. هر سطح می‌گوید در پایان
+              چه کارهایی را می‌توانی انجام دهی؛ پس همیشه می‌دانی کجای راه ایستاده‌ای.
+            </p>
+
+            <div className="mt-7 grid gap-3 sm:grid-cols-2">
+              <div className="flex items-start gap-3 rounded-2xl border border-[#2b3049]/10 bg-[#fffcef]/80 p-4 shadow-[0_18px_40px_-34px_rgba(43,48,73,.45)]">
+                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#22375e] text-[#f4d99c]">
+                  <BookOpen className="h-4 w-4" aria-hidden="true" />
+                </span>
+                <div>
+                  <strong className="block text-sm font-black text-[#2b3049]">{faNum(levels.length)} سطح روشن</strong>
+                  <span className="mt-1 block text-[11px] leading-5 text-[#2b3049]/55">از Pre-A1 تا C2 با هدف مشخص در هر سطح</span>
+                </div>
+              </div>
+              <div className="flex items-start gap-3 rounded-2xl border border-[#2b3049]/10 bg-[#fffcef]/80 p-4 shadow-[0_18px_40px_-34px_rgba(43,48,73,.45)]">
+                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#22375e] text-[#f4d99c]">
+                  <GraduationCap className="h-4 w-4" aria-hidden="true" />
+                </span>
+                <div>
+                  <strong className="block text-sm font-black text-[#2b3049]">
+                    {faNum(summary.stats.grammar_topics)} مبحث گرامر
+                  </strong>
+                  <span className="mt-1 block text-[11px] leading-5 text-[#2b3049]/55">از زمان‌های ساده تا ساختارهای پیشرفته</span>
+                </div>
+              </div>
+            </div>
+
+            <div className="mt-7 flex flex-wrap items-center gap-3">
+              <InstallButton
+                downloadUrl={release?.download_url}
+                size="md"
+                variant="primary"
+                hintClassName="text-[#2b3049]/55"
+              />
+              <a href="/app" className="btn-ink px-5 py-3 text-sm">
+                ادامه در نسخهٔ وب
+                <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+              </a>
+            </div>
+          </Reveal>
+
+          <Reveal delay={0.1} className="order-first lg:order-none">
+            <div className="relative mx-auto aspect-square w-full max-w-[400px]">
+              <div aria-hidden="true" className="absolute -inset-8 rounded-full bg-[#e6bf73]/20 blur-3xl" />
+              <div aria-hidden="true" className="absolute -left-4 -top-4 h-20 w-20 rounded-full border border-dashed border-[#2b3049]/25 animate-spin-slow" />
+              <div aria-hidden="true" className="absolute -bottom-5 -right-3 h-28 w-28 dot-grid-ink opacity-80" />
+
+              <div className="relative h-full w-full rounded-full border-[10px] border-[#22375e] bg-[#22375e] shadow-[0_40px_90px_-36px_rgba(43,48,73,.65)]">
+                <div className="h-full w-full overflow-hidden rounded-full border-4 border-[#f7f1e0]">
+                  <img
+                    src="/brand/hero/path.webp"
+                    alt="قطب‌نما و نقشهٔ مسیر یادگیری"
+                    className="h-full w-full scale-[1.06] object-cover"
+                    loading="lazy"
                   />
+                </div>
+              </div>
+
+              <div className="animate-float-soft absolute -right-3 top-8 sm:-right-6">
+                <div className="flex items-center gap-3 rounded-2xl border border-[#2b3049]/10 bg-[#fffcef] px-4 py-3 text-[#2b3049] shadow-[0_24px_56px_-30px_rgba(43,48,73,.55)]">
+                  <span className="icon-disc h-9 w-9">
+                    <Sparkles className="h-4 w-4" aria-hidden="true" />
+                  </span>
+                  <span className="leading-tight">
+                    <strong className="block text-sm font-black">{faNum(levels.length)} سطح</strong>
+                    <small className="block text-[9px] font-bold text-[#2b3049]/55">از صفر تا تسلط</small>
+                  </span>
+                </div>
+              </div>
+
+              <div className="animate-float-reverse absolute -left-2 bottom-10 sm:-left-5">
+                <div className="flex items-center gap-2.5 rounded-2xl border border-[#2b3049]/10 bg-[#22375e] px-4 py-3 text-[#f7f1e0] shadow-[0_24px_56px_-28px_rgba(34,55,94,.65)]">
+                  <CheckCircle2 className="h-4 w-4 text-[#e6bf73]" aria-hidden="true" />
+                  <span className="text-[10px] font-black">هر روز یک قدم تازه</span>
+                </div>
+              </div>
+            </div>
+          </Reveal>
+        </div>
+
+        <div className="mt-16">
+          <Reveal>
+            <div className="flex flex-wrap items-end justify-between gap-3">
+              <div>
+                <h3 className="text-xl font-black text-[#2b3049] sm:text-2xl">سطوح یادگیری</h3>
+                <p className="mt-1.5 text-xs leading-6 text-[#2b3049]/55">در پایان هر سطح دقیقاً می‌دانی چه کارهایی را می‌توانی انجام دهی.</p>
+              </div>
+              <span className="rounded-full border border-[#2b3049]/10 bg-[#fffcef]/70 px-3.5 py-1.5 text-[10px] font-black text-[#8a5a00]">
+                {faNum(levels.length)} سطح
+              </span>
+            </div>
+          </Reveal>
+
+          <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {levels.map((level, index) => (
+              <Reveal key={level.id || level.label} delay={index * 0.035} className="h-full">
+                <motion.div
+                  whileHover={{ y: -4 }}
+                  transition={{ duration: 0.22 }}
+                  className="group relative flex h-full flex-col overflow-hidden rounded-[1.5rem] border border-[#2b3049]/10 bg-[#fffcef] p-5 shadow-[0_22px_50px_-40px_rgba(43,48,73,.6)] transition hover:border-[#c99a45]/40 hover:shadow-[0_28px_60px_-38px_rgba(43,48,73,.5)]"
+                >
+                  <div aria-hidden="true" className="absolute inset-x-0 top-0 h-1 bg-gradient-to-l from-transparent via-[#e6bf73] to-transparent opacity-0 transition group-hover:opacity-100" />
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="grid h-12 w-12 place-items-center rounded-2xl bg-[#22375e] text-xs font-black text-[#f4d99c] shadow-[0_14px_26px_-14px_rgba(34,55,94,.8)]">
+                      {level.label}
+                    </span>
+                    {index === 0 && (
+                      <span className="inline-flex items-center gap-1 rounded-full bg-[#2f8f7a]/12 px-2.5 py-1 text-[9px] font-black text-[#1f7455]">
+                        <Sparkles className="h-2.5 w-2.5" aria-hidden="true" />
+                        شروع از صفر
+                      </span>
+                    )}
+                    {index === levels.length - 1 && (
+                      <span className="inline-flex items-center gap-1 rounded-full bg-[#e6bf73]/35 px-2.5 py-1 text-[9px] font-black text-[#141925]">
+                        <Flag className="h-2.5 w-2.5" aria-hidden="true" />
+                        مقصد
+                      </span>
+                    )}
+                  </div>
+                  <h4 className="mt-4 text-base font-black text-[#2b3049]">{level.name_fa || level.label}</h4>
+                  <p className="mt-2 text-xs leading-6 text-[#2b3049]/60">
+                    {level.can_fa || 'در این سطح مهارت‌های تازه‌ای برای گفت‌وگو و فهم انگلیسی به دست می‌آوری.'}
+                  </p>
                 </motion.div>
               </Reveal>
             ))}
+          </div>
+        </div>
+
+        <div className="mt-16">
+          <Reveal>
+            <div className="text-center">
+              <span className="eyebrow-light">موضوع‌های محبوب</span>
+              <h3 className="mt-3 text-2xl font-black text-[#2b3049] sm:text-3xl">برای یادگیری امروز چه موضوعی داری؟</h3>
+              <p className="mx-auto mt-2 max-w-xl text-xs leading-7 text-[#2b3049]/55 sm:text-sm">
+                از سفر و کار تا رستوران و گفت‌وگوی روزمره؛ واژه‌ها و جمله‌های هر موقعیت را همان‌جا تمرین کن.
+              </p>
+            </div>
+          </Reveal>
+
+          <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {topics.map((topic, index) => {
+              const Icon = topic.icon;
+              return (
+                <Reveal key={topic.title} delay={index * 0.05} className="h-full">
+                  <a
+                    href="/app"
+                    className="group flex h-full flex-col overflow-hidden rounded-[1.75rem] border border-[#2b3049]/10 bg-[#fffcef] shadow-[0_24px_56px_-42px_rgba(43,48,73,.6)] transition hover:-translate-y-1 hover:border-[#c99a45]/45 hover:shadow-[0_32px_66px_-40px_rgba(43,48,73,.55)]"
+                  >
+                    <div className="relative h-44 overflow-hidden">
+                      <img
+                        src={topic.image}
+                        alt=""
+                        className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                        loading="lazy"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-[#07090d]/45 via-transparent to-transparent" />
+                    </div>
+                    <div className="relative px-5 pb-5 pt-10 text-center">
+                      <span className="icon-disc absolute -top-7 left-1/2 h-14 w-14 -translate-x-1/2 ring-4 ring-[#fffcef]">
+                        <Icon className="h-5 w-5" aria-hidden="true" />
+                      </span>
+                      <h4 className="text-base font-black text-[#2b3049]">{topic.title}</h4>
+                      <p className="mt-2 min-h-[2.5rem] text-[11px] leading-6 text-[#2b3049]/55">{topic.desc}</p>
+                      <span className="mt-3 inline-flex items-center gap-1.5 text-xs font-black text-[#8a5a00] transition group-hover:gap-2.5">
+                        شروع کنید
+                        <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+                      </span>
+                    </div>
+                  </a>
+                </Reveal>
+              );
+            })}
           </div>
         </div>
       </div>

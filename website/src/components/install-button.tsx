@@ -8,16 +8,13 @@ import { isAndroidUserAgent, openAppOrDownload } from '@/lib/install';
 import { cn } from '@/lib/format';
 
 const installButton = cva(
-  'group inline-flex items-center justify-center gap-2 rounded-2xl font-extrabold transition duration-300 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-amber-300/60 disabled:pointer-events-none',
+  'group inline-flex items-center justify-center gap-2 font-extrabold focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#e6bf73]/35 disabled:pointer-events-none',
   {
     variants: {
       variant: {
-        primary:
-          'bg-olive-800 text-cream shadow-[0_18px_36px_-18px_rgba(47,61,28,.9)] hover:-translate-y-0.5 hover:bg-olive-900 dark:bg-amber-300 dark:text-olive-950 dark:hover:bg-amber-200',
-        light:
-          'bg-cream text-olive-900 shadow-[0_18px_36px_-18px_rgba(0,0,0,.35)] hover:-translate-y-0.5 hover:bg-white dark:bg-white dark:text-olive-950',
-        outline:
-          'border border-olive-900/15 bg-white/70 text-olive-900 backdrop-blur hover:border-olive-900/30 hover:bg-white dark:border-white/15 dark:bg-white/10 dark:text-white dark:hover:bg-white/15',
+        primary: 'btn-gold',
+        light: 'btn-gold',
+        outline: 'btn-ghost',
       },
       size: {
         sm: 'px-4 py-2 text-xs',
@@ -34,6 +31,7 @@ type Props = VariantProps<typeof installButton> & {
   downloadUrl?: string | null;
   className?: string;
   showHint?: boolean;
+  hintClassName?: string;
   label?: string;
 };
 
@@ -43,6 +41,7 @@ export function InstallButton({
   size,
   className,
   showHint = false,
+  hintClassName,
   label,
 }: Props) {
   const [isAndroid, setIsAndroid] = useState<boolean | null>(null);
@@ -81,7 +80,7 @@ export function InstallButton({
         <ExternalLink className="h-3.5 w-3.5 shrink-0 opacity-60" aria-hidden="true" />
       </button>
       {showHint && (
-        <span className="text-center text-[11px] leading-5 text-ink/50 dark:text-white/50">
+        <span className={cn('text-center text-[11px] leading-5', hintClassName || 'text-[#f1f0f3]/45')}>
           اگر برنامه نصب باشد باز می‌شود؛ وگرنه فایل APK دانلود می‌شود.
         </span>
       )}

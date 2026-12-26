@@ -48,14 +48,14 @@ export function LandingPage({ initial }: { initial: SiteSummary }) {
   }, []);
 
   return (
-    <div className="relative min-h-screen bg-cream text-ink transition-colors duration-300 dark:bg-[#0b1019] dark:text-[#f4f1e4]">
+    <div className="relative min-h-screen bg-[#0b0d12] text-[#f1f0f3]">
       <AnnouncementBar announcements={summary.announcements || []} />
       <MaintenanceBanner maintenance={summary.maintenance} />
       <Navbar downloadUrl={summary.release?.download_url} />
       <main>
         <Hero summary={summary} />
-        <StatsBand summary={summary} />
         <Features summary={summary} />
+        <StatsBand summary={summary} />
         <AppPreview summary={summary} />
         <PathSection summary={summary} />
         <ChatDemo />
