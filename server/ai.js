@@ -7,6 +7,7 @@
    sent from this server to the gateway. When the gateway is off, slow or
    failing, the local tutor answers instead. */
 
+const OpenAI = require('openai');
 const { db } = require('./db');
 
 const DEFAULT_SYSTEM = [
@@ -62,15 +63,24 @@ function fitMessages(messages, budget) {
   return out;
 }
 
-/* A deployment can set the gateway in the environment instead of the admin
-   panel. This is the same ArvanCloud pair the older server used. The admin
-   panel still wins when it holds a complete, enabled setting. */
+/* A deployment can set the gateway in the environment (or in the local .env
+   file loaded by config.js) instead of the admin panel. Environment settings
+   win when all three values are present, so the deployment keeps its router
+   even if an old gateway is still enabled in the admin panel. */
 function envSettings() {
-  const base = String(process.env.ARVAN_AI_ENDPOINT || process.env.AI_BASE_URL || '').trim();
-  const key = String(process.env.ARVAN_AI_API_KEY || process.env.AI_API_KEY || '').trim();
-  const model = String(process.env.ARVAN_AI_MODEL || process.env.AI_MODEL || '').trim();
+  const base = String(process.env.ARVAN_AI_ENDPOINT || process.env.AI_BASE_URL ||
+    process.env.OPENAI_BASE_URL || '').trim();
+  const key = String(process.env.ARVAN_AI_API_KEY || process.env.AI_API_KEY ||
+    process.env.OPENAI_API_KEY || '').trim();
+  const model = String(process.env.ARVAN_AI_MODEL || process.env.AI_MODEL ||
+    process.env.OPENAI_MODEL || '').trim();
   if (!base || !key || !model) return null;
-  return { enabled: 1, base_url: base, model: model, api_key: key };
+  const out = { enabled: 1, base_url: base, model: model, api_key: key };
+  const timeout = Number(process.env.AI_TIMEOUT_MS);
+  if (Number.isFinite(timeout) && timeout >= 1000) {
+    out.timeout_ms = Math.min(120000, Math.round(timeout));
+  }
+  return out;
 }
 
 function settings() {
@@ -84,9 +94,7 @@ function settings() {
     timeout_ms: 12000, system_prompt: '', extra_headers: '{}',
   };
   const env = envSettings();
-  if (env && !(defaults.enabled && defaults.base_url && defaults.model)) {
-    return Object.assign({}, defaults, env);
-  }
+  if (env) return Object.assign({}, defaults, env);
   return defaults;
 }
 
@@ -122,48 +130,47 @@ function configured(cfg = settings()) {
   return !!(cfg.enabled && cfg.base_url && cfg.model);
 }
 
-/* One request to the gateway. Resolves to {reply, model, usage, ms}; throws an
-   Error with a safe message on a network or API failure. */
+/* One request to the gateway through the OpenAI Node.js SDK. Resolves to
+   {reply, model, usage, ms}; throws an Error with a safe message on a network
+   or API failure. */
 async function complete(messages, options = {}) {
   const cfg = options.cfg || settings();
   if (!configured(cfg)) {
     throw new Error('The AI gateway is not configured. Set the URL and the model in the admin panel.');
   }
   const url = endpoint(cfg.base_url);
+  const baseURL = String(cfg.base_url || '').trim().replace(/\/+$/, '').replace(/\/chat\/completions$/i, '');
+  const timeout = Number(cfg.timeout_ms) || 30000;
   const fitted = fitMessages(messages, Number(cfg.input_tokens) || DEFAULT_INPUT_TOKENS);
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), Number(cfg.timeout_ms) || 30000);
   const started = Date.now();
+
+  let extra = {};
   try {
-    let response;
-    try {
-      response = await fetch(url, {
-        method: 'POST',
-        headers: headers(cfg),
-        body: JSON.stringify({
-          model: cfg.model,
-          messages: fitted,
-          temperature: Number(cfg.temperature),
-          max_tokens: Math.min(32000, options.maxTokens || Number(cfg.max_tokens) || DEFAULT_OUTPUT_TOKENS),
-          stream: false,
-        }),
-        signal: controller.signal,
-      });
-    } catch (err) {
-      const reason = (err && err.cause && (err.cause.code || err.cause.message)) || err.message;
-      throw new Error(`Could not reach the AI gateway at ${url} (${reason}).`);
-    }
-    const text = await response.text();
-    let data = null;
-    try {
-      data = JSON.parse(text);
-    } catch (e) {
-      data = null;
-    }
-    if (!response.ok) {
-      const detail = (data && (data.error?.message || data.message)) || text.slice(0, 200) || response.statusText;
-      throw new Error(`The AI gateway answered ${response.status}: ${detail}`);
-    }
+    extra = JSON.parse(cfg.extra_headers || '{}');
+  } catch (e) {
+    extra = {};
+  }
+  const defaultHeaders = {};
+  for (const [key, value] of Object.entries(extra)) {
+    if (value !== undefined && value !== null) defaultHeaders[key] = String(value);
+  }
+
+  const client = new OpenAI({
+    baseURL: baseURL,
+    apiKey: cfg.api_key || 'unused',
+    timeout: timeout,
+    maxRetries: 0,
+    defaultHeaders: defaultHeaders,
+  });
+
+  try {
+    const data = await client.chat.completions.create({
+      model: cfg.model,
+      messages: fitted,
+      temperature: Number(cfg.temperature),
+      max_tokens: Math.min(32000, options.maxTokens || Number(cfg.max_tokens) || DEFAULT_OUTPUT_TOKENS),
+      stream: false,
+    });
     const reply = data?.choices?.[0]?.message?.content;
     if (typeof reply !== 'string' || !reply.trim()) {
       throw new Error('The AI gateway sent no answer.');
@@ -174,8 +181,12 @@ async function complete(messages, options = {}) {
       usage: data.usage || null,
       ms: Date.now() - started,
     };
-  } finally {
-    clearTimeout(timer);
+  } catch (err) {
+    if (err instanceof OpenAI.APIError && err.status) {
+      throw new Error(`The AI gateway answered ${err.status}: ${err.message}`);
+    }
+    const reason = (err && err.cause && (err.cause.code || err.cause.message)) || err.message;
+    throw new Error(`Could not reach the AI gateway at ${url} (${reason}).`);
   }
 }
 

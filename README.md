@@ -155,7 +155,20 @@ The page has no external stylesheet or font link.
 
 ## AI gateway
 
-Open `/admin` → **AI**. One gateway serves every learner.
+Set the gateway in `.env` (automatic on server start; existing process
+variables win) or open `/admin` → **AI**. One gateway serves every learner.
+
+`.env` keys:
+
+- `AI_BASE_URL`: for example `https://iranrouter.com/v1`
+- `AI_MODEL`: for example `deepseek/deepseek-v4.1-flash-1214`
+- `AI_API_KEY`: the server-side key
+- `AI_TIMEOUT_MS`: optional timeout, default 45000 ms
+
+When the environment holds all three values, they override the admin panel.
+
+Admin panel settings:
+
 Set:
 
 - enable or disable the gateway

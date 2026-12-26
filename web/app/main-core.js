@@ -2418,7 +2418,9 @@ async function send(text) {
     let data = null;
     try {
       const ctrl = ('AbortController' in window) ? new AbortController() : null;
-      const timer = ctrl ? setTimeout(() => { try { ctrl.abort(); } catch (e) {} }, 15000) : 0;
+      /* Give the LLM gateway enough time to answer before falling back to
+         the local tutor. The server uses a 45 s timeout by default. */
+      const timer = ctrl ? setTimeout(() => { try { ctrl.abort(); } catch (e) {} }, 60000) : 0;
       try {
         r = await fetch('/api/chat?message=' + encodeURIComponent(text),
                         {headers: deviceHeaders(), signal: ctrl ? ctrl.signal : undefined});
