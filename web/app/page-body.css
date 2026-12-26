@@ -6644,16 +6644,35 @@
 
   }
   #gpanel .gpat-head { border-inline-start: 3px solid var(--bk-accent); padding-inline-start: 11px; }
+  #gpanel .gpat-rows { display: grid; }
+  #gpanel .gpat-row {
+    padding: 8px 0; border-bottom: 1px dashed var(--line);
+  }
+  #gpanel .gpat-row:first-child { padding-top: 1px; }
+  #gpanel .gpat-row:last-child { padding-bottom: 1px; border-bottom: 0; }
   #gpanel .gpat-f {
     direction: ltr; text-align: left;
     font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
-    font-size: 13px; line-height: var(--line-spacing); font-weight: 700;
+    font-size: 12.6px; line-height: var(--line-spacing); font-weight: 700;
     color: var(--bk-accent); letter-spacing: -.01em; overflow-wrap: anywhere;
+  }
+  #gpanel .gpat-k {
+    display: inline-block; margin-inline-end: 7px; padding: 1px 6px;
+    border-radius: 5px; background: color-mix(in srgb, var(--bk-accent) 15%, transparent);
+    font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+    font-size: 10px; font-weight: 800; letter-spacing: .03em; text-transform: uppercase;
+    color: var(--ink-2); vertical-align: 1px;
   }
   #gpanel .gpat-ff {
     direction: rtl; text-align: right;
-    margin-top: 5px; font-family: var(--font-fa);
+    margin-top: 4px; font-family: var(--font-fa);
     font-size: 12px; line-height: var(--line-spacing); color: var(--ink-3);
+  }
+  #gpanel .gpat-kf {
+    display: inline-block; margin-inline-end: 6px; padding: 1px 6px;
+    border-radius: 5px; background: color-mix(in srgb, var(--bk-accent) 10%, transparent);
+    font-family: var(--font-fa); font-size: 10.5px; font-weight: 800;
+    color: var(--ink-2);
   }
   #gpanel .gpat-en2 {
     direction: ltr; text-align: left; margin: 5px 0 0;

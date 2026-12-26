@@ -16,7 +16,7 @@ export interface ExplainCard {
   example?: Pair;
 }
 
-/** The lesson's main pattern: English formula, Persian line, and one example. */
+/** The lesson's main pattern: labeled English and Persian lines, plus one example. */
 export interface PatternInfo {
   en: string;
   fa: string;

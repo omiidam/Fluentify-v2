@@ -383,8 +383,31 @@ function LessonView({ book, topic, onStart, onBack }: {
             {pattern ? (
               <>
                 <div className="gpat-head">
-                  <div className="gpat-f" dir="ltr" lang="en">{pattern.en}</div>
-                  <div className="gpat-ff" dir="rtl" lang="fa"><Bi text={pattern.fa} /></div>
+                  <div className="gpat-rows">
+                    {(() => {
+                      const enLines = String(pattern.en || '').split('\n').map((s) => s.trim()).filter(Boolean);
+                      const faLines = String(pattern.fa || '').split('\n').map((s) => s.trim()).filter(Boolean);
+                      const rows = Math.max(enLines.length, faLines.length);
+                      return Array.from({ length: rows }, (_, i) => {
+                        const e = splitForm({ en: enLines[i] || '' });
+                        const f = splitForm({ fa: faLines[i] || '' });
+                        return (
+                          <div className="gpat-row" key={i}>
+                            <div className="gpat-f" dir="ltr" lang="en">
+                              {e.label ? <span className="gpat-k">{e.label}</span> : null}
+                              <span>{e.body}</span>
+                            </div>
+                            {faLines[i] ? (
+                              <div className="gpat-ff" dir="rtl" lang="fa">
+                                {f.faLabel ? <span className="gpat-kf">{f.faLabel}</span> : null}
+                                <Bi text={f.faBody} />
+                              </div>
+                            ) : null}
+                          </div>
+                        );
+                      });
+                    })()}
+                  </div>
                 </div>
                 {pattern.example?.en ? (
                   <div className="g-ex gpat-ex">

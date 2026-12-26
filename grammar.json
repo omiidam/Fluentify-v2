@@ -441,8 +441,8 @@
       ],
       "minutes": 3,
       "pattern": {
-        "en": "Subject pronoun + verb: I am · you are · he / she / it is · we / they are",
-        "fa": "ضمیر فاعلی + فعل: I am · you are · he / she / it is · we / they are",
+        "en": "Singular: I · you · he · she · it\nPlural: we · they\nMeaning: he = a male person · she = a female person · it = a thing or an animal\nWord order: Subject pronoun + verb\nVerb forms: I am · you are · he / she / it is · we / they are",
+        "fa": "مفرد: I (من) · you (تو/شما) · he (او، مذکر) · she (او، مؤنث) · it (آن)\nجمع: we (ما) · they (آن‌ها)\nمعنی: he برای مرد · she برای زن · it برای اشیا و حیوانات\nترتیب: ضمیر فاعلی + فعل\nشکل فعل: I am · you are · he / she / it is · we / they are",
         "example": {
           "en": "She is happy.",
           "fa": "او خوشحال است."
@@ -909,8 +909,8 @@
       ],
       "minutes": 3,
       "pattern": {
-        "en": "I am · He / She / It is · You / We / They are",
-        "fa": "فعل be: I am · He / She / It is · You / We / They are",
+        "en": "Affirmative: I am · He / She / It is · You / We / They are\nNegative: Subject + am / is / are + not (I'm not · isn't · aren't)\nQuestion: Am / Is / Are + subject ...?\nShort answers: Yes, I am. · No, I am not. · Yes, she is. · No, she isn't.\nShort forms: I'm · he's · she's · it's · we're · they're",
+        "fa": "مثبت: I am · He / She / It is · You / We / They are\nمنفی: فاعل + am / is / are + not (I'm not · isn't · aren't)\nسؤالی: Am / Is / Are + فاعل ...؟\nپاسخ کوتاه: Yes, I am. · No, I am not. · Yes, she is. · No, she isn't.\nشکل کوتاه: I'm · he's · she's · it's · we're · they're",
         "example": {
           "en": "We are happy.",
           "fa": "ما خوشحال هستیم."
@@ -1358,8 +1358,8 @@
       ],
       "minutes": 3,
       "pattern": {
-        "en": "Subject + Verb + Object",
-        "fa": "فاعل + فعل + مفعول",
+        "en": "Basic sentence: Subject + Verb + Object (I drink tea.)\nWithout an object: Subject + Verb (Birds fly.)\nSubject = who or what does the action\nVerb = the action or state\nObject = who or what receives the action\nImportant: The verb comes after the subject, not at the end.",
+        "fa": "جمله پایه: فاعل + فعل + مفعول (I drink tea.)\nبدون مفعول: فاعل + فعل (Birds fly.)\nفاعل = چه کسی یا چه چیزی کار را انجام می‌دهد\nفعل = کار یا حالت\nمفعول = چه کسی یا چه چیزی کار را می‌گیرد\nمهم: فعل بعد از فاعل می‌آید، نه در پایان جمله.",
         "example": {
           "en": "She reads books.",
           "fa": "او کتاب می‌خواند."
@@ -1827,8 +1827,8 @@
       ],
       "minutes": 3,
       "pattern": {
-        "en": "Singular noun + -s / -es → plural: book → books · box → boxes",
-        "fa": "اسم مفرد + s/es → جمع: book → books · box → boxes",
+        "en": "Singular: one person or thing (a book · a car)\nPlural: more than one (books · cars)\nRegular plural: noun + -s (book → books)\nAfter -ch, -sh, -s, -x, -o: noun + -es (box → boxes · bus → buses)\nIrregular plural: man → men · woman → women · child → children · foot → feet",
+        "fa": "مفرد: یک شخص یا چیز (a book · a car)\nجمع: بیش از یکی (books · cars)\nجمع باقاعده: اسم + s (book → books)\nبعد از ch، sh، s، x، o: اسم + es (box → boxes · bus → buses)\nجمع بی‌قاعده: man → men · woman → women · child → children · foot → feet",
         "example": {
           "en": "These are books.",
           "fa": "این‌ها کتاب هستند."
@@ -2288,8 +2288,8 @@
       ],
       "minutes": 3,
       "pattern": {
-        "en": "a + consonant sound · an + vowel sound",
-        "fa": "a قبل از صدای بی‌صدا · an قبل از صدای صدادار",
+        "en": "a + consonant sound (a book · a car)\nan + vowel sound (an apple · an orange)\nMeaning: a / an = one, not specific\nUse: a / an + singular countable noun\nSound, not spelling: an hour · a university",
+        "fa": "a + صدای بی‌صدا (a book · a car)\nan + صدای صدادار (an apple · an orange)\nمعنی: a / an = یک، نامشخص\nکاربرد: a / an + اسم مفرد قابل‌شمارش\nملاک صدا است، نه حرف اول: an hour · a university",
         "example": {
           "en": "an apple · a book",
           "fa": "یک سیب · یک کتاب"
@@ -2742,8 +2742,8 @@
       ],
       "minutes": 3,
       "pattern": {
-        "en": "This / That + is · These / Those + are",
-        "fa": "This / That + is · These / Those + are (اشاره به مفرد و جمع)",
+        "en": "This = one thing, near\nThat = one thing, far\nThese = more than one, near\nThose = more than one, far\nWord order: This / That + is · These / Those + are",
+        "fa": "this = مفرد و نزدیک: این\nthat = مفرد و دور: آن\nthese = جمع و نزدیک: این‌ها\nthose = جمع و دور: آن‌ها\nترتیب: This / That + is · These / Those + are",
         "example": {
           "en": "This is my book.",
           "fa": "این کتاب من است."
@@ -3196,8 +3196,8 @@
       ],
       "minutes": 3,
       "pattern": {
-        "en": "Possessive adjective + noun: my book · your car · her name",
-        "fa": "صفت ملکی + اسم: my book · your car · her name",
+        "en": "Word order: possessive adjective + noun (my book)\nForms: my · your · his · her · its · our · their\nMeaning: my = belonging to me · your = belonging to you\nMeaning: his = belonging to him · her = belonging to her · its = belonging to it\nMeaning: our = belonging to us · their = belonging to them\nImportant: his and her follow the owner, not the thing.",
+        "fa": "ترتیب: صفت ملکی + اسم (my book)\nشکل‌ها: my · your · his · her · its · our · their\nمعنی: my = مال من · your = مال تو / شما\nمعنی: his = مال او (مرد) · her = مال او (زن) · its = مال آن\nمعنی: our = مال ما · their = مال آن‌ها\nمهم: his و her بر اساس جنسیت مالک انتخاب می‌شوند، نه چیزی که مال اوست.",
         "example": {
           "en": "Her mother is a teacher.",
           "fa": "مادر او معلم است."
@@ -3661,8 +3661,8 @@
       ],
       "minutes": 3,
       "pattern": {
-        "en": "Adjective + noun · Subject + be + adjective",
-        "fa": "صفت + اسم · فاعل + be + صفت",
+        "en": "Before a noun: Adjective + noun (a big house)\nAfter be: Subject + be + adjective (The house is big.)\nNo plural: a red car · two red cars",
+        "fa": "قبل از اسم: صفت + اسم (a big house)\nبعد از be: فاعل + be + صفت (The house is big.)\nجمع نمی‌بندد: a red car · two red cars",
         "example": {
           "en": "The house is big.",
           "fa": "خانه بزرگ است."
@@ -3761,8 +3761,8 @@
         }
       ],
       "pattern": {
-        "en": "Subject + base verb · He/She/It + verb-s/es · Subject + don't/doesn't + base verb · Do/Does + subject + base verb? · WH-word + do/does + subject + base verb? · Yes, subject + do/does. / No, subject + don't/doesn't. · Subject + adverb + main verb",
-        "fa": "فاعل + فعل ساده · He/She/It + فعل با s/es · فاعل + don't/doesn't + فعل ساده · Do/Does + فاعل + فعل ساده؟ · کلمه پرسشی + do/does + فاعل + فعل ساده؟ · Yes، فاعل + do/does. / No، فاعل + don't/doesn't. · فاعل + قید + فعل اصلی",
+        "en": "Affirmative: Subject + base verb\nThird person: He / She / It + verb-s / -es\nNegative: Subject + don't / doesn't + base verb\nQuestion: Do / Does + subject + base verb?\nWH-question: WH-word + do / does + subject + base verb?\nShort answers: Yes, subject + do / does. · No, subject + don't / doesn't.\nWord order: Subject + adverb + main verb",
+        "fa": "مثبت: فاعل + فعل ساده\nسوم شخص: He / She / It + فعل با s / es\nمنفی: فاعل + don't / doesn't + فعل ساده\nسؤالی: Do / Does + فاعل + فعل ساده؟\nکلمه پرسشی: کلمه پرسشی + do / does + فاعل + فعل ساده؟\nپاسخ کوتاه: Yes، فاعل + do / does. · No، فاعل + don't / doesn't.\nترتیب کلمات: فاعل + قید + فعل اصلی",
         "example": {
           "en": "She works in a bank. Where does she work?",
           "fa": "او در یک بانک کار می‌کند. او کجا کار می‌کند؟"
@@ -4118,8 +4118,8 @@
         }
       ],
       "pattern": {
-        "en": "verb/preposition + object pronoun · owner + 's + noun · plural owner in -s + ' + noun · Subject + have/has + object · Do/Does + subject + have + object? · Subject + have/has got + object · Have/Has + subject + got + object?",
-        "fa": "فعل/حرف اضافه + ضمیر مفعولی · مالک + 's + اسم · مالک جمع با s + ' + اسم · فاعل + have/has + مفعول · Do/Does + فاعل + have + مفعول؟ · فاعل + have/has got + مفعول · Have/Has + فاعل + got + مفعول؟",
+        "en": "Object pronoun: verb / preposition + object pronoun (me · you · him · her · it · us · them)\nPossession: owner + 's + noun (Sara's phone)\nPlural owner: owner ending in -s + ' + noun (my parents' house)\nhave / has: Subject + have / has + object\nQuestion: Do / Does + subject + have + object?\nhave got: Subject + have / has got + object\nhave got question: Have / Has + subject + got + object?",
+        "fa": "ضمیر مفعولی: فعل / حرف اضافه + ضمیر مفعولی (me · you · him · her · it · us · them)\nمالکیت: مالک + 's + اسم (Sara's phone)\nمالک جمع: مالک جمع با s + ' + اسم (my parents' house)\nhave / has: فاعل + have / has + مفعول\nسؤالی: Do / Does + فاعل + have + مفعول؟\nhave got: فاعل + have / has got + مفعول\nسؤال با have got: Have / Has + فاعل + got + مفعول؟",
         "example": {
           "en": "This is Sara's phone. She has got a new car.",
           "fa": "این تلفن سارا است. او یک ماشین جدید دارد."
@@ -4496,8 +4496,8 @@
         }
       ],
       "pattern": {
-        "en": "There is + singular/uncountable · There are + plural · some + positive · any + negative/question · many + plural countable · much + uncountable · a lot of + both · in/on/at + place · in + month/year · on + day/date · at + time · a/an first mention → the known thing",
-        "fa": "There is + مفرد/غیرقابل‌شمارش · There are + جمع · some + مثبت · any + منفی/سؤال · many + جمع قابل‌شمارش · much + غیرقابل‌شمارش · a lot of + هر دو · in/on/at + مکان · in + ماه/سال · on + روز/تاریخ · at + ساعت · a/an معرفی اول → the چیز شناخته‌شده",
+        "en": "There is + singular / uncountable noun\nThere are + plural noun\nsome + affirmative sentence · any + negative / question\nmany + plural countable · much + uncountable · a lot of + both\nPlace: in / on / at + place\nTime: in + month / year · on + day / date · at + time\na / an + first mention → the + known thing",
+        "fa": "There is + اسم مفرد / غیرقابل‌شمارش\nThere are + اسم جمع\nsome + جمله مثبت · any + جمله منفی / سؤال\nmany + جمع قابل‌شمارش · much + غیرقابل‌شمارش · a lot of + هر دو\nمکان: in / on / at + مکان\nزمان: in + ماه / سال · on + روز / تاریخ · at + ساعت\na / an + معرفی اول → the + چیز شناخته‌شده",
         "example": {
           "en": "There is some water in the bottle. The water is cold.",
           "fa": "مقداری آب در بطری وجود دارد. آب سرد است."
@@ -4855,8 +4855,8 @@
         }
       ],
       "pattern": {
-        "en": "Subject + am/is/are + verb-ing · Subject + am/is/are + not + verb-ing · Am/Is/Are + subject + verb-ing? · WH-word + am/is/are + subject + verb-ing? · Yes, subject + am/is/are. / No, subject + isn't/aren't/'m not.",
-        "fa": "فاعل + am/is/are + فعل ing · فاعل + am/is/are + not + فعل ing · Am/Is/Are + فاعل + فعل ing؟ · کلمه پرسشی + am/is/are + فاعل + فعل ing؟ · Yes، فاعل + am/is/are. / No، فاعل + isn't/aren't/'m not.",
+        "en": "Affirmative: Subject + am / is / are + verb-ing\nNegative: Subject + am / is / are + not + verb-ing\nQuestion: Am / Is / Are + subject + verb-ing?\nWH-question: WH-word + am / is / are + subject + verb-ing?\nShort answers: Yes, subject + am / is / are. · No, subject + isn't / aren't / 'm not.",
+        "fa": "مثبت: فاعل + am / is / are + فعل ing\nمنفی: فاعل + am / is / are + not + فعل ing\nسؤالی: Am / Is / Are + فاعل + فعل ing؟\nکلمه پرسشی: کلمه پرسشی + am / is / are + فاعل + فعل ing؟\nپاسخ کوتاه: Yes، فاعل + am / is / are. · No، فاعل + isn't / aren't / 'm not.",
         "example": {
           "en": "What are you doing? I am studying English.",
           "fa": "داری چه‌کار می‌کنی؟ من در حال مطالعه انگلیسی هستم."
@@ -5221,8 +5221,8 @@
         }
       ],
       "pattern": {
-        "en": "Subject + can/can't + base verb · Can + subject + base verb? · Yes, subject + can. / No, subject + can't. · Base verb + ... (imperative) · Don't + base verb (negative imperative) · Please + imperative",
-        "fa": "فاعل + can/can't + فعل ساده · Can + فاعل + فعل ساده؟ · Yes، فاعل + can. / No، فاعل + can't. · فعل ساده + ... (امری) · Don't + فعل ساده (امر منفی) · Please + جمله امری",
+        "en": "Ability: Subject + can / can't + base verb\nQuestion: Can + subject + base verb?\nShort answers: Yes, subject + can. · No, subject + can't.\nImperative: Base verb + ... (Open the door.)\nNegative imperative: Don't + base verb (Don't open the door.)\nPolite request: Please + imperative",
+        "fa": "توانایی: فاعل + can / can't + فعل ساده\nسؤالی: Can + فاعل + فعل ساده؟\nپاسخ کوتاه: Yes، فاعل + can. · No، فاعل + can't.\nامری: فعل ساده + ... (Open the door.)\nامر منفی: Don't + فعل ساده (Don't open the door.)\nدرخواست مؤدبانه: Please + جمله امری",
         "example": {
           "en": "Can you help me? Please open the window.",
           "fa": "می‌توانی به من کمک کنی؟ لطفاً پنجره را باز کن."
@@ -5587,8 +5587,8 @@
         }
       ],
       "pattern": {
-        "en": "Subject + was/were + ... · Subject + wasn't/weren't + ... · Was/Were + subject + ...? · Subject + verb-ed / irregular past · Subject + didn't + base verb · Did + subject + base verb? · WH-word + did + subject + base verb? · Yes, subject + did. / No, subject + didn't.",
-        "fa": "فاعل + was/were + ... · فاعل + wasn't/weren't + ... · Was/Were + فاعل + ...؟ · فاعل + فعل -ed / گذشته بی‌قاعده · فاعل + didn't + فعل ساده · Did + فاعل + فعل ساده؟ · کلمه پرسشی + did + فاعل + فعل ساده؟ · Yes، فاعل + did. / No، فاعل + didn't.",
+        "en": "be affirmative: Subject + was / were + ...\nbe negative: Subject + wasn't / weren't + ...\nbe question: Was / Were + subject + ...?\nAffirmative: Subject + verb-ed / irregular past form\nNegative: Subject + didn't + base verb\nQuestion: Did + subject + base verb?\nWH-question: WH-word + did + subject + base verb?\nShort answers: Yes, subject + did. · No, subject + didn't.",
+        "fa": "مثبت با be: فاعل + was / were + ...\nمنفی با be: فاعل + wasn't / weren't + ...\nسؤال با be: Was / Were + فاعل + ...؟\nمثبت: فاعل + فعل -ed / گذشته بی‌قاعده\nمنفی: فاعل + didn't + فعل ساده\nسؤالی: Did + فاعل + فعل ساده؟\nکلمه پرسشی: کلمه پرسشی + did + فاعل + فعل ساده؟\nپاسخ کوتاه: Yes، فاعل + did. · No، فاعل + didn't.",
         "example": {
           "en": "I didn't go to school yesterday. Where did you go?",
           "fa": "من دیروز به مدرسه نرفتم. کجا رفتی؟"
@@ -5948,8 +5948,8 @@
         }
       ],
       "pattern": {
-        "en": "Subject + am/is/are + going to + base verb · Subject + am/is/are + not + going to + base verb · Am/Is/Are + subject + going to + base verb? · WH-word + am/is/are + subject + going to + base verb? · Yes, subject + am/is/are. / No, subject + isn't/aren't/'m not.",
-        "fa": "فاعل + am/is/are + going to + فعل ساده · فاعل + am/is/are + not + going to + فعل ساده · Am/Is/Are + فاعل + going to + فعل ساده؟ · کلمه پرسشی + am/is/are + فاعل + going to + فعل ساده؟ · Yes، فاعل + am/is/are. / No، فاعل + isn't/aren't/'m not.",
+        "en": "Affirmative: Subject + am / is / are + going to + base verb\nNegative: Subject + am / is / are + not + going to + base verb\nQuestion: Am / Is / Are + subject + going to + base verb?\nWH-question: WH-word + am / is / are + subject + going to + base verb?\nShort answers: Yes, subject + am / is / are. · No, subject + isn't / aren't / 'm not.",
+        "fa": "مثبت: فاعل + am / is / are + going to + فعل ساده\nمنفی: فاعل + am / is / are + not + going to + فعل ساده\nسؤالی: Am / Is / Are + فاعل + going to + فعل ساده؟\nکلمه پرسشی: کلمه پرسشی + am / is / are + فاعل + going to + فعل ساده؟\nپاسخ کوتاه: Yes، فاعل + am / is / are. · No، فاعل + isn't / aren't / 'm not.",
         "example": {
           "en": "What are you going to do tomorrow? I'm going to study.",
           "fa": "فردا قصد داری چه‌کار کنی؟ قصد دارم درس بخوانم."
@@ -6324,8 +6324,8 @@
         }
       ],
       "pattern": {
-        "en": "Subject + be + comparative + than + ... · short adjective + -er · adjective ending in e + -r · consonant + y → -ier · big → bigger · more + long adjective · good → better / bad → worse · Subject + be + the + superlative + in ... · short adjective + -est · the most + long adjective · good → the best / bad → the worst",
-        "fa": "فاعل + be + صفت تفضیلی + than + ... · صفت کوتاه + -er · صفت پایانیافته به e + -r · صامت + y → -ier · big → bigger · more + صفت بلند · good → better / bad → worse · فاعل + be + the + صفت عالی + in ... · صفت کوتاه + -est · the most + صفت بلند · good → the best / bad → the worst",
+        "en": "Use: comparative for two things · superlative for one thing in a group\nComparative: short adjective + -er + than · more + long adjective + than\nSpelling: nice → nicer · happy → happier · big → bigger\nIrregular comparative: good → better · bad → worse\nSuperlative: the + short adjective + -est · the most + long adjective\nIrregular superlative: good → the best · bad → the worst\nPattern: Subject + be + comparative + than ... · Subject + be + the + superlative + in / of ...",
+        "fa": "کاربرد: تفضیلی برای مقایسه دو چیز · عالی برای یک چیز در یک گروه\nتفضیلی: صفت کوتاه + er + than · more + صفت بلند + than\nاملای تفضیلی: nice → nicer · happy → happier · big → bigger\nتفضیلی بی‌قاعده: good → better · bad → worse\nعالی: the + صفت کوتاه + est · the most + صفت بلند\nعالی بی‌قاعده: good → the best · bad → the worst\nالگو: فاعل + be + صفت تفضیلی + than ... · فاعل + be + the + صفت عالی + in / of ...",
         "example": {
           "en": "Ali is taller than Reza. Ali is the tallest student in the class.",
           "fa": "علی از رضا قدبلندتر است. علی قدبلندترین دانش‌آموز کلاس است."
@@ -6672,8 +6672,8 @@
         }
       ],
       "pattern": {
-        "en": "Subject + was/were + verb-ing · Subject + wasn't/weren't + verb-ing · Was/Were + subject + verb-ing? · WH-word + was/were + subject + verb-ing? · When + past simple, past continuous · While + past continuous, past continuous",
-        "fa": "فاعل + was/were + فعل ing · فاعل + wasn't/weren't + فعل ing · Was/Were + فاعل + فعل ing؟ · کلمه پرسشی + was/were + فاعل + فعل ing؟ · When + گذشته ساده، گذشته استمراری · While + گذشته استمراری، گذشته استمراری",
+        "en": "Affirmative: Subject + was / were + verb-ing\nNegative: Subject + wasn't / weren't + verb-ing\nQuestion: Was / Were + subject + verb-ing?\nWH-question: WH-word + was / were + subject + verb-ing?\nWith when: Past continuous + when + past simple\nWith while: While + past continuous, past continuous",
+        "fa": "مثبت: فاعل + was / were + فعل ing\nمنفی: فاعل + wasn't / weren't + فعل ing\nسؤالی: Was / Were + فاعل + فعل ing؟\nکلمه پرسشی: کلمه پرسشی + was / were + فاعل + فعل ing؟\nبا when: گذشته استمراری + when + گذشته ساده\nبا while: While + گذشته استمراری، گذشته استمراری",
         "example": {
           "en": "I was cooking when the phone rang.",
           "fa": "در حال آشپزی کردن بودم که تلفن زنگ زد."
@@ -7030,8 +7030,8 @@
         }
       ],
       "pattern": {
-        "en": "Subject + have/has + past participle · Subject + haven't/hasn't + past participle · Have/Has + subject + past participle? · ever / never + past participle · just / already + past participle · ... yet · for + period · since + starting point · past simple + specific past time",
-        "fa": "فاعل + have/has + اسم مفعول · فاعل + haven't/hasn't + اسم مفعول · Have/Has + فاعل + اسم مفعول؟ · ever / never + اسم مفعول · just / already + اسم مفعول · ... yet · for + مدت · since + نقطه شروع · گذشته ساده + زمان مشخص گذشته",
+        "en": "Affirmative: Subject + have / has + past participle\nNegative: Subject + haven't / hasn't + past participle\nQuestion: Have / Has + subject + past participle?\nShort answers: Yes, subject + have / has. · No, subject + haven't / hasn't.\never / never: Have you ever ...? · I have never ...\njust / already / yet: I have just finished. · She has already left. · I haven't finished yet.\nfor / since: for + period (for three years) · since + starting point (since 2020)\nPast simple: use with a specific past time (yesterday · last week)",
+        "fa": "مثبت: فاعل + have / has + قسمت سوم فعل\nمنفی: فاعل + haven't / hasn't + قسمت سوم فعل\nسؤالی: Have / Has + فاعل + قسمت سوم فعل؟\nپاسخ کوتاه: Yes، فاعل + have / has. · No، فاعل + haven't / hasn't.\never / never: Have you ever ...؟ · I have never ...\njust / already / yet: I have just finished. (تازه تمام کرده‌ام) · She has already left. (او قبلاً رفته است) · I haven't finished yet. (هنوز تمام نکرده‌ام)\nfor / since: for + مدت (for three years) · since + نقطه شروع (since 2020)\nگذشته ساده: با زمان مشخص گذشته (yesterday · last week)",
         "example": {
           "en": "I have lived here for ten years. I moved here in 2016.",
           "fa": "من ده سال است اینجا زندگی می‌کنم. من سال ۲۰۱۶ به اینجا نقل مکان کردم."
@@ -7384,8 +7384,8 @@
         }
       ],
       "pattern": {
-        "en": "Subject + will/won't + base verb · Will + subject + base verb? · Subject + am/is/are + going to + base verb · Am/Is/Are + subject + going to + base verb? · Subject + am/is/are + verb-ing (arrangement) · Am/Is/Are + subject + verb-ing?",
-        "fa": "فاعل + will/won't + فعل ساده · Will + فاعل + فعل ساده؟ · فاعل + am/is/are + going to + فعل ساده · Am/Is/Are + فاعل + going to + فعل ساده؟ · فاعل + am/is/are + فعل ing (قرار) · Am/Is/Are + فاعل + فعل ing؟",
+        "en": "will: Subject + will / won't + base verb\nwill question: Will + subject + base verb?\ngoing to: Subject + am / is / are + going to + base verb\ngoing to question: Am / Is / Are + subject + going to + base verb?\nFixed arrangement: Subject + am / is / are + verb-ing\nPresent continuous question: Am / Is / Are + subject + verb-ing?\nUse: will = decision / prediction · going to = plan / evidence · present continuous = fixed arrangement",
+        "fa": "will: فاعل + will / won't + فعل ساده\nسؤال با will: Will + فاعل + فعل ساده؟\ngoing to: فاعل + am / is / are + going to + فعل ساده\nسؤال با going to: Am / Is / Are + فاعل + going to + فعل ساده؟\nقرار قطعی: فاعل + am / is / are + فعل ing\nسؤال حال استمراری: Am / Is / Are + فاعل + فعل ing؟\nکاربرد: will = تصمیم / پیش‌بینی · going to = برنامه / شواهد · حال استمراری = قرار قطعی",
         "example": {
           "en": "I'm going to study tonight. Are you meeting Ali at 6?",
           "fa": "قصد دارم امشب درس بخوانم. آیا ساعت ۶ با علی ملاقات داری؟"
@@ -7744,8 +7744,8 @@
         }
       ],
       "pattern": {
-        "en": "If + present simple, present simple (zero) · If + present simple, will + base verb (first) · If + don't/doesn't + base verb, will + base verb · Will + subject + base verb + if + present simple? · WH-word + will + subject + base verb + if + present simple?",
-        "fa": "If + حال ساده، حال ساده (صفر) · If + حال ساده، will + فعل ساده (اول) · If + don't/doesn't + فعل ساده، will + فعل ساده · Will + فاعل + فعل ساده + if + حال ساده؟ · کلمه پرسشی + will + فاعل + فعل ساده + if + حال ساده؟",
+        "en": "Zero conditional: If + present simple, present simple\nFirst conditional: If + present simple, will + base verb\nFirst conditional negative: If + don't / doesn't + base verb, will + base verb\nQuestion: Will + subject + base verb + if + present simple?\nWH-question: WH-word + will + subject + base verb + if + present simple?\nUse: zero = general truth · first = real future possibility",
+        "fa": "شرطی صفر: If + حال ساده، حال ساده\nشرطی اول: If + حال ساده، will + فعل ساده\nشرطی اول منفی: If + don't / doesn't + فعل ساده، will + فعل ساده\nسؤالی: Will + فاعل + فعل ساده + if + حال ساده؟\nکلمه پرسشی: کلمه پرسشی + will + فاعل + فعل ساده + if + حال ساده؟\nکاربرد: صفر = حقیقت کلی · اول = امکان واقعی در آینده",
         "example": {
           "en": "If it rains, we'll stay at home. If you heat water, it boils.",
           "fa": "اگر باران ببارد، در خانه می‌مانیم. اگر آب را گرم کنی، می‌جوشد."
@@ -8101,8 +8101,8 @@
         }
       ],
       "pattern": {
-        "en": "Subject + should/shouldn't + base verb · Subject + must/mustn't + base verb · Subject + have to/has to + base verb · Subject + don't/doesn't have to + base verb · Do/Does + subject + have to + base verb? · Subject + might/might not + base verb",
-        "fa": "فاعل + should/shouldn't + فعل ساده · فاعل + must/mustn't + فعل ساده · فاعل + have to/has to + فعل ساده · فاعل + don't/doesn't have to + فعل ساده · Do/Does + فاعل + have to + فعل ساده؟ · فاعل + might/might not + فعل ساده",
+        "en": "Advice: Subject + should / shouldn't + base verb\nRule / prohibition: Subject + must / mustn't + base verb\nObligation: Subject + have to / has to + base verb\nNo obligation: Subject + don't / doesn't have to + base verb\nQuestion: Do / Does + subject + have to + base verb?\nPossibility: Subject + might / might not + base verb",
+        "fa": "توصیه: فاعل + should / shouldn't + فعل ساده\nقانون / ممنوعیت: فاعل + must / mustn't + فعل ساده\nاجبار: فاعل + have to / has to + فعل ساده\nلازم نبودن: فاعل + don't / doesn't have to + فعل ساده\nسؤالی: Do / Does + فاعل + have to + فعل ساده؟\nاحتمال: فاعل + might / might not + فعل ساده",
         "example": {
           "en": "You should exercise more. You mustn't smoke here.",
           "fa": "بهتر است بیشتر ورزش کنی. اینجا نباید سیگار بکشی."
@@ -8487,8 +8487,8 @@
         }
       ],
       "pattern": {
-        "en": "a few / few + plural countable · a little / little + uncountable · all + the/my + plural · both + plural · either/neither + singular noun + singular verb · each/every + singular noun + singular verb · some-/any-/no- + body/one/thing/where + singular verb · another + singular noun · other + plural noun · others",
-        "fa": "a few / few + جمع قابل‌شمارش · a little / little + غیرقابل‌شمارش · all + the/my + جمع · both + جمع · either/neither + اسم مفرد + فعل مفرد · each/every + اسم مفرد + فعل مفرد · some-/any-/no- + body/one/thing/where + فعل مفرد · another + اسم مفرد · other + اسم جمع · others",
+        "en": "a few / few + plural countable noun (a few = some · few = almost none)\na little / little + uncountable noun (a little = some · little = almost none)\nall + the / my + plural noun · both + plural noun\neither / neither + singular noun + singular verb\neach / every + singular noun + singular verb\nsome- / any- / no- + one / body / thing / where + singular verb\nanother + singular noun · other + plural noun · others (plural pronoun)",
+        "fa": "a few / few + اسم جمع قابل‌شمارش (a few = چند تا · few = تقریباً هیچ)\na little / little + اسم غیرقابل‌شمارش (a little = کمی · little = تقریباً هیچ)\nall + the / my + اسم جمع · both + اسم جمع\neither / neither + اسم مفرد + فعل مفرد\neach / every + اسم مفرد + فعل مفرد\nsome- / any- / no- + one / body / thing / where + فعل مفرد\nanother + اسم مفرد · other + اسم جمع · others (ضمیر جمع)",
         "example": {
           "en": "A few students came, but few passed. Each student has a book.",
           "fa": "چند دانش‌آموز آمدند، اما تعداد کمی قبول شدند. هر دانش‌آموز یک کتاب دارد."
@@ -8849,8 +8849,8 @@
         }
       ],
       "pattern": {
-        "en": "Subject + be + as + adjective + as + ... · Subject + be + not as + adjective + as + ... · Subject + be + too + adjective + to + base verb · Subject + be + adjective + enough + to + base verb · Subject + have + enough + noun · Subject + be + getting + comparative + and + comparative",
-        "fa": "فاعل + be + as + صفت + as + ... · فاعل + be + not as + صفت + as + ... · فاعل + be + too + صفت + to + فعل ساده · فاعل + be + صفت + enough + to + فعل ساده · فاعل + have + enough + اسم · فاعل + be + getting + تفضیلی + and + تفضیلی",
+        "en": "Equality: Subject + be + as + adjective + as + ...\nInequality: Subject + be + not as + adjective + as + ...\ntoo: Subject + be + too + adjective + to + base verb\nenough: Subject + be + adjective + enough + to + base verb\nenough + noun: Subject + have + enough + noun\nGradual change: Subject + be + getting + comparative + and + comparative",
+        "fa": "برابری: فاعل + be + as + صفت + as + ...\nنابرابری: فاعل + be + not as + صفت + as + ...\ntoo: فاعل + be + too + صفت + to + فعل ساده\nenough: فاعل + be + صفت + enough + to + فعل ساده\nenough + اسم: فاعل + have + enough + اسم\nتغییر تدریجی: فاعل + be + getting + صفت تفضیلی + and + صفت تفضیلی",
         "example": {
           "en": "She is old enough to drive. The box is too heavy to lift.",
           "fa": "او به اندازه کافی بزرگ است که رانندگی کند. جعبه برای بلند کردن بیش از حد سنگین است."
@@ -9199,8 +9199,8 @@
         }
       ],
       "pattern": {
-        "en": "person + who/that + verb + ... · thing + which/that + verb + ... · place + where + clause · noun + whose + noun + clause · defining relative clause: no commas, no extra pronoun",
-        "fa": "فرد + who/that + فعل + ... · شیء + which/that + فعل + ... · مکان + where + جمله · اسم + whose + اسم + جمله · جمله موصولی تعریفی: بدون ویرگول و بدون ضمیر اضافه",
+        "en": "Person: noun + who / that + verb ...\nThing: noun + which / that + verb ...\nPlace: noun + where + clause\nPossession: noun + whose + noun + clause\nDefining clause: no commas and no extra pronoun",
+        "fa": "فرد: اسم + who / that + فعل ...\nشیء: اسم + which / that + فعل ...\nمکان: اسم + where + جمله\nمالکیت: اسم + whose + اسم + جمله\nجمله تعریفی: بدون ویرگول و بدون ضمیر اضافه",
         "example": {
           "en": "The man who lives next door is a doctor.",
           "fa": "مردی که خانه بغلی زندگی می‌کند پزشک است."
@@ -9571,8 +9571,8 @@
         }
       ],
       "pattern": {
-        "en": "verb + -ing (enjoy, finish, avoid, mind, suggest) · verb + to + base verb (want, decide, promise, plan, hope) · like/love/hate + -ing or to + base verb · Subject + used to + base verb · Subject + didn't use to + base verb · Did + subject + use to + base verb?",
-        "fa": "فعل + ing (enjoy، finish، avoid، mind، suggest) · فعل + to + فعل ساده (want، decide، promise، plan، hope) · like/love/hate + ing یا to + فعل ساده · فاعل + used to + فعل ساده · فاعل + didn't use to + فعل ساده · Did + فاعل + use to + فعل ساده؟",
+        "en": "Verb + -ing: enjoy · finish · avoid · mind · suggest\nVerb + to + base verb: want · decide · promise · plan · hope\nlike / love / hate: + -ing or + to + base verb\nPast habit: Subject + used to + base verb\nPast habit negative: Subject + didn't use to + base verb\nPast habit question: Did + subject + use to + base verb?\nFinished period: past simple + for + period (I lived there for five years.)",
+        "fa": "فعل + ing: enjoy · finish · avoid · mind · suggest\nفعل + to + فعل ساده: want · decide · promise · plan · hope\nlike / love / hate: + ing یا + to + فعل ساده\nعادت گذشته: فاعل + used to + فعل ساده\nمنفی عادت گذشته: فاعل + didn't use to + فعل ساده\nسؤال عادت گذشته: Did + فاعل + use to + فعل ساده؟\nدوره تمام‌شده: گذشته ساده + for + مدت (I lived there for five years.)",
         "example": {
           "en": "I enjoy reading books. Did you use to play tennis?",
           "fa": "من از خواندن کتاب لذت می‌برم. آیا قبلاً تنیس بازی می‌کردی؟"
@@ -10272,8 +10272,8 @@
       ],
       "minutes": 3,
       "pattern": {
-        "en": "Singular subject → verb + -s · Plural subject → base verb",
-        "fa": "فاعل مفرد → فعل + s · فاعل جمع → فعل پایه",
+        "en": "Singular subject → verb + -s (He works.)\nPlural subject → base verb (They work.)\neach / every / everyone / one of + plural noun → singular verb\neither ... or / neither ... nor → verb agrees with the nearer subject\nUncountable nouns and subject names → singular verb (The news is good. · Physics is hard.)\nCollective noun → singular verb (The team is winning.)\nthere / here → verb agrees with the noun after it",
+        "fa": "فاعل مفرد ← فعل با s (He works.)\nفاعل جمع ← فعل پایه (They work.)\neach / every / everyone / one of + اسم جمع ← فعل مفرد\neither ... or / neither ... nor ← فعل با فاعل نزدیک‌تر هماهنگ می‌شود\nاسم غیرقابل‌شمارش و نام درس‌ها ← فعل مفرد (The news is good. · Physics is hard.)\nاسم جمعی ← فعل مفرد (The team is winning.)\nthere / here ← فعل با اسم بعد از خود هماهنگ می‌شود",
         "example": {
           "en": "The student works. The students work.",
           "fa": "دانش‌آموز کار می‌کند. دانش‌آموزان کار می‌کنند."
@@ -10704,8 +10704,8 @@
       ],
       "minutes": 3,
       "pattern": {
-        "en": "Opinion + size + age + shape + colour + origin + material + purpose + noun",
-        "fa": "نظر + اندازه + سن + شکل + رنگ + مبدأ + جنس + کاربرد + اسم",
+        "en": "Order: Opinion + size + age + shape + colour + origin + material + purpose + noun\nEqual weight: two adjectives take a comma or 'and' (a tall, thin man)\n-ing / -ed: -ing describes the thing · -ed describes how it makes you feel\nenough: adjective + enough (big enough) · enough + noun (enough money)\nNo plural: a red car · two red cars\nelse: anyone else · something else",
+        "fa": "ترتیب: نظر + اندازه + سن + شکل + رنگ + مبدأ + جنس + کاربرد + اسم\nهم‌وزن: دو صفت با ویرگول یا and جدا می‌شوند (a tall, thin man)\ning / ed: ing صفت خود چیز است · ed حس تو را نشان می‌دهد\nenough: صفت + enough (big enough) · enough + اسم (enough money)\nجمع نمی‌بندد: a red car · two red cars\nelse بعد از ضمیر نامشخص می‌آید: anyone else · something else",
         "example": {
           "en": "a beautiful small Italian leather handbag",
           "fa": "یک کیف دستی چرمی ایتالیایی کوچک و زیبا"
@@ -11170,8 +11170,8 @@
       ],
       "minutes": 3,
       "pattern": {
-        "en": "Subject + have / has + V3",
-        "fa": "فاعل + have / has + قسمت سوم فعل (V3)",
+        "en": "Affirmative: Subject + have / has + past participle (V3)\nNegative: Subject + haven't / hasn't + past participle\nQuestion: Have / Has + subject + past participle?\nUse: past action with a present result · experience · unfinished time\nTime words: ever · never · just · already · yet · for · since",
+        "fa": "مثبت: فاعل + have / has + قسمت سوم فعل (V3)\nمنفی: فاعل + haven't / hasn't + قسمت سوم فعل\nسؤالی: Have / Has + فاعل + قسمت سوم فعل؟\nکاربرد: کار گذشته با نتیجه در حال · تجربه · زمان ناتمام\nکلمات زمانی: ever · never · just · already · yet · for · since",
         "example": {
           "en": "I have finished my homework.",
           "fa": "تکالیفم را تمام کرده‌ام."
@@ -11666,8 +11666,8 @@
       ],
       "minutes": 4,
       "pattern": {
-        "en": "Subject + have / has + been + V-ing",
-        "fa": "فاعل + have / has + been + فعل ing",
+        "en": "Affirmative: Subject + have / has + been + verb-ing\nNegative: Subject + haven't / hasn't + been + verb-ing\nQuestion: Have / Has + subject + been + verb-ing?\nUse: action that started in the past and continues now · recent continuing action\nTime words: for + period · since + starting point",
+        "fa": "مثبت: فاعل + have / has + been + فعل ing\nمنفی: فاعل + haven't / hasn't + been + فعل ing\nسؤالی: Have / Has + فاعل + been + فعل ing؟\nکاربرد: کاری که در گذشته شروع شده و ادامه دارد · کار اخیر ادامه‌دار\nکلمات زمانی: for + مدت · since + نقطه شروع",
         "example": {
           "en": "I have been studying for three hours.",
           "fa": "سه ساعت است که مشغول درس خواندن هستم."
@@ -11771,8 +11771,8 @@
         }
       ],
       "pattern": {
-        "en": "If + Past Simple, would + base verb",
-        "fa": "اگر + گذشته ساده، would + فعل پایه",
+        "en": "Form: If + past simple, subject + would + base verb\nNegative: If + didn't + base verb, subject + wouldn't + base verb\nQuestion: What + would + subject + base verb + if + past simple?\nOther modals: could / might + base verb\nWith be: If + subject + were ... (If I were you ...)\nUse: unreal or imaginary present / future",
+        "fa": "ساختار: If + گذشته ساده، فاعل + would + فعل ساده\nمنفی: If + didn't + فعل ساده، فاعل + wouldn't + فعل ساده\nسؤالی: What + would + فاعل + فعل ساده + if + گذشته ساده؟\nافعال وجهی دیگر: could / might + فعل ساده\nبا be: If + فاعل + were ... (If I were you ...)\nکاربرد: موقعیت غیرواقعی یا خیالی در حال / آینده",
         "example": {
           "en": "If I had more free time, I would learn another language.",
           "fa": "اگر وقت آزاد بیشتری داشتم، زبان دیگری یاد می‌گرفتم."
@@ -12563,8 +12563,8 @@
       ],
       "minutes": 4,
       "pattern": {
-        "en": "Subject + be in the same tense + past participle (+ by + agent)",
-        "fa": "فاعل + be در همان زمان + شکل سوم فعل (+ by + انجام‌دهنده)",
+        "en": "Form: Subject + be (same tense) + past participle (+ by + agent)\nPresent simple: am / is / are + past participle\nPast simple: was / were + past participle\nNegative: Subject + be + not + past participle\nQuestion: Be + subject + past participle (+ by + agent)?\nUse: focus on the action or result, not the doer",
+        "fa": "ساختار: فاعل + be (در همان زمان) + قسمت سوم فعل (+ by + انجام‌دهنده)\nحال ساده: am / is / are + قسمت سوم فعل\nگذشته ساده: was / were + قسمت سوم فعل\nمنفی: فاعل + be + not + قسمت سوم فعل\nسؤالی: Be + فاعل + قسمت سوم فعل (+ by + انجام‌دهنده)؟\nکاربرد: تمرکز روی کار یا نتیجه، نه انجام‌دهنده",
         "example": {
           "en": "This bridge was built in 1990.",
           "fa": "این پل در سال ۱۹۹۰ ساخته شد."
@@ -13047,8 +13047,8 @@
       ],
       "minutes": 4,
       "pattern": {
-        "en": "Verb + object + to + base verb · make / let + object + base verb · remember / stop / try + V-ing or to + base verb",
-        "fa": "فعل + مفعول + to + فعل پایه · make / let + مفعول + فعل پایه · remember / stop / try + ing یا to + فعل پایه",
+        "en": "Verb + object + to + base verb: ask / tell / want + object + to ...\nmake / let + object + base verb (no to)\nVerb + -ing: enjoy · finish · avoid · mind\nVerb + to + base verb: want · decide · promise · plan\nremember / stop / try + -ing or + to + base verb (the meaning can change)",
+        "fa": "فعل + مفعول + to + فعل ساده: ask / tell / want + مفعول + to ...\nmake / let + مفعول + فعل ساده (بدون to)\nفعل + ing: enjoy · finish · avoid · mind\nفعل + to + فعل ساده: want · decide · promise · plan\nremember / stop / try + ing یا + to + فعل ساده (معنی می‌تواند عوض شود)",
         "example": {
           "en": "My teacher made me repeat the sentence.",
           "fa": "معلمم مجبورم کرد جمله را تکرار کنم."
@@ -13507,8 +13507,8 @@
       ],
       "minutes": 4,
       "pattern": {
-        "en": "Defining: noun + who / which / that / whose / where / when + clause · Non-defining: noun, who / which / whose / where / when + clause,",
-        "fa": "معیّن: اسم + ضمیر موصولی + جمله · غیرمعیّن: اسم، ضمیر موصولی + جمله،",
+        "en": "Defining: noun + who / which / that / whose / where / when + clause\nNon-defining: noun, who / which / whose / where / when + clause,\nDefining: no commas · identifies the noun\nNon-defining: commas · adds extra information\nwhose = possession · where = place · when = time",
+        "fa": "تعریفی: اسم + who / which / that / whose / where / when + جمله\nغیرتعریفی: اسم، who / which / whose / where / when + جمله،\nتعریفی: بدون ویرگول · اسم را مشخص می‌کند\nغیرتعریفی: با ویرگول · اطلاعات اضافه می‌دهد\nwhose = مالکیت · where = مکان · when = زمان",
         "example": {
           "en": "My brother, who lives in Tehran, is a doctor.",
           "fa": "برادرم، که در تهران زندگی می‌کند، پزشک است."
@@ -13969,8 +13969,8 @@
       ],
       "minutes": 3,
       "pattern": {
-        "en": "to / in order to + V1 · so that + subject + can / could + V1 · because / since + clause",
-        "fa": "to/in order to + فعل پایه · so that + فاعل + can/could + فعل پایه · because/since + جمله",
+        "en": "Purpose: to / in order to + base verb\nPurpose with a clause: so that + subject + can / could + base verb\nReason with a clause: because / since + clause\nReason with a noun: because of + noun / V-ing\nContrast: although + clause · despite + noun / V-ing",
+        "fa": "هدف: to / in order to + فعل ساده\nهدف با جمله: so that + فاعل + can / could + فعل ساده\nدلیل با جمله: because / since + جمله\nدلیل با اسم: because of + اسم / فعل ing\nتقابل: although + جمله · despite + اسم / فعل ing",
         "example": {
           "en": "I study English to get a better job.",
           "fa": "انگلیسی می‌خوانم تا شغل بهتری پیدا کنم."
@@ -14447,8 +14447,8 @@
       ],
       "minutes": 4,
       "pattern": {
-        "en": "said + (that) + clause · told + object + (that) + clause · asked + if / WH-word + subject + verb",
-        "fa": "said + (that) + جمله · told + مفعول + (that) + جمله · asked + if / کلمه پرسشی + فاعل + فعل",
+        "en": "Statement: said + (that) + clause\nStatement with a person: told + object + (that) + clause\nYes / No question: asked + if / whether + subject + verb\nWH-question: asked + WH-word + subject + verb\nTense shift: present → past · will → would · can → could\nPronouns and time words change: I → he / she · now → then · today → that day",
+        "fa": "گزاره: said + (that) + جمله\nگزاره با شخص: told + مفعول + (that) + جمله\nسؤال بله / خیر: asked + if / whether + فاعل + فعل\nسؤال با کلمه پرسشی: asked + کلمه پرسشی + فاعل + فعل\nتغییر زمان: حال → گذشته · will → would · can → could\nضمیرها و کلمات زمانی عوض می‌شوند: I → he / she · now → then · today → that day",
         "example": {
           "en": "He told me that he was tired.",
           "fa": "او به من گفت که خسته است."
@@ -14938,8 +14938,8 @@
       ],
       "minutes": 5,
       "pattern": {
-        "en": "think / know / believe + (that) + clause · if / whether + clause · because + clause · because of + noun · although + clause · despite + noun / V-ing · so + result · However, + sentence",
-        "fa": "think / know / believe + (that) + جمله · if / whether + جمله · because + جمله · because of + اسم · although + جمله · despite + اسم / ing · so + نتیجه · However, + جمله",
+        "en": "Clause: think / know / believe + (that) + clause\nChoice: if / whether + clause\nReason: because + clause · because of + noun\nContrast: although + clause · despite + noun / V-ing\nResult: so + clause (result)\nLink: However, + sentence",
+        "fa": "جمله: think / know / believe + (that) + جمله\nانتخاب: if / whether + جمله\nدلیل: because + جمله · because of + اسم\nتقابل: although + جمله · despite + اسم / فعل ing\nنتیجه: so + جمله (نتیجه)\nپیوند: However, + جمله",
         "example": {
           "en": "I think that English is important.",
           "fa": "فکر می‌کنم انگلیسی مهم است."
@@ -15423,8 +15423,8 @@
       ],
       "minutes": 4,
       "pattern": {
-        "en": "Subject + had + past participle (V3)",
-        "fa": "فاعل + had + قسمت سوم فعل (V3)",
+        "en": "Affirmative: Subject + had + past participle (V3)\nNegative: Subject + hadn't + past participle\nQuestion: Had + subject + past participle?\nUse: an action before another action in the past\nWith when: When + past simple, past perfect\nWith by the time: By the time + past simple, past perfect",
+        "fa": "مثبت: فاعل + had + قسمت سوم فعل (V3)\nمنفی: فاعل + hadn't + قسمت سوم فعل\nسؤالی: Had + فاعل + قسمت سوم فعل؟\nکاربرد: کاری پیش از کار دیگر در گذشته\nبا when: When + گذشته ساده، گذشته کامل\nبا by the time: By the time + گذشته ساده، گذشته کامل",
         "example": {
           "en": "When I arrived, she had left.",
           "fa": "وقتی رسیدم، او رفته بود."
@@ -15876,8 +15876,8 @@
       ],
       "minutes": 3,
       "pattern": {
-        "en": "used to + V1 (past state or habit) · would + V1 (repeated past action)",
-        "fa": "used to + فعل پایه (وضعیت یا عادت گذشته) · would + فعل پایه (کار تکرارشونده در گذشته)",
+        "en": "Past state or habit: used to + base verb\nRepeated past action: would + base verb\nNegative: Subject + didn't use to + base verb\nQuestion: Did + subject + use to + base verb?\nNo used to for a single event in the past\nUse: used to can describe states · would only describes repeated actions",
+        "fa": "وضعیت یا عادت گذشته: used to + فعل ساده\nکار تکرارشونده گذشته: would + فعل ساده\nمنفی: فاعل + didn't use to + فعل ساده\nسؤالی: Did + فاعل + use to + فعل ساده؟\nبرای یک رویداد تنها در گذشته از used to استفاده نکن\nکاربرد: used to وضعیت را هم می‌گوید · would فقط کار تکرارشونده را می‌گوید",
         "example": {
           "en": "I used to live in Shiraz.",
           "fa": "من قبلاً در شیراز زندگی می‌کردم."
@@ -16316,8 +16316,8 @@
       ],
       "minutes": 3,
       "pattern": {
-        "en": "Subject + will be + V-ing",
-        "fa": "فاعل + will be + فعل ing",
+        "en": "Affirmative: Subject + will be + verb-ing\nNegative: Subject + won't be + verb-ing\nQuestion: Will + subject + be + verb-ing?\nUse: action in progress at a specific future time\nTime words: at 8 p.m. tomorrow · this time next week",
+        "fa": "مثبت: فاعل + will be + فعل ing\nمنفی: فاعل + won't be + فعل ing\nسؤالی: Will + فاعل + be + فعل ing؟\nکاربرد: کاری در حال انجام در زمان مشخص آینده\nکلمات زمانی: at 8 p.m. tomorrow · this time next week",
         "example": {
           "en": "At 8 p.m. I will be studying for the exam.",
           "fa": "ساعت ۸ شب در حال درس خواندن برای امتحان خواهم بود."
@@ -16761,8 +16761,8 @@
       ],
       "minutes": 3,
       "pattern": {
-        "en": "so + adjective / adverb (+ that) · such + (a/an) adjective + noun (+ that) · too + adjective · adjective + enough · enough + noun",
-        "fa": "so + صفت/قید (+ that) · such + (a/an) + صفت + اسم (+ that) · too + صفت · صفت + enough · enough + اسم",
+        "en": "so: so + adjective / adverb (+ that + clause)\nsuch: such + (a/an) + adjective + noun (+ that + clause)\ntoo: too + adjective (+ to + base verb)\nenough: adjective + enough (+ to + base verb)\nenough + noun: enough + noun\nContrast: too = more than needed · enough = as much as needed",
+        "fa": "so: so + صفت / قید (+ that + جمله)\nsuch: such + (a/an) + صفت + اسم (+ that + جمله)\ntoo: too + صفت (+ to + فعل ساده)\nenough: صفت + enough (+ to + فعل ساده)\nenough + اسم: enough + اسم\nتفاوت: too = بیش از نیاز · enough = به مقدار کافی",
         "example": {
           "en": "The coffee is too hot to drink.",
           "fa": "قهوه بیش از حد داغ است و نمی‌شود نوشید."
@@ -16871,8 +16871,8 @@
         }
       ],
       "pattern": {
-        "en": "Subject + must / might / may / could / can't + base verb (+ be + adjective / noun / V-ing)",
-        "fa": "فاعل + must / might / may / could / can't + فعل پایه (+ be + صفت / اسم / ing)",
+        "en": "Present deduction: Subject + must / might / may / could / can't + base verb\nWith be: Subject + modal + be + adjective / noun\nWith verb-ing: Subject + modal + be + verb-ing\nCertain: must = sure it is true · can't = sure it is not true\nPossible: might / may / could = possibly true\nPast deduction: Subject + modal + have + past participle",
+        "fa": "استنتاج در حال: فاعل + must / might / may / could / can't + فعل ساده\nبا be: فاعل + فعل وجهی + be + صفت / اسم\nبا فعل ing: فاعل + فعل وجهی + be + فعل ing\nقطعی: must = مطمئن است درست است · can't = مطمئن است درست نیست\nاحتمالی: might / may / could = شاید درست باشد\nاستنتاج در گذشته: فاعل + فعل وجهی + have + قسمت سوم فعل",
         "example": {
           "en": "The lights are on. Someone must be at home.",
           "fa": "چراغ‌ها روشن هستند. حتماً کسی در خانه است."
@@ -17690,8 +17690,8 @@
       ],
       "minutes": 3,
       "pattern": {
-        "en": "Subject + will have + V3",
-        "fa": "فاعل + will have + قسمت سوم فعل (V3)",
+        "en": "Affirmative: Subject + will have + past participle (V3)\nNegative: Subject + won't have + past participle\nQuestion: Will + subject + have + past participle?\nUse: an action completed before a specific future time\nTime words: by Friday · by the time you arrive",
+        "fa": "مثبت: فاعل + will have + قسمت سوم فعل (V3)\nمنفی: فاعل + won't have + قسمت سوم فعل\nسؤالی: Will + فاعل + have + قسمت سوم فعل؟\nکاربرد: کاری که پیش از زمان مشخص آینده تمام می‌شود\nکلمات زمانی: by Friday · by the time you arrive",
         "example": {
           "en": "By Friday I will have finished the report.",
           "fa": "تا جمعه گزارش را تمام کرده خواهم بود."
@@ -18167,8 +18167,8 @@
       ],
       "minutes": 5,
       "pattern": {
-        "en": "Subject + modal + have + past participle",
-        "fa": "فاعل + فعل وجهی + have + شکل سوم فعل",
+        "en": "Form: Subject + modal + have + past participle\nmust have: certainty about the past (He must have forgotten.)\nmight / may / could have: possibility about the past\ncan't have: certainty that something did not happen\nshould have: advice or regret about the past\nneedn't have: something was not necessary but happened",
+        "fa": "ساختار: فاعل + فعل وجهی + have + قسمت سوم فعل\nmust have: قطعیت درباره گذشته (He must have forgotten.)\nmight / may / could have: امکان درباره گذشته\ncan't have: قطعیت اینکه کاری رخ نداده است\nshould have: توصیه یا پشیمانی درباره گذشته\nneedn't have: کاری لازم نبود ولی انجام شد",
         "example": {
           "en": "He must have forgotten.",
           "fa": "او حتماً فراموش کرده است."
@@ -18628,8 +18628,8 @@
       ],
       "minutes": 3,
       "pattern": {
-        "en": "would + V1 · was / were going to + V1",
-        "fa": "would + فعل پایه · was/were going to + فعل پایه",
+        "en": "would: would + base verb\ngoing to: was / were going to + base verb\nOther forms: was / were + verb-ing · was / were about to + base verb\nUse: future seen from a past point\nExample pattern: He said he would call me.",
+        "fa": "would: would + فعل ساده\ngoing to: was / were going to + فعل ساده\nشکل‌های دیگر: was / were + فعل ing · was / were about to + فعل ساده\nکاربرد: آینده از دید یک نقطه در گذشته\nالگوی نمونه: He said he would call me.",
         "example": {
           "en": "He said he would call me.",
           "fa": "او گفت بعداً به من زنگ می‌زند."
@@ -19121,8 +19121,8 @@
       ],
       "minutes": 3,
       "pattern": {
-        "en": "verb + particle · separable: turn the light off / turn it off · inseparable: look after the baby",
-        "fa": "فعل + ذره · جداپذیر: turn the light off / turn it off · جدانشدنی: look after the baby",
+        "en": "Form: verb + particle (turn off · look after)\nSeparable: turn off the light · turn the light off · turn it off\nPronoun: pronoun goes between verb and particle (turn it off)\nInseparable: look after the baby · look after him\nThree-part: put up with + noun / V-ing",
+        "fa": "ساختار: فعل + ذره (turn off · look after)\nجداپذیر: turn off the light · turn the light off · turn it off\nضمیر: ضمیر بین فعل و ذره می‌آید (turn it off)\nجدا‌نشدنی: look after the baby · look after him\nسه‌بخشی: put up with + اسم / فعل ing",
         "example": {
           "en": "Please turn off the lights.",
           "fa": "لطفاً چراغ‌ها را خاموش کن."
@@ -19651,8 +19651,8 @@
       ],
       "minutes": 5,
       "pattern": {
-        "en": "wish / if only + Past Simple / could + base verb / would + base verb / Past Perfect · would rather + base verb · would rather + subject + Past Simple / Past Perfect",
-        "fa": "wish / if only + گذشته ساده / could + فعل پایه / would + فعل پایه / گذشته کامل · would rather + فعل پایه · would rather + فاعل + گذشته ساده / گذشته کامل",
+        "en": "Present wish: wish / if only + past simple (I wish I had more free time.)\nAbility wish: wish / if only + could + base verb\nPast regret: wish / if only + past perfect (I wish I had studied.)\nAnnoyance: wish + would + base verb\nPreference: would rather + base verb (I would rather stay home.)\nPreference with a subject: would rather + subject + past simple (I would rather you didn't go.)",
+        "fa": "آرزوی حال: wish / if only + گذشته ساده (I wish I had more free time.)\nآرزوی توانایی: wish / if only + could + فعل ساده\nپشیمانی گذشته: wish / if only + گذشته کامل (I wish I had studied.)\nنارضایتی: wish + would + فعل ساده\nترجیح: would rather + فعل ساده (I would rather stay home.)\nترجیح با فاعل: would rather + فاعل + گذشته ساده (I would rather you didn't go.)",
         "example": {
           "en": "I wish I had more free time.",
           "fa": "ای کاش وقت آزاد بیشتری داشتم."
@@ -19769,8 +19769,8 @@
         }
       ],
       "pattern": {
-        "en": "Emphatic do + base verb · Negative adverbial + auxiliary + subject · Not only + auxiliary + subject ... · Not until / only after + clause, auxiliary + subject ... · No sooner + had + subject + V3 + than ... · so + adjective + that · such + noun phrase + that · So / Neither + auxiliary + subject",
-        "fa": "do تأکیدی + فعل پایه · قید منفی + فعل کمکی + فاعل · Not only + فعل کمکی + فاعل ... · Not until / only after + جمله، فعل کمکی + فاعل ... · No sooner + had + فاعل + شکل سوم + than ... · so + صفت + that · such + عبارت اسمی + that · So / Neither + فعل کمکی + فاعل",
+        "en": "Emphatic do: do / does / did + base verb\nNegative adverbial: Never / Rarely / Seldom + auxiliary + subject + main verb\nNot only: Not only + auxiliary + subject + verb, but ... also ...\nNot until / only after: Not until / Only after + clause, auxiliary + subject + verb\nNo sooner: No sooner + had + subject + V3 + than + past simple\nso / such: so + adjective + that · such + noun phrase + that\nSo / Neither: So / Neither + auxiliary + subject (So do I. · Neither can she.)",
+        "fa": "do تأکیدی: do / does / did + فعل ساده\nقید منفی: Never / Rarely / Seldom + فعل کمکی + فاعل + فعل اصلی\nNot only: Not only + فعل کمکی + فاعل + فعل، but ... also ...\nNot until / only after: Not until / Only after + جمله، فعل کمکی + فاعل + فعل\nNo sooner: No sooner + had + فاعل + شکل سوم + than + گذشته ساده\nso / such: so + صفت + that · such + عبارت اسمی + that\nSo / Neither: So / Neither + فعل کمکی + فاعل (So do I. · Neither can she.)",
         "example": {
           "en": "Never have I seen such a beautiful place.",
           "fa": "هرگز چنین مکان زیبایی ندیده‌ام."
@@ -20605,8 +20605,8 @@
       ],
       "minutes": 3,
       "pattern": {
-        "en": "Subject + will have been + V-ing",
-        "fa": "فاعل + will have been + فعل ing",
+        "en": "Affirmative: Subject + will have been + verb-ing\nNegative: Subject + won't have been + verb-ing\nQuestion: Will + subject + have been + verb-ing?\nUse: how long an action continues up to a future time\nTime words: by + future time · for + period",
+        "fa": "مثبت: فاعل + will have been + فعل ing\nمنفی: فاعل + won't have been + فعل ing\nسؤالی: Will + فاعل + have been + فعل ing؟\nکاربرد: مدت ادامه کار تا یک زمان در آینده\nکلمات زمانی: by + زمان آینده · for + مدت",
         "example": {
           "en": "By June, I will have been working here for five years.",
           "fa": "تا ژوئن، پنج سال می‌شود که اینجا کار می‌کنم."
@@ -20715,8 +20715,8 @@
         }
       ],
       "pattern": {
-        "en": "V-ing + ..., main clause · Past Participle + ..., main clause · Having + past participle, main clause · Having been + past participle, main clause",
-        "fa": "فعل ing + ...، جمله اصلی · شکل سوم فعل + ...، جمله اصلی · Having + شکل سوم، جمله اصلی · Having been + شکل سوم، جمله اصلی",
+        "en": "Same subject: V-ing + ..., main clause\nPassive: past participle + ..., main clause\nCompleted action: Having + past participle, main clause\nPassive completed: Having been + past participle, main clause\nUse: the participle clause has the same subject as the main clause",
+        "fa": "فاعل یکسان: فعل ing + ...، جمله اصلی\nمجهول: قسمت سوم فعل + ...، جمله اصلی\nکار تمام‌شده: Having + قسمت سوم فعل، جمله اصلی\nمجهول تمام‌شده: Having been + قسمت سوم فعل، جمله اصلی\nکاربرد: جمله وصفی و جمله اصلی فاعل یکسان دارند",
         "example": {
           "en": "Having finished her work, she went home.",
           "fa": "بعد از اینکه کارش را تمام کرد، به خانه رفت."
@@ -21172,8 +21172,8 @@
         }
       ],
       "pattern": {
-        "en": "Subject + had been + V-ing",
-        "fa": "فاعل + had been + فعل ing",
+        "en": "Affirmative: Subject + had been + verb-ing\nNegative: Subject + hadn't been + verb-ing\nQuestion: Had + subject + been + verb-ing?\nUse: how long an action continued up to a point in the past\nWith when: Past perfect continuous + when + past simple",
+        "fa": "مثبت: فاعل + had been + فعل ing\nمنفی: فاعل + hadn't been + فعل ing\nسؤالی: Had + فاعل + been + فعل ing؟\nکاربرد: مدت ادامه کار تا یک نقطه در گذشته\nبا when: گذشته کامل استمراری + when + گذشته ساده",
         "example": {
           "en": "I had been studying for three hours when he called.",
           "fa": "وقتی او تماس گرفت، سه ساعت بود که درس می‌خواندم."
@@ -21637,8 +21637,8 @@
         }
       ],
       "pattern": {
-        "en": "Third: If + Past Perfect, would have + past participle · Mixed past to present: If + Past Perfect, would + base verb · Mixed present to past: If + Past Simple, would have + past participle",
-        "fa": "سوم: If + گذشته کامل، would have + شکل سوم فعل · ترکیبی گذشته به حال: If + گذشته کامل، would + فعل پایه · ترکیبی حال به گذشته: If + گذشته ساده، would have + شکل سوم فعل",
+        "en": "Third conditional: If + past perfect, subject + would have + past participle\nMixed past → present: If + past perfect, subject + would + base verb\nMixed present → past: If + past simple, subject + would have + past participle\nNegative: If + hadn't + past participle, subject + wouldn't have + past participle\nQuestion: What + would + subject + have + past participle + if + past perfect?",
+        "fa": "شرطی سوم: If + گذشته کامل، فاعل + would have + قسمت سوم فعل\nترکیبی گذشته به حال: If + گذشته کامل، فاعل + would + فعل ساده\nترکیبی حال به گذشته: If + گذشته ساده، فاعل + would have + قسمت سوم فعل\nمنفی: If + hadn't + قسمت سوم فعل، فاعل + wouldn't have + قسمت سوم فعل\nسؤالی: What + would + فاعل + have + قسمت سوم فعل + if + گذشته کامل؟",
         "example": {
           "en": "If I had studied harder, I would have passed the exam.",
           "fa": "اگر بیشتر درس خوانده بودم، امتحان را قبول می‌شدم."
@@ -22103,8 +22103,8 @@
         }
       ],
       "pattern": {
-        "en": "will be + past participle · modal + be + past participle · am / is / are / was / were + being + past participle · to be + past participle · It is said that ... · He is said to be ... · get + past participle",
-        "fa": "will be + شکل سوم فعل · فعل وجهی + be + شکل سوم فعل · am / is / are / was / were + being + شکل سوم فعل · to be + شکل سوم فعل · It is said that ... · He is said to be ... · get + شکل سوم فعل",
+        "en": "Future: will be + past participle\nModal: modal + be + past participle\nContinuous: am / is / are / was / were + being + past participle\nInfinitive: to be + past participle\nReporting: It is said that ... · He is said to be ...\nget-passive: get + past participle",
+        "fa": "آینده: will be + قسمت سوم فعل\nوجهی: فعل وجهی + be + قسمت سوم فعل\nاستمراری: am / is / are / was / were + being + قسمت سوم فعل\nمصدر: to be + قسمت سوم فعل\nگزارشی: It is said that ... · He is said to be ...\nمجهول با get: get + قسمت سوم فعل",
         "example": {
           "en": "The building is being renovated.",
           "fa": "ساختمان در حال بازسازی است."
@@ -22589,8 +22589,8 @@
         }
       ],
       "pattern": {
-        "en": "admit / deny / suggest + V-ing · insist / suggest + that + clause · advise / warn / persuade + object + to + base verb · accuse of / apologize for + V-ing · offer / promise / refuse + to + base verb",
-        "fa": "admit / deny / suggest + فعل ing · insist / suggest + that + جمله · advise / warn / persuade + مفعول + to + فعل پایه · accuse of / apologize for + فعل ing · offer / promise / refuse + to + فعل پایه",
+        "en": "admit / deny / suggest + V-ing\ninsist / suggest + that + clause\nadvise / warn / persuade + object + to + base verb\naccuse of / apologize for + V-ing\noffer / promise / refuse + to + base verb\nNegative: advise / warn + object + not + to + base verb",
+        "fa": "admit / deny / suggest + فعل ing\ninsist / suggest + that + جمله\nadvise / warn / persuade + مفعول + to + فعل ساده\naccuse of / apologize for + فعل ing\noffer / promise / refuse + to + فعل ساده\nمنفی: advise / warn + مفعول + not + to + فعل ساده",
         "example": {
           "en": "He warned us not to touch the machine.",
           "fa": "او به ما هشدار داد به دستگاه دست نزنیم."
@@ -23114,8 +23114,8 @@
         }
       ],
       "pattern": {
-        "en": "regret / go on / mean + V-ing or to + base verb · perception verb + object + V-ing / base verb · being + past participle · having been + past participle · to be + past participle",
-        "fa": "regret / go on / mean + فعل ing یا to + فعل پایه · فعل حسی + مفعول + فعل ing / فعل پایه · being + شکل سوم · having been + شکل سوم · to be + شکل سوم",
+        "en": "regret / go on / mean + V-ing or to + base verb\nPerception: see / hear / feel + object + V-ing or base verb\nPassive forms: being + past participle · having been + past participle · to be + past participle\nstop / remember / forget + V-ing or to + base verb",
+        "fa": "regret / go on / mean + فعل ing یا to + فعل ساده\nفعل حسی: see / hear / feel + مفعول + فعل ing یا فعل ساده\nشکل مجهول: being + شکل سوم · having been + شکل سوم · to be + شکل سوم\nstop / remember / forget + فعل ing یا to + فعل ساده",
         "example": {
           "en": "I saw him crossing the street.",
           "fa": "او را در حال عبور از خیابان دیدم."
@@ -23610,8 +23610,8 @@
         }
       ],
       "pattern": {
-        "en": "fewer + plural noun · less + uncountable noun · a number of + plural noun + plural verb · the number of + plural noun + singular verb · both ... and + plural verb · either ... or / neither ... nor + nearer subject · each of + plural noun + singular verb",
-        "fa": "fewer + اسم جمع · less + اسم غیرقابل‌شمارش · a number of + اسم جمع + فعل جمع · the number of + اسم جمع + فعل مفرد · both ... and + فعل جمع · either ... or / neither ... nor + فاعل نزدیک‌تر · each of + اسم جمع + فعل مفرد",
+        "en": "fewer + plural noun · less + uncountable noun\na number of + plural noun + plural verb\nthe number of + plural noun + singular verb\nboth ... and + plural verb\neither ... or / neither ... nor + verb agrees with the nearer subject\neach of + plural noun + singular verb",
+        "fa": "fewer + اسم جمع · less + اسم غیرقابل‌شمارش\na number of + اسم جمع + فعل جمع\nthe number of + اسم جمع + فعل مفرد\nboth ... and + فعل جمع\neither ... or / neither ... nor + فعل با فاعل نزدیک‌تر هماهنگ می‌شود\neach of + اسم جمع + فعل مفرد",
         "example": {
           "en": "The number of students is increasing.",
           "fa": "تعداد دانش‌آموزان در حال افزایش است."
@@ -24140,8 +24140,8 @@
         }
       ],
       "pattern": {
-        "en": "Had + subject + past participle, would have + past participle · Were + subject + ..., would + base verb · Were + subject + to + base verb, ... · Should + subject + base verb, ... · But for + noun phrase, ... · If it hadn't been for / If it weren't for + noun phrase, ...",
-        "fa": "Had + فاعل + شکل سوم، would have + شکل سوم · Were + فاعل + ...، would + فعل پایه · Were + فاعل + to + فعل پایه، ... · Should + فاعل + فعل پایه، ... · But for + عبارت اسمی، ... · If it hadn't been for / If it weren't for + عبارت اسمی، ...",
+        "en": "Third inverted: Had + subject + past participle, would have + past participle\nSecond inverted: Were + subject + ..., would + base verb\nFuture inverted: Should + subject + base verb, ...\nWere to: Were + subject + to + base verb, ...\nBut for: But for + noun phrase, ...\nIf it weren't for / If it hadn't been for + noun phrase, ...",
+        "fa": "سوم معکوس: Had + فاعل + قسمت سوم فعل، would have + قسمت سوم فعل\nدوم معکوس: Were + فاعل + ...، would + فعل ساده\nآینده معکوس: Should + فاعل + فعل ساده، ...\nWere to: Were + فاعل + to + فعل ساده، ...\nBut for: But for + عبارت اسمی، ...\nIf it weren't for / If it hadn't been for + عبارت اسمی، ...",
         "example": {
           "en": "Had I known about the problem, I would have helped you.",
           "fa": "اگر از مشکل خبر داشتم، به تو کمک می‌کردم."
@@ -24627,8 +24627,8 @@
         }
       ],
       "pattern": {
-        "en": "suggest / recommend / insist / demand + that + subject + base verb · that + subject + not + base verb · that + subject + be + past participle · It is + adjective + that + subject + base verb · ... + should + base verb",
-        "fa": "فعل درخواست یا توصیه + that + فاعل + فعل پایه · that + فاعل + not + فعل پایه · that + فاعل + be + شکل سوم · It is + صفت + that + فاعل + فعل پایه · ... + should + فعل پایه",
+        "en": "Verb + that: suggest / recommend / insist / demand + that + subject + base verb\nNegative: that + subject + not + base verb\nPassive: that + subject + be + past participle\nAdjective pattern: It is + adjective + that + subject + base verb\nBritish alternative: ... + should + base verb",
+        "fa": "فعل + that: suggest / recommend / insist / demand + that + فاعل + فعل ساده\nمنفی: that + فاعل + not + فعل ساده\nمجهول: that + فاعل + be + قسمت سوم فعل\nالگوی صفتی: It is + صفت + that + فاعل + فعل ساده\nشکل بریتانیایی: ... + should + فعل ساده",
         "example": {
           "en": "The manager insisted that the report be completed.",
           "fa": "مدیر اصرار کرد که گزارش تکمیل شود."
@@ -25140,8 +25140,8 @@
         }
       ],
       "pattern": {
-        "en": "It + be + focus + who / that + clause · What + subject + verb + be + focus · Focus + be + what-clause · All + subject + verb + be + focus · It is not + focus 1 + that ...; it is + focus 2 + that ...",
-        "fa": "It + be + بخش تأکیدی + who / that + جمله · What + فاعل + فعل + be + بخش تأکیدی · بخش تأکیدی + be + جمله what · All + فاعل + فعل + be + بخش تأکیدی · It is not + بخش اول + that ...؛ it is + بخش دوم + that ...",
+        "en": "It-cleft: It + be + focus + who / that + clause\nWhat-cleft: What + subject + verb + be + focus\nFocus + be: Focus + be + what-clause\nAll-cleft: All + subject + verb + be + focus\nContrastive cleft: It is not + focus 1 + that ...; it is + focus 2 + that ...",
+        "fa": "It-cleft: It + be + بخش تأکید + who / that + جمله\nWhat-cleft: What + فاعل + فعل + be + بخش تأکید\nFocus + be: بخش تأکید + be + جمله what\nAll-cleft: All + فاعل + فعل + be + بخش تأکید\nتأکید تقابلی: It is not + بخش تأکید ۱ + that ...; it is + بخش تأکید ۲ + that ...",
         "example": {
           "en": "What I need is more time.",
           "fa": "چیزی که نیاز دارم، زمان بیشتری است."
@@ -25650,8 +25650,8 @@
         }
       ],
       "pattern": {
-        "en": "It + be + adjective + to-infinitive / that-clause · Subject + seem / appear / tend + to-infinitive · There + seem / appear + to be ... · Subject + consider / believe / expect + object + (to be) + complement",
-        "fa": "It + be + صفت + to + فعل / that + جمله · فاعل + seem / appear / tend + to + فعل · There + seem / appear + to be ... · فاعل + consider / believe / expect + مفعول + (to be) + مکمل",
+        "en": "Extraposition: It + be + adjective + to-infinitive / that-clause\nRaising: Subject + seem / appear / tend + to-infinitive\nThere: There + seem / appear + to be ...\nObject raising: Subject + consider / believe / expect + object + (to be) + complement",
+        "fa": "Extraposition: It + be + صفت + to + فعل / that + جمله\nRaising: فاعل + seem / appear / tend + to + فعل\nThere: There + seem / appear + to be ... (به نظر می‌رسد ... وجود دارد)\nمفعولی: فاعل + consider / believe / expect + مفعول + (to be) + مکمل",
         "example": {
           "en": "It is difficult to predict the outcome.",
           "fa": "پیش‌بینی نتیجه دشوار است."
@@ -26150,8 +26150,8 @@
         }
       ],
       "pattern": {
-        "en": "verb / adjective → noun (-tion, -ment, -ance, -ity, -al) · noun + of / for / between + noun phrase · noun + that-clause · noun + to-infinitive · adjective + head noun + prepositional phrase + participle / relative clause",
-        "fa": "فعل یا صفت ← اسم (-tion، -ment، -ance، -ity، -al) · اسم + of / for / between + عبارت اسمی · اسم + جمله that · اسم + to + فعل · صفت + اسم اصلی + عبارت حرف اضافه‌ای + عبارت وصفی / جمله موصولی",
+        "en": "Verb / adjective → noun: -tion · -ment · -ance · -ity · -al\nNoun + preposition: noun + of / for / between + noun phrase\nNoun + clause: noun + that-clause\nNoun + infinitive: noun + to + base verb\nLong noun phrase: adjective + head noun + prepositional phrase + participle / relative clause",
+        "fa": "فعل / صفت ← اسم: -tion · -ment · -ance · -ity · -al\nاسم + حرف اضافه: اسم + of / for / between + عبارت اسمی\nاسم + جمله: اسم + جمله that\nاسم + مصدر: اسم + to + فعل ساده\nعبارت اسمی بلند: صفت + اسم اصلی + عبارت حرف اضافه‌ای + عبارت وصفی / جمله موصولی",
         "example": {
           "en": "The rapid expansion of the company created new opportunities.",
           "fa": "گسترش سریع شرکت فرصت‌های جدیدی ایجاد کرد."
@@ -26659,8 +26659,8 @@
         }
       ],
       "pattern": {
-        "en": "Having + past participle, main clause · Being / Having been + past participle, main clause · verb + to have + past participle · noun + participle / adjective / prepositional phrase, main clause · while / if / when + participle, main clause",
-        "fa": "Having + شکل سوم، جمله اصلی · Being / Having been + شکل سوم، جمله اصلی · فعل + to have + شکل سوم · اسم + عبارت وصفی / صفت / عبارت حرف اضافه‌ای، جمله اصلی · while / if / when + عبارت وصفی، جمله اصلی",
+        "en": "Completed action: Having + past participle, main clause\nPassive: Being / Having been + past participle, main clause\nPerfect infinitive: verb + to have + past participle\nAbsolute clause: noun + participle / adjective / prepositional phrase, main clause\nReduced adverbial: while / if / when + participle, main clause",
+        "fa": "کار تمام‌شده: Having + قسمت سوم فعل، جمله اصلی\nمجهول: Being / Having been + قسمت سوم فعل، جمله اصلی\nمصدر کامل: فعل + to have + قسمت سوم فعل\nجمله مطلق: اسم + عبارت وصفی / صفت / عبارت حرف اضافه‌ای، جمله اصلی\nقید کوتاه‌شده: while / if / when + عبارت وصفی، جمله اصلی",
         "example": {
           "en": "Having finished the report, she sent it to her manager.",
           "fa": "پس از اینکه گزارش را تمام کرد، آن را برای مدیرش فرستاد."
@@ -27177,8 +27177,8 @@
         }
       ],
       "pattern": {
-        "en": "It seems / appears / is likely / is possible + that-clause · There is some evidence that ... · It could be argued that ... · stance adverb + clause · reporting verb + that-clause · deny / admit + V-ing · warn / urge + object + (not) to-infinitive",
-        "fa": "It seems / appears / is likely / is possible + that + جمله · There is some evidence that ... · It could be argued that ... · قید موضع + جمله · فعل گزارشی + that + جمله · deny / admit + فعل ing · warn / urge + مفعول + (not) to + فعل",
+        "en": "Hedged claim: It seems / appears / is likely / is possible + that-clause\nEvidence: There is some evidence that ... · It could be argued that ...\nStance: stance adverb + clause (Fortunately, ... · Clearly, ...)\nReporting: reporting verb + that-clause\nVerb + -ing: deny / admit + V-ing\nVerb + object + infinitive: warn / urge + object + (not) to + base verb",
+        "fa": "ادعای محتاطانه: It seems / appears / is likely / is possible + that + جمله\nشواهد: There is some evidence that ... · It could be argued that ...\nموضع: قید موضع + جمله (Fortunately, ... · Clearly, ...)\nگزارش: فعل گزارشی + that + جمله\nفعل + ing: deny / admit + فعل ing\nفعل + مفعول + مصدر: warn / urge + مفعول + (not) to + فعل ساده",
         "example": {
           "en": "It could be argued that technology has changed education.",
           "fa": "می‌توان استدلال کرد که فناوری آموزش را تغییر داده است."
@@ -27697,8 +27697,8 @@
         }
       ],
       "pattern": {
-        "en": "zero article for general ideas and usual activities · a/an + singular countable noun for one example · the + noun for a specific or known case · few / a few + plural noun · little / a little + uncountable noun · most + noun vs. most of the + noun",
-        "fa": "بدون حرف تعریف برای مفاهیم کلی و فعالیت‌های معمول · a/an + اسم مفرد قابل‌شمارش برای یک نمونه · the + اسم برای مورد مشخص یا شناخته‌شده · few / a few + اسم جمع · little / a little + اسم غیرقابل‌شمارش · most + اسم در برابر most of the + اسم",
+        "en": "General idea / usual activity: zero article (Life is short. · go to school)\nOne example: a / an + singular countable noun\nSpecific or known: the + noun\nSmall quantity: few / a few + plural noun · little / a little + uncountable noun\nMost: most + noun (in general) vs. most of the + noun (specific group)",
+        "fa": "مفهوم کلی / فعالیت معمول: بدون حرف تعریف (Life is short. · go to school)\nیک نمونه: a / an + اسم مفرد قابل‌شمارش\nمشخص یا شناخته‌شده: the + اسم\nمقدار کم: few / a few + اسم جمع · little / a little + اسم غیرقابل‌شمارش\nmost: most + اسم (کلی) در برابر most of the + اسم (گروه مشخص)",
         "example": {
           "en": "The education she received was excellent.",
           "fa": "آموزشی که او دریافت کرد عالی بود."
@@ -28229,8 +28229,8 @@
         }
       ],
       "pattern": {
-        "en": "personal / demonstrative reference · one / ones · do so · so + auxiliary · ellipsis after can't / didn't / won't · fronted phrase / object + clause · comment clause · discourse marker + clause",
-        "fa": "ارجاع شخصی / اشاره‌ای · one / ones · do so · so + فعل کمکی · حذف بعد از can't / didn't / won't · عبارت تقدم‌یافته / مفعول + جمله · comment clause · پیونددهنده + جمله",
+        "en": "Reference: personal / demonstrative reference (it · this · these)\nSubstitution: one / ones · do so · so + auxiliary (I think so.)\nEllipsis: after can't / didn't / won't (I can't. · She didn't.)\nFronting: fronted phrase / object + clause (This book, I really enjoyed.)\nComment clause: I think · you know · as you know\nDiscourse marker: However · Therefore · In addition + clause",
+        "fa": "ارجاع: ارجاع شخصی / اشاره‌ای (it · this · these)\nجانشینی: one / ones · do so · so + فعل کمکی (I think so.)\nحذف: بعد از can't / didn't / won't (I can't. · She didn't.)\nجابه‌جایی به آغاز: عبارت / مفعول + جمله (This book, I really enjoyed.)\nجمله توضیحی: I think · you know · as you know\nنشانگر گفتمان: However · Therefore · In addition + جمله",
         "example": {
           "en": "Some employees agreed; others didn't.",
           "fa": "بعضی از کارکنان موافقت کردند؛ بقیه موافقت نکردند."
@@ -29065,8 +29065,8 @@
       ],
       "minutes": 3,
       "pattern": {
-        "en": "Subject + have / get + object + V3",
-        "fa": "فاعل + have/get + مفعول + قسمت سوم فعل (V3)",
+        "en": "Form: Subject + have / get + object + past participle (V3)\nTense: have / has / had / will have + object + past participle\nQuestion: Have / Did + subject + have + object + past participle?\nUse: someone does a service for you (I had my car repaired.)\nget form: get + object + past participle (I got my hair cut.)",
+        "fa": "ساختار: فاعل + have / get + مفعول + قسمت سوم فعل (V3)\nزمان: have / has / had / will have + مفعول + قسمت سوم فعل\nسؤالی: Have / Did + فاعل + have + مفعول + قسمت سوم فعل؟\nکاربرد: کسی کاری را برای تو انجام می‌دهد (I had my car repaired.)\nشکل get: get + مفعول + قسمت سوم فعل (I got my hair cut.)",
         "example": {
           "en": "She had her hair cut before the interview.",
           "fa": "قبل از مصاحبه موهایش را کوتاه کرد."
@@ -29497,8 +29497,8 @@
       ],
       "minutes": 3,
       "pattern": {
-        "en": "modal + have + V3 · modal + have to + V1",
-        "fa": "فعل نما + have + V3 · فعل نما + have to + فعل پایه",
+        "en": "Modal perfect: modal + have + past participle (must have · might have · should have)\nNecessity: modal + have to + base verb (will have to · might have to)\nContinuous: modal + be + verb-ing (must be working)\nPassive: modal + be + past participle (must be done)",
+        "fa": "ماضی وجهی: فعل وجهی + have + قسمت سوم فعل (must have · might have · should have)\nاجبار: فعل وجهی + have to + فعل ساده (will have to · might have to)\nاستمراری: فعل وجهی + be + فعل ing (must be working)\nمجهول: فعل وجهی + be + قسمت سوم فعل (must be done)",
         "example": {
           "en": "He must have gone.",
           "fa": "او حتماً رفته است."
@@ -29621,8 +29621,8 @@
         }
       ],
       "pattern": {
-        "en": "present perfect vs. present perfect continuous · active vs. passive · get-passive vs. be-passive · must / may / could + be · didn't have to vs. needn't have + past participle · stop / remember + to-infinitive vs. -ing · although + clause vs. adjective + though + clause",
-        "fa": "حال کامل در برابر حال کامل استمراری · معلوم در برابر مجهول · get-passive در برابر be-passive · must / may / could + be · didn't have to در برابر needn't have + اسم مفعول · stop / remember + to-infinitive در برابر -ing · although + جمله در برابر صفت + though + جمله",
+        "en": "Tense choice: present perfect (result) vs. present perfect continuous (activity / duration)\nVoice choice: active (doer) vs. passive (action / result)\nget-passive: get + past participle (informal / change) vs. be + past participle\nDeduction: must be (certain) · may be · could be (possible)\nNecessity past: didn't have to + base verb (not necessary, did not do) vs. needn't have + past participle (not necessary, but did)\nVerb pattern: stop / remember + to-infinitive (purpose / new action) vs. -ing (stop / recall)\nConcession: although + clause vs. adjective + though + clause (Tired though she was, ...)",
+        "fa": "انتخاب زمان: حال کامل (نتیجه) در برابر حال کامل استمراری (کار / مدت)\nانتخاب جهت: معلوم (انجام‌دهنده) در برابر مجهول (کار / نتیجه)\nمجهول با get: get + قسمت سوم فعل (غیررسمی / تغییر) در برابر be + قسمت سوم فعل\nاستنتاج: must be (قطعی) · may be · could be (احتمالی)\nلزوم گذشته: didn't have to + فعل ساده (لازم نبود، انجام نشد) در برابر needn't have + قسمت سوم فعل (لازم نبود، ولی انجام شد)\nالگوی فعل: stop / remember + to + فعل (هدف / کار جدید) در برابر ing (توقف / به یاد آوردن)\nتقابل: although + جمله در برابر صفت + though + جمله (Tired though she was, ...)",
         "example": {
           "en": "Expensive though the proposal was, we accepted it.",
           "fa": "با وجود هزینه زیاد پیشنهاد، آن را پذیرفتیم."
@@ -30167,8 +30167,8 @@
         }
       ],
       "pattern": {
-        "en": "past perfect (had + past participle) vs. past perfect continuous (had been + verb-ing) · would + verb · was/were going to + verb · was/were about to + verb · was/were due to + verb · will have + past participle · will have been + verb-ing · No sooner had + subject + past participle than + past simple · Hardly had + subject + past participle when + past simple",
-        "fa": "گذشته کامل (had + اسم مفعول) در برابر گذشته کامل استمراری (had been + verb-ing) · would + فعل · was/were going to + فعل · was/were about to + فعل · was/were due to + فعل · will have + اسم مفعول · will have been + verb-ing · No sooner had + فاعل + اسم مفعول than + گذشته ساده · Hardly had + فاعل + اسم مفعول when + گذشته ساده",
+        "en": "Past perfect: had + past participle (action before another past action)\nPast perfect continuous: had been + verb-ing (duration before a past point)\nFuture in the past: would + verb · was / were going to + verb\nScheduled future in the past: was / were about to + verb · was / were due to + verb\nFuture perfect: will have + past participle\nFuture perfect continuous: will have been + verb-ing\nInversion: No sooner had + subject + past participle + than + past simple · Hardly had + subject + past participle + when + past simple",
+        "fa": "گذشته کامل: had + قسمت سوم فعل (کاری پیش از کار دیگر در گذشته)\nگذشته کامل استمراری: had been + فعل ing (مدت پیش از نقطه‌ای در گذشته)\nآینده در گذشته: would + فعل · was / were going to + فعل\nآینده برنامه‌ریزی‌شده در گذشته: was / were about to + فعل · was / were due to + فعل\nآینده کامل: will have + قسمت سوم فعل\nآینده کامل استمراری: will have been + فعل ing\nمعکوس: No sooner had + فاعل + قسمت سوم فعل + than + گذشته ساده · Hardly had + فاعل + قسمت سوم فعل + when + گذشته ساده",
         "example": {
           "en": "No sooner had we arrived than the presentation started.",
           "fa": "به‌محض اینکه رسیدیم، ارائه شروع شد."
@@ -30711,8 +30711,8 @@
         }
       ],
       "pattern": {
-        "en": "must / might / cannot have + past participle · should have + past participle · was/were supposed to + verb · needn't have + past participle · was/were wondering whether + clause · Would you mind + -ing ...? · apparently / reportedly / allegedly / evidently / by all accounts · If + past perfect, would + be + -ing · If + past simple, wouldn't have + past participle · could / might have + past participle · would appear to be · may well + verb · be unlikely to + verb",
-        "fa": "must / might / cannot have + اسم مفعول · should have + اسم مفعول · was/were supposed to + فعل · needn't have + اسم مفعول · was/were wondering whether + جمله · Would you mind + -ing ...? · apparently / reportedly / allegedly / evidently / by all accounts · If + گذشته کامل، would + be + -ing · If + گذشته ساده، wouldn't have + اسم مفعول · could / might have + اسم مفعول · would appear to be · may well + فعل · be unlikely to + فعل",
+        "en": "Past deduction: must / might / cannot have + past participle\nRegret / expectation: should have + past participle · was / were supposed to + verb\nUnnecessary past: needn't have + past participle\nPolite request: was / were wondering whether + clause · Would you mind + -ing ...?\nEvidential markers: apparently · reportedly · allegedly · evidently · by all accounts\nMixed conditional: If + past perfect, would + be + -ing · If + past simple, wouldn't have + past participle\nPossibility & likelihood: could / might have + past participle · would appear to be · may well + verb · be unlikely to + verb",
+        "fa": "استنتاج گذشته: must / might / cannot have + قسمت سوم فعل\nپشیمانی / انتظار: should have + قسمت سوم فعل · was / were supposed to + فعل\nگذشته غیرلازم: needn't have + قسمت سوم فعل\nدرخواست مؤدبانه: was / were wondering whether + جمله · Would you mind + فعل ing ...؟\nنشانگر شواهد: apparently · reportedly · allegedly · evidently · by all accounts\nشرطی ترکیبی: If + گذشته کامل، would + be + فعل ing · If + گذشته ساده، wouldn't have + قسمت سوم فعل\nامکان و احتمال: could / might have + قسمت سوم فعل · would appear to be · may well + فعل · be unlikely to + فعل",
         "example": {
           "en": "If I had accepted the offer, I would be living abroad now.",
           "fa": "اگر آن پیشنهاد را پذیرفته بودم، اکنون خارج از کشور زندگی می‌کردم."
@@ -31265,8 +31265,8 @@
         }
       ],
       "pattern": {
-        "en": "informal phrasal verb vs. neutral verb vs. formal impersonal construction · direct statement vs. softened disagreement (I'm not entirely convinced ...) vs. formal hedging (There may be some grounds for ...) · rhetorical / negative / tag questions · do + verb for emphasis · What matters most is + noun clause · was/were hoping ... · might be worth + -ing · formal nominalisations + following / implementation",
-        "fa": "فعل عبارتی غیررسمی در برابر فعل خنثی در برابر ساختار بی‌شخص رسمی · جمله مستقیم در برابر مخالفت ملایم (I'm not entirely convinced ...) در برابر ملایم‌سازی رسمی (There may be some grounds for ...) · پرسش‌های بلاغی / منفی / tag · do + فعل برای تأکید · What matters most is + جمله اسمی · was/were hoping ... · might be worth + -ing · اسم‌سازی رسمی + following / implementation",
+        "en": "Informal → formal: phrasal verb (find out) → neutral (discover) → formal impersonal (It was discovered that ...)\nSoftening: direct statement vs. softened disagreement (I'm not entirely convinced ...) vs. formal hedging (There may be some grounds for ...)\nQuestion choice: rhetorical · negative · tag questions\nEmphasis: do + verb (I do agree.)\nFocus: What matters most is + noun clause\nPolite tentative: was / were hoping ... · might be worth + -ing\nFormal nominalisation: verb → noun + following / implementation",
+        "fa": "غیررسمی → رسمی: فعل عبارتی (find out) → خنثی (discover) → رسمی بی‌شخص (It was discovered that ...)\nنرم‌سازی: بیان مستقیم در برابر مخالفت ملایم (I'm not entirely convinced ...) در برابر محتاطانه رسمی (There may be some grounds for ...)\nنوع پرسش: بلاغی · منفی · پرسش ضمیمه‌ای\nتأکید: do + فعل (I do agree.)\nکانون: What matters most is + جمله اسمی\nمؤدبانه و مردد: was / were hoping ... · might be worth + فعل ing\nاسم‌سازی رسمی: فعل ← اسم + following / implementation",
         "example": {
           "en": "It is necessary to establish the reasons for the project's failure.",
           "fa": "لازم است دلایل شکست پروژه مشخص شوند."
@@ -31796,8 +31796,8 @@
         }
       ],
       "pattern": {
-        "en": "comparative + than + subject + auxiliary (do / have / can) · subject + auxiliary (positive or negative), without the main verb · subject1 + verb + object1, and subject2 + object2 · wh-word after know / explain / wonder without a full question · having + past participle, main clause · -ing clause, main clause",
-        "fa": "صفت مقایسه‌ای + than + فاعل + فعل کمکی (do / have / can) · فاعل + فعل کمکی (مثبت یا منفی)، بدون فعل اصلی · فاعل۱ + فعل + مفعول۱، و فاعل۲ + مفعول۲ · کلمه پرسشی بعد از know / explain / wonder بدون جمله پرسشی کامل · having + اسم مفعول، جمله اصلی · بند -ing، جمله اصلی",
+        "en": "Comparison: comparative + than + subject + auxiliary (than I do)\nVerb ellipsis: subject + auxiliary (positive or negative), without the main verb\nParallel clauses: subject 1 + verb + object 1, and subject 2 + object 2\nEmbedded question: wh-word after know / explain / wonder + subject + verb (statement order)\nParticiple clause: having + past participle, main clause\n-ing clause: -ing clause, main clause",
+        "fa": "مقایسه: صفت تفضیلی + than + فاعل + فعل کمکی (than I do)\nحذف فعل: فاعل + فعل کمکی (مثبت یا منفی)، بدون فعل اصلی\nجمله‌های موازی: فاعل ۱ + فعل + مفعول ۱، و فاعل ۲ + مفعول ۲\nسؤال غیرمستقیم: کلمه پرسشی بعد از know / explain / wonder + فاعل + فعل (ترتیب خبری)\nجمله وصفی: having + قسمت سوم فعل، جمله اصلی\nجمله ing: جمله ing، جمله اصلی",
         "example": {
           "en": "Having failed to meet its targets, the company changed its strategy.",
           "fa": "شرکت که نتوانسته بود به اهدافش برسد، استراتژی خود را تغییر داد."
@@ -32319,8 +32319,8 @@
         }
       ],
       "pattern": {
-        "en": "noun + who/which/that + clause + that + clause · verb + wh-word + subject + verb (statement order) · Although + clause, main clause + because + clause + that + clause · The fact that + clause + verb · It is clear that + clause · split long sentences into two short sentences",
-        "fa": "اسم + who/which/that + جمله + that + جمله · فعل + کلمه پرسشی + فاعل + فعل (ترتیب خبری) · Although + جمله، جمله اصلی + because + جمله + that + جمله · The fact that + جمله + فعل · It is clear that + جمله · تقسیم جمله‌های بلند به دو جمله کوتاه",
+        "en": "Relative + complement: noun + who / which / that + clause + that + clause\nEmbedded question: verb + wh-word + subject + verb (statement order)\nMultiple clauses: Although + clause, main clause + because + clause + that + clause\nFact clause: The fact that + clause + verb\nExtraposed clause: It is clear that + clause\nClarity: split a long sentence into two short sentences",
+        "fa": "موصولی + متممی: اسم + who / which / that + جمله + that + جمله\nسؤال غیرمستقیم: فعل + کلمه پرسشی + فاعل + فعل (ترتیب خبری)\nجمله‌های چندگانه: Although + جمله، جمله اصلی + because + جمله + that + جمله\nجمله واقعیت: The fact that + جمله + فعل\nجمله جابه‌جاشده: It is clear that + جمله\nوضوح: جمله بلند را به دو جمله کوتاه تقسیم کن",
         "example": {
           "en": "The fact that she admitted that she had made a mistake surprised everyone.",
           "fa": "این واقعیت که او پذیرفت اشتباه کرده است، همه را شگفت‌زده کرد."
@@ -32836,8 +32836,8 @@
         }
       ],
       "pattern": {
-        "en": "given noun phrase + new information · main clause + because + long reason clause (end-focus / end-weight) · It was not A but B that + verb · Some ...; others ... · As for + noun, ... · Turning to + noun, ... · With regard to + noun, ... · Nevertheless, ... · This + noun + verb ... · Taken together, these findings suggest ...",
-        "fa": "عبارت اسمی شناخته‌شده + اطلاعات جدید · جمله اصلی + because + بند دلیل بلند (تمرکز / وزن پایانی) · It was not A but B that + فعل · Some ...; others ... · As for + اسم، ... · Turning to + اسم، ... · With regard to + اسم، ... · Nevertheless، ... · This + اسم + فعل ... · Taken together, these findings suggest ...",
+        "en": "Given + new: given noun phrase + new information\nEnd-focus / end-weight: main clause + because + long reason clause\nContrastive focus: It was not A but B that + verb\nContrast: Some ...; others ...\nTopic introduction: As for + noun, ... · Turning to + noun, ... · With regard to + noun, ...\nConcession: Nevertheless, ...\nSummary: This + noun + verb ... · Taken together, these findings suggest ...",
+        "fa": "شناخته‌شده + جدید: عبارت اسمی شناخته‌شده + اطلاعات جدید\nتمرکز پایانی: جمله اصلی + because + بند دلیل بلند\nتأکید تقابلی: It was not A but B that + فعل\nتقابل: Some ...; others ...\nمعرفی موضوع: As for + اسم، ... · Turning to + اسم، ... · With regard to + اسم، ...\nتوافق: Nevertheless، ...\nخلاصه: This + اسم + فعل ... · Taken together, these findings suggest ...",
         "example": {
           "en": "The proposal was rejected because it lacked sufficient evidence.",
           "fa": "این پیشنهاد رد شد زیرا شواهد کافی نداشت."
@@ -33355,8 +33355,8 @@
         }
       ],
       "pattern": {
-        "en": "ambiguous phrase + repair: Using + noun, subject + verb · subject + verb + object + relative clause · Not everyone + verb · Everyone did not + verb (avoid) · I don't think + clause · Every + noun + verb + a + noun → different / the same · verb + object + with + noun (avoid unclear attachment) · When + subject1 + verb + subject2, pronoun + be → repeat the noun or reorder",
-        "fa": "عبارت مبهم + رفع ابهام: Using + اسم، فاعل + فعل · فاعل + فعل + مفعول + جمله‌واره موصولی · Not everyone + فعل · Everyone did not + فعل (پرهیز) · I don't think + جمله · Every + اسم + فعل + a + اسم → different / the same · فعل + مفعول + with + اسم (از وابستگی نامشخص پرهیز) · When + فاعل۱ + فعل + فاعل۲، ضمیر + be → تکرار اسم یا جابه‌جایی",
+        "en": "Repair: Using + noun, subject + verb\nAttachment: subject + verb + object + relative clause\nPartial negation: Not everyone + verb\nAvoid ambiguous negation: Everyone did not + verb\nOpinion scope: I don't think + clause\nQuantifier scope: Every + noun + verb + a + noun → different / the same\nClear attachment: verb + object + with + noun (avoid unclear attachment)\nPronoun repair: When + subject 1 + verb + subject 2, pronoun + be → repeat the noun or reorder",
+        "fa": "رفع ابهام: Using + اسم، فاعل + فعل\nوابستگی: فاعل + فعل + مفعول + جمله موصولی\nنفی جزئی: Not everyone + فعل\nاز نفی مبهم پرهیز کن: Everyone did not + فعل\nدامنه نظر: I don't think + جمله\nدامنه کمیت‌نما: Every + اسم + فعل + a + اسم → متفاوت / یکسان\nوابستگی روشن: فعل + مفعول + with + اسم (از وابستگی نامشخص پرهیز کن)\nرفع ابهام ضمیر: When + فاعل ۱ + فعل + فاعل ۲، ضمیر + be → اسم را تکرار کن یا ترتیب را عوض کن",
         "example": {
           "en": "Sara was upset when she spoke to Mary.",
           "fa": "سارا وقتی با مری صحبت کرد ناراحت بود."
@@ -33885,8 +33885,8 @@
         }
       ],
       "pattern": {
-        "en": "negative adverb (Rarely / Never / Little) + auxiliary + subject + main verb · place phrase + verb + subject · parallel verbs / nouns / clauses with the same form · Not only + auxiliary + subject + verb, but ... also ... · rhetorical question (What is ... without ...?) · not A; B (antithesis) · The extent to which + clause + remains uncertain · What remains unclear is whether + clause · impersonal academic subjects (The findings, The study)",
-        "fa": "قید منفی (Rarely / Never / Little) + فعل کمکی + فاعل + فعل اصلی · عبارت مکانی + فعل + فاعل · فعل‌ها / اسم‌ها / جمله‌واره‌های موازی با شکل یکسان · Not only + فعل کمکی + فاعل + فعل، but ... also ... · پرسش بلاغی (What is ... without ...?) · نه A؛ بلکه B (تقابل) · The extent to which + جمله + remains uncertain · What remains unclear is whether + جمله · فاعل‌های بی‌شخص دانشگاهی (The findings، The study)",
+        "en": "Inversion: negative adverb (Rarely / Never / Little) + auxiliary + subject + main verb\nPlace inversion: place phrase + verb + subject\nParallelism: parallel verbs / nouns / clauses with the same form\nEmphasis: Not only + auxiliary + subject + verb, but ... also ...\nRhetorical question: What is ... without ...?\nAntithesis: not A; B\nAcademic stance: The extent to which + clause + remains uncertain · What remains unclear is whether + clause\nImpersonal subjects: The findings · The study",
+        "fa": "معکوس‌سازی: قید منفی (Rarely / Never / Little) + فعل کمکی + فاعل + فعل اصلی\nمعکوس مکان: عبارت مکانی + فعل + فاعل\nموازی‌سازی: فعل‌ها / اسم‌ها / جمله‌های موازی با شکل یکسان\nتأکید: Not only + فعل کمکی + فاعل + فعل، but ... also ...\nپرسش بلاغی: What is ... without ...؟\nتقابل: نه A؛ بلکه B\nموضع دانشگاهی: The extent to which + جمله + remains uncertain · What remains unclear is whether + جمله\nفاعل‌های بی‌شخص: The findings · The study",
         "example": {
           "en": "Rarely have we witnessed such a transformation.",
           "fa": "به‌ندرت شاهد چنین تحولی بوده‌ایم."
