@@ -14,6 +14,7 @@ const config: Config = {
       fontFamily: {
         sans: ['Vazirmatn', 'Tahoma', 'Segoe UI', 'sans-serif'],
         en: ['Inter', 'Vazirmatn', 'sans-serif'],
+        hand: ['Caveat', 'cursive'],
       },
       colors: {
         cream: '#f7f1e0',
@@ -34,6 +35,26 @@ const config: Config = {
           400: '#d2a34f',
           500: '#c99a45',
           600: '#a97b2e',
+        },
+        leaf: {
+          50: '#f2f8f4',
+          100: '#dcece1',
+          200: '#bedcc9',
+          300: '#93c4a9',
+          400: '#5ca683',
+          500: '#2f8f7a',
+          600: '#24735f',
+          700: '#1d5c4d',
+        },
+        coral: {
+          50: '#fdf3f0',
+          100: '#fadfd9',
+          200: '#f4c0b6',
+          300: '#ea9a8d',
+          400: '#df7a6c',
+          500: '#d9695f',
+          600: '#b84d45',
+          700: '#943d37',
         },
       },
       boxShadow: {

@@ -10,11 +10,11 @@ import { cn } from '@/lib/format';
 const faqs = [
   {
     q: 'دکمهٔ «باز کردن اپلیکیشن» چطور کار می‌کند؟',
-    a: 'روی گوشی اندروید، وب‌سایت ابتدا تلاش می‌کند اپلیکیشن نصب‌شده را با پیوند fluentify://open باز کند؛ اگر اپلیکیشن نصب نباشد، مرورگر به صفحهٔ دانلود آخرین نسخهٔ APK می‌رود؛ روی رایانه یا گوشی‌های غیراندروید، همین دکمه مستقیم فایل APK را دانلود می‌کند',
+    a: 'روی گوشی اندروید، وب‌سایت ابتدا تلاش می‌کند اپلیکیشن نصب‌شده را مستقیم باز کند؛ اگر اپلیکیشن نصب نباشد، مرورگر به صفحهٔ دانلود آخرین نسخه می‌رود؛ روی رایانه یا گوشی‌های غیراندروید، همین دکمه آخرین فایل نصب اندروید را دانلود می‌کند',
   },
   {
     q: 'آیا وب‌سایت و اپلیکیشن محتوای یکسانی دارند؟',
-    a: 'بله؛ هر دو از یک سرور و همان فایل‌های محتوای Node.js می‌خوانند: واژگان، گرامر، داستان‌ها، شنیداری، دیکشنری و جمله‌های روزمره؛ آمار و پیش‌نمایش این صفحه هم از همان سرور خوانده می‌شود',
+    a: 'بله؛ هر دو از یک سرور و همان فایل‌های محتوای سرور می‌خوانند: واژگان، گرامر، داستان‌ها، شنیداری، دیکشنری و جمله‌های روزمره؛ آمار و پیش‌نمایش این صفحه هم از همان سرور خوانده می‌شود',
   },
   {
     q: 'بدون اینترنت هم کار می‌کند؟',
@@ -42,6 +42,8 @@ export function Faq() {
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
         <div className="absolute inset-0 grid-lines-gold opacity-50" />
         <div className="absolute left-1/2 top-1/3 h-80 w-80 -translate-x-1/2 rounded-full bg-[#e6bf73]/[0.06] blur-3xl" />
+        <div className="absolute right-1/4 top-1/4 h-48 w-48 rounded-full bg-leaf-500/10 blur-3xl" />
+        <div className="absolute bottom-10 left-1/4 h-44 w-44 rounded-full bg-coral-500/10 blur-3xl" />
       </div>
       <div className="section-shell">
         <Reveal>
@@ -52,6 +54,7 @@ export function Faq() {
               </>
             }
             description="اگر پاسخ پرسشت را پیدا نکردی، نسخهٔ وب را باز کن یا از پنل مدیریت پیام بگذار"
+            doodle="green"
           />
         </Reveal>
 
@@ -64,7 +67,7 @@ export function Faq() {
                   className={cn(
                     'glass-dark overflow-hidden rounded-[1.5rem] transition',
                     isOpen
-                      ? 'border-[#e6bf73]/40 shadow-[0_24px_60px_-40px_rgba(230,191,115,.45)]'
+                      ? 'border-leaf-500/45 shadow-[0_24px_60px_-40px_rgba(47,143,122,.45)]'
                       : 'hover:border-white/[0.2]',
                   )}
                 >

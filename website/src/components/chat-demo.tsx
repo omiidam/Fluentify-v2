@@ -3,10 +3,15 @@
 import { useState, type FormEvent } from 'react';
 import { motion } from 'framer-motion';
 import { Bot, Loader2, RotateCcw, Send, User } from 'lucide-react';
+import { HandUnderline } from '@/components/doodle';
 import { Reveal } from '@/components/reveal';
-import { cleanReply } from '@/lib/format';
+import { cleanReply, cn } from '@/lib/format';
 
 const samples = ['معنی سیب', 'what does went mean', 'opposites of happy', 'how are you', 'pronunciation of apple'];
+
+function isEnglishText(value: string) {
+  return !/[\u0600-\u06FF]/.test(value) && /[A-Za-z]/.test(value);
+}
 
 export function ChatDemo() {
   const [query, setQuery] = useState('');
@@ -61,13 +66,20 @@ export function ChatDemo() {
               <div className="absolute inset-0 grid-lines-gold opacity-70" />
               <div className="absolute -right-24 -top-24 h-80 w-80 rounded-full bg-[#e6bf73]/15 blur-3xl" />
               <div className="absolute -bottom-28 -left-24 h-80 w-80 rounded-full bg-[#475e92]/25 blur-3xl" />
+              <div className="absolute -bottom-24 right-1/3 h-56 w-56 rounded-full bg-[#2f8f7a]/15 blur-3xl" />
+              <div className="absolute -left-12 top-1/3 h-44 w-44 rounded-full bg-[#d9695f]/10 blur-3xl" />
               <div className="absolute left-1/2 top-0 h-px w-2/3 -translate-x-1/2 bg-gradient-to-l from-transparent via-[#e6bf73]/40 to-transparent" />
             </div>
 
             <div className="relative grid grid-cols-1 gap-8 lg:grid-cols-[.85fr_1.15fr] lg:items-center">
               <div className="min-w-0">
                 <h2 className="text-3xl font-black leading-[1.4] text-[#fffcef] sm:text-4xl">
-                  از معلم هوشمند فلوئنتیفای بپرس
+                  از معلم هوشمند{' '}
+                  <span className="relative inline-block text-[#f4d99c]">
+                    فلوئنتیفای
+                    <HandUnderline color="green" className="absolute -bottom-1.5 left-0 h-2.5 w-full" />
+                  </span>{' '}
+                  بپرس
                 </h2>
                 <p className="mt-4 text-sm leading-8 text-[#f1f0f3]/60 sm:text-base">
                   این جعبه به همان سرور و همان معلمی وصل است که اپلیکیشن و نسخهٔ وب استفاده می‌کنند؛
@@ -108,7 +120,7 @@ export function ChatDemo() {
                     <div className="flex h-full min-h-[170px] flex-col items-center justify-center rounded-2xl border border-dashed border-white/65 bg-white/35 p-5 text-center backdrop-blur-md">
                       <Bot className="h-8 w-8 text-[#8a5a00]" aria-hidden="true" />
                       <p className="mt-3 text-sm font-bold text-[#2b3049]/75">یک پرسش را انتخاب کن یا خودت بنویس</p>
-                      <p dir="ltr" className="font-en mt-1 text-xs text-[#2b3049]/45">
+                      <p dir="ltr" lang="en" className="font-en mt-1 text-xs text-[#2b3049]/45">
                         Try “meaning of apple” or “pronunciation of apple”
                       </p>
                     </div>
@@ -116,7 +128,11 @@ export function ChatDemo() {
 
                   {asked && (
                     <div className="flex items-start justify-end gap-2">
-                      <div className="max-w-[85%] rounded-2xl rounded-tl-md border border-white/10 bg-[#22375e]/90 px-4 py-2.5 text-sm font-bold text-[#f7f1e0] backdrop-blur-md">
+                      <div
+                        dir="auto"
+                        style={{ unicodeBidi: 'plaintext' }}
+                        className="max-w-[85%] rounded-2xl rounded-tl-md border border-white/10 bg-[#22375e]/90 px-4 py-2.5 text-start text-sm font-bold text-[#f7f1e0] backdrop-blur-md"
+                      >
                         {asked}
                       </div>
                       <span className="grid h-7 w-7 shrink-0 place-items-center rounded-xl bg-[#22375e]/[0.08] text-[#22375e]">
@@ -166,28 +182,37 @@ export function ChatDemo() {
                 </div>
 
                 <div className="mt-4 flex flex-wrap gap-1.5">
-                  {samples.map((sample) => (
-                    <button
-                      key={sample}
-                      type="button"
-                      onClick={() => {
-                        setQuery(sample);
-                        void ask(sample);
-                      }}
-                      className="rounded-full border border-white/60 bg-white/45 px-3 py-1.5 text-[11px] font-bold text-[#2b3049]/70 backdrop-blur-md transition hover:border-[#c99a45]/45 hover:bg-[#e6bf73]/20 hover:text-[#2b3049]"
-                    >
-                      {sample}
-                    </button>
-                  ))}
+                  {samples.map((sample) => {
+                    const ltr = isEnglishText(sample);
+                    return (
+                      <button
+                        key={sample}
+                        type="button"
+                        onClick={() => {
+                          setQuery(sample);
+                          void ask(sample);
+                        }}
+                        dir={ltr ? 'ltr' : 'rtl'}
+                        lang={ltr ? 'en' : 'fa'}
+                        className={cn(
+                          'rounded-full border border-white/60 bg-white/45 px-3 py-1.5 text-[11px] font-bold text-[#2b3049]/70 backdrop-blur-md transition hover:border-[#c99a45]/45 hover:bg-[#e6bf73]/20 hover:text-[#2b3049]',
+                          ltr && 'font-en',
+                        )}
+                      >
+                        {sample}
+                      </button>
+                    );
+                  })}
                 </div>
 
                 <form onSubmit={submit} className="mt-4 flex items-center gap-2">
                   <input
+                    dir="auto"
                     value={query}
                     onChange={(event) => setQuery(event.target.value)}
                     placeholder="پرسشت را بنویس…"
                     aria-label="پرسش از معلم هوشمند"
-                    className="min-w-0 flex-1 rounded-full border border-[#2b3049]/12 bg-white/50 px-4 py-3 text-sm text-[#2b3049] backdrop-blur-md placeholder:text-[#2b3049]/35 focus:border-[#c99a45]/55 focus:outline-none focus:ring-2 focus:ring-[#e6bf73]/30"
+                    className="min-w-0 flex-1 rounded-full border border-[#2b3049]/12 bg-white/50 px-4 py-3 text-start text-sm text-[#2b3049] backdrop-blur-md placeholder:text-[#2b3049]/35 focus:border-[#c99a45]/55 focus:outline-none focus:ring-2 focus:ring-[#e6bf73]/30"
                   />
                   {reply && (
                     <button

@@ -90,7 +90,13 @@ export function AnnouncementBar({ announcements }: { announcements: Announcement
             اطلاعیه
           </span>
 
-          <p className="mt-4 text-base font-bold leading-8 text-[#2b3049] sm:text-lg">{message}</p>
+          <p
+            dir={active.message_fa ? 'rtl' : 'ltr'}
+            lang={active.message_fa ? 'fa' : 'en'}
+            className={`mt-4 text-base font-bold leading-8 text-[#2b3049] sm:text-lg ${active.message_fa ? '' : 'font-en'}`}
+          >
+            {message}
+          </p>
 
           <div className="mt-7 flex w-full flex-col items-center gap-3 sm:flex-row sm:justify-center">
             {active.link && (
@@ -119,7 +125,13 @@ export function MaintenanceBanner({ maintenance }: { maintenance?: MaintenanceIn
     <div className="relative z-[55] border-b border-[#a8493a]/25 bg-[#a8493a]/15 px-4 py-3 text-[#f7d6d0]">
       <div className="section-shell flex items-start justify-center gap-3 text-center text-xs leading-6 sm:text-sm">
         <Wrench className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-        <span>{maintenance.message_fa || maintenance.message_en || 'سرویس موقتاً در حال به‌روزرسانی است'}</span>
+        {maintenance.message_fa ? (
+          <span dir="rtl" lang="fa">{maintenance.message_fa}</span>
+        ) : maintenance.message_en ? (
+          <span dir="ltr" lang="en" className="font-en">{maintenance.message_en}</span>
+        ) : (
+          <span dir="rtl" lang="fa">سرویس موقتاً در حال به‌روزرسانی است</span>
+        )}
       </div>
     </div>
   );

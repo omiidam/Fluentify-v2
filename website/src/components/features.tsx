@@ -23,14 +23,14 @@ export function Features({ summary }: { summary: SiteSummary }) {
   const primary = [
     {
       title: 'معلم هوشمند، همیشه در دسترس',
-      text: `از «معنی سیب» تا «opposites of happy» و تحلیل گرامر؛ دیکشنری ${faNum(stats.dictionary_words)} واژه‌ای روی دستگاه هم کار می‌کند؛ حتی وقتی اینترنت قطع است`,
+      text: `از معنی یک واژه تا متضادها و تحلیل گرامر؛ دیکشنری ${faNum(stats.dictionary_words)} واژه‌ای روی دستگاه هم کار می‌کند؛ حتی وقتی اینترنت قطع است`,
       icon: Sparkles,
       tags: ['دیکشنری آفلاین', 'پاسخ فارسی', 'تلفظ آمریکایی'],
       href: '#chat',
     },
     {
       title: 'شنیداری واقعی',
-      text: `${faNum(stats.listen_conversations)} مکالمهٔ واقعی در ${faNum(stats.listen_topics)} موضوع، به‌علاوهٔ ${faNum(stats.bbc_episodes)} قسمت BBC 6 Minute با متن و ترجمه`,
+      text: `${faNum(stats.listen_conversations)} مکالمهٔ واقعی در ${faNum(stats.listen_topics)} موضوع، به‌علاوهٔ ${faNum(stats.bbc_episodes)} قسمت پادکست شش‌دقیقه‌ای بی‌بی‌سی با متن و ترجمه`,
       icon: Headphones,
       tags: ['متن و ترجمه', 'پخش خط‌به‌خط', 'عبارت‌های کلیدی'],
       href: '#preview',
@@ -39,7 +39,7 @@ export function Features({ summary }: { summary: SiteSummary }) {
       title: 'داستان‌های کوتاه',
       text: `${faNum(stats.stories)} داستان سطح‌بندی‌شده با واژه‌نامهٔ همراه، ترجمهٔ فارسی و پرسش‌های فهم مطلب`,
       icon: BookOpenText,
-      tags: ['A1 تا C1', 'واژه‌نامهٔ همراه', 'پرسش و پاسخ'],
+      tags: ['همهٔ سطح‌ها', 'واژه‌نامهٔ همراه', 'پرسش و پاسخ'],
       href: '#preview',
     },
     {
@@ -81,6 +81,8 @@ export function Features({ summary }: { summary: SiteSummary }) {
         <div className="absolute left-1/2 top-10 h-80 w-80 -translate-x-1/2 rounded-full bg-[#e6bf73]/[0.09] blur-3xl" />
         <div className="absolute -left-16 bottom-10 h-72 w-72 rounded-full bg-[#475e92]/25 blur-3xl" />
         <div className="absolute -right-10 top-1/3 h-64 w-64 rounded-full bg-[#e6bf73]/10 blur-3xl" />
+        <div className="absolute bottom-8 right-1/4 h-56 w-56 rounded-full bg-[#2f8f7a]/15 blur-3xl" />
+        <div className="absolute left-1/3 top-24 h-48 w-48 rounded-full bg-[#d9695f]/10 blur-3xl" />
       </div>
       <div className="section-shell">
         <Reveal>
@@ -91,6 +93,7 @@ export function Features({ summary }: { summary: SiteSummary }) {
               </>
             }
             description="از یک کلمهٔ روزانه تا مکالمهٔ کامل؛ هر بخش برای استفادهٔ واقعی ساخته شده، نه فقط برای پر کردن صفحه"
+            doodle="green"
           />
         </Reveal>
 
@@ -107,7 +110,13 @@ export function Features({ summary }: { summary: SiteSummary }) {
                   <div aria-hidden="true" className="pointer-events-none absolute -left-10 -top-10 h-36 w-36 rounded-full bg-[#e6bf73]/10 blur-2xl opacity-0 transition group-hover:opacity-100" />
                   <div aria-hidden="true" className="absolute left-0 right-0 top-0 h-px bg-gradient-to-l from-transparent via-[#e6bf73]/45 to-transparent opacity-0 transition group-hover:opacity-100" />
 
-                  <span className="icon-disc relative h-14 w-14">
+                  <span
+                    className={cn(
+                      'icon-disc relative h-14 w-14',
+                      index % 3 === 1 && 'icon-disc-green',
+                      index % 3 === 2 && 'icon-disc-red',
+                    )}
+                  >
                     <Icon className="h-6 w-6" aria-hidden="true" />
                   </span>
                   <h3 className="relative mt-5 text-lg font-black leading-8 text-[#fffcef]">{card.title}</h3>
@@ -149,7 +158,16 @@ export function Features({ summary }: { summary: SiteSummary }) {
                       : 'hover:border-[#e6bf73]/30 hover:bg-white/[0.055]',
                   )}
                 >
-                  <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-[#e6bf73]/25 bg-[#e6bf73]/10 text-[#f4d99c]">
+                  <span
+                    className={cn(
+                      'grid h-11 w-11 shrink-0 place-items-center rounded-full border',
+                      index === 1
+                        ? 'border-leaf-500/25 bg-leaf-500/10 text-leaf-300'
+                        : index === 2
+                          ? 'border-coral-500/25 bg-coral-500/10 text-coral-300'
+                          : 'border-[#e6bf73]/25 bg-[#e6bf73]/10 text-[#f4d99c]',
+                    )}
+                  >
                     <Icon className="h-5 w-5" aria-hidden="true" />
                   </span>
                   <div className="min-w-0">

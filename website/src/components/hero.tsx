@@ -12,6 +12,7 @@ import {
   Volume2,
   WifiOff,
 } from 'lucide-react';
+import { HandUnderline, SpeechBubble } from '@/components/doodle';
 import { InstallButton } from '@/components/install-button';
 import { faNum, formatBytes } from '@/lib/format';
 import type { SiteSummary } from '@/lib/site';
@@ -21,7 +22,6 @@ export function Hero({ summary }: { summary: SiteSummary }) {
   const release = summary.release;
   const word = summary.demo?.word;
   const expression = summary.demo?.expression;
-  const versionLabel = release?.version_name ? `نسخهٔ ${release.version_name}` : 'نسخهٔ اندروید';
   const sizeLabel = formatBytes(release?.file_size);
 
   return (
@@ -31,6 +31,8 @@ export function Hero({ summary }: { summary: SiteSummary }) {
         <div className="absolute -right-36 -top-32 h-[36rem] w-[36rem] rounded-full bg-gradient-to-br from-[#e6bf73]/20 via-[#e6bf73]/5 to-transparent blur-3xl" />
         <div className="absolute -left-40 top-28 h-[32rem] w-[32rem] rounded-full bg-gradient-to-br from-[#475e92]/35 via-[#2e3e61]/15 to-transparent blur-3xl" />
         <div className="absolute bottom-0 left-1/3 h-72 w-72 rounded-full bg-[#c99a45]/10 blur-3xl" />
+        <div className="absolute right-[14%] top-[38%] h-44 w-44 rounded-full bg-[#2f8f7a]/15 blur-3xl" />
+        <div className="absolute bottom-[10%] left-[16%] h-40 w-40 rounded-full bg-[#d9695f]/12 blur-3xl" />
         <div className="absolute left-[8%] top-[18%] hidden h-44 w-44 dot-grid-gold opacity-60 lg:block" />
         <div className="absolute bottom-10 right-[10%] hidden h-36 w-36 dot-grid-gold opacity-40 lg:block" />
         <div className="absolute right-[47%] top-24 h-3 w-3 rounded-full bg-[#e6bf73]/70" />
@@ -47,7 +49,10 @@ export function Hero({ summary }: { summary: SiteSummary }) {
           >
             مسیر یادگیری بهتر،
             <br />
-            <span className="gold-text">از همین‌جا شروع می‌شود</span>
+            <span className="gold-text relative inline-block">
+              از همین‌جا شروع می‌شود
+              <HandUnderline color="green" className="absolute -bottom-2 left-0 h-2.5 w-full" />
+            </span>
           </motion.h1>
 
           <motion.p
@@ -69,7 +74,6 @@ export function Hero({ summary }: { summary: SiteSummary }) {
             <InstallButton
               downloadUrl={release?.download_url}
               size="xl"
-              variant="primary"
               className="w-full sm:w-auto"
             />
             <a href="/app" className="btn-ghost w-full px-7 py-4 text-base sm:w-auto">
@@ -97,7 +101,16 @@ export function Hero({ summary }: { summary: SiteSummary }) {
               تلفظ آمریکایی
             </span>
             <span className="rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-1 font-semibold text-[#f1f0f3]/55">
-              {versionLabel}
+              {release?.version_name ? (
+                <>
+                  <span dir="rtl" lang="fa">نسخهٔ</span>{' '}
+                  <bdi dir="ltr" lang="en" className="font-en">
+                    {release.version_name}
+                  </bdi>
+                </>
+              ) : (
+                <span dir="rtl" lang="fa">نسخهٔ اندروید</span>
+              )}
               {sizeLabel ? ` · ${sizeLabel}` : ''}
             </span>
           </motion.div>
@@ -125,6 +138,15 @@ export function Hero({ summary }: { summary: SiteSummary }) {
                 <div className="pointer-events-none absolute inset-0 rounded-full bg-gradient-to-t from-[#07090d]/45 via-transparent to-transparent" />
               </div>
             </div>
+
+            <motion.div
+              initial={{ opacity: 0, y: -10, rotate: -8 }}
+              animate={{ opacity: 1, y: 0, rotate: -6 }}
+              transition={{ delay: 0.6, duration: 0.45 }}
+              className="absolute -left-2 top-0 z-20 hidden sm:block lg:-left-8"
+            >
+              <SpeechBubble tone="red">Hello!</SpeechBubble>
+            </motion.div>
 
             <motion.div
               initial={{ opacity: 0, x: 18 }}
@@ -173,7 +195,7 @@ export function Hero({ summary }: { summary: SiteSummary }) {
                 </span>
                 <span className="text-right leading-tight">
                   <small className="block text-[9px] font-bold text-[#2b3049]/50">واژهٔ روز</small>
-                  <strong dir="ltr" className="font-en block text-sm font-black">{word?.en || 'busy'}</strong>
+                  <strong dir="ltr" lang="en" className="font-en block text-sm font-black">{word?.en || 'busy'}</strong>
                   <small className="block text-[9px] font-bold text-[#2b3049]/60">{word?.fa || 'شلوغ، سرش شلوغ'}</small>
                 </span>
               </div>
@@ -185,7 +207,11 @@ export function Hero({ summary }: { summary: SiteSummary }) {
           </div>
 
           <div className="mt-10 flex items-center justify-center gap-2 sm:hidden">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#e6bf73]/25 bg-[#e6bf73]/10 px-3 py-1.5 text-[10px] font-bold text-[#f4d99c]">
+            <span
+              dir="ltr"
+              lang="en"
+              className="font-en inline-flex items-center gap-1.5 rounded-full border border-[#e6bf73]/25 bg-[#e6bf73]/10 px-3 py-1.5 text-[10px] font-bold text-[#f4d99c]"
+            >
               <MessageCircle className="h-3 w-3" aria-hidden="true" />
               {expression?.en || 'That makes sense'}
             </span>

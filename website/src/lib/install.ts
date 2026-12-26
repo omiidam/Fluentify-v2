@@ -1,5 +1,5 @@
-export const APP_PACKAGE = 'app.fluentify.mobile';
-export const FALLBACK_DOWNLOAD =
+const APP_PACKAGE = 'app.fluentify.mobile';
+const FALLBACK_DOWNLOAD =
   'https://github.com/omiidam/Fluentify-v2/releases/latest';
 
 export function releaseDownloadUrl(url?: string | null) {
@@ -12,7 +12,7 @@ export function isAndroidUserAgent(userAgent?: string | null) {
   return /Android/i.test(String(userAgent || ''));
 }
 
-export function androidIntentUrl(downloadUrl: string) {
+function androidIntentUrl(downloadUrl: string) {
   return `intent://open#Intent;scheme=fluentify;package=${APP_PACKAGE};S.browser_fallback_url=${encodeURIComponent(downloadUrl)};end`;
 }
 

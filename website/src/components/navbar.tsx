@@ -10,6 +10,7 @@ const links = [
   { href: '#features', label: 'امکانات' },
   { href: '#preview', label: 'داخل برنامه' },
   { href: '#path', label: 'مسیر یادگیری' },
+  { href: '#plan', label: 'برنامهٔ مطالعه' },
   { href: '#chat', label: 'معلم هوشمند' },
   { href: '#releases', label: 'نسخه‌ها' },
   { href: '#faq', label: 'پرسش‌ها' },
@@ -43,12 +44,16 @@ export function Navbar({ downloadUrl }: { downloadUrl?: string | null }) {
       )}
     >
       <nav className="section-shell flex h-[74px] items-center justify-between gap-3" aria-label="ناوبری اصلی">
-        <a href="#top" className="group flex items-center gap-3" aria-label="Fluentify — خانه">
+        <a href="#top" className="group flex items-center gap-3" aria-label="خانهٔ فلوئنتیفای">
           <span className="icon-disc h-11 w-11 rounded-2xl transition group-hover:-rotate-6">
             <img src="/brand/fox-face.png" alt="" width={32} height={32} className="h-7 w-7 rounded-lg" />
           </span>
           <span className="leading-tight">
-            <strong className="block text-lg font-black tracking-tight text-[#fffcef]">Fluentify</strong>
+            <strong className="block text-lg font-black tracking-tight text-[#fffcef]">
+              <bdi dir="ltr" lang="en" className="font-en">
+                Fluentify
+              </bdi>
+            </strong>
             <small className="block text-[10px] font-medium text-[#f1f0f3]/45">همراه روزانهٔ انگلیسی</small>
           </span>
         </a>
@@ -58,7 +63,7 @@ export function Navbar({ downloadUrl }: { downloadUrl?: string | null }) {
             <a
               key={link.href}
               href={link.href}
-              className="rounded-full px-3.5 py-2 text-[13px] font-semibold text-[#f1f0f3]/65 transition hover:bg-white/[0.07] hover:text-[#f4d99c]"
+              className="whitespace-nowrap rounded-full px-3 py-2 text-[13px] font-semibold text-[#f1f0f3]/65 transition hover:bg-white/[0.07] hover:text-[#f4d99c]"
             >
               {link.label}
             </a>
@@ -77,7 +82,6 @@ export function Navbar({ downloadUrl }: { downloadUrl?: string | null }) {
             <InstallButton
               downloadUrl={downloadUrl}
               size="sm"
-              variant="primary"
               label="شروع رایگان"
             />
           </div>
@@ -114,7 +118,7 @@ export function Navbar({ downloadUrl }: { downloadUrl?: string | null }) {
                 <AppWindow className="h-4 w-4" aria-hidden="true" />
                 نسخهٔ وب
               </a>
-              <InstallButton downloadUrl={downloadUrl} size="md" variant="primary" label="شروع رایگان" />
+              <InstallButton downloadUrl={downloadUrl} size="md" label="شروع رایگان" />
             </div>
             <p className="mt-3 flex items-center justify-center gap-1.5 text-[11px] text-[#f1f0f3]/40">
               <Sparkles className="h-3 w-3 text-[#e6bf73]" aria-hidden="true" />

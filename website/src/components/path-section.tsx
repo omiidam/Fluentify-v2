@@ -13,9 +13,10 @@ import {
   Sparkles,
   Utensils,
 } from 'lucide-react';
+import { HandUnderline } from '@/components/doodle';
 import { InstallButton } from '@/components/install-button';
 import { Reveal } from '@/components/reveal';
-import { faNum } from '@/lib/format';
+import { cn, faNum } from '@/lib/format';
 import type { PathLevel, SiteSummary } from '@/lib/site';
 
 const fallbackLevels: PathLevel[] = [
@@ -65,16 +66,23 @@ export function PathSection({ summary }: { summary: SiteSummary }) {
         <div className="absolute inset-0 grid-lines-ink" />
         <div className="absolute -right-20 top-20 h-64 w-64 dot-grid-ink opacity-80" />
         <div className="absolute -left-16 bottom-16 h-72 w-72 rounded-full bg-[#e6bf73]/20 blur-3xl" />
+        <div className="absolute -right-16 top-24 h-64 w-64 rounded-full bg-leaf-200/45 blur-3xl" />
+        <div className="absolute bottom-10 left-1/4 h-56 w-56 rounded-full bg-coral-200/35 blur-3xl" />
       </div>
 
       <div className="section-shell relative">
         <div className="grid gap-12 lg:grid-cols-[1.04fr_.96fr] lg:items-center">
           <Reveal>
             <h2 className="text-3xl font-black leading-[1.4] text-[#2b3049] sm:text-4xl lg:text-[2.75rem]">
-              از «سلام» تا <span className="text-[#8a5a00]">تسلط</span>، یک قدم در روز
+              از «سلام» تا{' '}
+              <span className="relative inline-block text-[#8a5a00]">
+                تسلط
+                <HandUnderline color="green" className="absolute -bottom-2 left-0 h-2.5 w-full" />
+              </span>
+              {'، '}یک قدم در روز
             </h2>
             <p className="mt-4 max-w-xl text-sm leading-8 text-[#2b3049]/65 sm:text-base">
-              مسیر فلوئنتیفای از مبتدی مطلق شروع می‌شود و تا C2 ادامه دارد؛ هر سطح می‌گوید در پایان
+              مسیر فلوئنتیفای از مبتدی مطلق شروع می‌شود و تا بالاترین سطح ادامه دارد؛ هر سطح می‌گوید در پایان
               چه کارهایی را می‌توانی انجام دهی؛ پس همیشه می‌دانی کجای راه ایستاده‌ای
             </p>
 
@@ -85,11 +93,11 @@ export function PathSection({ summary }: { summary: SiteSummary }) {
                 </span>
                 <div>
                   <strong className="block text-sm font-black text-[#2b3049]">{faNum(levels.length)} سطح روشن</strong>
-                  <span className="mt-1 block text-[11px] leading-5 text-[#2b3049]/55">از Pre-A1 تا C2 با هدف مشخص در هر سطح</span>
+                  <span className="mt-1 block text-[11px] leading-5 text-[#2b3049]/55">از مبتدی مطلق تا تسلط، با هدف مشخص در هر سطح</span>
                 </div>
               </div>
               <div className="glass-paper flex items-start gap-3 rounded-2xl p-4">
-                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#22375e] text-[#f4d99c]">
+                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-leaf-500 text-white shadow-[0_14px_26px_-16px_rgba(47,143,122,.7)]">
                   <GraduationCap className="h-4 w-4" aria-hidden="true" />
                 </span>
                 <div>
@@ -105,7 +113,6 @@ export function PathSection({ summary }: { summary: SiteSummary }) {
               <InstallButton
                 downloadUrl={release?.download_url}
                 size="md"
-                variant="primary"
                 hintClassName="text-[#2b3049]/55"
               />
               <a href="/app" className="btn-ink px-5 py-3 text-sm">
@@ -177,7 +184,18 @@ export function PathSection({ summary }: { summary: SiteSummary }) {
                 >
                   <div aria-hidden="true" className="absolute inset-x-0 top-0 h-1 bg-gradient-to-l from-transparent via-[#e6bf73] to-transparent opacity-0 transition group-hover:opacity-100" />
                   <div className="flex items-center justify-between gap-2">
-                    <span className="grid h-12 w-12 place-items-center rounded-2xl bg-[#22375e] text-xs font-black text-[#f4d99c] shadow-[0_14px_26px_-14px_rgba(34,55,94,.8)]">
+                    <span
+                      dir="ltr"
+                      lang="en"
+                      className={cn(
+                        'font-en grid h-12 w-12 place-items-center rounded-2xl border text-xs font-black',
+                        index % 3 === 0
+                          ? 'border-white/70 bg-leaf-100 text-leaf-700 shadow-[0_14px_26px_-18px_rgba(47,143,122,.55)]'
+                          : index % 3 === 1
+                            ? 'border-white/70 bg-[#f5e3b8] text-[#8a5a00] shadow-[0_14px_26px_-18px_rgba(230,191,115,.55)]'
+                            : 'border-white/70 bg-coral-100 text-coral-700 shadow-[0_14px_26px_-18px_rgba(217,105,95,.45)]',
+                      )}
+                    >
                       {level.label}
                     </span>
                     {index === 0 && (
@@ -232,7 +250,13 @@ export function PathSection({ summary }: { summary: SiteSummary }) {
                       <div className="absolute inset-0 bg-gradient-to-t from-[#07090d]/45 via-transparent to-transparent" />
                     </div>
                     <div className="relative px-5 pb-5 pt-10 text-center">
-                      <span className="icon-disc absolute -top-7 left-1/2 h-14 w-14 -translate-x-1/2 ring-4 ring-white/75">
+                      <span
+                        className={cn(
+                          'icon-disc absolute -top-7 left-1/2 h-14 w-14 -translate-x-1/2 ring-4 ring-white/75',
+                          index % 3 === 1 && 'icon-disc-green',
+                          index % 3 === 2 && 'icon-disc-red',
+                        )}
+                      >
                         <Icon className="h-5 w-5" aria-hidden="true" />
                       </span>
                       <h4 className="text-base font-black text-[#2b3049]">{topic.title}</h4>

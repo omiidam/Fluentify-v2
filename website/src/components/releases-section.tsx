@@ -28,12 +28,20 @@ export function ReleasesSection({ summary }: { summary: SiteSummary }) {
   const latestUrl = releaseDownloadUrl(release?.download_url);
   const size = formatBytes(release?.file_size);
   const date = formatDateFa(release?.released_at);
+  const facts: { label: string; value: string; ltr?: boolean }[] = [
+    { label: 'پلتفرم', value: 'Android · APK', ltr: true },
+    { label: 'حجم فایل', value: size || '—' },
+    { label: 'تاریخ انتشار', value: date || 'آخرین انتشار' },
+    { label: 'سیاست', value: policyLabel[release?.update_policy || 'optional'] || 'اختیاری' },
+  ];
 
   return (
     <section id="releases" className="relative scroll-mt-24 overflow-hidden py-16 sm:py-24">
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
         <div className="absolute -right-20 top-1/4 h-72 w-72 rounded-full bg-[#e6bf73]/10 blur-3xl" />
         <div className="absolute -left-24 bottom-0 h-72 w-72 rounded-full bg-[#475e92]/20 blur-3xl" />
+        <div className="absolute left-1/3 top-1/3 h-52 w-52 rounded-full bg-leaf-500/12 blur-3xl" />
+        <div className="absolute bottom-12 right-1/4 h-44 w-44 rounded-full bg-coral-500/10 blur-3xl" />
       </div>
       <div className="section-shell">
         <Reveal>
@@ -43,7 +51,8 @@ export function ReleasesSection({ summary }: { summary: SiteSummary }) {
                 دانلود اپلیکیشن و <span className="gold-text">تغییرات نسخه‌ها</span>
               </>
             }
-            description="با هر نسخهٔ تازهٔ اپلیکیشن، همین وب‌سایت هم به‌روز می‌شود؛ اگر برنامه روی گوشی نصب باشد دکمهٔ باز کردن آن را اجرا می‌کند؛ وگرنه فایل APK را می‌گیرد"
+            description="با هر نسخهٔ تازهٔ اپلیکیشن، همین وب‌سایت هم به‌روز می‌شود؛ اگر برنامه روی گوشی نصب باشد دکمهٔ باز کردن آن را اجرا می‌کند؛ وگرنه فایل نصب اندروید را می‌گیرد"
+            doodle="red"
           />
         </Reveal>
 
@@ -60,14 +69,24 @@ export function ReleasesSection({ summary }: { summary: SiteSummary }) {
                     آخرین نسخهٔ پایدار
                   </span>
                   <h3 className="mt-3 text-3xl font-black text-[#2b3049] sm:text-4xl">
-                    Fluentify{' '}
-                    <span dir="ltr" className="font-en text-[#8a5a00]">
-                      {release?.version_name || '1.0'}
-                    </span>
+                    <bdi dir="ltr" lang="en" className="font-en inline-flex items-baseline gap-2">
+                      <span>Fluentify</span>
+                      <span className="text-[#8a5a00]">{release?.version_name || '1.0'}</span>
+                    </bdi>
                   </h3>
-                  <p className="mt-2 max-w-xl text-sm leading-7 text-[#2b3049]/65">
-                    {release?.notes_fa || release?.notes_en || 'نسخهٔ تازهٔ اپلیکیشن آمادهٔ نصب است'}
-                  </p>
+                  {release?.notes_fa ? (
+                    <p dir="rtl" lang="fa" className="mt-2 max-w-xl text-sm leading-7 text-[#2b3049]/65">
+                      {release.notes_fa}
+                    </p>
+                  ) : release?.notes_en ? (
+                    <p dir="ltr" lang="en" className="font-en mt-2 max-w-xl text-sm leading-7 text-[#2b3049]/65">
+                      {release.notes_en}
+                    </p>
+                  ) : (
+                    <p dir="rtl" lang="fa" className="mt-2 max-w-xl text-sm leading-7 text-[#2b3049]/65">
+                      نسخهٔ تازهٔ اپلیکیشن آمادهٔ نصب است
+                    </p>
+                  )}
                 </div>
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-[#2f8f7a]/12 px-3 py-1.5 text-[10px] font-black text-[#1f7455]">
                   <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#2f8f7a]" />
@@ -76,29 +95,36 @@ export function ReleasesSection({ summary }: { summary: SiteSummary }) {
               </div>
 
               <div className="relative mt-6 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-                {[
-                  ['پلتفرم', 'Android · APK'],
-                  ['حجم فایل', size || '—'],
-                  ['تاریخ انتشار', date || 'آخرین انتشار'],
-                  ['سیاست', policyLabel[release?.update_policy || 'optional'] || 'اختیاری'],
-                ].map(([label, value]) => (
+                {facts.map((fact) => (
                   <div
-                    key={label}
+                    key={fact.label}
                     className="glass-soft rounded-2xl px-3.5 py-3"
                   >
-                    <span className="block text-[10px] font-semibold text-[#2b3049]/45">{label}</span>
-                    <strong className="mt-1 block text-xs font-black text-[#2b3049]">{value}</strong>
+                    <span dir="rtl" lang="fa" className="block text-[10px] font-semibold text-[#2b3049]/45">
+                      {fact.label}
+                    </span>
+                    <strong
+                      dir={fact.ltr ? 'ltr' : 'rtl'}
+                      lang={fact.ltr ? 'en' : 'fa'}
+                      className={cn('mt-1 block text-xs font-black text-[#2b3049]', fact.ltr && 'font-en')}
+                    >
+                      {fact.value}
+                    </strong>
                   </div>
                 ))}
               </div>
 
               {release?.sha256 && (
-                <div className="relative mt-3 flex flex-wrap items-center gap-2 rounded-2xl border border-dashed border-white/65 bg-white/25 px-4 py-2.5 text-[10px] text-[#2b3049]/50 backdrop-blur-md">
-                  <ShieldCheck className="h-3.5 w-3.5 text-[#2f6b4f]" aria-hidden="true" />
-                  <span>کد یکتای فایل (SHA-256):</span>
-                  <code dir="ltr" className="font-en font-bold text-[#2b3049]/70">
-                    {shortHash(release.sha256)}
-                  </code>
+                <div className="relative mt-3 flex items-start gap-2 rounded-2xl border border-dashed border-white/65 bg-white/25 px-4 py-2.5 text-[10px] text-[#2b3049]/50 backdrop-blur-md">
+                  <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#2f6b4f]" aria-hidden="true" />
+                  <div className="min-w-0 flex-1">
+                    <span dir="rtl" lang="fa" className="block">
+                      کد یکتای فایل
+                    </span>
+                    <code dir="ltr" lang="en" className="font-en mt-0.5 block break-all font-bold text-[#2b3049]/70">
+                      SHA-256 · {shortHash(release.sha256)}
+                    </code>
+                  </div>
                 </div>
               )}
 
@@ -106,7 +132,6 @@ export function ReleasesSection({ summary }: { summary: SiteSummary }) {
                 <InstallButton
                   downloadUrl={release?.download_url}
                   size="lg"
-                  variant="primary"
                   showHint
                   hintClassName="text-[#2b3049]/55"
                   className="w-full sm:w-auto"
@@ -118,7 +143,7 @@ export function ReleasesSection({ summary }: { summary: SiteSummary }) {
                   className="btn-ink px-5 py-3.5 text-sm"
                 >
                   <ArrowDownToLine className="h-4 w-4" aria-hidden="true" />
-                  دانلود مستقیم APK
+                  دریافت فایل نصب اندروید
                 </a>
               </div>
             </div>
@@ -148,12 +173,22 @@ export function ReleasesSection({ summary }: { summary: SiteSummary }) {
                           <Smartphone className="h-4 w-4" aria-hidden="true" />
                         </span>
                         <div className="min-w-0 flex-1">
-                          <strong dir="ltr" className="font-en block text-xs font-black text-[#fffcef]">
+                          <strong dir="ltr" lang="en" className="font-en block text-xs font-black text-[#fffcef]">
                             v{item.version_name}
                           </strong>
-                          <span className="mt-0.5 block truncate text-[10px] text-[#f1f0f3]/45">
-                            {item.notes_fa || item.notes_en || 'نسخهٔ اندروید'}
-                          </span>
+                          {item.notes_fa ? (
+                            <span dir="rtl" lang="fa" className="mt-0.5 block truncate text-[10px] text-[#f1f0f3]/45">
+                              {item.notes_fa}
+                            </span>
+                          ) : item.notes_en ? (
+                            <span dir="ltr" lang="en" className="font-en mt-0.5 block truncate text-[10px] text-[#f1f0f3]/45">
+                              {item.notes_en}
+                            </span>
+                          ) : (
+                            <span dir="rtl" lang="fa" className="mt-0.5 block truncate text-[10px] text-[#f1f0f3]/45">
+                              نسخهٔ اندروید
+                            </span>
+                          )}
                         </div>
                         {index === 0 && (
                           <span className="rounded-full bg-[#2f8f7a]/15 px-2 py-0.5 text-[9px] font-black text-[#8fd8b5]">
@@ -191,8 +226,19 @@ export function ReleasesSection({ summary }: { summary: SiteSummary }) {
                       )}
                     >
                       <Cloud className="mx-auto mb-1.5 h-4 w-4 text-[#e6bf73]" aria-hidden="true" />
-                      <strong className="block text-[#fffcef]">{label}</strong>
-                      <span dir="ltr" className="font-en mt-0.5 block text-[9px] font-medium text-[#f1f0f3]/40">
+                      <strong dir="rtl" lang="fa" className="block text-[#fffcef]">
+                        {label}
+                      </strong>
+                      <span
+                        dir="ltr"
+                        lang="en"
+                        className={cn(
+                          'font-en mt-0.5 block text-[9px] font-medium',
+                          index === 0 && 'text-coral-300/70',
+                          index === 1 && 'text-[#f4d99c]/75',
+                          index === 2 && 'text-leaf-300/80',
+                        )}
+                      >
                         {sub}
                       </span>
                     </div>

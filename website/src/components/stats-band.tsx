@@ -3,7 +3,7 @@
 import CountUp from 'react-countup';
 import { BookMarked, BookOpenText, GraduationCap, Headphones, LibraryBig, MessageSquareText } from 'lucide-react';
 import { Reveal } from '@/components/reveal';
-import { faNum } from '@/lib/format';
+import { cn, faNum } from '@/lib/format';
 import type { SiteSummary } from '@/lib/site';
 
 export function StatsBand({ summary }: { summary: SiteSummary }) {
@@ -14,7 +14,7 @@ export function StatsBand({ summary }: { summary: SiteSummary }) {
     { label: 'مبحث گرامر', value: stats.grammar_topics, icon: GraduationCap },
     { label: 'داستان کوتاه', value: stats.stories, icon: BookOpenText },
     { label: 'موضوع جملهٔ روزمره', value: stats.phrase_topics, icon: MessageSquareText },
-    { label: 'قسمت BBC 6 Minute', value: stats.bbc_episodes, icon: Headphones },
+    { label: 'پادکست شش‌دقیقه‌ای', value: stats.bbc_episodes, icon: Headphones },
   ];
 
   return (
@@ -28,9 +28,16 @@ export function StatsBand({ summary }: { summary: SiteSummary }) {
       <div className="section-shell relative">
         <Reveal>
           <div className="grid grid-cols-2 gap-x-3 gap-y-8 sm:grid-cols-3 lg:grid-cols-6">
-            {items.map((item) => (
+            {items.map((item, index) => (
               <div key={item.label} className="group text-center">
-                <span className="mx-auto grid h-11 w-11 place-items-center rounded-full bg-[#22375e] text-[#f4d99c] shadow-[0_14px_30px_-16px_rgba(34,55,94,.75)] transition group-hover:-translate-y-1">
+                <span
+                  className={cn(
+                    'mx-auto grid h-11 w-11 place-items-center rounded-full transition group-hover:-translate-y-1',
+                    index % 3 === 0 && 'bg-[#22375e] text-[#f4d99c] shadow-[0_14px_30px_-16px_rgba(34,55,94,.75)]',
+                    index % 3 === 1 && 'bg-leaf-500 text-white shadow-[0_14px_30px_-16px_rgba(47,143,122,.7)]',
+                    index % 3 === 2 && 'bg-coral-500 text-white shadow-[0_14px_30px_-16px_rgba(217,105,95,.65)]',
+                  )}
+                >
                   <item.icon className="h-[18px] w-[18px]" aria-hidden="true" />
                 </span>
                 <strong className="mt-3 block text-2xl font-black tracking-tight text-[#2b3049]">

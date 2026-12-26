@@ -8,14 +8,9 @@ import { isAndroidUserAgent, openAppOrDownload } from '@/lib/install';
 import { cn } from '@/lib/format';
 
 const installButton = cva(
-  'group inline-flex items-center justify-center gap-2 font-extrabold focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#e6bf73]/35 disabled:pointer-events-none',
+  'btn-gold group inline-flex items-center justify-center gap-2 font-extrabold focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#e6bf73]/35 disabled:pointer-events-none',
   {
     variants: {
-      variant: {
-        primary: 'btn-gold',
-        light: 'btn-gold',
-        outline: 'btn-ghost',
-      },
       size: {
         sm: 'px-4 py-2 text-xs',
         md: 'px-5 py-3 text-sm',
@@ -23,7 +18,7 @@ const installButton = cva(
         xl: 'px-7 py-4 text-base sm:text-lg',
       },
     },
-    defaultVariants: { variant: 'primary', size: 'lg' },
+    defaultVariants: { size: 'lg' },
   },
 );
 
@@ -37,7 +32,6 @@ type Props = VariantProps<typeof installButton> & {
 
 export function InstallButton({
   downloadUrl,
-  variant,
   size,
   className,
   showHint = false,
@@ -69,7 +63,7 @@ export function InstallButton({
         type="button"
         onClick={handleClick}
         data-install-button
-        className={cn(installButton({ variant, size }))}
+        className={cn(installButton({ size }))}
       >
         {isAndroid ? (
           <Smartphone className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -81,7 +75,7 @@ export function InstallButton({
       </button>
       {showHint && (
         <span className={cn('text-center text-[11px] leading-5', hintClassName || 'text-[#f1f0f3]/45')}>
-          اگر برنامه نصب باشد باز می‌شود؛ وگرنه فایل APK دانلود می‌شود
+          اگر برنامه نصب باشد باز می‌شود؛ وگرنه فایل نصب اندروید دانلود می‌شود
         </span>
       )}
     </div>

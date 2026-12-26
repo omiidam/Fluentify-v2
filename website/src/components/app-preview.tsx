@@ -40,6 +40,8 @@ export function AppPreview({ summary }: { summary: SiteSummary }) {
         <div className="absolute inset-0 grid-lines-gold opacity-70" />
         <div className="absolute -left-24 top-1/4 h-72 w-72 rounded-full bg-[#475e92]/20 blur-3xl" />
         <div className="absolute -right-24 bottom-0 h-72 w-72 rounded-full bg-[#e6bf73]/10 blur-3xl" />
+        <div className="absolute right-1/3 top-16 h-48 w-48 rounded-full bg-leaf-500/12 blur-3xl" />
+        <div className="absolute bottom-16 left-1/4 h-44 w-44 rounded-full bg-coral-500/10 blur-3xl" />
       </div>
       <div className="section-shell">
         <Reveal>
@@ -50,6 +52,7 @@ export function AppPreview({ summary }: { summary: SiteSummary }) {
               </>
             }
             description="چهار بخش اصلی برنامه را ببین؛ محتوای این پیش‌نمایش از همان داده‌های زندهٔ اپلیکیشن می‌آید"
+            doodle="gold"
           />
         </Reveal>
 
@@ -185,14 +188,14 @@ export function AppPreview({ summary }: { summary: SiteSummary }) {
                       </div>
 
                       <div className="mt-4 space-y-3">
-                        <div dir="ltr" className="mr-auto max-w-[88%] rounded-2xl rounded-tl-md bg-[#22375e] px-4 py-3 text-left text-sm font-bold text-[#f7f1e0]">
+                        <div dir="ltr" lang="en" className="font-en mr-auto max-w-[88%] rounded-2xl rounded-tl-md bg-[#22375e] px-4 py-3 text-left text-sm font-bold text-[#f7f1e0]">
                           What does “{word?.en || 'busy'}” mean?
                         </div>
                         <div className="glass-soft max-w-[94%] rounded-2xl rounded-tr-md p-4 shadow-[0_16px_34px_-28px_rgba(43,48,73,.6)]">
-                          <strong dir="ltr" className="font-en block text-lg font-black text-[#2b3049]">
+                          <strong dir="ltr" lang="en" className="font-en block text-lg font-black text-[#2b3049]">
                             {word?.en || 'busy'}
                           </strong>
-                          <span dir="ltr" className="font-en block text-[11px] text-[#2b3049]/45">
+                          <span dir="ltr" lang="en" className="font-en block text-[11px] text-[#2b3049]/45">
                             {word?.ipa || '/ˈbɪzi/'} · {word?.pos || 'adjective'}
                           </span>
                           <p className="mt-2 text-sm font-bold text-[#8a5a00]">
@@ -201,7 +204,11 @@ export function AppPreview({ summary }: { summary: SiteSummary }) {
                           <p className="mt-1 text-xs leading-6 text-[#2b3049]/60">
                             {word?.definition_fa || 'کسی که کار زیادی دارد یا جایی پر از رفت‌وآمد است'}
                           </p>
-                          <div className="glass-soft mt-3 rounded-xl px-3 py-2 text-[11px] leading-5 text-[#2b3049]/65">
+                          <div
+                            dir="ltr"
+                            lang="en"
+                            className="glass-soft font-en mt-3 block rounded-xl px-3 py-2 text-[11px] leading-5 text-[#2b3049]/65"
+                          >
                             {word?.example_en || "I'm busy this morning, but I'm free after lunch"}
                           </div>
                         </div>
@@ -209,7 +216,7 @@ export function AppPreview({ summary }: { summary: SiteSummary }) {
 
                       <div className="glass-soft mt-auto flex items-center gap-2 rounded-full px-4 py-3 text-xs text-[#2b3049]/40">
                         <MessageCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
-                        <span className="min-w-0 truncate">بپرس: معنی کتاب، تلفظ apple…</span>
+                        <span className="min-w-0 truncate">بپرس: معنی کتاب، تلفظ واژه…</span>
                       </div>
                     </motion.div>
                   )}
@@ -225,7 +232,7 @@ export function AppPreview({ summary }: { summary: SiteSummary }) {
                     >
                       <div className="flex items-center justify-between">
                         <span className="text-xs font-black text-[#2b3049]/70">مکالمهٔ نمونه</span>
-                        <span className="rounded-full bg-[#e6bf73]/45 px-2.5 py-1 text-[10px] font-black text-[#141925]">
+                        <span dir="ltr" lang="en" className="font-en rounded-full bg-[#e6bf73]/45 px-2.5 py-1 text-[10px] font-black text-[#141925]">
                           {conversation?.level || 'A2'}
                         </span>
                       </div>
@@ -247,13 +254,13 @@ export function AppPreview({ summary }: { summary: SiteSummary }) {
                             className="glass-soft rounded-2xl px-4 py-3"
                           >
                             <div className="flex items-center justify-between">
-                              <span className="text-[10px] font-black text-[#8a5a00]">{turn.who}</span>
+                              <span dir="ltr" lang="en" className="font-en text-[10px] font-black text-[#8a5a00]">{turn.who}</span>
                               <Volume2 className="h-3.5 w-3.5 text-[#2b3049]/35" aria-hidden="true" />
                             </div>
-                            <p dir="ltr" className="font-en text-left text-xs font-bold leading-5 text-[#2b3049]">
+                            <p dir="ltr" lang="en" className="font-en text-left text-xs font-bold leading-5 text-[#2b3049]">
                               {turn.en}
                             </p>
-                            <p className="mt-0.5 text-[10px] leading-5 text-[#2b3049]/50">{turn.fa}</p>
+                            <p dir="rtl" lang="fa" className="mt-0.5 text-[10px] leading-5 text-[#2b3049]/50">{turn.fa}</p>
                           </div>
                         ))}
                       </div>
@@ -298,15 +305,15 @@ export function AppPreview({ summary }: { summary: SiteSummary }) {
                               <BookOpenText className="h-5 w-5" aria-hidden="true" />
                             </span>
                             <div className="min-w-0 flex-1">
-                              <div className="flex items-center gap-2">
-                                <strong dir="ltr" className="font-en truncate text-xs font-black text-[#2b3049]">
+                              <div dir="ltr" lang="en" className="flex items-center gap-2">
+                                <strong dir="ltr" lang="en" className="font-en truncate text-xs font-black text-[#2b3049]">
                                   {title}
                                 </strong>
-                                <span className="rounded-full bg-[#22375e]/[0.07] px-2 py-0.5 text-[9px] font-black text-[#22375e]">
+                                <span dir="ltr" lang="en" className="font-en shrink-0 rounded-full bg-[#22375e]/[0.07] px-2 py-0.5 text-[9px] font-black text-[#22375e]">
                                   {level}
                                 </span>
                               </div>
-                              <p className="mt-1 truncate text-[10px] text-[#2b3049]/55">{desc}</p>
+                              <p dir="rtl" lang="fa" className="mt-1 truncate text-[10px] text-[#2b3049]/55">{desc}</p>
                             </div>
                             <span className="text-[10px] font-bold text-[#2b3049]/35">
                               {faNum(4 + index)} دقیقه
@@ -348,15 +355,15 @@ export function AppPreview({ summary }: { summary: SiteSummary }) {
                             key={item.en}
                             className="glass-soft rounded-2xl p-3.5 transition hover:-translate-y-0.5 hover:shadow-[0_16px_32px_-24px_rgba(43,48,73,.55)]"
                           >
-                            <div className="flex items-center justify-between">
-                              <strong dir="ltr" className="font-en text-sm font-black text-[#2b3049]">
+                            <div dir="ltr" lang="en" className="flex items-center justify-between">
+                              <strong dir="ltr" lang="en" className="font-en text-sm font-black text-[#2b3049]">
                                 {item.en}
                               </strong>
-                              <span className="rounded-full bg-[#e6bf73]/40 px-2 py-0.5 text-[9px] font-black text-[#141925]">
+                              <span dir="ltr" lang="en" className="font-en rounded-full bg-[#e6bf73]/40 px-2 py-0.5 text-[9px] font-black text-[#141925]">
                                 {item.level}
                               </span>
                             </div>
-                            <p className="mt-1.5 text-[11px] font-bold text-[#8a5a00]">{item.fa}</p>
+                            <p dir="rtl" lang="fa" className="mt-1.5 text-[11px] font-bold text-[#8a5a00]">{item.fa}</p>
                           </div>
                         ))}
                       </div>

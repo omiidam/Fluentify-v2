@@ -13,6 +13,7 @@ import { Navbar } from '@/components/navbar';
 import { PathSection } from '@/components/path-section';
 import { ReleasesSection } from '@/components/releases-section';
 import { StatsBand } from '@/components/stats-band';
+import { StudyPlan } from '@/components/study-plan';
 import { fetchSiteSummary, mergeSummary, type SiteSummary } from '@/lib/site';
 
 export function LandingPage({ initial }: { initial: SiteSummary }) {
@@ -61,6 +62,7 @@ export function LandingPage({ initial }: { initial: SiteSummary }) {
         <AppPreview summary={summary} />
         <PathSection summary={summary} />
         <ChatDemo />
+        <StudyPlan />
         <ReleasesSection summary={summary} />
         <Faq />
       </main>

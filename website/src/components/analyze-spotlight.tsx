@@ -12,6 +12,7 @@ import {
   Volume2,
   WifiOff,
 } from 'lucide-react';
+import { HandUnderline } from '@/components/doodle';
 import { Reveal } from '@/components/reveal';
 import { cn, faNum } from '@/lib/format';
 
@@ -20,6 +21,7 @@ type WordInfo = {
   pos: string;
   posFa: string;
   posNoteFa: string;
+  posExamples?: string;
   role?: string;
   roleFa?: string;
   base?: string;
@@ -59,7 +61,8 @@ const examples: AnalyzeExample[] = [
         text: 'The',
         pos: 'Determiner',
         posFa: 'حرف تعیین',
-        posNoteFa: 'اسم را معرفی می‌کند: a, the, this, my',
+        posNoteFa: 'اسم را معرفی می‌کند',
+        posExamples: 'a, the, this, my',
         role: 'subject · from word order',
         roleFa: 'فاعل · از ترتیب واژه‌ها',
       },
@@ -91,7 +94,8 @@ const examples: AnalyzeExample[] = [
         text: 'by',
         pos: 'Adposition',
         posFa: 'حرف اضافه',
-        posNoteFa: 'اسم را به بقیهٔ جمله وصل می‌کند: in, on, by',
+        posNoteFa: 'اسم را به بقیهٔ جمله وصل می‌کند',
+        posExamples: 'in, on, by',
       },
       {
         text: 'George',
@@ -106,7 +110,7 @@ const examples: AnalyzeExample[] = [
         fa: 'مجهول',
         pattern: 'be + past participle',
         evidence: 'was written',
-        note: 'فاعل پذیرندهٔ کار است، نه انجام‌دهندهٔ آن؛ was + قسمت سوم فعل',
+        note: 'فاعل پذیرندهٔ کار است، نه انجام‌دهندهٔ آن؛ با فعل کمکی و قسمت سوم فعل ساخته می‌شود',
         lesson: 'درس مجهول',
       },
       {
@@ -118,8 +122,9 @@ const examples: AnalyzeExample[] = [
       {
         en: 'Articles',
         fa: 'حروف تعریف',
+        pattern: 'a / an / the',
         evidence: 'The',
-        note: 'a / an برای چیزی نامشخص و the برای چیزی شناخته‌شده',
+        note: 'برای چیزی نامشخص از حرف تعریف نامعین و برای چیزی شناخته‌شده از حرف تعریف معین استفاده می‌شود',
         lesson: 'درس حروف تعریف',
       },
       {
@@ -185,7 +190,7 @@ const examples: AnalyzeExample[] = [
         fa: 'حال کامل استمراری',
         pattern: 'has / have been + verb-ing',
         evidence: 'has been learning',
-        note: 'کار پیش‌تر شروع شده و هنوز ادامه دارد؛ has/have been + فعل ing‌دار',
+        note: 'کار پیش‌تر شروع شده و هنوز ادامه دارد؛ با فعل کمکی و صورت استمراری فعل ساخته می‌شود',
         lesson: 'درس حال کامل استمراری',
       },
       {
@@ -215,7 +220,8 @@ const examples: AnalyzeExample[] = [
         text: 'If',
         pos: 'Subordinating conjunction',
         posFa: 'حرف ربط وابسته',
-        posNoteFa: 'جملهٔ پیرو را آغاز می‌کند: if, because',
+        posNoteFa: 'جملهٔ پیرو را آغاز می‌کند',
+        posExamples: 'if, because',
       },
       {
         text: 'it',
@@ -266,7 +272,7 @@ const examples: AnalyzeExample[] = [
         fa: 'شرطی نوع اول',
         pattern: 'if + present simple, … will + base verb',
         evidence: 'If it rains … will stay home',
-        note: 'یک امکان واقعی در آینده: if + حال ساده، … will + فعل ساده',
+        note: 'یک امکان واقعی در آینده را می‌گوید؛ با حال ساده و فعل کمکی ساخته می‌شود',
         lesson: 'درس شرطی نوع اول',
       },
       {
@@ -274,7 +280,7 @@ const examples: AnalyzeExample[] = [
         fa: 'آیندهٔ ساده',
         pattern: 'will + base verb',
         evidence: 'will stay home',
-        note: 'will + فعل ساده: پیش‌بینی، قول یا تصمیم',
+        note: 'پیش‌بینی، قول یا تصمیم را می‌گوید؛ با فعل کمکی و فعل ساده ساخته می‌شود',
         lesson: 'درس آیندهٔ ساده',
       },
       {
@@ -287,8 +293,9 @@ const examples: AnalyzeExample[] = [
       {
         en: 'Third-person -s',
         fa: 'علامت سوم‌شخص مفرد',
+        pattern: 'he / she / it + verb-s',
         evidence: 'rains',
-        note: 'با he / she / it در زمان حال به فعل s- اضافه می‌شود',
+        note: 'در زمان حال، با فاعل سوم‌شخص مفرد به فعل پایانی اضافه می‌شود',
         lesson: 'درس سوم‌شخص مفرد',
       },
       {
@@ -301,7 +308,7 @@ const examples: AnalyzeExample[] = [
         en: 'Modal verbs',
         fa: 'فعل‌های وجهی',
         evidence: 'will',
-        note: 'یک فعل وجهی توانایی، اجازه، اجبار یا امکان را اضافه می‌کند و s- نمی‌گیرد',
+        note: 'یک فعل وجهی توانایی، اجازه، اجبار یا امکان را اضافه می‌کند و نشانهٔ سوم‌شخص نمی‌گیرد',
         lesson: 'درس فعل‌های وجهی',
       },
       {
@@ -377,6 +384,8 @@ export function AnalyzeSpotlight() {
         <div className="absolute inset-0 grid-lines-ink" />
         <div className="absolute -right-20 top-16 h-64 w-64 dot-grid-ink opacity-80" />
         <div className="absolute -left-20 bottom-10 h-80 w-80 rounded-full bg-[#e6bf73]/20 blur-3xl" />
+        <div className="absolute -right-16 top-8 h-64 w-64 rounded-full bg-leaf-200/45 blur-3xl" />
+        <div className="absolute bottom-0 left-1/3 h-56 w-56 rounded-full bg-coral-200/40 blur-3xl" />
         <div className="absolute right-1/3 top-0 h-px w-1/3 bg-gradient-to-l from-transparent via-[#c99a45]/45 to-transparent" />
       </div>
 
@@ -384,24 +393,35 @@ export function AnalyzeSpotlight() {
         <div className="grid gap-10 lg:grid-cols-[.92fr_1.08fr] lg:items-center lg:gap-12">
           <Reveal>
             <h2 className="text-3xl font-black leading-[1.4] text-[#2b3049] sm:text-4xl lg:text-[2.75rem]">
-              هر جمله را <span className="text-[#8a5a00]">واژه‌به‌واژه</span> باز کن
+              هر جمله را{' '}
+              <span className="relative inline-block text-[#8a5a00]">
+                واژه‌به‌واژه
+                <HandUnderline color="red" className="absolute -bottom-2 left-0 h-2.5 w-full" />
+              </span>{' '}
+              باز کن
             </h2>
 
             <p className="mt-4 max-w-xl text-sm leading-8 text-[#2b3049]/65 sm:text-base">
-              بخش Analyze فقط در فلوئنتیفای است؛ یک جملهٔ انگلیسی می‌نویسی و در چند لحظه
+              بخش تحلیل جمله فقط در فلوئنتیفای است؛ یک جملهٔ انگلیسی می‌نویسی و در چند لحظه
               می‌بینی هر واژه چه نقشی دارد، جمله در چه زمان و ساختاری است، و برای یادگیری
               کامل به کدام درس گرامر بروی؛ یک معلم خصوصی گرامر، همیشه همراهت
             </p>
 
             <div className="mt-6 grid gap-3 sm:grid-cols-2">
-              {benefits.map((benefit) => {
+              {benefits.map((benefit, index) => {
                 const Icon = benefit.icon;
+                const toneClass =
+                  index === 1
+                    ? 'bg-leaf-500 text-[#fffcef] shadow-[0_12px_24px_-14px_rgba(47,143,122,.8)]'
+                    : index === 2
+                      ? 'bg-coral-500 text-[#fffcef] shadow-[0_12px_24px_-14px_rgba(217,105,95,.8)]'
+                      : 'bg-[#22375e] text-[#f4d99c] shadow-[0_12px_24px_-14px_rgba(34,55,94,.8)]';
                 return (
                   <div
                     key={benefit.title}
                     className="glass-paper flex items-start gap-3 rounded-2xl p-4 transition hover:-translate-y-0.5 hover:border-[#c99a45]/45"
                   >
-                    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#22375e] text-[#f4d99c] shadow-[0_12px_24px_-14px_rgba(34,55,94,.8)]">
+                    <span className={cn('grid h-10 w-10 shrink-0 place-items-center rounded-full', toneClass)}>
                       <Icon className="h-4 w-4" aria-hidden="true" />
                     </span>
                     <div>
@@ -450,7 +470,7 @@ export function AnalyzeSpotlight() {
                     </span>
                     <div className="min-w-0 leading-tight">
                       <strong className="block text-sm font-black">تحلیل جمله</strong>
-                      <span dir="ltr" className="font-en block text-[9px] font-semibold text-[#f4d99c]/65">
+                      <span dir="ltr" lang="en" className="font-en block text-[9px] font-semibold text-[#f4d99c]/65">
                         Analyze · on-device
                       </span>
                     </div>
@@ -526,14 +546,14 @@ export function AnalyzeSpotlight() {
                         بشنو
                       </span>
                     </div>
-                    <div dir="ltr" className="mt-2 flex flex-wrap items-center gap-0.5 text-left">
+                    <div dir="ltr" lang="en" className="mt-2 flex flex-wrap items-center gap-0.5 text-left">
                       {example.words.map((item, index) => (
                         <span key={`${example.id}-${index}`} className="inline-flex items-center">
                           <button
                             type="button"
                             onClick={() => setWordIndex(index)}
                             aria-pressed={wordIndex === index}
-                            title={`${item.text} — ${item.posFa}`}
+                            title={`${item.text} — ${item.pos}`}
                             className={cn(
                               'rounded-lg px-1.5 py-0.5 font-en text-[15px] font-bold leading-7 transition sm:text-base',
                               wordIndex === index
@@ -551,45 +571,72 @@ export function AnalyzeSpotlight() {
                     </div>
                   </div>
 
-                  <div className="glass-soft mt-3 rounded-2xl border-[#c99a45]/50 p-3.5 shadow-[0_18px_40px_-34px_rgba(43,48,73,.55)] sm:min-h-[146px]">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="inline-flex items-center gap-1.5">
-                        <Volume2 className="h-3.5 w-3.5 text-[#8a5a00]" aria-hidden="true" />
-                        <strong dir="ltr" className="font-en text-lg font-black text-[#2b3049]">
-                          {word.text}
-                        </strong>
-                      </span>
-                      <span className="rounded-full bg-[#22375e] px-2.5 py-1 text-[9px] font-black text-[#f7f1e0]">
-                        {word.posFa}
-                      </span>
-                      <span dir="ltr" className="font-en text-[10px] font-semibold text-[#2b3049]/45">
-                        {word.pos}
-                      </span>
+                  <div className="glass-soft mt-3 rounded-2xl border-[#c99a45]/50 p-3.5 shadow-[0_18px_40px_-34px_rgba(43,48,73,.55)] sm:min-h-[196px]">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <span
+                          dir="ltr"
+                          lang="en"
+                          className="font-en flex items-center gap-1.5 text-lg font-black leading-7 text-[#2b3049]"
+                        >
+                          <Volume2 className="h-3.5 w-3.5 shrink-0 text-[#8a5a00]" aria-hidden="true" />
+                          <bdi>{word.text}</bdi>
+                        </span>
+                        <span dir="ltr" lang="en" className="font-en mt-1 block text-[10px] font-semibold text-[#2b3049]/45">
+                          {word.pos}
+                        </span>
+                      </div>
                       {word.roleFa && (
-                        <span className="ms-auto rounded-full border border-[#c99a45]/35 bg-[#e6bf73]/25 px-2.5 py-1 text-[9px] font-black text-[#8a5a00]">
+                        <span
+                          dir="rtl"
+                          lang="fa"
+                          className="shrink-0 rounded-full border border-[#c99a45]/35 bg-[#e6bf73]/25 px-2.5 py-1 text-[9px] font-black text-[#8a5a00]"
+                        >
                           {word.roleFa}
                         </span>
                       )}
                     </div>
-                    <p className="mt-2 text-xs leading-6 text-[#2b3049]/70">{word.posNoteFa}</p>
-                    <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[10px] text-[#2b3049]/50">
-                      {word.role && (
-                        <span>
-                          نقش:{' '}
-                          <bdi dir="ltr" className="font-en font-semibold text-[#2b3049]/70">
-                            {word.role}
-                          </bdi>
-                        </span>
-                      )}
-                      {word.base && (
-                        <span>
-                          شکل ساده:{' '}
-                          <bdi dir="ltr" className="font-en font-semibold text-[#2b3049]/70">
-                            {word.base}
-                          </bdi>
-                        </span>
-                      )}
+                    <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                      <span
+                        dir="rtl"
+                        lang="fa"
+                        className="rounded-full bg-[#22375e] px-2.5 py-1 text-[9px] font-black text-[#f7f1e0]"
+                      >
+                        {word.posFa}
+                      </span>
                     </div>
+                    <p dir="rtl" lang="fa" className="mt-2 text-xs leading-6 text-[#2b3049]/70">
+                      {word.posNoteFa}
+                    </p>
+                    {word.posExamples && (
+                      <p dir="ltr" lang="en" className="font-en mt-1 text-[10px] font-semibold leading-5 text-[#2b3049]/45">
+                        {word.posExamples}
+                      </p>
+                    )}
+                    {(word.role || word.base) && (
+                      <div className="mt-2.5 grid gap-2 border-t border-[#2b3049]/10 pt-2.5 text-[10px] text-[#2b3049]/50 sm:grid-cols-2">
+                        {word.role && (
+                          <div>
+                            <span dir="rtl" lang="fa" className="block">
+                              نقش دستوری
+                            </span>
+                            <span dir="ltr" lang="en" className="font-en mt-0.5 block font-semibold text-[#2b3049]/70">
+                              {word.role}
+                            </span>
+                          </div>
+                        )}
+                        {word.base && (
+                          <div>
+                            <span dir="rtl" lang="fa" className="block">
+                              شکل ساده
+                            </span>
+                            <span dir="ltr" lang="en" className="font-en mt-0.5 block font-semibold text-[#2b3049]/70">
+                              {word.base}
+                            </span>
+                          </div>
+                        )}
+                      </div>
+                    )}
                   </div>
 
                   <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
@@ -616,31 +663,42 @@ export function AnalyzeSpotlight() {
                     ))}
                   </div>
 
-                  <div className="glass-soft mt-2.5 rounded-2xl p-3.5 shadow-[0_18px_40px_-34px_rgba(43,48,73,.55)] sm:min-h-[176px]">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <strong className="text-sm font-black text-[#2b3049]">{structure.fa}</strong>
-                      <span dir="ltr" className="font-en text-[10px] font-bold text-[#2b3049]/45">
+                  <div className="glass-soft mt-2.5 rounded-2xl p-3.5 shadow-[0_18px_40px_-34px_rgba(43,48,73,.55)] sm:min-h-[224px]">
+                    <div>
+                      <strong dir="rtl" lang="fa" className="block text-sm font-black text-[#2b3049]">
+                        {structure.fa}
+                      </strong>
+                      <span dir="ltr" lang="en" className="font-en mt-0.5 block text-[10px] font-bold text-[#2b3049]/45">
                         {structure.en}
                       </span>
                     </div>
                     {structure.pattern && (
                       <div
                         dir="ltr"
-                        className="mt-2 inline-flex rounded-lg border border-[#c99a45]/25 bg-[#e6bf73]/20 px-2.5 py-1 font-en text-[11px] font-bold text-[#8a5a00]"
+                        lang="en"
+                        className="font-en mt-2 block w-fit rounded-lg border border-[#c99a45]/25 bg-[#e6bf73]/20 px-2.5 py-1 text-[11px] font-bold text-[#8a5a00]"
                       >
                         {structure.pattern}
                       </div>
                     )}
                     {structure.evidence && (
-                      <div className="mt-2 text-[10px] text-[#2b3049]/50">
-                        در جمله:{' '}
-                        <bdi dir="ltr" className="font-en font-bold text-[#2b3049]/75">
+                      <div className="mt-2">
+                        <span dir="rtl" lang="fa" className="block text-[9px] font-bold text-[#2b3049]/45">
+                          در جمله
+                        </span>
+                        <span dir="ltr" lang="en" className="font-en mt-0.5 block text-[11px] font-bold text-[#2b3049]/75">
                           {structure.evidence}
-                        </bdi>
+                        </span>
                       </div>
                     )}
-                    <p className="mt-2 text-xs leading-6 text-[#2b3049]/70">{structure.note}</p>
-                    <span className="mt-2.5 inline-flex items-center gap-1.5 rounded-full border border-white/60 bg-white/40 px-2.5 py-1 text-[9px] font-black text-[#8a5a00] backdrop-blur-md">
+                    <p dir="rtl" lang="fa" className="mt-2 text-xs leading-6 text-[#2b3049]/70">
+                      {structure.note}
+                    </p>
+                    <span
+                      dir="rtl"
+                      lang="fa"
+                      className="mt-2.5 inline-flex items-center gap-1.5 rounded-full border border-white/60 bg-white/40 px-2.5 py-1 text-[9px] font-black text-[#8a5a00] backdrop-blur-md"
+                    >
                       <BookOpen className="h-3 w-3" aria-hidden="true" />
                       درس مرتبط: {structure.lesson}
                     </span>
