@@ -115,6 +115,7 @@ const APP_FILES = {
   'page-head.css': 'web/app/page-head.css',
   'page-body.css': 'web/app/page-body.css',
   'main-core.js': 'web/app/main-core.js',
+  'howler.min.js': 'web/app/howler.min.js',
   'main-mid.js': 'web/app/main-mid.js',
   'main-late.js': 'web/app/main-late.js',
   'crossword.js': 'web/app/crossword.js',

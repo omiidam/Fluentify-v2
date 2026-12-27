@@ -14,6 +14,7 @@ const root = path.join(__dirname, '..');
 
 const JS_FILES = [
   'web/app/main-core.js',
+  'web/app/howler.min.js',
   'web/app/main-mid.js',
   'web/app/main-late.js',
   'web/app/crossword.js',

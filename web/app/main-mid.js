@@ -5,9 +5,10 @@
  * the card it came from and pressing pause - and pause is not stop, it leaves
  * the position behind and the download half done.
  *
- * One Audio element, reused, is what makes "one thing at a time" true rather
- * than aspirational: two clips playing over each other is the failure mode
- * every per-card player has.
+ * One Howler player (howler.js by GoldFire Studios, MIT) is what makes "one
+ * thing at a time" true rather than aspirational: two clips playing over each
+ * other is the failure mode every per-card player has. Howler handles the
+ * Web Audio/HTML5 fallback, mobile unlock, seeking, pause/resume and errors.
  */
 const Player = (() => {
   const ICON_PAUSE =
@@ -18,12 +19,20 @@ const Player = (() => {
     '0 0 1.5.87l9.2-5.8a1 1 0 0 0 0-1.74l-9.2-5.8A1 1 0 0 0 6 4.2Z"/></svg>';
 
   let el, toggle, stopBtn, titleEl, kindEl, track, fill, timeEl;
-  let audio = null;            // created once, reused for every clip
+  let sound = null;            // Howl instance for the current clip
   let clip = null;             // {src, title, owner}
   let mode = null;             // null | 'clip' | 'speech'
   let paused = false;
   let speechToken = null;      // which utterance the bar is showing
   let seeking = false;
+  let frame = 0;
+  let frameAt = 0;
+  const nextFrame = window.requestAnimationFrame
+    ? (fn) => window.requestAnimationFrame(fn)
+    : (fn) => window.setTimeout(fn, 80);
+  const cancelFrame = window.cancelAnimationFrame
+    ? (id) => window.cancelAnimationFrame(id)
+    : (id) => window.clearTimeout(id);
 
   const mmss = (v) => {
     if (!isFinite(v) || v < 0) v = 0;
@@ -54,9 +63,9 @@ const Player = (() => {
     return Math.min(1, Math.max(0, (ev.clientX - r.left) / r.width));
   };
   function applySeek(f) {
-    if (!audio || mode !== 'clip' || paused) return;
-    const d = audio.duration;
-    if (isFinite(d) && d > 0) { audio.currentTime = f * d; paint(); }
+    if (!sound || mode !== 'clip' || paused) return;
+    const d = sound.duration();
+    if (isFinite(d) && d > 0) { sound.seek(f * d); paint(); }
   }
   function wireSeek() {
     track.addEventListener('pointerdown', (ev) => {
@@ -77,10 +86,10 @@ const Player = (() => {
     track.addEventListener('pointercancel', done);
     track.addEventListener('keydown', (ev) => {
       if (mode !== 'clip' || paused) return;
-      const d = audio && isFinite(audio.duration) ? audio.duration : 0;
+      const d = sound && isFinite(sound.duration()) ? sound.duration() : 0;
       if (!d) return;
       const step = ev.shiftKey ? 0.1 : 0.02;
-      let f = (audio.currentTime || 0) / d;
+      let f = (sound.seek() || 0) / d;
       if (ev.key === 'ArrowRight') f += step;
       else if (ev.key === 'ArrowLeft') f -= step;
       else if (ev.key === 'Home') f = 0;
@@ -111,8 +120,8 @@ const Player = (() => {
       return;
     }
     el.classList.remove('speech');
-    const dur = audio && isFinite(audio.duration) ? audio.duration : 0;
-    const cur = audio ? (audio.currentTime || 0) : 0;
+    const dur = sound && isFinite(sound.duration()) ? sound.duration() : 0;
+    const cur = sound ? (sound.seek() || 0) : 0;
     const pct = dur > 0 ? (cur / dur) * 100 : 0;
     fill.style.width = pct.toFixed(2) + '%';
     toggle.innerHTML = paused ? ICON_PLAY : ICON_PAUSE;
@@ -147,7 +156,7 @@ const Player = (() => {
     }
     if (mode === 'speech') {
       // finished on its own, or Speech.stop() was called
-      if (audio && clip && !audio.paused) return;   // a clip took over
+      if (sound && clip && sound.playing()) return;   // a clip took over
       mode = null;
       paused = false;
       speechToken = null;
@@ -159,59 +168,93 @@ const Player = (() => {
     paint();
   }
 
-  /* ---- clips ----------------------------------------------------------- */
-  function ensureAudio() {
-    if (audio) return audio;
-    audio = new Audio();
-    audio.preload = 'none';
-    /* Remote clips (ArvanCloud/BBC) do not send CORS headers, and setting
-       crossOrigin='anonymous' makes the browser reject them. Play normally. */
-    audio.addEventListener('timeupdate', paint);
-    audio.addEventListener('loadedmetadata', paint);
-    // Both directions. Only notifying on play left the card reading
-    // "Pause" while the bar read "Resume" - two controls, one truth, and
-    // they disagreed about it.
-    audio.addEventListener('play', () => {
-      paused = false;
-      if (clip && clip.owner) clip.owner(true);
-      paint();
+  /* ---- clips: howler.js engine, our own themed bar --------------------- */
+  function stopTick() {
+    if (frame) { try { cancelFrame(frame); } catch (e) { /* gone */ } frame = 0; }
+  }
+  function tick() {
+    frame = 0;
+    if (mode !== 'clip' || paused || !sound || !sound.playing()) return;
+    const now = Date.now();
+    if (now - frameAt >= 80) { frameAt = now; paint(); }
+    frame = nextFrame(tick);
+  }
+  function startTick() {
+    if (frame) return;
+    frameAt = 0;
+    frame = nextFrame(tick);
+  }
+  function disposeSound() {
+    stopTick();
+    if (!sound) return;
+    const old = sound;
+    sound = null;
+    try { old.unload(); } catch (e) { /* already gone */ }
+  }
+  function clipError(code) {
+    if (!clip) return;
+    if (clip.owner) clip.owner(false);
+    disposeSound();
+    clip = null;
+    mode = null;
+    paused = false;
+    if (el) el.hidden = true;
+    paint();
+    const num = typeof code === 'number' ? code : 0;
+    const decode = num === 3 || (typeof code === 'string' && /decod|codec/i.test(code));
+    const blocked = num === 4 || !navigator.onLine;
+    // MediaError distinguishes a network failure (2) from a decode or format
+    // problem (3) and from a blocked source (4), which cleartext HTTP on
+    // Android produced.
+    toast(blocked
+      ? '🔇 That clip is blocked on this device — open it on the web ' +
+        'version. / این کلیپ روی این دستگاه مسدود است.'
+      : decode
+        ? '🔇 This clip could not be decoded — این کلیپ پخش نشد.'
+        : '🔇 Could not reach the audio, check your connection — ' +
+          'اتصال را بررسی کن.', 4200);
+  }
+  function createSound(src) {
+    disposeSound();
+    if (typeof Howl === 'undefined') return null;
+    const h = new Howl({
+      src: [src],
+      html5: true,              // streams remote BBC/Arvan clips without CORS
+      preload: true,
+      onplay: () => {
+        if (h !== sound) return;
+        paused = false;
+        if (clip && clip.owner) clip.owner(true);
+        paint();
+        startTick();
+      },
+      onpause: () => {
+        if (h !== sound) return;
+        paused = true;
+        stopTick();
+        if (clip && clip.owner) clip.owner(false);
+        paint();
+      },
+      onend: () => {
+        if (h !== sound) return;
+        stopTick();
+        if (clip && clip.owner) clip.owner(false);
+        sound = null;
+        clip = null;
+        mode = null;
+        paused = false;
+        titleEl.textContent = '';
+        el.hidden = true;
+        paint();
+        try { h.unload(); } catch (e) { /* already gone */ }
+      },
+      onload: () => { if (h === sound) paint(); },
+      onseek: () => { if (h === sound) paint(); },
+      onloaderror: (id, err) => { if (h === sound) clipError(err); },
+      onplayerror: (id, err) => { if (h === sound) clipError(err); },
     });
-    audio.addEventListener('pause', () => {
-      paused = true;
-      if (clip && clip.owner) clip.owner(false);
-      paint();
-    });
-    audio.addEventListener('ended', () => {
-      paused = false;
-      if (clip && clip.owner) clip.owner(false);
-      clip = null;
-      audio.removeAttribute('src');
-      mode = null;
-      el.hidden = true;
-      paint();
-    });
-    audio.addEventListener('error', () => {
-      if (!clip) return;
-      const code = audio.error ? audio.error.code : 0;
-      if (clip.owner) clip.owner(false);
-      clip = null;
-      mode = null;
-      el.hidden = true;
-      paint();
-      // "Needs a network connection" was the one diagnosis that could not be
-      // right - it was reported when the device was online and the stream was
-      // simply refused. MediaError distinguishes a network failure (2) from a
-      // decode or format problem (3) and from a blocked source (4), which is
-      // what cleartext HTTP on Android produced.
-      toast(code === 4 || !navigator.onLine
-        ? '🔇 That clip is blocked on this device — open it on the web ' +
-          'version. / این کلیپ روی این دستگاه مسدود است.'
-        : code === 3
-          ? '🔇 This clip could not be decoded — این کلیپ پخش نشد.'
-          : '🔇 Could not reach the audio, check your connection — ' +
-            'اتصال را بررسی کن.', 4200);
-    });
-    return audio;
+    sound = h;
+    return h;
   }
 
   /* owner(on) is how the originating card's button keeps its label honest,
@@ -220,19 +263,24 @@ const Player = (() => {
     if (window.AndroidTTS && window.AndroidTTS.stop) window.AndroidTTS.stop();
     Speech.stop();
     if (clip && clip.src !== src && clip.owner) clip.owner(false);
-    const resuming = !!(clip && clip.src === src && audio && !audio.paused);
-    clip = { src, title, owner: owner || null };
+    const same = !!(clip && clip.src === src && sound);
+    if (!same) {
+      clip = { src, title: title || '', owner: owner || null };
+      if (!createSound(src)) { clipError('No audio support.'); return; }
+    } else {
+      clip.title = title || clip.title;
+      if (owner) clip.owner = owner;
+    }
     mode = 'clip';
     paused = false;
     speechToken = null;
-    titleEl.textContent = title || '';
+    titleEl.textContent = clip.title;
     kindEl.textContent = 'Listening';
     el.hidden = false;
     paint();
-    const a = ensureAudio();
-    if (!resuming) a.src = src;
-    a.play().then(() => { if (clip && clip.owner) clip.owner(true); paint(); })
-     .catch(() => { /* the error handler above says why */ paint(); });
+    if (same && sound.playing()) { startTick(); return; }
+    const id = sound.play();
+    if (id == null) clipError('No audio support.');
   }
 
   function togglePlay() {
@@ -251,10 +299,17 @@ const Player = (() => {
       Speech.stop();
       return;
     }
-    if (!audio || !clip) return;
-    if (audio.paused) { paused = false; audio.play().catch(() => { /* handled above */ }); }
-    else audio.pause();
-    paint();
+    if (!sound || !clip) return;
+    if (paused || !sound.playing()) {
+      paused = false;
+      if (!sound.playing()) {
+        const id = sound.play();
+        if (id == null) { clipError('No audio support.'); return; }
+      }
+      paint();
+    } else {
+      sound.pause();
+    }
   }
 
   function stopAll() {
@@ -264,11 +319,7 @@ const Player = (() => {
       Speech.stop();
       return;
     }
-    if (audio) {
-      try { audio.pause(); } catch (e) { /* nothing playing */ }
-      try { audio.currentTime = 0; } catch (e) { /* no metadata yet */ }
-      audio.removeAttribute('src');
-    }
+    disposeSound();
     if (clip && clip.owner) clip.owner(false);
     clip = null;
     mode = null;
@@ -283,8 +334,6 @@ const Player = (() => {
     stop: stopAll,
     toggle: togglePlay,
     get playing() { return mode !== null; },
-    get paused() { return paused; },
-    get mode() { return mode; },
     get currentSrc() { return clip ? clip.src : null; },
   };
 })();
@@ -6165,7 +6214,7 @@ const Cheer = (() => {
 const KidsVoice = (() => {
   const slug = (s) => String(s == null ? '' : s).toLowerCase()
     .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
-  let audio = null;
+  let sound = null;
   let wordSet = null;
   function watch(doc) {
     if (!doc || !Array.isArray(doc.words)) return;
@@ -6185,8 +6234,10 @@ const KidsVoice = (() => {
   }
   const has = (text) => words().has(slug(text));
   function stop() {
-    if (audio) {
-      try { audio.pause(); audio.currentTime = 0; } catch (e) { /* no audio */ }
+    if (sound) {
+      const old = sound;
+      sound = null;
+      try { old.unload(); } catch (e) { /* no audio */ }
     }
     try { if (typeof Speech !== 'undefined' && Speech.stop) Speech.stop(); } catch (e) { /* no voice */ }
   }
@@ -6203,17 +6254,36 @@ const KidsVoice = (() => {
       } catch (e) { if (o.onend) o.onend(); }
     };
     if (!has(t)) { speak(); return true; }
+    if (typeof Howl === 'undefined') { speak(); return true; }
     try {
-      if (!audio) audio = new Audio();
-      audio.onended = () => { if (o.onend) o.onend(); };
-      audio.onerror = speak;
-      audio.src = 'kids/audio/' + slug(t) + '.mp3';
-      const p = audio.play();
-      if (p && p.catch) p.catch(speak);
+      const h = new Howl({
+        src: ['kids/audio/' + slug(t) + '.mp3'],
+        html5: true,
+        onend: () => {
+          if (sound === h) sound = null;
+          try { h.unload(); } catch (e) { /* already gone */ }
+          if (o.onend) o.onend();
+        },
+        onloaderror: () => {
+          if (sound !== h) return;
+          sound = null;
+          try { h.unload(); } catch (e) { /* already gone */ }
+          speak();
+        },
+        onplayerror: () => {
+          if (sound !== h) return;
+          sound = null;
+          try { h.unload(); } catch (e) { /* already gone */ }
+          speak();
+        },
+      });
+      sound = h;
+      const id = h.play();
+      if (id == null) { sound = null; speak(); }
       return true;
-    } catch (e) { speak(); return true; }
+    } catch (e) { sound = null; speak(); return true; }
   }
-  return {play, stop, has, slug, watch};
+  return {play, watch};
 })();
 window.KidsVoice = KidsVoice;
 

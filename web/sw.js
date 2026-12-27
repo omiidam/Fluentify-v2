@@ -37,6 +37,7 @@ const EVERY = [
   "app/premium.css",
   "app/main-core.js",
   "app/cloud.js",
+  "app/howler.min.js",
   "app/main-mid.js",
   "app/kids-tools.js",
   "app/crossword.js",
