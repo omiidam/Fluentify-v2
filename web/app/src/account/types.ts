@@ -77,6 +77,15 @@ export interface KidsPort {
 
 export interface HomePort {
   behindGate?(on: boolean): void;
+  open?(): void;
+  openChat?(): void;
+}
+
+/** The panel switcher, as much of it as the account panel needs. */
+export interface PanelPort {
+  isOpen(): string | null;
+  open(id: string): void;
+  close(): void;
 }
 
 export interface AndroidPrintPort {
@@ -114,6 +123,10 @@ export interface AuthApi {
   openSettings(): void;
   /** بازارچه: no view lands on its two blocks, a view opens that page. */
   openStore(view?: string): void;
+  /** True when the market was opened from another page and Back can return there. */
+  hasStoreReturn(): boolean;
+  /** Return to the page that opened the market, or false when there is none. */
+  backFromStore(): boolean;
   signOut(): void;
   /** Draws the band-switch cover (opaque, first frame) and returns true when
       it drew one. Experience reload paths use it so the new room is never
@@ -178,6 +191,7 @@ export interface AuthPorts {
   speech(): SpeechPort | undefined;
   anim(): AnimPort;
   theme(): ThemePort;
+  panels?(): PanelPort | undefined;
 }
 
 export interface ExperiencePorts {

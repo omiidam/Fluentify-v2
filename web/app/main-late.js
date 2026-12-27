@@ -112,6 +112,11 @@ document.addEventListener('fluentify:level-changed', () => {
     /* An open section returns to the previous one: closing it lands on Home
        through the shell, and Home itself returns to Chat. */
     const openId = Panels.isOpen();
+    /* The market was opened from another page: the first back returns there
+       before the account panel closes. */
+    if (openId === 'acpanel' && window.Auth && window.Auth.hasStoreReturn
+        && window.Auth.hasStoreReturn && window.Auth.backFromStore
+        && window.Auth.backFromStore()) return true;
     if (openId && openId !== 'hpanel') { Panels.set(openId, false); return true; }
     if (openId === 'hpanel') {
       if (window.Home && window.Home.openChat) window.Home.openChat();

@@ -3966,6 +3966,8 @@
   .rdgo.ghost { background: none; color: var(--leaf); border: 1px solid rgba(47,107,79,.4); }
   .rdgo.ghost:hover { background: var(--leaf-soft); }
   .rderr { font-size: 12px; color: var(--rose-ink); padding: 8px 0; }
+  /* The story reader's «All stories» button sits in the centre of its row. */
+  #stpanel .rdfoot { justify-content: center; }
 
   /* ---------- the stories reader: the same slabs, opened ------------------
      Everything past the shelf - the reader, the words, the grammar and the
@@ -9571,6 +9573,53 @@
     font-size: 10.5px; font-weight: 700; line-height: 1.7; color: var(--leaf);
   }
   #acpanel .ac-wk-hint svg { flex: none; width: 14px; height: 14px; margin-top: 2px; color: var(--gold2); }
+
+  /* ---- the restored version switch: richer cards with tinted icon tiles,
+     a room name with its note and an active check chip -------------------- */
+  #acpanel .ac-versions-block .ac-blockh { margin-bottom: 9px; }
+  #acpanel .ac-versions { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+  #acpanel .ac-ver {
+    position: relative; display: flex; flex-direction: column; align-items: flex-start;
+    gap: 7px; padding: 12px 11px 11px; border-radius: 15px;
+    background: var(--surf-2); border: 1px solid var(--line);
+    color: var(--ink); cursor: pointer; text-align: start;
+    transition: border-color .16s, background .16s, transform .16s, box-shadow .16s;
+  }
+  #acpanel .ac-ver:hover { border-color: var(--line2); background: var(--surf-1); transform: translateY(-1px); }
+  #acpanel .ac-ver:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  #acpanel .ac-ver-ico {
+    width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center;
+    font-size: 21px; line-height: 1;
+    background: color-mix(in srgb, var(--ac-1) 14%, var(--surf-1));
+    border: 1px solid color-mix(in srgb, var(--ac-1) 26%, var(--line));
+  }
+  #acpanel .ac-ver[data-band="kids"] .ac-ver-ico {
+    background: color-mix(in srgb, var(--ac-2) 15%, var(--surf-1));
+    border-color: color-mix(in srgb, var(--ac-2) 28%, var(--line));
+  }
+  #acpanel .ac-ver-txt { display: block; }
+  #acpanel .ac-ver b {
+    display: block; font-family: var(--font-display); font-size: 13.5px;
+    font-weight: 800; color: var(--ink);
+  }
+  #acpanel .ac-ver small {
+    display: block; margin-top: 2px; font-size: 10px; line-height: 1.55; color: var(--ink-3);
+  }
+  #acpanel .ac-ver-tag {
+    position: absolute; top: 10px; inset-inline-end: 10px;
+    display: inline-flex; align-items: center; gap: 3px;
+    padding: 2px 7px; border-radius: 999px;
+    font-size: 9px; font-weight: 800; letter-spacing: 0; text-transform: none;
+    background: var(--leaf); color: var(--on-fill);
+  }
+  #acpanel .ac-ver-tag::before { content: '\2713'; font-weight: 900; }
+  #acpanel .ac-ver[aria-pressed="false"] .ac-ver-tag { display: none; }
+  #acpanel .ac-ver[aria-pressed="true"] {
+    border-color: color-mix(in srgb, var(--leaf) 55%, var(--line));
+    background: color-mix(in srgb, var(--leaf) 9%, var(--surf-1));
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--leaf) 22%, transparent);
+  }
+  #acpanel .ac-ver[aria-pressed="true"] b { color: var(--ink); }
 
   #acpanel .ac-actions .lv-btn { border-radius: 999px; }
   #acpanel .ac-pass { border-radius: 13px; }

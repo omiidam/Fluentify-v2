@@ -3317,7 +3317,10 @@ const Speech = {
     // Android: the native engine (high-quality offline voices), unless the
     // caller needs word timings and the page has an engine that reports them
     if (native && (!('speechSynthesis' in window) || !boundary)) {
-      const entry = { text, native: true, rate, token, id: '' };
+      const entry = {
+        text, native: true, rate, token, id: '',
+        offset: 0, progress: 0, paused: false, onEnd: onEnd || null, timed: false,
+      };
       this.playing = entry;
       const hasProgress = typeof window.AndroidTTS.hasProgress === 'function'
         && window.AndroidTTS.hasProgress();
@@ -3330,8 +3333,10 @@ const Speech = {
           },
           boundary: (id, charIndex, charLength) => {
             if (!mine(id)) return;
+            const at = (Number(entry.offset) || 0) + (Number(charIndex) || 0);
+            entry.progress = at;
             if (o.onBoundary) o.onBoundary({
-              charIndex: Number(charIndex) || 0,
+              charIndex: at,
               charLength: Number(charLength) || 0,
               name: '',
             });
@@ -3350,6 +3355,7 @@ const Speech = {
           },
         };
       } else {
+        entry.timed = true;
         if (o.onStart) o.onStart();
         entry.timer = setTimeout(() => {
           if (this.playing !== entry) return;
@@ -3426,6 +3432,77 @@ const Speech = {
     }
     this.emit();
     return true;
+  },
+  /* Pause holds the utterance in place: the bar stays visible and Resume
+     continues it. Stop is different: it cancels the utterance and hides the
+     bar. Android's engine has no pause call, so the native path stops the
+     sound and re-speaks the rest from the last word boundary on resume. */
+  pause() {
+    const cur = this.playing;
+    if (!cur || cur.paused) return false;
+    if (cur.native) {
+      cur.paused = true;
+      cur.offset = Number(cur.progress) || 0;
+      if (cur.timed && cur.timer) {
+        try { clearTimeout(cur.timer); } catch (e) { /* gone */ }
+        cur.timer = null;
+      }
+      try { if (window.AndroidTTS && window.AndroidTTS.stop) window.AndroidTTS.stop(); } catch (e) { /* no bridge */ }
+      return true;
+    }
+    if ('speechSynthesis' in window && !speechSynthesis.paused) {
+      try {
+        speechSynthesis.pause();
+        if (speechSynthesis.paused) { cur.paused = true; return true; }
+      } catch (e) { /* engine cannot pause */ }
+    }
+    return false;
+  },
+  resume() {
+    const cur = this.playing;
+    if (!cur || !cur.paused) return false;
+    if (cur.native) {
+      const base = Number(cur.offset) || 0;
+      const rest = cur.text.slice(base);
+      if (!rest.trim()) {
+        cur.paused = false;
+        this.playing = null;
+        this.emit();
+        if (cur.onEnd) cur.onEnd();
+        return true;
+      }
+      cur.paused = false;
+      try {
+        if (window.AndroidTTS && typeof window.AndroidTTS.speakRate === 'function') {
+          const id = window.AndroidTTS.speakRate(rest, cur.rate);
+          cur.id = id ? String(id) : '';
+        } else if (window.AndroidTTS && window.AndroidTTS.speak) {
+          window.AndroidTTS.speak(rest);
+          cur.id = '';
+        } else return false;
+      } catch (e) {
+        cur.paused = true;
+        return false;
+      }
+      if (cur.timed) {
+        cur.timer = setTimeout(() => {
+          if (this.playing !== cur) return;
+          this.playing = null;
+          this.emit();
+          if (cur.onEnd) cur.onEnd();
+        }, Math.max(2200, (rest.length * 62) / cur.rate));
+      }
+      this.emit();
+      return true;
+    }
+    if ('speechSynthesis' in window && speechSynthesis.paused) {
+      try {
+        speechSynthesis.resume();
+        cur.paused = false;
+        return true;
+      } catch (e) { /* engine cannot resume */ }
+    }
+    return false;
   },
   stop() {
     const was = !!this.playing;

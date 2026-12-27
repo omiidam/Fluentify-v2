@@ -22,6 +22,7 @@ const Player = (() => {
   let clip = null;             // {src, title, owner}
   let mode = null;             // null | 'clip' | 'speech'
   let paused = false;
+  let speechToken = null;      // which utterance the bar is showing
   let seeking = false;
 
   const mmss = (v) => {
@@ -99,8 +100,8 @@ const Player = (() => {
       el.classList.add('speech');
       kindEl.textContent = 'Speaking';
       toggle.innerHTML = paused ? ICON_PLAY : ICON_PAUSE;
-      toggle.setAttribute('aria-label', paused ? 'Resume speaking' : 'Stop speaking');
-      toggle.title = paused ? 'Resume' : 'Stop';
+      toggle.setAttribute('aria-label', paused ? 'Resume speaking' : 'Pause speaking');
+      toggle.title = paused ? 'Resume' : 'Pause';
       timeEl.textContent = paused ? 'paused' : '…';
       track.setAttribute('aria-valuenow', '0');
       track.setAttribute('aria-valuetext',
@@ -137,7 +138,9 @@ const Player = (() => {
       if (mode === 'speech') {
         if (titleEl.textContent !== sp.text) titleEl.textContent = sp.text;
         el.hidden = false;
-        paused = false;
+        /* A new utterance starts playing; the same token is only repainted,
+           so a paused bar keeps its Resume icon. */
+        if (speechToken !== sp.token) { speechToken = sp.token; paused = false; }
         paint();
       }
       return;
@@ -147,6 +150,7 @@ const Player = (() => {
       if (audio && clip && !audio.paused) return;   // a clip took over
       mode = null;
       paused = false;
+      speechToken = null;
       titleEl.textContent = '';
       el.hidden = true;
       paint();
@@ -220,6 +224,7 @@ const Player = (() => {
     clip = { src, title, owner: owner || null };
     mode = 'clip';
     paused = false;
+    speechToken = null;
     titleEl.textContent = title || '';
     kindEl.textContent = 'Listening';
     el.hidden = false;
@@ -232,9 +237,17 @@ const Player = (() => {
 
   function togglePlay() {
     if (mode === 'speech') {
-      // Android's TextToSpeech has no pause, so stopping is the honest answer
-      // there; resume speaks it again rather than pretending to continue.
-      if (paused) { const t = titleEl.textContent; paused = false; Speech.speak(t); return; }
+      /* Pause and Stop are two different controls: pause keeps the utterance
+         and the bar, resume continues it; Stop cancels and hides the bar. */
+      if (paused) {
+        if (Speech.resume && Speech.resume()) { paused = false; paint(); return; }
+        const t = titleEl.textContent;
+        paused = false;
+        Speech.speak(t);
+        paint();
+        return;
+      }
+      if (Speech.pause && Speech.pause()) { paused = true; paint(); return; }
       Speech.stop();
       return;
     }
@@ -245,7 +258,12 @@ const Player = (() => {
   }
 
   function stopAll() {
-    if (mode === 'speech') { Speech.stop(); return; }
+    if (mode === 'speech') {
+      paused = false;
+      speechToken = null;
+      Speech.stop();
+      return;
+    }
     if (audio) {
       try { audio.pause(); } catch (e) { /* nothing playing */ }
       try { audio.currentTime = 0; } catch (e) { /* no metadata yet */ }
@@ -14128,6 +14146,17 @@ window.FluentifyPorts = {
     anim: () => KAnim,
     theme: () => Theme,
     androidPrint: () => window.AndroidPrint,
+    /* The panel switcher, for the market's way back to the page that opened
+       it: the previous section is restored instead of always landing Home. */
+    panels: () => ({
+      isOpen: () => (typeof Panels !== 'undefined' ? Panels.isOpen() : null),
+      open: (id) => {
+        if (typeof Panels === 'undefined') return;
+        const hook = (typeof PANEL_ON_OPEN !== 'undefined' && PANEL_ON_OPEN[String(id)]) || null;
+        Panels.set(String(id), true, hook);
+      },
+      close: () => { if (typeof Panels !== 'undefined') Panels.closeAll(); },
+    }),
   },
 };
 /* The grammar shelf's search field: the app is handed the field itself (the

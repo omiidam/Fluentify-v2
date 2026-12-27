@@ -22,6 +22,7 @@ export function createAuth(ports: AuthPorts): AuthApi {
   const study = () => ports.study();
   const anim = () => ports.anim();
   const theme = () => ports.theme();
+  const panels = () => ports.panels?.();
   const ACCOUNT = 'fluentify.auth.account';
   const SESSION = 'fluentify.auth.session';
   const DAYS = 7;
@@ -849,6 +850,30 @@ export function createAuth(ports: AuthPorts): AuthApi {
     return r ? String(r.overall) : '';
   }
 
+  /* The kids/adults version switch. The card was removed from the root page
+     and is restored here with a clearer card: a tinted icon tile, the room
+     name and its note, and an active check chip. */
+  function versionBlock(account: any): string {
+    const now = experience().current() || experience().bandFor(experience().cleanAge(account.age)) || '';
+    const rooms: [string, string, string, string][] = [
+      ['kids', '🧸', 'کودکان', 'بازی و درس‌های کوتاه برای کودک'],
+      ['adults', '🎓', 'بزرگسالان', 'دورهٔ کامل، گفت‌وگو و مرور'],
+    ];
+    return '<div class="ac-block ac-versions-block">' +
+      '<div class="ac-blockh"><b lang="fa" dir="rtl">نسخه برنامه</b>' +
+      '<small>نسخهٔ مناسب خودت را انتخاب کن</small></div>' +
+      '<div class="ac-versions" role="group" aria-label="نسخه برنامه">' +
+      rooms.map(([id, ico, label, note]) =>
+        '<button type="button" class="ac-ver" data-ac="band" data-band="' + id + '" ' +
+        'aria-pressed="' + (now === id ? 'true' : 'false') + '">' +
+        '<span class="ac-ver-ico" aria-hidden="true">' + ico + '</span>' +
+        '<span class="ac-ver-txt"><b lang="fa" dir="rtl">' + label + '</b>' +
+        '<small>' + note + '</small></span>' +
+        '<span class="ac-ver-tag">فعال</span>' +
+        '</button>').join('') +
+      '</div></div>';
+  }
+
   /* The one switch in the app that changes the shell rather than a setting:
      the band is written, Experience repaints the page in place, and the panel
      is redrawn so the room that is now open says so. A child's room lands on
@@ -952,6 +977,10 @@ export function createAuth(ports: AuthPorts): AuthApi {
   /* Inside the store the learner first sees two blocks: buy a subscription,
      buy tokens. A block opens its own page; the back row returns here. */
   let storeView: 'root' | 'subscription' | 'tokens' = 'root';
+  /* When the market opens from Chat, Home or a section, Back returns there
+     instead of landing on the account root. `null` means Chat. */
+  let storeBackSet = false;
+  let storeBackPanel: string | null = null;
 
   /* One silhouette per destination, drawn in the same 24x24 frame and the
      same stroke weight, so the eight read as one set rather than as eight
@@ -1494,9 +1523,10 @@ export function createAuth(ports: AuthPorts): AuthApi {
       about: acSub(AC_TITLE.about, aboutPage),
     };
 
+    const versionCard = versionBlock(account);
     body.innerHTML = acView === 'root'
-      ? hero + acMenu()
-      : (pages[acView] || hero + acMenu());
+      ? hero + versionCard + acMenu()
+      : (pages[acView] || hero + versionCard + acMenu());
 
     /* بازارچه is the market page: the Premium module owns its contents
        (prices, packs, orders), this panel only gives it the room. */
@@ -1527,15 +1557,54 @@ export function createAuth(ports: AuthPorts): AuthApi {
   function openSettings() {
     acView = 'root';
     planView = 'daily';
+    storeBackSet = false;
+    storeBackPanel = null;
     paintAccount();
   }
 
   /* بازارچه, from outside the account panel: with no view it lands on the
-     two blocks (خرید اشتراک / خرید توکن); a view opens that page directly. */
+     two blocks (خرید اشتراک / خرید توکن); a view opens that page directly.
+     Before the account panel covers the screen, the section that sent the
+     learner here is remembered so Back can return to it. */
   function openStore(view?: string) {
+    const prev = panels()?.isOpen() ?? null;
+    if (prev !== 'acpanel') {
+      storeBackSet = true;
+      storeBackPanel = prev;
+    }
     acView = 'store';
     storeView = view === 'subscription' || view === 'tokens' ? view : 'root';
     paintAccount();
+  }
+
+  function hasStoreReturn(): boolean {
+    return storeBackSet;
+  }
+
+  /* Back from the market: return to the page that opened it, or false when
+     the market was entered from the account menu (the caller then handles
+     its own back step). */
+  function backFromStore(): boolean {
+    if (!storeBackSet) return false;
+    const target = storeBackPanel;
+    storeBackSet = false;
+    storeBackPanel = null;
+    acView = 'root';
+    storeView = 'root';
+    planView = 'daily';
+    const p = panels();
+    if (!p) { paintAccount(); return true; }
+    if (target === 'hpanel') {
+      ports.home()?.open?.();
+      return true;
+    }
+    if (!target) {
+      p.close();
+      ports.home()?.openChat?.();
+      return true;
+    }
+    p.open(target);
+    return true;
   }
 
   /* The two acts a settings page can honestly offer with no server behind
@@ -1753,12 +1822,17 @@ export function createAuth(ports: AuthPorts): AuthApi {
             'notify', 'invite', 'support', 'about'];
           if (dest && known.indexOf(dest as AcDest) >= 0) {
             acView = dest as AcDest;
+            storeBackSet = false;
+            storeBackPanel = null;
             if (acView === 'store') storeView = 'root';
             if (acView === 'goal') planView = 'daily';
             paintAccount();
           }
         }
-        else if (act === 'back') { acView = 'root'; planView = 'daily'; paintAccount(); }
+        else if (act === 'back') {
+          if (acView === 'store' && backFromStore()) return;
+          acView = 'root'; planView = 'daily'; paintAccount();
+        }
         else if (act === 'plan-view') {
           const view = b.dataset.view === 'weekly' ? 'weekly' : 'daily';
           if (view !== planView) { planView = view; paintAccount(); }
@@ -1853,6 +1927,7 @@ export function createAuth(ports: AuthPorts): AuthApi {
 
   return {
     init, touch, paintAccount, signOut, openSettings, openStore,
+    hasStoreReturn, backFromStore,
     cover,
     sessionLeft, isOpen, validate, strength, MIN_PASS,
     emailProblem, ruleCheck, RULES, SPECIAL,

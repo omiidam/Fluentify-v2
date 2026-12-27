@@ -24,6 +24,7 @@ import type {
   FacePort,
   HomePort,
   KidsPort,
+  PanelPort,
   SpeechPort,
   StudyPort,
   ThemePort,
@@ -44,6 +45,7 @@ export interface AccountPorts {
   anim(): AnimPort;
   theme(): ThemePort;
   androidPrint(): AndroidPrintPort | undefined;
+  panels?(): PanelPort;
 }
 
 export interface AccountSectionApi {
@@ -68,6 +70,7 @@ export function mountAccount(win: Window, ports: AccountPorts): AccountSectionAp
     speech: () => ports.speech(),
     anim: () => ports.anim(),
     theme: () => ports.theme(),
+    panels: () => ports.panels?.(),
   });
   const cert = createCert({ androidPrint: () => ports.androidPrint() });
 
