@@ -12,6 +12,7 @@
  * module and Home reads Auth on its first paint.
  */
 import type { AuthApi, AuthPorts } from './types';
+import { buildWeeklyPlan } from './weeklyPlan';
 
 export function createAuth(ports: AuthPorts): AuthApi {
   const cloud = () => ports.cloud();
@@ -946,6 +947,8 @@ export function createAuth(ports: AuthPorts): AuthApi {
      storage keys, so every control keeps working where it landed. */
   type AcDest = 'goal' | 'store' | 'general' | 'appearance' | 'notify' | 'invite' | 'support' | 'about';
   let acView: AcDest | 'root' = 'root';
+  /* «برنامه من» holds two pages: the daily goal and the weekly plan. */
+  let planView: 'daily' | 'weekly' = 'daily';
   /* Inside the store the learner first sees two blocks: buy a subscription,
      buy tokens. A block opens its own page; the back row returns here. */
   let storeView: 'root' | 'subscription' | 'tokens' = 'root';
@@ -973,7 +976,7 @@ export function createAuth(ports: AuthPorts): AuthApi {
      theme. */
   const AC_MENU: {items: [AcDest, string, string][]}[] = [
     {items: [
-      ['goal', 'برنامه روزانه من', 'var(--ac-1)'],
+      ['goal', 'برنامه من', 'var(--ac-1)'],
       ['store', 'بازارچه', 'var(--ac-2)'],
     ]},
     {items: [
@@ -989,7 +992,7 @@ export function createAuth(ports: AuthPorts): AuthApi {
   ];
 
   const AC_TITLE: Record<AcDest, string> = {
-    goal: 'برنامه روزانه من', store: 'بازارچه', general: 'تنظیمات پایه',
+    goal: 'برنامه من', store: 'بازارچه', general: 'تنظیمات پایه',
     appearance: 'شخصی‌سازی نمایش', notify: 'پیام‌ها و یادآوری‌ها',
     invite: 'دعوت از دوستان', support: 'پشتیبانی و راهنمایی', about: 'داستان ما',
   };
@@ -1075,6 +1078,61 @@ export function createAuth(ports: AuthPorts): AuthApi {
 
   function faNum(n: number): string {
     return Number(n).toLocaleString('fa-IR');
+  }
+
+  /* The weekly plan card, built from the daily goal and the last level
+     check. It follows the landing page's weekly plan card: calendar badge,
+     week chip, a timetable with a time column and one column per day, the two
+     quiet notes underneath and the dashed note at the foot. The table scrolls
+     sideways on a phone instead of squeezing seven days into a few pixels. */
+  const WEEK_SKILL_FA: Record<string, string> = {
+    grammar: 'گرامر', vocabulary: 'واژگان', reading: 'خواندن',
+    listening: 'شنیداری', writing: 'نوشتن',
+  };
+
+  function weeklyBlock(goal: number, band: string, acc: any): string {
+    const plan = buildWeeklyPlan(goal, levelResult(), acc && acc.at);
+    const badge = plan.week ? 'هفتهٔ ' + faNum(plan.week) : 'هفتهٔ جاری';
+    const dayHeads = plan.days.map((name, i) =>
+      `<div class="ac-wk-day${i === plan.today ? ' is-today' : ''}">${esc(name)}</div>`).join('');
+    const rowCells = plan.rows.map((row) =>
+      `<div class="ac-wk-time">${faNum(row.minutes)} دقیقه</div>` +
+      row.tasks.map((task, i) =>
+        `<div class="ac-wk-task${i === plan.today ? ' is-today' : ''}">${esc(task)}</div>`).join('')
+    ).join('');
+    const focus = plan.weak && WEEK_SKILL_FA[plan.weak]
+      ? `<span>تمرکز این هفته: ${esc(WEEK_SKILL_FA[plan.weak])}</span>` : '';
+    const levelText = band
+      ? `<span>سطح ${esc(band)}</span>`
+      : `<span>سطح هنوز مشخص نیست</span>`;
+    return `<div class="ac-block ac-weekly">
+      <div class="ac-wk-head">
+        <span class="ac-wk-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" ` +
+          `stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">` +
+          `<rect x="3.4" y="5.2" width="17.2" height="15.4" rx="3"/>` +
+          `<path d="M8 3.4v3.4M16 3.4v3.4M3.4 10.6h17.2"/></svg></span>
+        <div class="ac-wk-title"><b>برنامه هفتگی</b><small>یک هفتهٔ نمونه برای پیشرفت پیوسته</small></div>
+        <span class="ac-wk-badge">${esc(badge)}</span>
+      </div>
+      <p class="ac-wk-meta">${levelText}<span>${esc(goalLabel(goal))} در روز</span>${focus}</p>
+      <div class="ac-wk-scroll" dir="rtl" lang="fa">
+        <div class="ac-wk-table">
+          <div class="ac-wk-corner">زمان</div>
+          ${dayHeads}
+          ${rowCells}
+        </div>
+      </div>
+      <div class="ac-wk-notes">
+        <span><i class="ac-wk-dot leaf" aria-hidden="true"></i>هر جلسه کوتاه‌تر از یک فنجان چای است</span>
+        <span><i class="ac-wk-dot coral" aria-hidden="true"></i>پنجشنبه و جمعه: مرور سبک</span>
+      </div>
+      <p class="ac-wk-hint">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" ` +
+          `stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">` +
+          `<path d="m12 3 1.9 5.6L19.5 10l-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.4Z"/></svg>
+        <span>برنامه با پیشرفت تو هر هفته کوتاه‌تر یا کامل‌تر می‌شود</span>
+      </p>
+    </div>`;
   }
 
   /* The terrarium at the left foot of the daily page: a small plant that
@@ -1267,8 +1325,11 @@ export function createAuth(ports: AuthPorts): AuthApi {
         </div>
       </section>`;
 
-    /* ---- destination 1: the goal ---------------------------------------- */
-    const goalPage =
+    /* ---- destination 1: برنامه من ---------------------------------------
+       The daily goal and the weekly plan live under one block. The daily
+       page keeps every control it had; the weekly page is the timetable card
+       that follows the landing page's weekly plan card. */
+    const dailyPage =
       `<div class="ac-stats">
         <div class="ac-stat"><b>${fmtDur(stats.total)}</b><span>مطالعه کرده‌ام</span></div>
         <div class="ac-stat"><b>${fmtDur(stats.today)}</b><span>امروز</span></div>
@@ -1294,6 +1355,16 @@ export function createAuth(ports: AuthPorts): AuthApi {
         ${goalNotice ? `<p class="ac-goalfb">${goalNotice}</p>` : ''}
       </div>
       ${growthBlock()}`;
+
+    const weeklyPage = weeklyBlock(goal, band, account);
+
+    const planTabs =
+      `<div class="ac-plan-tabs" role="tablist" aria-label="بخش‌های برنامه من">` +
+      `<button type="button" role="tab" class="ac-plan-tab${planView === 'daily' ? ' on' : ''}" ` +
+      `data-ac="plan-view" data-view="daily" aria-selected="${planView === 'daily'}">برنامه روزانه</button>` +
+      `<button type="button" role="tab" class="ac-plan-tab${planView === 'weekly' ? ' on' : ''}" ` +
+      `data-ac="plan-view" data-view="weekly" aria-selected="${planView === 'weekly'}">برنامه هفتگی</button>` +
+      `</div>`;
 
     /* ---- destination 3: general ----------------------------------------- */
     const generalPage =
@@ -1413,7 +1484,7 @@ export function createAuth(ports: AuthPorts): AuthApi {
       </div>`;
 
     const pages: Record<AcDest, string> = {
-      goal: acSub(AC_TITLE.goal, goalPage),
+      goal: acSub(AC_TITLE.goal, planTabs + (planView === 'weekly' ? weeklyPage : dailyPage)),
       store: acSub(AC_TITLE.store, '<div id="mkt-root" data-view="' + storeView + '"></div>'),
       general: acSub(AC_TITLE.general, generalPage),
       appearance: acSub(AC_TITLE.appearance, appearancePage),
@@ -1455,6 +1526,7 @@ export function createAuth(ports: AuthPorts): AuthApi {
 
   function openSettings() {
     acView = 'root';
+    planView = 'daily';
     paintAccount();
   }
 
@@ -1682,10 +1754,15 @@ export function createAuth(ports: AuthPorts): AuthApi {
           if (dest && known.indexOf(dest as AcDest) >= 0) {
             acView = dest as AcDest;
             if (acView === 'store') storeView = 'root';
+            if (acView === 'goal') planView = 'daily';
             paintAccount();
           }
         }
-        else if (act === 'back') { acView = 'root'; paintAccount(); }
+        else if (act === 'back') { acView = 'root'; planView = 'daily'; paintAccount(); }
+        else if (act === 'plan-view') {
+          const view = b.dataset.view === 'weekly' ? 'weekly' : 'daily';
+          if (view !== planView) { planView = view; paintAccount(); }
+        }
         else if (act === 'share') { void shareApp(); }
         else if (act === 'copy-diag') { void copyDiagnostics(); }
         else if (act === 'goal-min') {

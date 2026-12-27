@@ -9464,6 +9464,114 @@
   #acpanel .ac-sub .ac-stat b { font-size: 11.5px; line-height: var(--line-spacing); }
   #acpanel .ac-sub .ac-stat span { font-size: 8px; }
   #acpanel .ac-sub .ac-week { margin: 0; }
+
+  /* ---- برنامه من: the daily and weekly tabs -----------------------------
+     One block holds the daily goal and the weekly plan. The weekly card
+     copies the landing page's weekly plan card: a calendar badge and a week
+     chip above a timetable with a time column and one column per day. The
+     table scrolls sideways on a phone, so seven days stay readable. */
+  #acpanel .ac-plan-tabs {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 4px;
+    padding: 4px; border-radius: 999px;
+    background: var(--surf-2); border: 1px solid var(--line);
+  }
+  #acpanel .ac-plan-tab {
+    min-height: 34px; padding: 6px 10px; border: 0; border-radius: 999px;
+    background: transparent; color: var(--ink-3); font: inherit;
+    font-size: 12px; font-weight: 800; cursor: pointer;
+    transition: background .15s, color .15s;
+  }
+  #acpanel .ac-plan-tab:hover { color: var(--ink); }
+  #acpanel .ac-plan-tab.on {
+    background: color-mix(in srgb, var(--leaf) 15%, var(--surf-1));
+    color: var(--ink); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--leaf) 45%, var(--line));
+  }
+  #acpanel .ac-plan-tab:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+  #acpanel .ac-weekly { display: grid; gap: 10px; }
+  #acpanel .ac-wk-head { display: flex; align-items: flex-start; gap: 10px; }
+  #acpanel .ac-wk-ico {
+    flex: none; width: 38px; height: 38px; border-radius: 13px;
+    display: grid; place-items: center; color: var(--on-fill); background: var(--leaf);
+  }
+  #acpanel .ac-wk-ico svg { width: 18px; height: 18px; display: block; }
+  #acpanel .ac-wk-title { flex: 1 1 auto; min-width: 0; }
+  #acpanel .ac-wk-title b {
+    display: block; font-family: var(--font-display); font-size: 14.5px;
+    letter-spacing: -.2px; color: var(--ink);
+  }
+  #acpanel .ac-wk-title small {
+    display: block; margin-top: 1px; font-size: 10px; font-weight: 600;
+    color: var(--ink-3); line-height: var(--line-spacing);
+  }
+  #acpanel .ac-wk-badge {
+    flex: none; padding: 4px 9px; border-radius: 999px; white-space: nowrap;
+    border: 1px solid color-mix(in srgb, var(--ac-2) 35%, var(--line));
+    background: color-mix(in srgb, var(--ac-2) 13%, var(--surf-1));
+    color: var(--ac-2); font-size: 10px; font-weight: 800;
+  }
+  #acpanel .ac-wk-meta { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; }
+  #acpanel .ac-wk-meta span {
+    padding: 4px 9px; border-radius: 999px; font-size: 10px; font-weight: 700;
+    background: var(--surf-2); border: 1px solid var(--line); color: var(--ink-3);
+  }
+  #acpanel .ac-wk-scroll {
+    overflow-x: auto; border-radius: 14px;
+    border: 1px solid var(--line); background: var(--surf-1);
+    -webkit-overflow-scrolling: touch;
+  }
+  #acpanel .ac-wk-table {
+    display: grid; grid-template-columns: 3.6rem repeat(7, minmax(4.8rem, 1fr));
+    min-width: 37.6rem; text-align: center;
+    font-size: 9.5px; font-weight: 700; line-height: 1.55;
+  }
+  #acpanel .ac-wk-corner,
+  #acpanel .ac-wk-day {
+    padding: 8px 4px; font-size: 10px; font-weight: 800;
+    border-bottom: 1px solid var(--line);
+  }
+  #acpanel .ac-wk-corner {
+    background: color-mix(in srgb, var(--leaf) 12%, var(--surf-1)); color: var(--leaf);
+  }
+  #acpanel .ac-wk-day {
+    border-inline-start: 1px solid var(--line);
+    background: color-mix(in srgb, var(--ac-2) 11%, var(--surf-1)); color: var(--ac-2);
+  }
+  #acpanel .ac-wk-day.is-today {
+    background: color-mix(in srgb, var(--leaf) 18%, var(--surf-1)); color: var(--leaf);
+  }
+  #acpanel .ac-wk-time {
+    display: flex; align-items: center; justify-content: center;
+    padding: 9px 2px; font-size: 9px; font-weight: 800;
+    color: var(--leaf); background: color-mix(in srgb, var(--leaf) 8%, var(--surf-1));
+    border-top: 1px solid var(--line);
+  }
+  #acpanel .ac-wk-task {
+    display: flex; align-items: center; justify-content: center;
+    padding: 9px 5px; font-size: 9.5px; color: var(--ink-2);
+    border-top: 1px solid var(--line); border-inline-start: 1px solid var(--line);
+  }
+  #acpanel .ac-wk-task.is-today {
+    background: color-mix(in srgb, var(--leaf) 7%, transparent);
+    color: var(--ink-1);
+  }
+  #acpanel .ac-wk-notes {
+    display: flex; flex-wrap: wrap; gap: 6px 12px;
+    font-size: 10px; font-weight: 700; color: var(--ink-3);
+  }
+  #acpanel .ac-wk-notes span { display: inline-flex; align-items: center; gap: 6px; }
+  #acpanel .ac-wk-dot { width: 7px; height: 7px; border-radius: 50%; flex: none; }
+  #acpanel .ac-wk-dot.leaf { background: var(--leaf); }
+  #acpanel .ac-wk-dot.coral { background: var(--ac-2); }
+  #acpanel .ac-wk-hint {
+    display: flex; align-items: flex-start; gap: 7px; margin: 0;
+    padding: 8px 10px; border-radius: 12px;
+    border: 1px dashed color-mix(in srgb, var(--leaf) 40%, var(--line));
+    background: color-mix(in srgb, var(--leaf) 7%, var(--surf-1));
+    font-size: 10.5px; font-weight: 700; line-height: 1.7; color: var(--leaf);
+  }
+  #acpanel .ac-wk-hint svg { flex: none; width: 14px; height: 14px; margin-top: 2px; color: var(--gold2); }
+
   #acpanel .ac-actions .lv-btn { border-radius: 999px; }
   #acpanel .ac-pass { border-radius: 13px; }
 
