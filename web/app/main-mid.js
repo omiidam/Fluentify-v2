@@ -3556,12 +3556,28 @@ const Study = (() => {
     };
   }
 
+  /* The last `count` days, oldest first, with a zero entry for every day the
+     learner did not open the app. The progress chart needs a complete axis. */
+  function history(count, now) {
+    const s = state || (state = read());
+    const total = Math.max(1, Math.min(366, Math.round(Number(count) || 90)));
+    const t = now || Date.now();
+    const out = [];
+    for (let i = total - 1; i >= 0; i--) {
+      const d = new Date(t);
+      d.setDate(d.getDate() - i);
+      const key = dayKey(d);
+      out.push({date: key, sec: s.days[key] || 0});
+    }
+    return out;
+  }
+
   function clear() {
     state = {total: 0, days: {}};
     save();
   }
 
-  return {mount, stats, add, clear, KEY, dayKey};
+  return {mount, stats, history, add, clear, KEY, dayKey};
 })();
 
 /* --- the account section moved --------------------------------------

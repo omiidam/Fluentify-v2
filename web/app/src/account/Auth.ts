@@ -13,6 +13,7 @@
  */
 import type { AuthApi, AuthPorts } from './types';
 import { buildWeeklyPlan } from './weeklyPlan';
+import { buildProgressChart, renderProgressChart } from './progressChart';
 
 export function createAuth(ports: AuthPorts): AuthApi {
   const cloud = () => ports.cloud();
@@ -972,8 +973,9 @@ export function createAuth(ports: AuthPorts): AuthApi {
      storage keys, so every control keeps working where it landed. */
   type AcDest = 'goal' | 'store' | 'general' | 'appearance' | 'notify' | 'invite' | 'support' | 'about';
   let acView: AcDest | 'root' = 'root';
-  /* «برنامه من» holds two pages: the daily goal and the weekly plan. */
-  let planView: 'daily' | 'weekly' = 'daily';
+  /* «برنامه من» holds three pages: the daily goal, the weekly plan and the
+     90-day usage chart. */
+  let planView: 'daily' | 'weekly' | 'progress' = 'daily';
   /* Inside the store the learner first sees two blocks: buy a subscription,
      buy tokens. A block opens its own page; the back row returns here. */
   let storeView: 'root' | 'subscription' | 'tokens' = 'root';
@@ -1161,6 +1163,44 @@ export function createAuth(ports: AuthPorts): AuthApi {
           `<path d="m12 3 1.9 5.6L19.5 10l-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.4Z"/></svg>
         <span>برنامه با پیشرفت تو هر هفته کوتاه‌تر یا کامل‌تر می‌شود</span>
       </p>
+    </div>`;
+  }
+
+  function durationText(sec: number): string {
+    const minutes = Math.max(0, Math.round(sec / 60));
+    if (minutes < 60) return faNum(minutes) + ' دقیقه';
+    const hours = Math.floor(minutes / 60);
+    const rest = minutes % 60;
+    return faNum(hours) + ' ساعت' + (rest ? ' و ' + faNum(rest) + ' دقیقه' : '');
+  }
+
+  /* The 90-day usage trend behind «برنامه من -> پیشرفت من»: days on the
+     x-axis, minutes of active app use on the y-axis. The data comes from
+     Study's local per-day record, so the chart works offline too. */
+  function progressBlock(): string {
+    const source = study();
+    const days = source && typeof source.history === 'function' ? source.history(90) : [];
+    const chart = buildProgressChart(days);
+    return `<div class="ac-block ac-progress">
+      <div class="ac-pg-head">
+        <span class="ac-pg-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" ` +
+          `stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">` +
+          `<path d="M4 19.5V5.5M4 19.5h16"/><path d="m7 15 4-4 3 2.5 4.5-6"/>` +
+          `<circle cx="7" cy="15" r="1.2" fill="currentColor" stroke="none"/>` +
+          `<circle cx="11" cy="11" r="1.2" fill="currentColor" stroke="none"/>` +
+          `<circle cx="14" cy="13.5" r="1.2" fill="currentColor" stroke="none"/>` +
+          `<circle cx="18.5" cy="7.5" r="1.2" fill="currentColor" stroke="none"/>` +
+          `</svg></span>
+        <div class="ac-pg-title"><b>نمودار پیشرفت من</b><small>روند استفادهٔ روزانه در ۹۰ روز گذشته</small></div>
+        <span class="ac-pg-badge">۹۰ روز</span>
+      </div>
+      <p class="ac-pg-meta">
+        <span>امروز: ${durationText(chart.todaySec)}</span>
+        <span>بیشترین روز: ${faNum(Math.round(chart.bestSec / 60))} دقیقه</span>
+        <span>روزهای فعال: ${faNum(chart.activeDays)} روز</span>
+        <span>مجموع: ${durationText(chart.totalSec)}</span>
+      </p>
+      <div class="ac-pg-chart" dir="ltr">${renderProgressChart(chart)}</div>
     </div>`;
   }
 
@@ -1386,6 +1426,7 @@ export function createAuth(ports: AuthPorts): AuthApi {
       ${growthBlock()}`;
 
     const weeklyPage = weeklyBlock(goal, band, account);
+    const progressPage = progressBlock();
 
     const planTabs =
       `<div class="ac-plan-tabs" role="tablist" aria-label="بخش‌های برنامه من">` +
@@ -1393,6 +1434,8 @@ export function createAuth(ports: AuthPorts): AuthApi {
       `data-ac="plan-view" data-view="daily" aria-selected="${planView === 'daily'}">برنامه روزانه</button>` +
       `<button type="button" role="tab" class="ac-plan-tab${planView === 'weekly' ? ' on' : ''}" ` +
       `data-ac="plan-view" data-view="weekly" aria-selected="${planView === 'weekly'}">برنامه هفتگی</button>` +
+      `<button type="button" role="tab" class="ac-plan-tab${planView === 'progress' ? ' on' : ''}" ` +
+      `data-ac="plan-view" data-view="progress" aria-selected="${planView === 'progress'}">پیشرفت من</button>` +
       `</div>`;
 
     /* ---- destination 3: general ----------------------------------------- */
@@ -1513,7 +1556,8 @@ export function createAuth(ports: AuthPorts): AuthApi {
       </div>`;
 
     const pages: Record<AcDest, string> = {
-      goal: acSub(AC_TITLE.goal, planTabs + (planView === 'weekly' ? weeklyPage : dailyPage)),
+      goal: acSub(AC_TITLE.goal, planTabs + (planView === 'weekly'
+        ? weeklyPage : planView === 'progress' ? progressPage : dailyPage)),
       store: acSub(AC_TITLE.store, '<div id="mkt-root" data-view="' + storeView + '"></div>'),
       general: acSub(AC_TITLE.general, generalPage),
       appearance: acSub(AC_TITLE.appearance, appearancePage),
@@ -1834,7 +1878,8 @@ export function createAuth(ports: AuthPorts): AuthApi {
           acView = 'root'; planView = 'daily'; paintAccount();
         }
         else if (act === 'plan-view') {
-          const view = b.dataset.view === 'weekly' ? 'weekly' : 'daily';
+          const view = b.dataset.view === 'weekly' ? 'weekly'
+            : b.dataset.view === 'progress' ? 'progress' : 'daily';
           if (view !== planView) { planView = view; paintAccount(); }
         }
         else if (act === 'share') { void shareApp(); }

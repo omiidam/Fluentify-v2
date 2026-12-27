@@ -9473,14 +9473,14 @@
      chip above a timetable with a time column and one column per day. The
      table scrolls sideways on a phone, so seven days stay readable. */
   #acpanel .ac-plan-tabs {
-    display: grid; grid-template-columns: 1fr 1fr; gap: 4px;
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px;
     padding: 4px; border-radius: 999px;
     background: var(--surf-2); border: 1px solid var(--line);
   }
   #acpanel .ac-plan-tab {
-    min-height: 34px; padding: 6px 10px; border: 0; border-radius: 999px;
+    min-height: 34px; padding: 6px 5px; border: 0; border-radius: 999px;
     background: transparent; color: var(--ink-3); font: inherit;
-    font-size: 12px; font-weight: 800; cursor: pointer;
+    font-size: 11.5px; font-weight: 800; cursor: pointer; line-height: 1.4;
     transition: background .15s, color .15s;
   }
   #acpanel .ac-plan-tab:hover { color: var(--ink); }
@@ -9573,6 +9573,64 @@
     font-size: 10.5px; font-weight: 700; line-height: 1.7; color: var(--leaf);
   }
   #acpanel .ac-wk-hint svg { flex: none; width: 14px; height: 14px; margin-top: 2px; color: var(--gold2); }
+
+  /* ---- برنامه من -> پیشرفت من: the 90-day daily usage trend ------------
+     The chart is a responsive SVG: days on the x-axis, minutes of use on
+     the y-axis. It uses the same surface and leaf colours as the cards. */
+  #acpanel .ac-progress { display: grid; gap: 10px; }
+  #acpanel .ac-pg-head { display: flex; align-items: flex-start; gap: 10px; }
+  #acpanel .ac-pg-ico {
+    flex: none; width: 38px; height: 38px; border-radius: 13px;
+    display: grid; place-items: center; color: var(--on-fill); background: var(--ac-2);
+  }
+  #acpanel .ac-pg-ico svg { width: 18px; height: 18px; display: block; }
+  #acpanel .ac-pg-title { flex: 1 1 auto; min-width: 0; }
+  #acpanel .ac-pg-title b {
+    display: block; font-family: var(--font-display); font-size: 14.5px;
+    letter-spacing: -.2px; color: var(--ink);
+  }
+  #acpanel .ac-pg-title small {
+    display: block; margin-top: 1px; font-size: 10px; font-weight: 600;
+    color: var(--ink-3); line-height: var(--line-spacing);
+  }
+  #acpanel .ac-pg-badge {
+    flex: none; padding: 4px 9px; border-radius: 999px; white-space: nowrap;
+    border: 1px solid color-mix(in srgb, var(--leaf) 35%, var(--line));
+    background: color-mix(in srgb, var(--leaf) 13%, var(--surf-1));
+    color: var(--leaf); font-size: 10px; font-weight: 800;
+  }
+  #acpanel .ac-pg-meta { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; }
+  #acpanel .ac-pg-meta span {
+    padding: 4px 9px; border-radius: 999px; font-size: 10px; font-weight: 700;
+    background: var(--surf-2); border: 1px solid var(--line); color: var(--ink-3);
+  }
+  #acpanel .ac-pg-chart {
+    padding: 8px 6px 4px; border-radius: 14px; overflow: hidden;
+    border: 1px solid var(--line); background: var(--surf-1);
+  }
+  #acpanel .ac-pg-svg {
+    display: block; width: 100%; height: auto; max-height: 290px; overflow: visible;
+  }
+  #acpanel .ac-pg-grid { stroke: var(--line); stroke-width: 1; stroke-dasharray: 2 3; }
+  #acpanel .ac-pg-axis { stroke: var(--line2); stroke-width: 1.2; }
+  #acpanel .ac-pg-tick { stroke: var(--line2); stroke-width: 1; }
+  #acpanel .ac-pg-ylabel,
+  #acpanel .ac-pg-xlabel {
+    fill: var(--ink-3); font-family: inherit; font-size: 8.5px; font-weight: 600;
+  }
+  #acpanel .ac-pg-axis-title {
+    fill: var(--ink-3); font-family: inherit; font-size: 8px; font-weight: 700;
+  }
+  #acpanel .ac-pg-line {
+    fill: none; stroke: var(--leaf); stroke-width: 2;
+    stroke-linejoin: round; stroke-linecap: round;
+  }
+  #acpanel .ac-pg-stop-a { stop-color: var(--leaf); stop-opacity: .28; }
+  #acpanel .ac-pg-stop-b { stop-color: var(--leaf); stop-opacity: 0; }
+  #acpanel .ac-pg-dot { fill: var(--leaf); stroke: var(--surf-1); stroke-width: 1; }
+  #acpanel .ac-pg-dot.today {
+    fill: var(--ac-2); stroke: var(--surf-1); stroke-width: 1.5;
+  }
 
   /* ---- the restored version switch: richer cards with tinted icon tiles,
      a room name with its note and an active check chip -------------------- */

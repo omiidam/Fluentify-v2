@@ -164,6 +164,8 @@ export interface StudyPort {
     best: number;
     week: { day: number; sec: number }[];
   };
+  /** The last `count` days (default 90), oldest first, in seconds. */
+  history?(count?: number): { date: string; sec: number }[];
 }
 
 export interface SpeechPort {
