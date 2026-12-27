@@ -12,6 +12,8 @@ function escapeHtmlText(s: string): string {
   return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
 
+const LOCK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="9.5" rx="2.4"/><path d="M8.2 10.5V8a3.8 3.8 0 0 1 7.6 0v2.5"/></svg>';
+
 export class BooksModule {
   data: BooksDoc | null = null;
   bookId: string | null = null;
@@ -33,6 +35,26 @@ export class BooksModule {
     }
   }
   this.paint();
+}
+  async reload(): Promise<void> {
+  if (!this.data) return;
+  this.ports.clearCache?.(['books']);
+  this.data = null;
+  this.bookId = null;
+  this.lesson = null;
+  await this.load();
+}
+  askPremium(): void {
+  try { this.ports.askPremium?.('books'); } catch (e) { /* the gate stays closed */ }
+}
+  lessonCounts(lesson: BookLesson): { words: number; examples: number; exercises: number; exam: number } {
+  if (lesson.counts) return lesson.counts;
+  return {
+    words: (lesson.words || []).length,
+    examples: (lesson.examples || []).length,
+    exercises: (lesson.exercises || []).length,
+    exam: (lesson.exam || []).length,
+  };
 }
   paint(): void {
   const box = this.box();
@@ -57,12 +79,10 @@ export class BooksModule {
   isGrammar(book: BookItem | null | undefined): boolean { return (book || {}).kind === 'grammar'; }
 /* what a grammar lesson holds, for its tile and its heading */
   counts(lesson: BookLesson): string {
-  const ex = (lesson.examples || []).length;
-  const pr = (lesson.exercises || []).length;
-  const qs = (lesson.exam || []).length;
+  const c = this.lessonCounts(lesson);
   const one = (n: number, s: string) => n + ' ' + s + (n === 1 ? '' : 's');
-  return one(ex, 'example') + ' · ' + one(pr, 'exercise') +
-    (qs ? ' · ' + one(qs, 'exam question') : '');
+  return one(c.examples, 'example') + ' · ' + one(c.exercises, 'exercise') +
+    (c.exam ? ' · ' + one(c.exam, 'exam question') : '');
 }
 
 /* Back one level. The English word for where you are going, then the
@@ -92,6 +112,7 @@ export class BooksModule {
     const meta = n + ' ' + (grammar ? 'structure' : 'lesson') + (n === 1 ? '' : 's') +
       (book.author ? ' · ' + book.author : '');
     const blurb = book.edition || (book.author ? 'by ' + book.author : '');
+    const open = (book.lessons || []).filter((l) => !l.locked).length;
     list.append(shelfCard({
       index: i,
       level: grammar ? 'Grammar book' : 'Word book',
@@ -99,6 +120,9 @@ export class BooksModule {
       titleFa: book.title_fa,
       blurbEn: blurb,
       meta,
+      state: open < n ? open + ' free' : '',
+      image: book.image,
+      imageAlt: book.image_alt || book.title,
       cta: 'Open',
       ariaLabel: book.title + (book.title_fa ? ' — ' + book.title_fa : ''),
       onOpen: () => {
@@ -111,6 +135,28 @@ export class BooksModule {
   box.appendChild(list);
 }
 
+/* The book's hero follows the listening stage model: its real cover on
+   the left, then the title, Persian title and author on the right. */
+  bookHero(book: BookItem): HTMLElement {
+  const total = (book.lessons || []).length;
+  const grammar = this.isGrammar(book);
+  const unit = grammar ? 'structure' : 'lesson';
+  const open = (book.lessons || []).filter((l) => !l.locked).length;
+  return h('section', {class: 'lc-stage bhero'},
+    h('img', {class: 'lc-stage-art', src: book.image || '',
+      alt: book.image_alt || book.title, decoding: 'async'}),
+    h('div', {class: 'lc-stage-body'},
+      h('p', {class: 'lc-kicker'},
+        (grammar ? 'Grammar book' : 'Word book') + ' · ' + total + ' ' +
+        unit + (total === 1 ? '' : 's')),
+      h('h4', {class: 'lc-h1'}, book.title),
+      book.title_fa ? h('span', {class: 'lc-h1-fa fa', dir: 'rtl', lang: 'fa'}, book.title_fa) : null,
+      book.author ? h('p', {class: 'lc-sub'}, 'by ' + book.author) : null,
+      book.edition ? h('p', {class: 'lc-meta'}, book.edition) : null,
+      open < total ? h('p', {class: 'lc-meta'},
+        open + ' of ' + total + ' ' + unit + (total === 1 ? '' : 's') + ' open free') : null));
+}
+
 /* one book: its lessons */
   paintLessons(box: HTMLElement, book: BookItem): void {
   box.appendChild(this.back('Books', 'کتاب‌ها', () => {
@@ -118,11 +164,7 @@ export class BooksModule {
     this.lesson = null;
     this.paint();
   }));
-  const head = document.createElement('div');
-  head.className = 'bhead2';
-  head.dir = 'ltr';
-  head.textContent = book.title;
-  box.appendChild(head);
+  box.appendChild(this.bookHero(book));
   if (this.isGrammar(book)) this.paintChapters(box, book);
   else {
     const list = document.createElement('div');
@@ -137,16 +179,19 @@ export class BooksModule {
 /* one tile on the lessons grid: the chart number and its heading, the
    Persian heading under it, and what the structure holds */
   lessonTile(book: BookItem, lesson: BookLesson): HTMLButtonElement {
+  const locked = lesson.locked === true;
   const b = document.createElement('button');
   b.type = 'button';
-  b.className = 'blesson';
+  b.className = 'blesson' + (locked ? ' is-locked' : '');
+  if (locked) b.dataset.locked = 'true';
   const name = document.createElement('span');
   name.className = 'bn';
   name.dir = 'ltr';
   // a book that numbers its charts is read chart first, like its contents
   // page: "1-2" then the heading it belongs to
-  name.textContent = (lesson.section ? lesson.section + '  ' : '') +
+  const heading = (lesson.section ? lesson.section + '  ' : '') +
     (lesson.title || ('Lesson ' + lesson.n));
+  name.textContent = heading;
   b.appendChild(name);
   if (lesson.title_fa) {
     const fa = document.createElement('span');
@@ -154,16 +199,29 @@ export class BooksModule {
     fa.dir = 'rtl';
     fa.lang = 'fa';
     fa.textContent = lesson.title_fa;
-    b.setAttribute('aria-label', name.textContent + ' — ' + lesson.title_fa);
     b.appendChild(fa);
   }
+  b.setAttribute('aria-label', heading +
+    (lesson.title_fa ? ' — ' + lesson.title_fa : '') +
+    (locked ? ' — Premium' : ''));
   const n = document.createElement('span');
   n.className = 'n';
   n.textContent = this.isGrammar(book)
     ? this.counts(lesson)
-    : (lesson.words || []).length + ' words';
+    : this.lessonCounts(lesson).words + ' words';
   b.appendChild(n);
+  if (locked) {
+    const badge = document.createElement('span');
+    badge.className = 'lockbadge';
+    badge.setAttribute('aria-hidden', 'true');
+    badge.innerHTML = LOCK_SVG + '<span>Premium</span>';
+    b.appendChild(badge);
+  }
   b.onclick = () => {
+    if (locked) {
+      this.askPremium();
+      return;
+    }
     this.lesson = lesson.n;
     this.paint();
     const p = this.box();
@@ -232,7 +290,8 @@ export class BooksModule {
 /* one lesson: the words, each with meaning, definition and examples */
   paintWords(box: HTMLElement, book: BookItem): void {
   const lesson = (book.lessons).find((l) => l.n === this.lesson);
-  if (!lesson) {
+  if (!lesson || lesson.locked) {
+    if (lesson && lesson.locked) this.askPremium();
     this.lesson = null;
     this.paintLessons(box, book);
     return;
@@ -253,7 +312,7 @@ export class BooksModule {
   bar.appendChild(crumb);
   const count = document.createElement('span');
   count.className = 'bnum';
-  count.textContent = (lesson.words || []).length + ' words';
+  count.textContent = this.lessonCounts(lesson).words + ' words';
   bar.appendChild(count);
   box.appendChild(bar);
 
@@ -352,7 +411,8 @@ export class BooksModule {
    answer on the way past. */
   paintStructure(box: HTMLElement, book: BookItem): void {
   const lesson = (book.lessons).find((l) => l.n === this.lesson);
-  if (!lesson) {
+  if (!lesson || lesson.locked) {
+    if (lesson && lesson.locked) this.askPremium();
     this.lesson = null;
     this.paintLessons(box, book);
     return;
@@ -372,7 +432,7 @@ export class BooksModule {
   bar.appendChild(crumb);
   const count = document.createElement('span');
   count.className = 'bnum';
-  count.textContent = (lesson.examples || []).length + ' examples';
+  count.textContent = this.lessonCounts(lesson).examples + ' examples';
   bar.appendChild(count);
   box.appendChild(bar);
 
@@ -560,5 +620,6 @@ export class BooksModule {
 
 export interface BooksApi {
   load(): Promise<void>;
+  reload(): Promise<void>;
   paint(): void;
 }

@@ -1,7 +1,7 @@
 /* Fluentify Premium و بازارچه، در صفحه.
  * سرور مرجع است. این ماژول قفل‌ها، شمار توکن، دکمهٔ «+» و بازارچه را می‌کشد.
  * هیچ‌وقت قفل باز نمی‌کند و توکن نمی‌دهد.
- * رایگان: دو دامنهٔ اول واژگان، دو درس اول هر سطح گرامر، فقط موضوع سفر در شنیدن، اولین راهبرد خواندن.
+ * رایگان: دو دامنهٔ اول واژگان، دو درس اول هر سطح گرامر، فقط موضوع سفر در شنیدن، اولین راهبرد خواندن، اولین درس هر کتاب.
  * گفتگو: روزی ۵ برای رایگان، ۲۵ برای پریمیوم.
  * بازارچه داخل تنظیمات است و همهٔ متن آن فارسی است. اول دو بلوک دیده می‌شود:
  * خرید اشتراک و خرید توکن. کاربر پریمیوم فقط بلوک خرید توکن را می‌بیند.
@@ -47,7 +47,7 @@ const Premium = (() => {
 
   function readCache(){try{const r=localStorage.getItem(KEY);return r?JSON.parse(r):null}catch(e){return null}}
   function writeCache(v){try{localStorage.setItem(KEY,JSON.stringify(v))}catch(e){}}
-  function freeShape(){return{tier:'free',premium:false,developer:false,sections:{vocabulary:'limited',grammar:'limited',listening:'limited',bbc:'premium',reading:'limited'},free_open_per_group:2,chat:{allowance:5,daily_allowance:5,bought:0,used:0,remaining:5,daily_remaining:5,exhausted:false},market:{token_packs:[{tokens:25,price_toman:20000},{tokens:50,price_toman:38000},{tokens:100,price_toman:75000},{tokens:500,price_toman:350000},{tokens:1000,price_toman:670000}],subscriptions:[{days:30,months:1,price_toman:250000},{days:90,months:3,price_toman:730000},{days:180,months:6,price_toman:1400000},{days:365,months:12,price_toman:2400000}],subscription:{price_toman:250000,days:30},payment_open:false,payment_provider:'zibal'}}}
+  function freeShape(){return{tier:'free',premium:false,developer:false,sections:{vocabulary:'limited',grammar:'limited',listening:'limited',bbc:'premium',reading:'limited',books:'limited'},free_open_per_group:2,chat:{allowance:5,daily_allowance:5,bought:0,used:0,remaining:5,daily_remaining:5,exhausted:false},market:{token_packs:[{tokens:25,price_toman:20000},{tokens:50,price_toman:38000},{tokens:100,price_toman:75000},{tokens:500,price_toman:350000},{tokens:1000,price_toman:670000}],subscriptions:[{days:30,months:1,price_toman:250000},{days:90,months:3,price_toman:730000},{days:180,months:6,price_toman:1400000},{days:365,months:12,price_toman:2400000}],subscription:{price_toman:250000,days:30},payment_open:false,payment_provider:'zibal'}}}
   async function fetchEntitlement(){
     try{if(window.Cloud&&Cloud.enabled&&Cloud.request){const d=await Cloud.request('/me/entitlement',{});if(d&&d.entitlement)return d.entitlement}}catch(e){}
     try{const r=await fetch(API,{credentials:'include',headers:{'Accept':'application/json'}});if(!r.ok)return null;const d=await r.json();return(d&&d.data&&d.data.entitlement)||null}catch(e){return null}
@@ -174,7 +174,7 @@ const Premium = (() => {
         }
       }
     }catch(e){}
-paintChat();paintVocabLocks();paintGrammarLocks();try{const rd=window.AdultsUI&&AdultsUI.reading&&AdultsUI.reading.reading;if(rd&&rd.reload)rd.reload()}catch(e){}const r=document.getElementById('mkt-root');if(r)paintStore(r,r.dataset.view||'root');document.dispatchEvent(new CustomEvent('fluentify:entitlement',{detail:{tier:tierOf(ent),entitlement:ent}}))}
+paintChat();paintVocabLocks();paintGrammarLocks();try{const rd=window.AdultsUI&&AdultsUI.reading&&AdultsUI.reading.reading;if(rd&&rd.reload)rd.reload()}catch(e){}try{const bk=window.Books;if(bk&&bk.reload)bk.reload()}catch(e){}const r=document.getElementById('mkt-root');if(r)paintStore(r,r.dataset.view||'root');document.dispatchEvent(new CustomEvent('fluentify:entitlement',{detail:{tier:tierOf(ent),entitlement:ent}}))}
   function apply(next,cached){if(!next)return;ent=next;if(!cached)writeCache({at:Date.now(),entitlement:next});paint()}
   async function load(){
     const fresh=await fetchEntitlement();
@@ -212,7 +212,7 @@ paintChat();paintVocabLocks();paintGrammarLocks();try{const rd=window.AdultsUI&&
     let h='<div class="mkt-home" dir="rtl" lang="fa">';
     h+=balanceChips();
     if(!isPremium()){
-      h+='<button type="button" class="mkt-block mkt-block-premium" data-mkt-view="subscription">'+mktIcon(PREMIUM_SVG,true)+'<span class="mkt-blockt"><span class="mkt-eyebrow">اشتراک ویژه</span><b>اشتراک Premium</b><small>همهٔ واژگان، همهٔ درس‌های گرامر، همهٔ موضوع‌های شنیدن و همهٔ راهبردهای خواندن باز می‌شوند. گفتگو روزی ۲۵ توکن می‌شود.</small><span class="mkt-feats"><span>دسترسی کامل</span><span>۲۵ توکن روزانه</span><span>بدون قفل</span></span></span><span class="mkt-chev" aria-hidden="true">‹</span></button>';
+      h+='<button type="button" class="mkt-block mkt-block-premium" data-mkt-view="subscription">'+mktIcon(PREMIUM_SVG,true)+'<span class="mkt-blockt"><span class="mkt-eyebrow">اشتراک ویژه</span><b>اشتراک Premium</b><small>همهٔ واژگان، همهٔ درس‌های گرامر، همهٔ موضوع‌های شنیدن، همهٔ راهبردهای خواندن و همهٔ درس‌های کتاب‌ها باز می‌شوند. گفتگو روزی ۲۵ توکن می‌شود.</small><span class="mkt-feats"><span>دسترسی کامل</span><span>۲۵ توکن روزانه</span><span>بدون قفل</span></span></span><span class="mkt-chev" aria-hidden="true">‹</span></button>';
     }
     h+='<button type="button" class="mkt-block mkt-block-tokens" data-mkt-view="tokens">'+mktIcon(TOKEN_SVG,true)+'<span class="mkt-blockt"><span class="mkt-eyebrow">شارژ گفتگو</span><b>خرید توکن</b><small>توکن بیشتر برای گفتگو. توکن‌های خریده‌شده هیچ‌وقت تمام نمی‌شوند.</small><span class="mkt-feats"><span>شروع از ۲۰ هزار تومان</span><span>بدون تاریخ انقضا</span></span></span><span class="mkt-chev" aria-hidden="true">‹</span></button>';
     h+='<p class="mkt-trust">پرداخت امن • فعال‌سازی خودکار پس از پرداخت</p>';
@@ -228,8 +228,8 @@ paintChat();paintVocabLocks();paintGrammarLocks();try{const rd=window.AdultsUI&&
     const monthly=list.find(p=>p.days===30);
     const monthlyPrice=monthly?monthly.price_toman:250000;
     let h='<div class="mkt-page" dir="rtl" lang="fa">';
-    h+='<div class="mkt-hero mkt-hero-premium">'+mktIcon(PREMIUM_SVG,true)+'<div class="mkt-hero-copy"><span class="mkt-eyebrow">اشتراک ویژه</span><b>Premium</b><small>همهٔ بخش‌های واژگان، گرامر، شنیدن و خواندن را باز کن و هر روز ۲۵ توکن گفتگو بگیر.</small></div></div>';
-    h+='<ul class="mkt-perks"><li>همهٔ دامنه‌های واژگان و همهٔ درس‌های گرامر</li><li>همهٔ موضوع‌های شنیدن و BBC Learning English</li><li>همهٔ راهبردهای خواندن</li><li>۲۵ توکن گفتگو در هر روز</li></ul>';
+    h+='<div class="mkt-hero mkt-hero-premium">'+mktIcon(PREMIUM_SVG,true)+'<div class="mkt-hero-copy"><span class="mkt-eyebrow">اشتراک ویژه</span><b>Premium</b><small>همهٔ بخش‌های واژگان، گرامر، شنیدن، خواندن و کتاب‌ها را باز کن و هر روز ۲۵ توکن گفتگو بگیر.</small></div></div>';
+    h+='<ul class="mkt-perks"><li>همهٔ دامنه‌های واژگان و همهٔ درس‌های گرامر</li><li>همهٔ موضوع‌های شنیدن و BBC Learning English</li><li>همهٔ راهبردهای خواندن و همهٔ درس‌های کتاب‌ها</li><li>۲۵ توکن گفتگو در هر روز</li></ul>';
     h+='<div class="mkt-section-title"><b>طول اشتراک</b><small>هر چه بلندتر، ماهانه ارزان‌تر</small></div>';
     h+='<div class="mkt-grid mkt-grid-sub">';
     list.forEach(p=>{

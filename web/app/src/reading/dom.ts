@@ -69,6 +69,8 @@ export interface ShelfCardOptions {
   cta?: string;
   done?: boolean;
   locked?: boolean;
+  image?: string;
+  imageAlt?: string;
   ariaLabel: string;
   onOpen: () => void;
 }
@@ -78,12 +80,15 @@ const LOCK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" str
 export function shelfCard(o: ShelfCardOptions): HTMLElement {
   const go = o.onOpen;
   const locked = o.locked === true;
-  const card = h('div', {
-    class: 'rdcard' + (o.done ? ' done' : '') + (locked ? ' is-locked' : ''),
-    role: 'button', tabindex: '0',
-    'aria-label': o.ariaLabel,
-    ...(locked ? {'data-locked': 'true'} : {}),
-  },
+  const image = o.image
+    ? h('span', {class: 'rdshot'},
+        h('img', {src: o.image, alt: o.imageAlt || '', decoding: 'async'}))
+    : null;
+  const action = locked
+    ? h('span', {class: 'lockbadge', 'aria-hidden': 'true', html: LOCK_SVG + '<span>Premium</span>'})
+    : h('span', {class: 'rdstart'}, o.cta || 'Open',
+        h('i', {'aria-hidden': 'true'}, '→'));
+  const body = [
     h('span', {class: 'rdnum', 'aria-hidden': 'true'},
       o.done ? '✓' : String(o.index + 1)),
     h('span', {class: 'rdmain'},
@@ -97,10 +102,17 @@ export function shelfCard(o: ShelfCardOptions): HTMLElement {
       h('span', {class: 'rdmeta'},
         h('span', {class: 'rdfacts'}, o.meta || ''),
         o.state ? h('span', {class: 'rdstate'}, o.state) : null)),
-    locked
-      ? h('span', {class: 'lockbadge', 'aria-hidden': 'true', html: LOCK_SVG + '<span>Premium</span>'})
-      : h('span', {class: 'rdstart'}, o.cta || 'Open',
-          h('i', {'aria-hidden': 'true'}, '→')));
+    action,
+  ];
+  const card = h('div', {
+    class: 'rdcard' + (o.done ? ' done' : '') + (locked ? ' is-locked' : '') +
+      (image ? ' has-hero' : ''),
+    role: 'button', tabindex: '0',
+    'aria-label': o.ariaLabel,
+    ...(locked ? {'data-locked': 'true'} : {}),
+  },
+    image,
+    image ? h('span', {class: 'rdbody'}, body) : body);
   card.addEventListener('click', (ev) => {
     window.setTimeout(go, ripple(card, ev) ? 160 : 0);
   });

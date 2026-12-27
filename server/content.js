@@ -371,6 +371,43 @@ function reading(gate) {
   return { ...base, strategies };
 }
 
+/* Books: limited mode keeps the first lesson of each book open. Locked
+   lessons keep only their tile metadata and counts, never words, examples,
+   exercises or exam content. */
+function lockedBookLesson(lesson) {
+  return {
+    n: lesson.n,
+    title: lesson.title,
+    title_fa: lesson.title_fa,
+    section: lesson.section,
+    chapter: lesson.chapter,
+    counts: {
+      words: (lesson.words || []).length,
+      examples: (lesson.examples || []).length,
+      exercises: (lesson.exercises || []).length,
+      exam: (lesson.exam || []).length,
+    },
+    locked: true,
+  };
+}
+
+function books(gate) {
+  const base = doc('books.json');
+  const plan = openPlan(gate, 'books');
+  const list = (base.books || []).map((book) => {
+    const lessons = (book.lessons || []).map((lesson, index) => {
+      const locked = !plan.all && (plan.none || index >= plan.n);
+      if (locked) return lockedBookLesson(lesson);
+      if (!lesson.locked) return lesson;
+      const copy = { ...lesson };
+      delete copy.locked;
+      return copy;
+    });
+    return { ...book, lessons };
+  });
+  return { ...base, books: list };
+}
+
 function readingLoop(gate) {
   const base = doc('reading_loop.json');
   const plan = openPlan(gate, 'reading');
@@ -412,7 +449,7 @@ const ROUTES = [
   ['/api/register', () => doc('register.json')],
   ['/api/stt', () => doc('stt.json')],
   ['/api/spell', () => doc('spell.json')],
-  ['/api/books', () => doc('books.json')],
+  ['/api/books', books],
   ['/api/reading_loop', readingLoop],
   ['/api/reading', reading],
   ['/api/stories', () => doc('stories.json')],
@@ -431,7 +468,7 @@ const ROUTES = [
   ['/api/emojis', () => ({ emojis: [] })],
 ];
 
-const GATED = new Set(['/api/vocabulary', '/api/grammar', '/api/bbc', '/api/listen_map', '/api/daily', '/api/reading', '/api/reading_loop']);
+const GATED = new Set(['/api/vocabulary', '/api/grammar', '/api/bbc', '/api/listen_map', '/api/daily', '/api/reading', '/api/reading_loop', '/api/books']);
 
 /* On-demand word details. The vocab panel no longer loads the 1.2 MB examples
    file, the 0.5 MB senses file or the whole knowledge file when a section

@@ -56,7 +56,7 @@ export interface ReadingPorts {
   json<T>(name: string): Promise<T>;
   /** Drop the page's cached reading copies before a tier reload. */
   clearCache?(names: string[]): void;
-  /** Open the Premium market for a locked reading card. */
+  /** Open the Premium market for a locked card. */
   askPremium?(section: string): void;
   /** Open a panel by id (the page's Panels.set). */
   openPanel(id: string): void;
@@ -276,6 +276,8 @@ export interface BookLesson {
   examples?: BookExample[];
   exercises?: BookExercise[];
   exam?: BookExam[];
+  locked?: boolean;
+  counts?: { words: number; examples: number; exercises: number; exam: number };
 }
 
 export interface BookChapter { n: number; title?: string; title_fa?: string }
@@ -287,6 +289,8 @@ export interface BookItem {
   title_fa?: string;
   author?: string;
   edition?: string;
+  image?: string;
+  image_alt?: string;
   chapters?: BookChapter[];
   lessons: BookLesson[];
 }

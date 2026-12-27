@@ -3319,6 +3319,18 @@
     margin-inline-start: auto; font-size: 10px; color: var(--muted);
     background: var(--line); border-radius: 5px; padding: 0 5px;
   }
+  .blesson.is-locked {
+    border-style: dashed; background: color-mix(in srgb, var(--surf-2) 70%, var(--surf-1));
+  }
+  .blesson.is-locked .bn, .blesson.is-locked .bfa { opacity: .72; }
+  .blesson.is-locked:hover { border-color: color-mix(in srgb, var(--leaf) 40%, var(--line)); }
+  .blesson .lockbadge { flex: none; padding: 2px 7px; font-size: 9.5px; }
+  .bhero { margin: 2px 0 10px; }
+  .bhero .lc-stage-art {
+    object-fit: contain; padding: 8px; box-sizing: border-box;
+    background: linear-gradient(160deg, var(--surf-2), var(--surf-3));
+  }
+  .bhero .lc-h1 { margin: 2px 0 0; }
   .bwords { display: flex; flex-direction: column; gap: 8px; }
   .bword {
     background: var(--surf-1); border: 1px solid var(--line);
@@ -3568,6 +3580,25 @@
   .rdcard.is-locked .rdmain { opacity: .78; }
   .rdcard.is-locked:hover { border-color: color-mix(in srgb, var(--leaf) 38%, var(--line)); }
   .rdcard.is-locked .lockbadge { align-self: flex-end; margin: 2px 0 0; }
+  .rdcard.has-hero {
+    flex-direction: column; align-items: stretch; gap: 0; padding: 0;
+  }
+  .rdcard.has-hero .rdshot {
+    display: block; width: 100%; overflow: hidden;
+    border-bottom: 1px solid var(--line);
+    background: linear-gradient(160deg, var(--surf-2), var(--surf-3));
+  }
+  .rdcard.has-hero .rdshot img {
+    display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: contain;
+    padding: 10px; box-sizing: border-box;
+    transition: transform .2s cubic-bezier(.2, .75, .25, 1);
+  }
+  .rdcard.has-hero:hover .rdshot img { transform: scale(1.03); }
+  .rdcard.has-hero .rdbody {
+    display: flex; gap: 11px; align-items: flex-start; width: 100%;
+    padding: 12px 14px 13px; box-sizing: border-box;
+  }
+  .rdcard.has-hero .lockbadge { align-self: flex-end; margin: 2px 0 0; }
   @media (prefers-reduced-motion: reduce) {
     .rdcard, .rdcard:hover, .rdcard:active { transform: none; }
   }

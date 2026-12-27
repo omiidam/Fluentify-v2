@@ -9,18 +9,20 @@
                  Listening: the Travel topic only
                  BBC: the first N episodes
                  Reading: the first strategy only (one strategy)
+                 Books: the first lesson of each book (one lesson per book)
      premium - every lesson is locked for free accounts
    Premium accounts always get everything. */
 
 const { setting, setSetting } = require('./db');
 
-const SECTIONS = ['vocabulary', 'grammar', 'listening', 'bbc', 'reading'];
+const SECTIONS = ['vocabulary', 'grammar', 'listening', 'bbc', 'reading', 'books'];
 const LABELS = {
   vocabulary: 'Vocabulary',
   grammar: 'Grammar lessons',
   listening: 'Listening conversations',
   bbc: 'BBC Learning English',
   reading: 'Reading strategies',
+  books: 'Books library',
 };
 const MODES = ['open', 'limited', 'premium'];
 const DEFAULTS = {
@@ -29,8 +31,10 @@ const DEFAULTS = {
   listening: 'limited',
   bbc: 'premium',
   reading: 'limited',
+  books: 'limited',
 };
 const READING_FREE_STRATEGIES = 1;
+const BOOKS_FREE_LESSONS = 1;
 
 function lessonAccess() {
   let saved = {};
@@ -56,10 +60,13 @@ function freeOpenPerGroup() {
   return Math.max(0, Math.min(50, n));
 }
 
-/* Reading has its own free allowance: exactly one strategy. The shared
-   N controls vocabulary, grammar and BBC. */
+/* Reading and Books have their own free allowance: one reading strategy,
+   and the first lesson of each book. The shared N controls vocabulary,
+   grammar and BBC. */
 function freeForSection(section, free) {
-  return section === 'reading' ? READING_FREE_STRATEGIES : free;
+  if (section === 'reading') return READING_FREE_STRATEGIES;
+  if (section === 'books') return BOOKS_FREE_LESSONS;
+  return free;
 }
 
 function saveLessonAccess(sections, n) {
@@ -90,6 +97,6 @@ function saveLessonAccess(sections, n) {
 }
 
 module.exports = {
-  SECTIONS, LABELS, MODES, DEFAULTS, READING_FREE_STRATEGIES,
+  SECTIONS, LABELS, MODES, DEFAULTS, READING_FREE_STRATEGIES, BOOKS_FREE_LESSONS,
   lessonAccess, freeOpenPerGroup, freeForSection, saveLessonAccess,
 };

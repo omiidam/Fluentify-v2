@@ -14102,14 +14102,16 @@ window.FluentifyPorts = {
     bookmark: (entry) => (typeof Review !== 'undefined' && Review && Review.button)
       ? Review.button(entry) : null,
     remember: (panel, en, fa) => { try { Panels.note(String(panel), String(en || ''), String(fa || '')); } catch (e) {} },
-    /* The server already gates both reads. Repeat the same policy for a
+    /* The server already gates these reads. Repeat the same policy for a
        bundled content package or a stale cache, so a free account gets only
-       the first strategy and its loop passage. */
+       the first strategy, its loop passage, and the first lesson of each
+       book. */
     json: async (name) => {
       const key = String(name);
       const data = await loadJSON(key);
       if (key === 'reading') return applyReadingGate(data);
       if (key === 'reading_loop') return applyReadingLoopGate(data);
+      if (key === 'books') return applyBooksGate(data);
       return data;
     },
     clearCache: (names) => clearJsonCache(names),

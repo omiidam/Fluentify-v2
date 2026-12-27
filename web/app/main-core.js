@@ -75,12 +75,13 @@ function lessonPlan(section) {
   const prem = !!(window.Premium && Premium.isPremium && Premium.isPremium());
   const ent = (window.Premium && Premium.entitlement) ? Premium.entitlement() : null;
   const mode = (ent && ent.sections && ent.sections[section]) || 'limited';
-  /* Reading limited mode always opens one strategy; the shared N controls
-     vocabulary, grammar and BBC. */
-  const isReading = section === 'reading';
-  const rawN = isReading ? 1
+  /* Reading limited mode always opens one strategy, and Books always opens
+     the first lesson of each book; the shared N controls vocabulary,
+     grammar and BBC. */
+  const fixedOne = section === 'reading' || section === 'books';
+  const rawN = fixedOne ? 1
     : (ent && ent.free_open_per_group != null ? Number(ent.free_open_per_group) : 2);
-  const n = Number.isFinite(rawN) ? Math.max(0, Math.round(rawN)) : (isReading ? 1 : 2);
+  const n = Number.isFinite(rawN) ? Math.max(0, Math.round(rawN)) : (fixedOne ? 1 : 2);
   if (kids || prem || mode === 'open') return { all: true, none: false, n };
   if (mode === 'premium') return { all: false, none: true, n: 0 };
   return { all: false, none: false, n };
@@ -167,14 +168,42 @@ function applyReadingLoopGate(doc) {
   });
   return { ...doc, passages };
 }
+function applyBooksGate(doc) {
+  if (!doc || !Array.isArray(doc.books)) return doc;
+  const plan = lessonPlan('books');
+  const books = doc.books.map((book) => {
+    const lessons = (book.lessons || []).map((lesson, index) => {
+      const locked = !plan.all && (plan.none || index >= plan.n);
+      if (locked) {
+        const counts = lesson.counts || {
+          words: (lesson.words || []).length,
+          examples: (lesson.examples || []).length,
+          exercises: (lesson.exercises || []).length,
+          exam: (lesson.exam || []).length,
+        };
+        return {
+          n: lesson.n, title: lesson.title, title_fa: lesson.title_fa,
+          section: lesson.section, chapter: lesson.chapter,
+          counts, locked: true,
+        };
+      }
+      if (!lesson.locked) return lesson;
+      const copy = { ...lesson };
+      delete copy.locked;
+      return copy;
+    });
+    return { ...book, lessons };
+  });
+  return { ...doc, books };
+}
 /* Public content files that rarely change are kept as text in IndexedDB. The
    next start parses the stored copy at once and refreshes it in the
    background, so the learner never waits on a large JSON parse over the
    network. Gated files (grammar, vocabulary, bbc, daily, listen_map, reading,
-   reading_loop) are always asked from the server first; their stored copy is
-   only an offline fallback. */
+   reading_loop, books) are always asked from the server first; their stored
+   copy is only an offline fallback. */
 const STATIC_JSON = new Set(['kids', 'wordquest', 'heroquest', 'stories',
-  'books', 'phrases', 'listening', 'travel', 'journeys', 'path',
+  'phrases', 'listening', 'travel', 'journeys', 'path',
   'foxes', 'level_test', 'spell', 'corrections']);
 const _refreshing = new Set();
 function refreshJSONInBackground(name) {
