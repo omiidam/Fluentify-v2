@@ -3560,6 +3560,14 @@
   }
   .rdcard.done { border-color: rgba(47,107,79,.42); }
   .rdcard.done .rdnum { background: var(--leaf); color: var(--on-fill); }
+  .rdcard.is-locked { border-color: var(--line); }
+  .rdcard.is-locked .rdnum {
+    color: var(--muted);
+    background: color-mix(in srgb, var(--line) 55%, transparent);
+  }
+  .rdcard.is-locked .rdmain { opacity: .78; }
+  .rdcard.is-locked:hover { border-color: color-mix(in srgb, var(--leaf) 38%, var(--line)); }
+  .rdcard.is-locked .lockbadge { align-self: flex-end; margin: 2px 0 0; }
   @media (prefers-reduced-motion: reduce) {
     .rdcard, .rdcard:hover, .rdcard:active { transform: none; }
   }

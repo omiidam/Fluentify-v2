@@ -8,17 +8,19 @@
                  Grammar: the first N lessons of each level
                  Listening: the Travel topic only
                  BBC: the first N episodes
+                 Reading: the first strategy only (one strategy)
      premium - every lesson is locked for free accounts
    Premium accounts always get everything. */
 
 const { setting, setSetting } = require('./db');
 
-const SECTIONS = ['vocabulary', 'grammar', 'listening', 'bbc'];
+const SECTIONS = ['vocabulary', 'grammar', 'listening', 'bbc', 'reading'];
 const LABELS = {
   vocabulary: 'Vocabulary',
   grammar: 'Grammar lessons',
   listening: 'Listening conversations',
   bbc: 'BBC Learning English',
+  reading: 'Reading strategies',
 };
 const MODES = ['open', 'limited', 'premium'];
 const DEFAULTS = {
@@ -26,7 +28,9 @@ const DEFAULTS = {
   grammar: 'limited',
   listening: 'limited',
   bbc: 'premium',
+  reading: 'limited',
 };
+const READING_FREE_STRATEGIES = 1;
 
 function lessonAccess() {
   let saved = {};
@@ -50,6 +54,12 @@ function freeOpenPerGroup() {
   const n = Math.round(Number(setting('free_open_per_group', 2)));
   if (!Number.isFinite(n)) return 2;
   return Math.max(0, Math.min(50, n));
+}
+
+/* Reading has its own free allowance: exactly one strategy. The shared
+   N controls vocabulary, grammar and BBC. */
+function freeForSection(section, free) {
+  return section === 'reading' ? READING_FREE_STRATEGIES : free;
 }
 
 function saveLessonAccess(sections, n) {
@@ -80,6 +90,6 @@ function saveLessonAccess(sections, n) {
 }
 
 module.exports = {
-  SECTIONS, LABELS, MODES, DEFAULTS,
-  lessonAccess, freeOpenPerGroup, saveLessonAccess,
+  SECTIONS, LABELS, MODES, DEFAULTS, READING_FREE_STRATEGIES,
+  lessonAccess, freeOpenPerGroup, freeForSection, saveLessonAccess,
 };

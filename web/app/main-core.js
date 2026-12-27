@@ -75,8 +75,12 @@ function lessonPlan(section) {
   const prem = !!(window.Premium && Premium.isPremium && Premium.isPremium());
   const ent = (window.Premium && Premium.entitlement) ? Premium.entitlement() : null;
   const mode = (ent && ent.sections && ent.sections[section]) || 'limited';
-  const rawN = ent && ent.free_open_per_group != null ? Number(ent.free_open_per_group) : 2;
-  const n = Number.isFinite(rawN) ? Math.max(0, Math.round(rawN)) : 2;
+  /* Reading limited mode always opens one strategy; the shared N controls
+     vocabulary, grammar and BBC. */
+  const isReading = section === 'reading';
+  const rawN = isReading ? 1
+    : (ent && ent.free_open_per_group != null ? Number(ent.free_open_per_group) : 2);
+  const n = Number.isFinite(rawN) ? Math.max(0, Math.round(rawN)) : (isReading ? 1 : 2);
   if (kids || prem || mode === 'open') return { all: true, none: false, n };
   if (mode === 'premium') return { all: false, none: true, n: 0 };
   return { all: false, none: false, n };
@@ -127,14 +131,50 @@ function applyVocabGate(groups) {
     }),
   }));
 }
+let lastReadingOpen = null;
+function applyReadingGate(doc) {
+  if (!doc || !Array.isArray(doc.strategies)) { lastReadingOpen = null; return doc; }
+  const plan = lessonPlan('reading');
+  const open = new Set();
+  const strategies = doc.strategies.map((s, index) => {
+    const locked = !plan.all && (plan.none || index >= plan.n);
+    if (!locked) {
+      open.add(s.id);
+      if (!s.locked) return s;
+      const copy = { ...s };
+      delete copy.locked;
+      return copy;
+    }
+    /* Same shell the server sends: card metadata only, no lesson or passage. */
+    return {
+      id: s.id, icon: s.icon, level: s.level,
+      title: s.title, blurb: s.blurb, minutes: s.minutes,
+      counts: s.counts, locked: true,
+    };
+  });
+  lastReadingOpen = open;
+  return { ...doc, strategies };
+}
+function applyReadingLoopGate(doc) {
+  if (!doc || !doc.passages) return doc;
+  const plan = lessonPlan('reading');
+  if (plan.all) return doc;
+  const passages = {};
+  Object.keys(doc.passages).forEach((id) => {
+    if (!plan.none && lastReadingOpen && lastReadingOpen.has(id)) {
+      passages[id] = doc.passages[id];
+    }
+  });
+  return { ...doc, passages };
+}
 /* Public content files that rarely change are kept as text in IndexedDB. The
    next start parses the stored copy at once and refreshes it in the
    background, so the learner never waits on a large JSON parse over the
-   network. Gated files (grammar, vocabulary, bbc, daily, listen_map) are
-   always asked from the server first; their stored copy is only an offline
-   fallback. */
-const STATIC_JSON = new Set(['kids', 'wordquest', 'heroquest', 'stories', 'reading',
-  'reading_loop', 'books', 'phrases', 'listening', 'travel', 'journeys', 'path',
+   network. Gated files (grammar, vocabulary, bbc, daily, listen_map, reading,
+   reading_loop) are always asked from the server first; their stored copy is
+   only an offline fallback. */
+const STATIC_JSON = new Set(['kids', 'wordquest', 'heroquest', 'stories',
+  'books', 'phrases', 'listening', 'travel', 'journeys', 'path',
   'foxes', 'level_test', 'spell', 'corrections']);
 const _refreshing = new Set();
 function refreshJSONInBackground(name) {

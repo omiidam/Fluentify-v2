@@ -14102,7 +14102,18 @@ window.FluentifyPorts = {
     bookmark: (entry) => (typeof Review !== 'undefined' && Review && Review.button)
       ? Review.button(entry) : null,
     remember: (panel, en, fa) => { try { Panels.note(String(panel), String(en || ''), String(fa || '')); } catch (e) {} },
-    json: (name) => loadJSON(String(name)),
+    /* The server already gates both reads. Repeat the same policy for a
+       bundled content package or a stale cache, so a free account gets only
+       the first strategy and its loop passage. */
+    json: async (name) => {
+      const key = String(name);
+      const data = await loadJSON(key);
+      if (key === 'reading') return applyReadingGate(data);
+      if (key === 'reading_loop') return applyReadingLoopGate(data);
+      return data;
+    },
+    clearCache: (names) => clearJsonCache(names),
+    askPremium: (section) => { try { if (typeof Premium !== 'undefined' && Premium.open) Premium.open(String(section || 'reading')); } catch (e) {} },
     openPanel: (id) => { if (typeof Panels !== 'undefined') Panels.set(String(id), true); },
     isKids: () => document.body.classList.contains('kids'),
     speak: (text, done, opts) => Speech.speak(String(text), done, opts),

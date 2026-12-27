@@ -16,6 +16,7 @@ export interface ReadingApi {
   load(): Promise<ReadingDoc>;
   open(id: string): void;
   renderList(): void;
+  reload(): Promise<void>;
 }
 
 export function createReading(ports: ReadingPorts): ReadingApi {
@@ -31,6 +32,10 @@ let activeListen: ListenHandle | null = null;
 
 function stopListening() {
   if (activeListen) { activeListen.stop(); activeListen.destroy(); activeListen = null; }
+}
+
+function askPremium() {
+  try { if (typeof ports.askPremium === 'function') ports.askPremium('reading'); } catch { /* stays shut */ }
 }
 
 /* --- state, one entry per strategy, under the plain strategy id. That is
@@ -106,9 +111,11 @@ function evidence(n: number | undefined) {
 /* One card per strategy: number, level label above the title, what the
    lesson is, a divider, how far in it is, and a ghost Start. */
 function rdCard(s: Strategy, i: number) {
+  const locked = s.locked === true;
   const pc = passageCounts(s);
-  const done = pc.full === 1;
-  const status = done ? 'finished'
+  const done = !locked && pc.full === 1;
+  const status = locked ? 'locked'
+    : done ? 'finished'
     : pc.markedGroups ? 'in progress' : 'not started';
   return shelfCard({
     index: i,
@@ -119,8 +126,13 @@ function rdCard(s: Strategy, i: number) {
     state: status,
     cta: 'Listen',
     done,
-    ariaLabel: s.title.en + ' - ' + s.title.fa + ' - listen and read' + (done ? ' - finished' : ''),
-    onOpen: () => open(s.id),
+    locked,
+    ariaLabel: locked ? s.title.en + ' — Premium'
+      : s.title.en + ' - ' + s.title.fa + ' - listen and read' + (done ? ' - finished' : ''),
+    onOpen: () => {
+      if (locked) { askPremium(); return; }
+      open(s.id);
+    },
   });
 }
 
@@ -478,7 +490,7 @@ function recommend(exceptKey: string | null): { id: string; r: Passage; s: Strat
   const all = loopAll();
   let best: { id: string; r: Passage; s: Strategy; score: number; overlap: number; dist: number; finished: boolean } | null = null;
   docOr().strategies.forEach((s: Strategy) => {
-    const r = s.readings[0] as Passage;
+    const r = s.readings && s.readings[0];
     if (!r) return;
     if (exceptKey && s.id === exceptKey) return;
     const e = loopEntry(s.id);
@@ -749,7 +761,9 @@ function check(group: 'blanks' | 'mcq' | 'truefalse') {
   const s = docOr().strategies.find((x: Strategy) => x.id === _current);
   if (!s) return;
   type BagQ = { answer: number | boolean | string; why: {en: string; fa: string}; hint: {en: string; fa: string}; para?: number };
-  const q = ((s.readings[0] as Passage) as Passage).questions[group] as unknown as BagQ[];
+  const r = s.readings && s.readings[0];
+  if (!r) return;
+  const q = r.questions[group] as unknown as BagQ[];
   const st = stateCur();
   let right = 0;
 
@@ -829,8 +843,9 @@ function refreshScore() {
   const sc = st.score || {};
   const done = Object.keys(sc).length;
   const right = Object.values(sc).reduce((a: number, b: number) => a + b, 0);
-  const r = (s.readings[0] as Passage);
-  const all = opening(r as Passage);
+  const r = s.readings && s.readings[0];
+  if (!r) return;
+  const all = opening(r);
   badge.textContent = done
     ? right + ' of ' + all + ' right · ' + done + ' of 3 checked'
     : all + ' answerable questions';
@@ -894,9 +909,14 @@ function renderStrategy(id: string) {
   stopListening();
   const wrap = body();
   wrap.replaceChildren();
-  if (!s) { renderList(); return; }
+  const r = s && s.readings ? s.readings[0] : undefined;
+  if (!s || s.locked || !r) {
+    if (s && s.locked) askPremium();
+    view = 'list';
+    renderList();
+    return;
+  }
   _current = id;
-  const r = (s.readings[0] as Passage);
   const st = stateCur();
   const n = docOr().strategies.indexOf(s);
 
@@ -1104,6 +1124,8 @@ function renderStrategy(id: string) {
 }
 
 function open(id: string) {
+  const s = docOr().strategies.find((x: Strategy) => x.id === id);
+  if (s && s.locked) { askPremium(); view = 'list'; renderList(); return; }
   view = id;
   renderStrategy(id);
   const panel = document.getElementById('rdpanel');
@@ -1133,6 +1155,21 @@ async function loadLoop() {
       .catch(() => null);
   }
   return loopPending;
+}
+
+function resetReading() {
+  doc = null; pending = null; loopDoc = null; loopPending = null;
+  view = 'list'; _current = '';
+}
+
+/* Entitlement changed: drop the tiered copies and repaint a loaded shelf. */
+async function reload(): Promise<void> {
+  resetReading();
+  const wrap = body();
+  if (!wrap || !wrap.dataset.ready) return;
+  delete wrap.dataset.ready;
+  ports.clearCache?.(['reading', 'reading_loop']);
+  await mount();
 }
 
 /* The first open draws the wait: a book whose page turns in three
@@ -1171,5 +1208,5 @@ function mount(): Promise<void> {
   return run;
 }
 
-  return { mount, load, open, renderList };
+  return { mount, load, open, renderList, reload };
 }

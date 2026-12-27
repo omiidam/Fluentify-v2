@@ -68,16 +68,21 @@ export interface ShelfCardOptions {
   state?: string;
   cta?: string;
   done?: boolean;
+  locked?: boolean;
   ariaLabel: string;
   onOpen: () => void;
 }
 
+const LOCK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="9.5" rx="2.4"/><path d="M8.2 10.5V8a3.8 3.8 0 0 1 7.6 0v2.5"/></svg>';
+
 export function shelfCard(o: ShelfCardOptions): HTMLElement {
   const go = o.onOpen;
+  const locked = o.locked === true;
   const card = h('div', {
-    class: 'rdcard' + (o.done ? ' done' : ''),
+    class: 'rdcard' + (o.done ? ' done' : '') + (locked ? ' is-locked' : ''),
     role: 'button', tabindex: '0',
     'aria-label': o.ariaLabel,
+    ...(locked ? {'data-locked': 'true'} : {}),
   },
     h('span', {class: 'rdnum', 'aria-hidden': 'true'},
       o.done ? '✓' : String(o.index + 1)),
@@ -92,8 +97,10 @@ export function shelfCard(o: ShelfCardOptions): HTMLElement {
       h('span', {class: 'rdmeta'},
         h('span', {class: 'rdfacts'}, o.meta || ''),
         o.state ? h('span', {class: 'rdstate'}, o.state) : null)),
-    h('span', {class: 'rdstart'}, o.cta || 'Open',
-      h('i', {'aria-hidden': 'true'}, '→')));
+    locked
+      ? h('span', {class: 'lockbadge', 'aria-hidden': 'true', html: LOCK_SVG + '<span>Premium</span>'})
+      : h('span', {class: 'rdstart'}, o.cta || 'Open',
+          h('i', {'aria-hidden': 'true'}, '→')));
   card.addEventListener('click', (ev) => {
     window.setTimeout(go, ripple(card, ev) ? 160 : 0);
   });

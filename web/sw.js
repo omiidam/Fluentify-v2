@@ -23,9 +23,10 @@ const APP_BASE = (() => {
 })();
 const SHELL = APP_BASE || './';
 /* Public GET content the worker may keep for offline use. Gated responses
-   (grammar, vocabulary, bbc, daily, listen_map) are never cached here. */
+   (grammar, vocabulary, bbc, daily, listen_map, reading, reading_loop) are
+   never cached here. */
 const CACHE_API = new Set(['/api/kids', '/api/wordquest', '/api/heroquest', '/api/journeys',
-  '/api/path', '/api/reading', '/api/reading_loop', '/api/stories', '/api/books',
+  '/api/path', '/api/stories', '/api/books',
   '/api/phrases', '/api/listening', '/api/travel', '/api/level_test', '/api/foxes']);
 const EVERY = [
   SHELL,

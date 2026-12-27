@@ -84,7 +84,7 @@ function openPlan(gate, section) {
   if (!gate) return { all: true, none: false, n: 0 };
   if (gate.premium || mode === 'open') return { all: true, none: false, n: 0 };
   if (mode === 'premium') return { all: false, none: true, n: 0 };
-  return { all: false, none: false, n: gate.free };
+  return { all: false, none: false, n: lessons.freeForSection(section, gate.free) };
 }
 
 function gateKey(gate) {
@@ -346,6 +346,46 @@ function bbc(gate) {
   return { ...base, episodes, count: episodes.length };
 }
 
+/* Reading: limited mode keeps the first strategy open and withholds the
+   lesson and passages of every other strategy. The loop passages follow the
+   same open set, so a locked strategy cannot be read through reading_loop. */
+function lockedReadingStrategy(s) {
+  return {
+    id: s.id, icon: s.icon, level: s.level,
+    title: s.title, blurb: s.blurb, minutes: s.minutes,
+    counts: s.counts, locked: true,
+  };
+}
+
+function reading(gate) {
+  const base = doc('reading.json');
+  const plan = openPlan(gate, 'reading');
+  const strategies = (base.strategies || []).map((s, index) => {
+    const locked = !plan.all && (plan.none || index >= plan.n);
+    if (locked) return lockedReadingStrategy(s);
+    if (!s.locked) return s;
+    const copy = { ...s };
+    delete copy.locked;
+    return copy;
+  });
+  return { ...base, strategies };
+}
+
+function readingLoop(gate) {
+  const base = doc('reading_loop.json');
+  const plan = openPlan(gate, 'reading');
+  if (plan.all) return base;
+  const openIds = new Set();
+  (doc('reading.json').strategies || []).forEach((s, index) => {
+    if (!plan.none && index < plan.n) openIds.add(s.id);
+  });
+  const passages = {};
+  Object.entries(base.passages || {}).forEach(([id, entry]) => {
+    if (openIds.has(id)) passages[id] = entry;
+  });
+  return { ...base, passages };
+}
+
 function wordArch() {
   const words = doc('word_arch.json').words || {};
   const bands = {};
@@ -373,8 +413,8 @@ const ROUTES = [
   ['/api/stt', () => doc('stt.json')],
   ['/api/spell', () => doc('spell.json')],
   ['/api/books', () => doc('books.json')],
-  ['/api/reading_loop', () => doc('reading_loop.json')],
-  ['/api/reading', () => doc('reading.json')],
+  ['/api/reading_loop', readingLoop],
+  ['/api/reading', reading],
   ['/api/stories', () => doc('stories.json')],
   ['/api/level_test', () => doc('level_test.json')],
   ['/api/path', () => doc('path.json')],
@@ -391,7 +431,7 @@ const ROUTES = [
   ['/api/emojis', () => ({ emojis: [] })],
 ];
 
-const GATED = new Set(['/api/vocabulary', '/api/grammar', '/api/bbc', '/api/listen_map', '/api/daily']);
+const GATED = new Set(['/api/vocabulary', '/api/grammar', '/api/bbc', '/api/listen_map', '/api/daily', '/api/reading', '/api/reading_loop']);
 
 /* On-demand word details. The vocab panel no longer loads the 1.2 MB examples
    file, the 0.5 MB senses file or the whole knowledge file when a section

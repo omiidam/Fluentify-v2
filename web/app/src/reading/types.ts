@@ -54,6 +54,10 @@ export interface ReadingPorts {
   remember?(panel: string, en: string, fa: string): void;
   /** The page's one cached JSON door (cloud copy, bundled copy, then /api). */
   json<T>(name: string): Promise<T>;
+  /** Drop the page's cached reading copies before a tier reload. */
+  clearCache?(names: string[]): void;
+  /** Open the Premium market for a locked reading card. */
+  askPremium?(section: string): void;
   /** Open a panel by id (the page's Panels.set). */
   openPanel(id: string): void;
   /** True while a child is signed in: the adult panels are not theirs. */
@@ -122,8 +126,10 @@ export interface Strategy {
   tips: Pair[];
   checklist: Pair[];
   minutes: number;
-  readings: Passage[];
+  readings?: Passage[];
   counts: Counts;
+  /** True when the server holds this strategy for Premium accounts. */
+  locked?: boolean;
 }
 
 export interface ReadingDoc {
