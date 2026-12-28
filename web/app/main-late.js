@@ -160,11 +160,15 @@ Path.init();
 /* clear conversation */
 /* ---------- clear: button or typed ---------- */
 function clearChat() {
+  if (typeof stopChatListen === 'function') stopChatListen();
   chat.innerHTML = '';
   history.length = 0;
   historyAt = -1;
-  add(Kids.on() ? Kids.welcome() : WELCOME, 'bot');
+  if (typeof resetChatRoleplay === 'function') resetChatRoleplay();
+  const hello = Kids.on() ? Kids.welcome() : WELCOME;
+  add(hello, 'bot');
   renderStarters();
+  if (typeof chatAfterReply === 'function') chatAfterReply(hello);
   input.focus();
 }
 

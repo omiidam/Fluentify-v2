@@ -12,7 +12,7 @@
  * module and Home reads Auth on its first paint.
  */
 import type { AuthApi, AuthPorts } from './types';
-import { buildWeeklyPlan } from './weeklyPlan';
+import { buildWeeklyPlan, weakestSkill } from './weeklyPlan';
 import { buildProgressChart, renderProgressChart } from './progressChart';
 
 export function createAuth(ports: AuthPorts): AuthApi {
@@ -1177,6 +1177,214 @@ export function createAuth(ports: AuthPorts): AuthApi {
   /* The 90-day usage trend behind «برنامه من -> پیشرفت من»: days on the
      x-axis, minutes of active app use on the y-axis. The data comes from
      Study's local per-day record, so the chart works offline too. */
+  /* ---- «نقشهٔ راه من» ------------------------------------------------
+     The learner's current level, the band they are working toward, what they
+     can already do, and a realistic forecast from their daily goal. Progress
+     here is based on the measured band, not on days opened. It sits above the
+     90-day chart, in the same card and the same head as the rest of «برنامه من». */
+  const ROAD_KEY = 'fluentify.level.target.v1';
+  const ROAD_BANDS = ['PRE', 'A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
+  const ROAD_CAN: Record<string, string> = {
+    PRE: 'واژه‌های روزمره را می‌شناسم و چند جملهٔ کوتاه می‌گویم.',
+    A1: 'خودم را معرفی می‌کنم و از خودم و روزم با جمله‌های ساده می‌گویم.',
+    A2: 'خرید، سفر و کارهای روزمره را با جمله‌های کوتاه انجام می‌دهم.',
+    B1: 'از تجربه‌ها و نظرهایم می‌گویم و متن‌های ساده را می‌فهمم.',
+    B2: 'در جلسه و مکالمهٔ طولانی شرکت می‌کنم و متن تخصصی می‌خوانم.',
+    C1: 'روان و دقیق حرف می‌زنم و متن دشوار را با جزئیات می‌فهمم.',
+    C2: 'نزدیک به زبان مادری: هر موقعیتی را با دقت و ظرافت اداره می‌کنم.',
+  };
+  const ROAD_SKILL_FA: Record<string, string> = {
+    grammar: 'گرامر', vocabulary: 'واژگان', reading: 'خواندن',
+    listening: 'شنیداری', writing: 'نوشتن', speaking: 'گفت‌وگو',
+  };
+  const ROAD_SECTION: Record<string, string> = {
+    grammar: 'گرامر', vocabulary: 'واژگان', reading: 'راهبردهای خواندن',
+    listening: 'شنیداری', writing: 'جمله‌ها و نوشتن', speaking: 'نقش‌بازی در گفت‌وگو',
+  };
+
+  /* ---- گزارش هفتگی من ------------------------------------------------
+     One snapshot per Iranian week (Saturday first): the measured band and the
+     skill bands. The card shows what the learner can do now, what moved since
+     the previous snapshot, and the mistake class from the error log that still
+     repeats. It is a report of ability, not of days opened. */
+  const REPORT_KEY = 'fluentify.weekly.report.v1';
+
+  function reportWeekKey(now: Date = new Date()): string {
+    const d = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const offset = (d.getDay() + 1) % 7; /* Saturday starts the week */
+    d.setDate(d.getDate() - offset);
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') +
+      '-' + String(d.getDate()).padStart(2, '0');
+  }
+
+  function reportMistakes(): string[] {
+    try {
+      const raw = localStorage.getItem('fluentify.errors.v1');
+      const log = raw ? JSON.parse(raw) : null;
+      const events = log && Array.isArray(log.events) ? log.events : [];
+      const counts: Record<string, {n: number; label: string}> = {};
+      events.forEach((e: any) => {
+        if (!e || !e.c) return;
+        const k = String(e.c);
+        const label = String(e.f || e.e || k);
+        if (!counts[k]) counts[k] = {n: 0, label};
+        const row = counts[k] as {n: number; label: string};
+        row.n += 1;
+        row.label = label;
+      });
+      return Object.keys(counts)
+        .sort((a, b) => (counts[b] as {n: number}).n - (counts[a] as {n: number}).n)
+        .slice(0, 3).map((k) => (counts[k] as {label: string}).label);
+    } catch (e: any) { return []; }
+  }
+
+  function weeklyReportBlock(goal: number, band: string): string {
+    const head =
+      `<div class="ac-pg-head">
+        <span class="ac-pg-ico" style="background: var(--ac-3)" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" ` +
+          `stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">` +
+          `<rect x="3.6" y="5" width="16.8" height="15.4" rx="3"/><path d="M3.6 9.8h16.8M8.2 3.2v3.4M15.8 3.2v3.4"/>` +
+          `<path d="m8.6 15 2.2 2.2 4.4-4.6"/></svg></span>
+        <div class="ac-pg-title"><b>گزارش هفتگی من</b><small>چه کاری اکنون می‌توانم، چه چیزی بهتر شد، چه چیزی هنوز می‌لرزد</small></div>
+        <span class="ac-pg-badge">این هفته</span>
+      </div>`;
+    const currentIdx = ROAD_BANDS.indexOf(String(band || '').toUpperCase());
+    if (currentIdx < 0) {
+      return `<div class="ac-block ac-progress ac-weeklyreport">${head}` +
+        `<p class="ac-empty">گزارش هفتگی پس از آزمون سطح ساخته می‌شود. ` +
+        `یک آزمون کوتاه بده تا ببینیم این هفته چه یاد گرفته‌ای و چه چیزی را باید بیشتر تمرین کنی.</p></div>`;
+    }
+    const result = levelResult();
+    const current = ROAD_BANDS[currentIdx] || 'A1';
+    const skillsNow: Record<string, string> = {};
+    if (result && result.skills && typeof result.skills === 'object') {
+      Object.keys(ROAD_SKILL_FA).forEach((name) => {
+        const row = (result.skills as Record<string, any>)[name];
+        if (row && typeof row === 'object' && row.band) {
+          skillsNow[name] = String(row.band).toUpperCase();
+        }
+      });
+    }
+    const week = reportWeekKey();
+    let history: any[] = [];
+    const stored = read(REPORT_KEY, []);
+    if (Array.isArray(stored)) history = stored.filter((h: any) => h && typeof h === 'object' && h.week);
+    const prev = history.filter((h: any) => h.week !== week).slice(-1)[0] || null;
+    /* Keep one snapshot per week, newest last, eight weeks at most. */
+    history = history.filter((h: any) => h.week !== week);
+    history.push({week, at: new Date().toISOString(), band: current, skills: skillsNow});
+    write(REPORT_KEY, history.slice(-8));
+
+    const improved: string[] = [];
+    const rank = (b: any) => ROAD_BANDS.indexOf(String(b || '').toUpperCase());
+    if (prev) {
+      if (rank(prev.band) >= 0 && rank(prev.band) < currentIdx) {
+        improved.push('سطح کلی: از ' + prev.band + ' به ' + current);
+      }
+      Object.keys(ROAD_SKILL_FA).forEach((name) => {
+        const now = skillsNow[name];
+        const before = prev.skills && prev.skills[name];
+        if (now && before && rank(before) >= 0 && rank(now) > rank(before)) {
+          improved.push(ROAD_SKILL_FA[name] + ': از ' + before + ' به ' + now);
+        }
+      });
+    }
+    const improvedHtml = !prev
+      ? `<p class="ac-wr-note">این اولین گزارش هفتگی تو است. از هفتهٔ بعد، هر بهبودی اینجا ثبت می‌شود.</p>`
+      : improved.length
+        ? `<ul class="ac-wr-list" dir="rtl">${improved.map((row) =>
+            `<li class="ac-wr-row up"><span class="ac-wr-tag">↑ بهتر شد</span><span>${esc(row)}</span></li>`).join('')}</ul>`
+        : `<p class="ac-wr-note">در سطح کلی و مهارت‌ها هنوز تغییر تازه‌ای ثبت نشده. ` +
+          `با همین برنامه یک هفتهٔ دیگر ادامه بده؛ مقدار تمرین روزانه‌ات ${esc(goalLabel(goal))} است.</p>`;
+    const weak = weakestSkill(result);
+    const weakFa = weak && ROAD_SKILL_FA[weak] ? ROAD_SKILL_FA[weak] : '';
+    const mistakes = reportMistakes();
+    const slips: string[] = [];
+    if (weakFa) slips.push('مهارت ضعیف‌تر: ' + weakFa);
+    mistakes.forEach((m) => slips.push('اشتباه پرتکرار: ' + m));
+    const slipsHtml = slips.length
+      ? `<ul class="ac-wr-list" dir="rtl">${slips.map((row) =>
+          `<li class="ac-wr-row slip"><span class="ac-wr-tag">هنوز می‌لرزد</span><span>${esc(row)}</span></li>`).join('')}</ul>`
+      : `<p class="ac-wr-note">اشتباه تکراری یا مهارت ضعیفی ثبت نشده. همین هفته یک آزمون کوتاه بده تا دقیق‌تر ببینیم.</p>`;
+    return `<div class="ac-block ac-progress ac-weeklyreport">${head}
+      <div class="ac-wr-sec" dir="rtl">
+        <b class="ac-wr-h">اکنون می‌توانم</b>
+        <p class="ac-wr-can"><span class="ac-road-lvl">${esc(current)}</span>${esc(ROAD_CAN[current] || '')}</p>
+      </div>
+      <div class="ac-wr-sec" dir="rtl">
+        <b class="ac-wr-h">نسبت به هفتهٔ قبل</b>
+        ${improvedHtml}
+      </div>
+      <div class="ac-wr-sec" dir="rtl">
+        <b class="ac-wr-h">هنوز می‌لرزد</b>
+        ${slipsHtml}
+      </div>
+    </div>`;
+  }
+
+  function roadmapBlock(goal: number, band: string): string {
+    const head =
+      `<div class="ac-pg-head">
+        <span class="ac-pg-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" ` +
+          `stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">` +
+          `<path d="M5 19V7.5l5 3 4-5 5 3V19"/><path d="M5 19h14"/><circle cx="5" cy="7.5" r="1.4" fill="currentColor" stroke="none"/>` +
+          `<circle cx="19" cy="8.5" r="1.4" fill="currentColor" stroke="none"/></svg></span>
+        <div class="ac-pg-title"><b>نقشهٔ راه من</b><small>از سطح کنونی تا هدف، با گام‌های روشن</small></div>
+        <span class="ac-pg-badge">نقشهٔ راه</span>
+      </div>`;
+    const currentIdx = ROAD_BANDS.indexOf(String(band || '').toUpperCase());
+    if (currentIdx < 0) {
+      return `<div class="ac-block ac-progress ac-road">${head}` +
+        `<p class="ac-empty">نقشهٔ راه پس از آزمون سطح ساخته می‌شود. ` +
+        `با یک آزمون کوتاه، سطح کنونی، هدف و ضعیف‌ترین مهارتت را می‌بینم.</p></div>`;
+    }
+    const result = levelResult();
+    const current = ROAD_BANDS[currentIdx];
+    const stored = String(read(ROAD_KEY, '') || '').toUpperCase();
+    let targetIdx = ROAD_BANDS.indexOf(stored);
+    if (targetIdx <= currentIdx) targetIdx = Math.min(ROAD_BANDS.length - 1, currentIdx + 2);
+    const target = ROAD_BANDS[targetIdx];
+    const remaining = targetIdx - currentIdx;
+    const weeks = Math.max(1, Math.ceil((remaining * 3600) / (Math.max(5, goal) * 6)));
+    const weak = weakestSkill(result);
+    const nextStep = weak && ROAD_SECTION[weak] ? ROAD_SECTION[weak] : 'مرور کارت‌های امروز';
+    const weakFa = weak && ROAD_SKILL_FA[weak] ? ROAD_SKILL_FA[weak] : '';
+    const targetBtns = ROAD_BANDS.map((b, i) => {
+      const disabled = i <= currentIdx;
+      return `<button type="button" class="ac-road-opt${b === target ? ' on' : ''}" ` +
+        `data-ac="target" data-band="${b}" ${disabled ? 'disabled' : ''} ` +
+        `aria-pressed="${b === target}">${b}</button>`;
+    }).join('');
+    const steps = ROAD_BANDS.slice(currentIdx + 1, targetIdx + 1).map((b, i) =>
+      `<li class="ac-road-step${i === 0 ? ' next' : ''}">` +
+      `<span class="ac-road-lvl">${b}</span>` +
+      `<span class="ac-road-can">${ROAD_CAN[b] || ''}</span></li>`).join('');
+    const skills = result && result.skills && typeof result.skills === 'object'
+      ? Object.keys(ROAD_SKILL_FA).map((name) => {
+        const row = (result.skills as Record<string, any>)[name];
+        if (!row || typeof row !== 'object' || !row.band) return '';
+        const sBand = String(row.band).toUpperCase();
+        const low = name === weak;
+        return `<span class="ac-road-skill${low ? ' low' : ''}">` +
+          `${ROAD_SKILL_FA[name]} <b>${esc(sBand)}</b></span>`;
+      }).filter(Boolean).join('') : '';
+    return `<div class="ac-block ac-progress ac-road">${head}
+      <div class="ac-road-top" dir="rtl">
+        <span class="ac-road-now"><small>سطح کنونی</small><b>${esc(current)}</b></span>
+        <span class="ac-road-arrow" aria-hidden="true">←</span>
+        <span class="ac-road-goal"><small>هدف تو</small><b>${esc(target)}</b></span>
+      </div>
+      <div class="ac-road-targets" role="group" aria-label="سطح هدف">${targetBtns}</div>
+      <p class="ac-road-forecast">با ${esc(goalLabel(goal))} تمرین در روز، حدود ` +
+        `<b>${faNum(weeks)} هفته</b> تا سطح ${esc(target)} فاصله داری. ` +
+        `این تخمین با ۶۰ ساعت تمرین برای هر سطح حساب شده است.</p>
+      <ul class="ac-road-list" dir="rtl">${steps}</ul>
+      ${skills ? `<div class="ac-road-skills" dir="rtl">${skills}</div>` : ''}
+      <p class="ac-road-next"><span>گام بعدی تو</span><b>${esc(nextStep)}</b>` +
+        (weakFa ? `<small>برای تقویت ${esc(weakFa)}</small>` : '') + `</p>
+    </div>`;
+  }
+
   function progressBlock(): string {
     const source = study();
     const days = source && typeof source.history === 'function' ? source.history(90) : [];
@@ -1426,7 +1634,7 @@ export function createAuth(ports: AuthPorts): AuthApi {
       ${growthBlock()}`;
 
     const weeklyPage = weeklyBlock(goal, band, account);
-    const progressPage = progressBlock();
+    const progressPage = weeklyReportBlock(goal, band) + roadmapBlock(goal, band) + progressBlock();
 
     const planTabs =
       `<div class="ac-plan-tabs" role="tablist" aria-label="بخش‌های برنامه من">` +
@@ -1889,6 +2097,14 @@ export function createAuth(ports: AuthPorts): AuthApi {
           goalNotice = ok ? 'هدف روزانه ذخیره شد.' : 'این گزینه در دسترس نیست.';
           paintAccount();
           if (ok) window.setTimeout(() => { goalNotice = ''; }, 4000);
+        }
+        else if (act === 'target') {
+          const picked = String(b.dataset.band || '').toUpperCase();
+          const cur = ROAD_BANDS.indexOf(String(levelBand() || '').toUpperCase());
+          if (ROAD_BANDS.indexOf(picked) > cur) {
+            write(ROAD_KEY, picked);
+            paintAccount();
+          }
         }
         else if (act === 'signout') signOut();
         else if (act === 'open') show('signup', false);

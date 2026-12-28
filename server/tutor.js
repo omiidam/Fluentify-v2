@@ -352,10 +352,68 @@ function lookupReply(raw, text, lang) {
   return null;
 }
 
-function reply(message) {
+/* The offline fallback for the real-life role-plays. When the AI gateway is
+   off or the phone has no network, the chat still opens the scene and keeps
+   the conversation moving with the next line, so the learner can practise
+   even without the tutor model. */
+const ROLEPLAYS = {
+  interview: {en: 'Job interview', fa: 'مصاحبهٔ شغلی',
+    opener: 'Good morning. Thanks for coming in. Tell me a little about yourself.',
+    script: ['Why do you want this job?', 'What is your biggest strength at work?',
+      'Tell me about a problem you solved at work.', 'Where do you see yourself in three years?',
+      'Do you have any questions for me?']},
+  restaurant: {en: 'At a restaurant', fa: 'در رستوران',
+    opener: 'Good evening. Welcome to our restaurant. Are you ready to order?',
+    script: ['What would you like to drink?', 'How would you like your food cooked?',
+      'Would you like anything else with that?', 'Can I get you anything for dessert?',
+      'Here is your bill. How would you like to pay?']},
+  travel: {en: 'Hotel check-in', fa: 'پذیرش هتل',
+    opener: 'Good afternoon. Welcome to our hotel. Do you have a reservation?',
+    script: ['How many nights will you stay?', 'May I see your passport, please?',
+      'Would you like a room with a city view?', 'Breakfast is from seven to ten. Is that okay?',
+      'Here is your key card. Enjoy your stay!']},
+  shopping: {en: 'In a shop', fa: 'در فروشگاه',
+    opener: 'Hello! Can I help you find something?',
+    script: ['What size are you looking for?', 'What colour do you prefer?',
+      'Would you like to try it on?', 'It looks good on you. How is the fit?',
+      'Would you like to pay by card or cash?']},
+  meeting: {en: 'Workplace meeting', fa: 'جلسهٔ کاری',
+    opener: 'Thanks for joining the meeting. Could you give us a quick update on your work?',
+    script: ['What is the next step for your team?', 'Do you need help with anything?',
+      'What deadline should we write down?', 'Can you share that with the team by Friday?',
+      'Thank you. Anything else before we finish?']},
+  friends: {en: 'Making a new friend', fa: 'آشنایی با یک دوست تازه',
+    opener: 'Hi! I am new in this building. What is your name?',
+    script: ['Where are you from?', 'What do you do in your free time?',
+      'Do you like living here?', 'What kind of music do you like?',
+      'Nice to meet you. See you around!']},
+};
+
+function roleplayReply(learner, raw) {
+  let id = learner && learner.roleplay ? String(learner.roleplay) : '';
+  if (!ROLEPLAYS[id]) {
+    const m = norm(raw).match(/^role\s*play\s+(\w+)/);
+    id = m ? m[1] : '';
+  }
+  const scene = ROLEPLAYS[id];
+  if (!scene) return null;
+  const turn = Math.max(0, Math.min(99, Number(learner && learner.turn) || 0));
+  if (turn <= 0) {
+    return scene.opener + '\n\n' +
+      'Answer in one or two English sentences. Ask for help in Persian if you need it.\n' +
+      'به انگلیسی کوتاه جواب بده؛ اگر گیر کردی فارسی بپرس.';
+  }
+  const line = scene.script[(turn - 1) % scene.script.length];
+  return line + '\n\n' +
+    'Keep going in English. Say "stop role-play" to finish. / با انگلیسی ادامه بده؛ برای پایان «stop role-play» را بنویس.';
+}
+
+function reply(message, learner) {
   const raw = String(message == null ? '' : message).trim();
   const text = norm(raw);
   if (!text) return 'Ask me for a word, a sentence, or a grammar point.';
+  const roleplay = roleplayReply(learner, raw);
+  if (roleplay) return roleplay;
   const lang = dictionary.detectLang(raw);
 
   if (/^(hi|hello|hey|salam|سلام)\b/.test(text)) {
@@ -428,4 +486,4 @@ function exampleFor(word) {
   return `Use "${word}" in a short sentence of your own.`;
 }
 
-module.exports = { reply };
+module.exports = { reply, ROLEPLAYS };

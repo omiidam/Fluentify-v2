@@ -1643,7 +1643,7 @@ function applyAvatarSkin(id) {
 }
 applyAvatarSkin(avatarId());
 
-const WELCOME = "Hey! Fluentify here. Let's learn English together.";
+const WELCOME = "Hey! Fluenty here. Let's learn English together.";
 
 /* The four things this tutor does well, offered as the first move. Each one
    is a sentence the engine already recognizes, so a tap gets a real answer
@@ -1762,12 +1762,267 @@ document.addEventListener('visibilitychange', () => {
       document.getElementById('starters')) renderStarters();
 });
 
+/* The real-life simulations offered above the daily starters. The id is the
+   one server/ai.js and server/tutor.js know; the label is Persian because the
+   learner picks a situation, not a lesson. */
+const CHAT_ROLEPLAYS = [
+  ['interview', 'مصاحبهٔ شغلی', 'Job interview'],
+  ['restaurant', 'رستوران', 'At a restaurant'],
+  ['travel', 'پذیرش هتل', 'Hotel check-in'],
+  ['shopping', 'فروشگاه', 'In a shop'],
+  ['meeting', 'جلسهٔ کاری', 'Workplace meeting'],
+  ['friends', 'آشنایی با دوست تازه', 'Making a new friend'],
+];
+let chatRoleplay = '';
+let chatRoleplayTitle = '';
+let chatTurn = 0;
+
+/* ---- writing and listening mode -----------------------------------------
+   Writing is the classic chat. Listening turns the same chat into a voice
+   conversation: the learner talks, Fluenty answers out loud, and the mic
+   opens again after the reply. Voice role-plays run on the same loop. */
+const CHAT_MODE_KEY = 'fluentify.chat.mode.v1';
+let chatListenMode = false;
+try { chatListenMode = localStorage.getItem(CHAT_MODE_KEY) === 'listen'; } catch (e) { /* default write */ }
+
+function paintChatMode() {
+  document.body.classList.toggle('chat-listen', chatListenMode);
+  document.querySelectorAll('[data-chat-mode]').forEach((b) => {
+    const on = (b.dataset.chatMode === 'listen') === chatListenMode;
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+  const box = document.getElementById('input');
+  if (box) {
+    box.placeholder = chatListenMode
+      ? 'بنویس یا میکروفون را بزن… — or hold the mic and speak'
+      : (box.getAttribute('data-write-ph') || box.placeholder);
+    if (!box.getAttribute('data-write-ph')) box.setAttribute('data-write-ph', box.placeholder);
+  }
+}
+
+function startChatListen() {
+  if (!chatListenMode || busy) return;
+  if (typeof STT === 'undefined' || !STT.supported()) {
+    toast('This device has no speech recognition — type instead. / این دستگاه تشخیص گفتار ندارد.', 3800);
+    return;
+  }
+  STT.sink = (text) => {
+    const clean = String(text || '').trim();
+    if (clean) send(clean);
+  };
+  STT.begin();
+}
+
+function stopChatListen() {
+  if (typeof STT === 'undefined') return;
+  STT.sink = null;
+  try { STT.stop(); } catch (e) { /* already stopped */ }
+  /* A stopped dictation must not drop its half-heard words into the box when
+     the learner already sent by voice. */
+  STT.final = '';
+  STT.interim = '';
+  STT._written = '';
+  try { STT.render(); } catch (e) { /* no mic yet */ }
+}
+
+/* Speak Fluenty's reply in listening mode, then open the mic again. */
+function chatAfterReply(text) {
+  if (!chatListenMode) return;
+  const clean = typeof speakable === 'function' ? speakable(text) : String(text || '');
+  if (!clean || typeof Speech === 'undefined') { setTimeout(startChatListen, 600); return; }
+  const started = Speech.speak(clean, () => setTimeout(startChatListen, 500),
+    {kind: 'Fluenty', title: clean});
+  if (!started) setTimeout(startChatListen, 600);
+}
+
+function setChatMode(mode) {
+  const next = mode === 'listen';
+  if (next && (typeof STT === 'undefined' || !STT.supported())) {
+    toast('This device has no speech recognition — type instead. / این دستگاه تشخیص گفتار ندارد.', 3800);
+    return;
+  }
+  chatListenMode = next;
+  try { localStorage.setItem(CHAT_MODE_KEY, next ? 'listen' : 'write'); } catch (e) { /* private */ }
+  paintChatMode();
+  if (next) {
+    add('حالت شنیدن روشن شد. حالا می‌توانی حرف بزنی؛ Fluenty جواب را بلند می‌گوید.\n' +
+        'Listening mode is on. Speak, and Fluenty will answer out loud.', 'bot');
+    startChatListen();
+  } else {
+    stopChatListen();
+    try { if (typeof Speech !== 'undefined' && Speech.stop) Speech.stop(); } catch (e) { /* no voice */ }
+    toast('حالت نوشتن روشن شد — Writing mode is on', 2200);
+  }
+}
+document.querySelectorAll('[data-chat-mode]').forEach((b) => {
+  b.addEventListener('click', () => {
+    const next = b.dataset.chatMode === 'listen';
+    if (next === chatListenMode) return;
+    setChatMode(b.dataset.chatMode);
+  });
+});
+paintChatMode();
+/* The offline copy of the same scenes, so a phone with no network still runs
+   the conversation and moves to the next line after every answer. */
+const ROLEPLAY_LINES = {
+  interview: ['Good morning. Thanks for coming in. Tell me a little about yourself.',
+    'Why do you want this job?', 'What is your biggest strength at work?',
+    'Tell me about a problem you solved at work.', 'Where do you see yourself in three years?',
+    'Do you have any questions for me?'],
+  restaurant: ['Good evening. Welcome to our restaurant. Are you ready to order?',
+    'What would you like to drink?', 'How would you like your food cooked?',
+    'Would you like anything else with that?', 'Can I get you anything for dessert?',
+    'Here is your bill. How would you like to pay?'],
+  travel: ['Good afternoon. Welcome to our hotel. Do you have a reservation?',
+    'How many nights will you stay?', 'May I see your passport, please?',
+    'Would you like a room with a city view?', 'Breakfast is from seven to ten. Is that okay?',
+    'Here is your key card. Enjoy your stay!'],
+  shopping: ['Hello! Can I help you find something?',
+    'What size are you looking for?', 'What colour do you prefer?',
+    'Would you like to try it on?', 'It looks good on you. How is the fit?',
+    'Would you like to pay by card or cash?'],
+  meeting: ['Thanks for joining the meeting. Could you give us a quick update on your work?',
+    'What is the next step for your team?', 'Do you need help with anything?',
+    'What deadline should we write down?', 'Can you share that with the team by Friday?',
+    'Thank you. Anything else before we finish?'],
+  friends: ['Hi! I am new in this building. What is your name?',
+    'Where are you from?', 'What do you do in your free time?',
+    'Do you like living here?', 'What kind of music do you like?',
+    'Nice to meet you. See you around!'],
+};
+
+function resetChatRoleplay() {
+  chatRoleplay = '';
+  chatRoleplayTitle = '';
+  chatTurn = 0;
+  const bar = document.getElementById('rolebar');
+  if (bar) bar.remove();
+}
+
+/* A slim line above the composer while a scene is open, so the learner can
+   see which situation is running and leave it with one tap. */
+function paintRoleBar() {
+  const old = document.getElementById('rolebar');
+  if (old) old.remove();
+  if (!chatRoleplay) return;
+  const wrap = document.querySelector('.chatwrap');
+  if (!wrap) return;
+  const bar = document.createElement('div');
+  bar.id = 'rolebar';
+  bar.className = 'rolebar';
+  bar.setAttribute('dir', 'rtl');
+  bar.setAttribute('lang', 'fa');
+  const label = document.createElement('span');
+  label.className = 'rolebar-t';
+  label.textContent = 'نقش‌بازی: ' + chatRoleplayTitle;
+  const stop = document.createElement('button');
+  stop.type = 'button';
+  stop.className = 'rolebar-x';
+  stop.textContent = 'پایان نقش‌بازی';
+  stop.onclick = () => {
+    resetChatRoleplay();
+    add('نقش‌بازی تمام شد. هر وقت خواستی دوباره شروع کن.\n' +
+        'Role-play finished. Pick another scene whenever you like.', 'bot');
+    renderStarters();
+    input.focus();
+  };
+  bar.append(label, stop);
+  wrap.appendChild(bar);
+}
+
+/* The tutor prompt is built on the server from these few facts: the measured
+   level, the goal, the target, the repeated mistakes in the error log, and the
+   active role-play. Nothing here leaves the device except in the chat call. */
+function learnerContext() {
+  const ctx = {};
+  try {
+    const raw = localStorage.getItem('fluentify.level.v2.result');
+    const res = raw ? JSON.parse(raw) : null;
+    if (res && res.overall) ctx.level = String(res.overall).toUpperCase();
+    if (res && res.skills && typeof res.skills === 'object') {
+      const skills = {};
+      let weak = '', low = 101;
+      ['grammar', 'vocabulary', 'reading', 'listening', 'writing', 'speaking'].forEach((name) => {
+        const row = res.skills[name];
+        if (!row || typeof row !== 'object') return;
+        if (row.band) skills[name] = String(row.band);
+        if (typeof row.share === 'number' && Number(row.share) > 0 && row.share < low) {
+          low = row.share; weak = name;
+        }
+      });
+      if (Object.keys(skills).length) ctx.skills = skills;
+      if (weak) ctx.weak = weak;
+    }
+  } catch (e) { /* no level yet */ }
+  try {
+    const goal = JSON.parse(localStorage.getItem('fluentify.home.goal.v1') || 'null');
+    if (goal && goal.minutes) ctx.goal = Number(goal.minutes);
+  } catch (e) { /* default goal */ }
+  try {
+    const target = localStorage.getItem('fluentify.level.target.v1');
+    if (target) ctx.target = String(target).replace(/"/g, '').toUpperCase();
+  } catch (e) { /* no target */ }
+  try {
+    const log = JSON.parse(localStorage.getItem('fluentify.errors.v1') || 'null');
+    const events = log && Array.isArray(log.events) ? log.events : [];
+    const counts = {};
+    events.forEach((e) => {
+      if (!e || !e.c) return;
+      const key = e.c;
+      if (!counts[key]) counts[key] = {n: 0, label: e.e || key};
+      counts[key].n += 1;
+      if (e.e) counts[key].label = e.e;
+    });
+    ctx.mistakes = Object.keys(counts)
+      .sort((a, b) => counts[b].n - counts[a].n)
+      .slice(0, 4).map((k) => counts[k].label);
+  } catch (e) { /* no log */ }
+  if (chatRoleplay) {
+    ctx.roleplay = chatRoleplay;
+    ctx.turn = chatTurn;
+  }
+  return ctx;
+}
+
+function startRoleplay(id) {
+  const found = CHAT_ROLEPLAYS.find((row) => row[0] === id);
+  if (!found) return;
+  chatRoleplay = id;
+  chatRoleplayTitle = found[1];
+  chatTurn = 0;
+  paintRoleBar();
+  send('Role-play: ' + found[2]);
+}
+
 function renderStarters() {
   const old = document.getElementById('starters');
   if (old) old.remove();
   const wrap = document.createElement('div');
   wrap.className = 'starters';
   wrap.id = 'starters';
+
+  /* Adults get the real-life simulations first: they are the quickest way to
+     use English for something real. Kids keep their picture cards only. */
+  if (!Kids.on()) {
+    const rpTitle = document.createElement('div');
+    rpTitle.className = 'rptitle';
+    rpTitle.setAttribute('dir', 'rtl');
+    rpTitle.setAttribute('lang', 'fa');
+    rpTitle.textContent = 'تمرین موقعیت واقعی با مربی';
+    const rpRow = document.createElement('div');
+    rpRow.className = 'schips rpchips';
+    CHAT_ROLEPLAYS.forEach(([id, fa, en]) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'schip rpchip';
+      b.textContent = fa;
+      b.title = en;
+      b.onclick = () => startRoleplay(id);
+      rpRow.appendChild(b);
+    });
+    wrap.append(rpTitle, rpRow);
+  }
 
   const row = document.createElement('div');
   row.className = 'schips';
@@ -2419,6 +2674,18 @@ const ChatFox = (() => {
 })();
 
 async function localChatReply(text) {
+  if (chatRoleplay && ROLEPLAY_LINES[chatRoleplay]) {
+    const lines = ROLEPLAY_LINES[chatRoleplay];
+    const turn = chatTurn;
+    chatTurn += 1;
+    if (turn <= 0) {
+      return lines[0] + '\n\n' +
+        'Answer in one or two English sentences. Ask for help in Persian if you need it.\n' +
+        'به انگلیسی کوتاه جواب بده؛ اگر گیر کردی فارسی بپرس.';
+    }
+    return lines[1 + ((turn - 1) % (lines.length - 1))] + '\n\n' +
+      'Keep going in English. Say "stop role-play" to finish. / با انگلیسی ادامه بده؛ برای پایان «stop role-play» را بنویس.';
+  }
   try {
     await LocalTutor.load(text);
     return LocalTutor.reply(text);
@@ -2436,6 +2703,16 @@ async function send(text) {
   if (starters) starters.remove();
   text = (text || '').trim();
   if (!text) return;
+  if (chatListenMode) stopChatListen();
+  if (chatRoleplay && /^(stop|end|exit)\s+role[\s-]?play|پایان نقش\s?بازی|توقف نقش\s?بازی/i.test(text)) {
+    input.value = '';
+    add(text, 'user');
+    resetChatRoleplay();
+    add('نقش‌بازی تمام شد. هر وقت خواستی دوباره شروع کن.\n' +
+        'Role-play finished. Pick another scene whenever you like.', 'bot');
+    renderStarters();
+    return;
+  }
   // Commands run before the `busy` guard: typing a section name while a
   // reply is still loading must still work, not be silently dropped.
   // Every command clears the composer — the typed word was a command, not a
@@ -2491,7 +2768,10 @@ async function send(text) {
          the local tutor. The server uses a 45 s timeout by default. */
       const timer = ctrl ? setTimeout(() => { try { ctrl.abort(); } catch (e) {} }, 60000) : 0;
       try {
-        r = await fetch('/api/chat?message=' + encodeURIComponent(text),
+        const ctx = learnerContext();
+        const ctxParam = Object.keys(ctx).length
+          ? '&ctx=' + encodeURIComponent(JSON.stringify(ctx)) : '';
+        r = await fetch('/api/chat?message=' + encodeURIComponent(text) + ctxParam,
                         {headers: deviceHeaders(), signal: ctrl ? ctrl.signal : undefined});
       } finally {
         if (timer) clearTimeout(timer);
@@ -2504,7 +2784,9 @@ async function send(text) {
     }
     hideTyping();
     if (!r) {
-      add(Kids.says(text, await localChatReply(text)), 'bot');
+      const local = await localChatReply(text);
+      add(Kids.says(text, local), 'bot');
+      chatAfterReply(local);
     } else {
       /* The server owns the count. A refused request cost nothing, and the
          number on the rail is whatever it just returned. */
@@ -2526,7 +2808,9 @@ async function send(text) {
         /* A broken or non-JSON server error still has a local answer; a clean
            4xx business error keeps the server's own message. */
         if (r.status >= 500 || !data) {
-          add(Kids.says(text, await localChatReply(text)), 'bot');
+          const local = await localChatReply(text);
+          add(Kids.says(text, local), 'bot');
+          chatAfterReply(local);
         } else {
           add('⚠️ The tutor could not answer that just now. / ' +
               'همین حالا پاسخ نداد. Try once more.', 'bot', {err: true});
@@ -2541,12 +2825,16 @@ async function send(text) {
         return;
       }
       if (!data || typeof data.reply !== 'string' || !data.reply.trim()) {
-        add(Kids.says(text, await localChatReply(text)), 'bot');
+        const local = await localChatReply(text);
+        add(Kids.says(text, local), 'bot');
+        chatAfterReply(local);
       } else {
         try { if (typeof Premium !== 'undefined' && Premium.clearDraft) Premium.clearDraft(); } catch (e) {}
         /* The kids layer wraps the same reply: the knowledge base is untouched,
            and an adult's reply is passed through exactly as it arrived. */
         add(Kids.says(text, data.reply), 'bot');
+        chatAfterReply(data.reply);
+        if (chatRoleplay) chatTurn += 1;
         // finishing a practice unlocks that topic's exam — refresh the panel so
         // the 🎓 button stops showing the lock
         if (/exam is now open|آزمون باز شد/i.test(data.reply) &&
@@ -2558,7 +2846,9 @@ async function send(text) {
     }
   } catch (e) {
     hideTyping();
-    add(Kids.says(text, await localChatReply(text)), 'bot');
+    const local = await localChatReply(text);
+    add(Kids.says(text, local), 'bot');
+    chatAfterReply(local);
   }
   busy = false;
   sendbtn.disabled = false;

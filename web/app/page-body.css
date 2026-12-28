@@ -4412,6 +4412,32 @@
   }
   .schip:active { transform: translateY(0) scale(.985); }
   .schip:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  /* Real-life role-plays offered above the daily starters: one thin title and
+     the same pill shape as the starters, tinted so the scenes stand apart. */
+  .starters .rptitle {
+    margin: 0; font-family: var(--font-body); font-size: 13px; font-weight: 700;
+    color: var(--ice-ink); opacity: .78; direction: rtl; text-align: right;
+  }
+  .rpchips { direction: rtl; }
+  .rpchip { font-size: 13.5px; padding: 6px 12px; background: transparent; }
+  .rpchip:hover { background: var(--ice2); }
+  /* A slim line above the composer while a scene is open: which scene, and
+     one button to leave it. */
+  .rolebar {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    margin: 0 10px 6px; padding: 7px 12px; border-radius: 999px;
+    background: var(--ice); color: var(--ice-ink);
+    border: 1px solid rgba(51,82,110,.24); font-family: var(--font-body);
+    font-size: 13px; line-height: var(--line-spacing);
+  }
+  .rolebar-t { font-weight: 700; }
+  .rolebar-x {
+    border: 1px solid rgba(51,82,110,.30); border-radius: 999px; padding: 4px 11px;
+    background: transparent; color: inherit; font: inherit; font-size: 12px;
+    font-weight: 700; cursor: pointer;
+  }
+  .rolebar-x:hover { background: var(--ice2); }
+  .rolebar-x:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
   @media (hover: none) { .schip:hover { background: var(--ice); color: var(--ice-ink);
                                         border-color: rgba(51,82,110,.24);
                                         transform: none; box-shadow:none; } }
@@ -9704,6 +9730,122 @@
     font-size: 10.5px; font-weight: 700; line-height: 1.7; color: var(--leaf);
   }
   #acpanel .ac-wk-hint svg { flex: none; width: 14px; height: 14px; margin-top: 2px; color: var(--gold2); }
+
+  /* ---- برنامه من -> پیشرفت من: نقشهٔ راه من ------------------------------
+     The same card, head and title shape as the weekly plan and the chart. */
+  #acpanel .ac-road { display: grid; gap: 10px; }
+  #acpanel .ac-road-top {
+    display: flex; align-items: stretch; gap: 8px; font-size: 11px;
+  }
+  #acpanel .ac-road-now,
+  #acpanel .ac-road-goal {
+    flex: 1 1 0; display: grid; gap: 2px; padding: 9px 10px; border-radius: 13px;
+    border: 1px solid var(--line); background: var(--surf-2);
+  }
+  #acpanel .ac-road-goal {
+    border-color: color-mix(in srgb, var(--leaf) 35%, var(--line));
+    background: color-mix(in srgb, var(--leaf) 10%, var(--surf-1));
+  }
+  #acpanel .ac-road-now small,
+  #acpanel .ac-road-goal small { font-size: 9.5px; font-weight: 700; color: var(--ink-3); }
+  #acpanel .ac-road-now b { font-family: var(--font-display); font-size: 16px; color: var(--ink); }
+  #acpanel .ac-road-goal b { font-family: var(--font-display); font-size: 16px; color: var(--leaf); }
+  #acpanel .ac-road-arrow {
+    align-self: center; font-size: 16px; font-weight: 800; color: var(--ink-3);
+  }
+  #acpanel .ac-road-targets {
+    display: flex; flex-wrap: wrap; gap: 5px; justify-content: flex-end;
+  }
+  #acpanel .ac-road-opt {
+    min-width: 38px; padding: 5px 9px; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--line); background: var(--surf-1); color: var(--ink-2);
+    font: inherit; font-size: 10px; font-weight: 800;
+  }
+  #acpanel .ac-road-opt.on {
+    border-color: color-mix(in srgb, var(--leaf) 50%, var(--line));
+    background: color-mix(in srgb, var(--leaf) 15%, var(--surf-1)); color: var(--leaf);
+  }
+  #acpanel .ac-road-opt:disabled { opacity: .4; cursor: default; }
+  #acpanel .ac-road-opt:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  #acpanel .ac-road-forecast {
+    margin: 0; font-size: 10.5px; font-weight: 600; line-height: 1.8; color: var(--ink-2);
+  }
+  #acpanel .ac-road-forecast b { color: var(--leaf); font-weight: 800; }
+  #acpanel .ac-road-list {
+    list-style: none; margin: 0; padding: 0; display: grid; gap: 6px;
+  }
+  #acpanel .ac-road-step {
+    display: flex; align-items: flex-start; gap: 8px; padding: 8px 10px;
+    border-radius: 13px; border: 1px solid var(--line); background: var(--surf-1);
+  }
+  #acpanel .ac-road-step.next {
+    border-color: color-mix(in srgb, var(--ac-2) 35%, var(--line));
+    background: color-mix(in srgb, var(--ac-2) 8%, var(--surf-1));
+  }
+  #acpanel .ac-road-lvl {
+    flex: none; min-width: 30px; padding: 2px 6px; border-radius: 8px; text-align: center;
+    background: color-mix(in srgb, var(--leaf) 14%, var(--surf-1)); color: var(--leaf);
+    font-size: 10px; font-weight: 800;
+  }
+  #acpanel .ac-road-step.next .ac-road-lvl {
+    background: color-mix(in srgb, var(--ac-2) 14%, var(--surf-1)); color: var(--ac-2);
+  }
+  #acpanel .ac-road-can { font-size: 10.5px; font-weight: 600; line-height: 1.75; color: var(--ink-2); }
+  #acpanel .ac-road-skills { display: flex; flex-wrap: wrap; gap: 5px; }
+  #acpanel .ac-road-skill {
+    padding: 4px 8px; border-radius: 999px; border: 1px solid var(--line);
+    background: var(--surf-2); color: var(--ink-3); font-size: 9.5px; font-weight: 700;
+  }
+  #acpanel .ac-road-skill b { color: var(--ink); font-weight: 800; }
+  #acpanel .ac-road-skill.low {
+    border-color: color-mix(in srgb, var(--ac-2) 40%, var(--line));
+    background: color-mix(in srgb, var(--ac-2) 10%, var(--surf-1)); color: var(--ac-2);
+  }
+  #acpanel .ac-road-next {
+    display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; margin: 0;
+    padding: 9px 11px; border-radius: 13px;
+    border: 1px dashed color-mix(in srgb, var(--leaf) 40%, var(--line));
+    background: color-mix(in srgb, var(--leaf) 7%, var(--surf-1));
+  }
+  #acpanel .ac-road-next span { font-size: 10px; font-weight: 700; color: var(--ink-3); }
+  #acpanel .ac-road-next b { font-size: 11.5px; font-weight: 800; color: var(--leaf); }
+  #acpanel .ac-road-next small { font-size: 10px; font-weight: 600; color: var(--ink-3); }
+
+  /* ---- برنامه من -> پیشرفت من: گزارش هفتگی ----------------------------- */
+  #acpanel .ac-weeklyreport { display: grid; gap: 10px; }
+  #acpanel .ac-wr-sec { display: grid; gap: 6px; }
+  #acpanel .ac-wr-h { font-size: 11px; font-weight: 800; color: var(--ink); }
+  #acpanel .ac-wr-can {
+    display: flex; align-items: flex-start; gap: 8px; margin: 0;
+    font-size: 10.5px; font-weight: 600; line-height: 1.8; color: var(--ink-2);
+  }
+  #acpanel .ac-wr-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 5px; }
+  #acpanel .ac-wr-row {
+    display: flex; align-items: center; gap: 8px; padding: 7px 10px;
+    border-radius: 12px; border: 1px solid var(--line); background: var(--surf-1);
+    font-size: 10.5px; font-weight: 700; line-height: 1.7; color: var(--ink-2);
+  }
+  #acpanel .ac-wr-row.up {
+    border-color: color-mix(in srgb, var(--leaf) 35%, var(--line));
+    background: color-mix(in srgb, var(--leaf) 8%, var(--surf-1));
+  }
+  #acpanel .ac-wr-row.slip {
+    border-color: color-mix(in srgb, var(--ac-2) 35%, var(--line));
+    background: color-mix(in srgb, var(--ac-2) 8%, var(--surf-1));
+  }
+  #acpanel .ac-wr-tag {
+    flex: none; padding: 2px 7px; border-radius: 999px; font-size: 9px; font-weight: 800;
+    background: var(--surf-2); color: var(--ink-3);
+  }
+  #acpanel .ac-wr-row.up .ac-wr-tag {
+    background: color-mix(in srgb, var(--leaf) 16%, var(--surf-1)); color: var(--leaf);
+  }
+  #acpanel .ac-wr-row.slip .ac-wr-tag {
+    background: color-mix(in srgb, var(--ac-2) 14%, var(--surf-1)); color: var(--ac-2);
+  }
+  #acpanel .ac-wr-note {
+    margin: 0; font-size: 10.5px; font-weight: 600; line-height: 1.8; color: var(--ink-3);
+  }
 
   /* ---- برنامه من -> پیشرفت من: the 90-day daily usage trend ------------
      The chart is a responsive SVG: days on the x-axis, minutes of use on

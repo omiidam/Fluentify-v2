@@ -2193,6 +2193,14 @@ function mountMic() {
       // turned off at all - you had to hold it.
       wasListening = STT.listening;
       if (!STT.listening) {
+        /* In listening mode the mic feeds the chat directly: the words are
+           sent as the learner's message instead of waiting in the box. */
+        if (typeof chatListenMode !== 'undefined' && chatListenMode) {
+          STT.sink = (text) => {
+            const clean = String(text || '').trim();
+            if (clean && typeof send === 'function') send(clean);
+          };
+        }
         // begin() returns false when the recogniser refuses to start - a denied
         // OS permission, or a microphone already in use. Swallowing that leaves
         // a button that does nothing, which is the same invisible control
@@ -9599,7 +9607,7 @@ const Kids = (() => {
   /* The first line and the four chips are drawn before kids.json has been
      read - the transcript is on screen at boot - so the same strings live here
      as constants and the file is what a teacher can edit later. */
-  const KID_WELCOME = 'Hi! I am Fluentify, your English friend. 🦊\n' +
+  const KID_WELCOME = 'Hi! I am Fluenty, your English friend. 🦊\n' +
     /* The brand is a Latin word and stays one: spelled in Persian it stops
        being the same name, and the welcome is the first thing a child reads. */
     'سلام! من دوست انگلیسی تو هستم. 🦊\n\n' +

@@ -11,10 +11,144 @@ const OpenAI = require('openai');
 const { db } = require('./db');
 
 const DEFAULT_SYSTEM = [
-  'You are Fluentify, a friendly English tutor for Persian speakers.',
+  'You are Fluenty, a friendly English tutor for Persian speakers.',
   'Answer in simple English. Add a short Persian translation when it helps.',
   'Keep answers under 120 words. Correct mistakes gently and give one example.',
 ].join(' ');
+
+/* Real-life simulations the tutor can run. The id is what the page sends in
+   the learner context; the role and the opening line stay here so the prompt
+   and the offline fallback cannot disagree. */
+const ROLEPLAYS = {
+  interview: {
+    en: 'Job interview', fa: 'مصاحبهٔ شغلی',
+    role: 'the interviewer in a job interview',
+    opener: 'Good morning. Thanks for coming in. Tell me a little about yourself.',
+    script: [
+      'Why do you want this job?',
+      'What is your biggest strength at work?',
+      'Tell me about a problem you solved at work.',
+      'Where do you see yourself in three years?',
+      'Do you have any questions for me?',
+    ],
+  },
+  restaurant: {
+    en: 'At a restaurant', fa: 'در رستوران',
+    role: 'a waiter taking an order at a restaurant',
+    opener: 'Good evening. Welcome to our restaurant. Are you ready to order?',
+    script: [
+      'What would you like to drink?',
+      'How would you like your food cooked?',
+      'Would you like anything else with that?',
+      'Can I get you anything for dessert?',
+      'Here is your bill. How would you like to pay?',
+    ],
+  },
+  travel: {
+    en: 'Hotel check-in', fa: 'پذیرش هتل',
+    role: 'a hotel receptionist at check-in',
+    opener: 'Good afternoon. Welcome to our hotel. Do you have a reservation?',
+    script: [
+      'How many nights will you stay?',
+      'May I see your passport, please?',
+      'Would you like a room with a city view?',
+      'Breakfast is from seven to ten. Is that okay?',
+      'Here is your key card. Enjoy your stay!',
+    ],
+  },
+  shopping: {
+    en: 'In a shop', fa: 'در فروشگاه',
+    role: 'a shop assistant helping a customer',
+    opener: 'Hello! Can I help you find something?',
+    script: [
+      'What size are you looking for?',
+      'What colour do you prefer?',
+      'Would you like to try it on?',
+      'It looks good on you. How is the fit?',
+      'Would you like to pay by card or cash?',
+    ],
+  },
+  meeting: {
+    en: 'Workplace meeting', fa: 'جلسهٔ کاری',
+    role: 'a colleague in a short team meeting',
+    opener: 'Thanks for joining the meeting. Could you give us a quick update on your work?',
+    script: [
+      'What is the next step for your team?',
+      'Do you need help with anything?',
+      'What deadline should we write down?',
+      'Can you share that with the team by Friday?',
+      'Thank you. Anything else before we finish?',
+    ],
+  },
+  friends: {
+    en: 'Making a new friend', fa: 'آشنایی با یک دوست تازه',
+    role: 'a friendly person meeting a new neighbour',
+    opener: 'Hi! I am new in this building. What is your name?',
+    script: [
+      'Where are you from?',
+      'What do you do in your free time?',
+      'Do you like living here?',
+      'What kind of music do you like?',
+      'Nice to meet you. See you around!',
+    ],
+  },
+};
+
+const LEVELS = ['PRE', 'A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
+
+/* How the tutor should speak at each band. The level is the measured band from
+   the level check; a learner with no check gets the gentle default. */
+function levelGuide(band) {
+  const level = String(band || '').toUpperCase();
+  if (level === 'PRE' || level === 'A1') {
+    return 'The learner is a beginner (A1). Use very short sentences and the 500 most common English words. Add a Persian translation for every new word.';
+  }
+  if (level === 'A2') {
+    return 'The learner is elementary (A2). Use short, simple sentences and common words. Add a short Persian meaning for difficult words.';
+  }
+  if (level === 'B1' || level === 'B2') {
+    return 'The learner is intermediate (B1-B2). Use clear natural English. Add Persian only for an unusual word or idiom.';
+  }
+  if (level === 'C1' || level === 'C2') {
+    return 'The learner is advanced (C1-C2). Use natural, idiomatic English. Do not translate unless asked.';
+  }
+  return 'The learner has not taken the level check. Use simple English and short sentences, and translate a word to Persian when it helps.';
+}
+
+/* A tutor that knows this learner. The admin prompt is the base; the facts
+   about the learner are appended so a saved admin prompt never erases them. */
+function learnerSystem(learner, base) {
+  const l = (learner && typeof learner === 'object') ? learner : {};
+  const parts = [String(base || DEFAULT_SYSTEM).trim()];
+  const level = LEVELS.indexOf(String(l.level || '').toUpperCase()) >= 0
+    ? String(l.level).toUpperCase() : '';
+  parts.push(levelGuide(level));
+  if (l.goal) parts.push('The learner\'s goal is: ' + String(l.goal).slice(0, 80) + '.');
+  if (l.weak) parts.push('Their weakest measured skill is ' + String(l.weak).slice(0, 40) + '. Give extra practice on it when it fits.');
+  const mistakes = Array.isArray(l.mistakes)
+    ? l.mistakes.map((m) => String(m || '').slice(0, 80)).filter(Boolean).slice(0, 6) : [];
+  if (mistakes.length) {
+    parts.push('Mistakes this learner repeats: ' + mistakes.join('; ') + '. Watch for these and correct them gently when they appear.');
+  }
+  if (l.target) parts.push('Their target level is ' + String(l.target).slice(0, 4) + '. Praise clear progress toward it.');
+  if (l.roleplay && ROLEPLAYS[l.roleplay]) {
+    const rp = ROLEPLAYS[l.roleplay];
+    parts.push('ROLE-PLAY: You are ' + rp.role + '. Stay in this role and never answer as a general assistant.');
+    parts.push('Write one or two short sentences, then stop and let the learner answer. Stay at their level.');
+    parts.push('If the learner makes a clear mistake, add one short line at the end starting with "Correction:" that shows the fixed sentence, then ask the next question in role.');
+    parts.push('If the learner asks for help or writes in Persian, step out of role for one line and explain simply, then return to the role.');
+  }
+  parts.push('Never invent grammar rules. If you are not sure, say so plainly.');
+  return parts.filter(Boolean).join('\n');
+}
+
+async function tutor(message, learner) {
+  const cfg = settings();
+  return complete([
+    { role: 'system', content: learnerSystem(learner, cfg.system_prompt || DEFAULT_SYSTEM) },
+    { role: 'user', content: String(message) },
+  ], { cfg });
+}
 
 /* The gateway is shared by every learner. Keep the prompt plus the newest
    message inside 4000 input tokens and ask for at most 2000 output tokens. */
@@ -180,6 +314,7 @@ async function chat(message) {
 }
 
 module.exports = {
-  settings, configured, endpoint, complete, chat, fitMessages, estimateTokens,
-  DEFAULT_SYSTEM, DEFAULT_INPUT_TOKENS, DEFAULT_OUTPUT_TOKENS,
+  settings, configured, endpoint, complete, chat, tutor, fitMessages, estimateTokens,
+  learnerSystem, levelGuide, ROLEPLAYS, DEFAULT_SYSTEM,
+  DEFAULT_INPUT_TOKENS, DEFAULT_OUTPUT_TOKENS,
 };

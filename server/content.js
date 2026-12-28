@@ -562,13 +562,23 @@ async function handle(req, res) {
       if (!message.trim()) {
         return res.json({ reply: '', chat: { allowance: 25, used: 0, left: 25 } });
       }
+      /* The page sends a small learner context: level, goal, target, repeated
+         mistakes and the active role-play. It is optional and is used only to
+         shape the tutor prompt, never for anything else. */
+      let learner = null;
+      if (req.query.ctx) {
+        try {
+          const raw = String(Array.isArray(req.query.ctx) ? req.query.ctx[0] : req.query.ctx);
+          if (raw.length <= 4000) learner = JSON.parse(raw);
+        } catch (e) { learner = null; }
+      }
       /* One gateway for every learner. The key is on this server only. A slow
          or broken gateway falls back to the local tutor, never to an error. */
       let reply = '';
       let source = 'local';
       try {
         if (ai.configured()) {
-          const answer = await ai.chat(message);
+          const answer = await ai.tutor(message, learner);
           reply = answer.reply;
           source = 'gateway';
         }
@@ -577,7 +587,7 @@ async function handle(req, res) {
       }
       if (!reply) {
         try {
-          reply = tutor.reply(message);
+          reply = tutor.reply(message, learner);
         } catch (err) {
           console.error('[tutor]', err);
           reply = 'I could not read the lesson data just now. Ask me again in a moment.';
