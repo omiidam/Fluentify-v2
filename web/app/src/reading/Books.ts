@@ -109,9 +109,10 @@ export class BooksModule {
   books.forEach((book, i) => {
     const n = (book.lessons || []).length;
     const grammar = this.isGrammar(book);
-    const meta = n + ' ' + (grammar ? 'structure' : 'lesson') + (n === 1 ? '' : 's') +
-      (book.author ? ' · ' + book.author : '');
-    const blurb = book.edition || (book.author ? 'by ' + book.author : '');
+    const meta = n + ' ' + (grammar ? 'structure' : 'lesson') + 's';
+    const blurb = book.author
+      ? 'by ' + book.author + (book.edition ? ' · ' + book.edition : '')
+      : (book.edition || '');
     const open = (book.lessons || []).filter((l) => !l.locked).length;
     list.append(shelfCard({
       index: i,
