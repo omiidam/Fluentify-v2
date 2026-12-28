@@ -32,6 +32,15 @@
     "unsupported_message": "این مرورگر گفتار را تشخیص نمی‌دهد — تایپ کن یا از کروم استفاده کن. / This browser has no speech recognition — type instead, or use Chrome."
   },
 
+  "vosk": {
+    "_readme": "Offline engine: vosk-browser (WebAssembly, Apache-2.0) with the small English model in web/vosk/. It runs inside the page, downloads the model once (about 41 MB) and then needs no network and no browser speech service. Used for the Fluenty listening loop, and wherever Web Speech is missing. If it cannot load, the browser engine is the fallback. The bundled model is English only.",
+    "enabled": true,
+    "engine": "vosk",
+    "script": "app/vosk.js",
+    "model": "vosk/vosk-model-small-en-us-0.15.tar.gz",
+    "sample_rate": 16000
+  },
+
   "android": {
     "_readme": "Uses the on-device RecognizerIntent that ships with Android, so there is no model to download and no API key. Falls back to the web engine when the device has no recogniser.",
     "engine": "RecognizerIntent",

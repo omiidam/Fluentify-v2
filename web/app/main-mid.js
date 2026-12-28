@@ -1826,17 +1826,24 @@ const PanelSearch = (() => {
 
 /* ------------------------------------------------------------------ STT ---
  * Speech to text, configured entirely by stt.json so the web app, the CLI and
- * the Android app cannot drift apart. Two engines, chosen at runtime:
+ * the Android app cannot drift apart. Three engines, chosen at runtime:
  *
  *   Android    window.AndroidSTT  — the on-device RecognizerIntent that ships
  *                                 with Android. No model to download, no key.
+ *   Vosk       vosk-browser (WebAssembly, in web/vosk/). Runs fully in the
+ *                                 page with a small English model, so it works
+ *                                 offline and in browsers without Web Speech.
+ *                                 Used for the Fluenty listening loop, and
+ *                                 wherever the browser has no speech engine.
  *   Web        window.SpeechRecognition / webkitSpeechRecognition — the
- *                                 browser's own. Chrome, Edge and Safari have
- *                                 it; Firefox does not, and the UI says so
- *                                 instead of failing silently.
+ *                                 browser's own. Fallback when Vosk cannot
+ *                                 load, and the normal dictation engine in
+ *                                 Chrome, Edge and Safari.
  *
- * None of this uploads anything from this project: recognition is done by the
- * browser or the OS, and the transcript lands in the composer like typed text.
+ * None of this uploads anything from this project: recognition is done in the
+ * page, by the browser or by the OS, and the transcript lands in the composer
+ * like typed text. If Vosk fails (no model, no WASM), the browser speech
+ * engine takes over, so a tap on the mic still works.
  */
 const STT = {
   cfg: window.STT_CONFIG || {},
@@ -1846,6 +1853,19 @@ const STT = {
   final: '',
   startedAt: 0,
   language: null,
+  /* Vosk state. The model is loaded once and kept; each utterance gets a
+     fresh recognizer and audio graph. */
+  voskLoading: false,
+  voskBroken: false,
+  voskModel: null,
+  _voskPromise: null,
+  _voskStarting: false,
+  voskRec: null,
+  voskCtx: null,
+  voskStream: null,
+  voskNode: null,
+  voskSource: null,
+  voskMute: null,
 
   /* Which engine is actually usable here, or null. */
   /* A dictation that ends in a text field is one use of this; a sentence the
@@ -1854,10 +1874,26 @@ const STT = {
      the field is left alone. */
   sink: null,
 
+  /* Vosk runs in the page with WebAssembly and needs the microphone. The
+     bundled model is English only, so other languages keep their engine. */
+  canVosk() {
+    const v = this.cfg.vosk || {};
+    if (v.enabled === false || this.voskBroken) return false;
+    if (typeof WebAssembly === 'undefined') return false;
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return false;
+    return /^en/i.test(this.lang());
+  },
+
   engine() {
     if (window.AndroidSTT && window.AndroidSTT.available) return 'android';
     const R = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const listen = typeof chatListenMode !== 'undefined' && chatListenMode;
+    /* Listening mode is a conversation: the learner must be able to talk back
+       at once, with no browser speech service. Vosk does that. The browser
+       engine stays as the fallback if the model cannot load. */
+    if (this.canVosk() && (listen || !R)) return 'vosk';
     if (R) return 'web';
+    if (this.canVosk()) return 'vosk';
     return null;
   },
   supported() { return this.engine() !== null; },
@@ -1879,6 +1915,20 @@ const STT = {
     if (this.listening) return true;
     const engine = this.engine();
     if (!engine) return false;
+
+    this.voskLoading = false;
+    this.startedAt = Date.now();
+    this.interim = '';
+    this.final = '';
+    this._written = '';
+
+    if (engine === 'vosk') {
+      this.listening = true;
+      this.voskLoading = true;
+      this.render();
+      this._voskStart();
+      return true;
+    }
 
     if (engine === 'android') {
       this.listening = true;
@@ -1912,7 +1962,13 @@ const STT = {
       return true;
     }
 
+    return this._beginWeb();
+  },
+
+  /* Browser Web Speech API, the fallback and the normal dictation engine. */
+  _beginWeb() {
     const R = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!R) return false;
     const rec = new R();
     this.cfg.web = this.cfg.web || {};
     rec.lang = this.lang();
@@ -2005,11 +2061,167 @@ const STT = {
     return true;
   },
 
+  /* Load the Vosk script and model once. The promise is kept, so every
+     later utterance reuses the model; a failure clears it and marks Vosk
+     broken so the browser engine takes over for the rest of the page. */
+  _loadVosk() {
+    if (this._voskPromise) return this._voskPromise;
+    const v = this.cfg.vosk || {};
+    const src = v.script || 'app/vosk.js';
+    const modelUrl = v.model || 'vosk/vosk-model-small-en-us-0.15.tar.gz';
+    this._voskPromise = new Promise((resolve, reject) => {
+      const have = () => window.Vosk && (typeof window.Vosk.Model === 'function' ||
+        typeof window.Vosk.createModel === 'function');
+      const create = () => {
+        if (!have()) { reject(new Error('Vosk script loaded without Vosk')); return; }
+        /* createModel() only listens for the load event, so a bad archive or a
+           worker error would leave it pending forever. Drive Model directly
+           and reject on error and on a slow load, so the browser speech engine
+           can take over instead of a mic that never starts. */
+        if (typeof window.Vosk.Model === 'function') {
+          const m = new window.Vosk.Model(modelUrl, -1);
+          let done = false;
+          const fail = (why) => {
+            if (done) return;
+            done = true;
+            clearTimeout(timer);
+            try { m.terminate(); } catch (e) { /* never started */ }
+            reject(new Error(why));
+          };
+          const timer = setTimeout(() => fail('Vosk model timed out'), 100000);
+          m.on('load', (message) => {
+            if (done) return;
+            if (message && message.result) { done = true; clearTimeout(timer); resolve(m); }
+            else fail('Vosk model did not load');
+          });
+          m.on('error', (message) => fail(String((message && message.error) || 'Vosk error')));
+          return;
+        }
+        window.Vosk.createModel(modelUrl, -1).then(resolve, () =>
+          reject(new Error('Vosk model did not load')));
+      };
+      if (have()) { create(); return; }
+      const s = document.createElement('script');
+      s.src = src;
+      s.async = true;
+      s.onload = create;
+      s.onerror = () => reject(new Error('Vosk script did not load'));
+      document.head.appendChild(s);
+    });
+    this._voskPromise.catch(() => {
+      this._voskPromise = null;
+      this.voskBroken = true;
+    });
+    return this._voskPromise;
+  },
+
+  _voskTeardown() {
+    const rec = this.voskRec;
+    this.voskRec = null;
+    if (rec) { try { rec.remove(); } catch (e) { /* already gone */ } }
+    if (this.voskNode) { try { this.voskNode.disconnect(); } catch (e) { /* fine */ } }
+    if (this.voskSource) { try { this.voskSource.disconnect(); } catch (e) { /* fine */ } }
+    if (this.voskMute) { try { this.voskMute.disconnect(); } catch (e) { /* fine */ } }
+    if (this.voskStream) {
+      try { this.voskStream.getTracks().forEach((t) => t.stop()); } catch (e) { /* fine */ }
+    }
+    if (this.voskCtx) { try { this.voskCtx.close(); } catch (e) { /* fine */ } }
+    this.voskNode = null;
+    this.voskSource = null;
+    this.voskMute = null;
+    this.voskStream = null;
+    this.voskCtx = null;
+  },
+
+  /* Start a Vosk utterance. Audio is captured at 16 kHz when the browser
+     allows it, streamed to the worker, and each finished phrase is committed
+     just like a Web Speech final result. A failure falls back to Web Speech. */
+  async _voskStart() {
+    if (this._voskStarting) return;
+    this._voskStarting = true;
+    try {
+      const model = await this._loadVosk();
+      if (!this.listening) { this.voskLoading = false; this.render(); return; }
+      this.voskModel = model;
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: false,
+        audio: { echoCancellation: true, noiseSuppression: true, channelCount: 1 },
+      });
+      if (!this.listening) {
+        stream.getTracks().forEach((t) => t.stop());
+        this.voskLoading = false;
+        this.render();
+        return;
+      }
+      this.voskStream = stream;
+      const AC = window.AudioContext || window.webkitAudioContext;
+      let ctx;
+      try { ctx = new AC({ sampleRate: 16000 }); }
+      catch (e) { ctx = new AC(); }
+      this.voskCtx = ctx;
+      if (ctx.state === 'suspended') { try { await ctx.resume(); } catch (e) { /* starts on gesture */ } }
+      if (!this.listening) { this._voskTeardown(); this.voskLoading = false; this.render(); return; }
+      const rec = new model.KaldiRecognizer(ctx.sampleRate || 16000);
+      this.voskRec = rec;
+      rec.on('result', (message) => {
+        if (this.voskRec !== rec) return;
+        const text = String((message && message.result && message.result.text) || '').trim();
+        if (!text) return;
+        this.final = (this.final + ' ' + text).trim();
+        this.interim = '';
+        this.render();
+        this.commit();
+      });
+      rec.on('partialresult', (message) => {
+        if (this.voskRec !== rec) return;
+        this.interim = String((message && message.result && message.result.partial) || '').trim();
+        this.render();
+      });
+      const node = ctx.createScriptProcessor(4096, 1, 1);
+      node.onaudioprocess = (event) => {
+        if (!this.listening || this.voskRec !== rec) return;
+        try { rec.acceptWaveform(event.inputBuffer); } catch (e) { /* buffer already gone */ }
+      };
+      const source = ctx.createMediaStreamSource(stream);
+      source.connect(node);
+      /* The processor runs only when connected to the destination. A silent
+         gain avoids sending the microphone back to the speaker. */
+      const mute = ctx.createGain();
+      mute.gain.value = 0;
+      node.connect(mute);
+      mute.connect(ctx.destination);
+      this.voskNode = node;
+      this.voskSource = source;
+      this.voskMute = mute;
+      this._voskStarting = false;
+      this.voskLoading = false;
+      this.render();
+    } catch (err) {
+      this._voskStarting = false;
+      this.voskLoading = false;
+      this._voskTeardown();
+      if (!this.listening) { this.render(); return; }
+      this.listening = false;
+      this.render();
+      /* Fallback: the browser's own recognizer. */
+      const R = window.SpeechRecognition || window.webkitSpeechRecognition;
+      this.voskBroken = true;
+      if (R) {
+        toast('Vosk voice engine could not start — using browser speech. / موتور صوتی بارگذاری نشد؛ از گفتار مرورگر استفاده می‌شود.', 3600);
+        if (this._beginWeb()) return;
+      }
+      this.onError('service-not-allowed');
+    }
+  },
+
   stop() {
     if (!this.listening) return;
     clearTimeout(this._idle);
     if (this.rec) { try { this.rec.stop(); } catch (e) { /* already stopped */ } }
     if (window.AndroidSTT && window.AndroidSTT.stop) window.AndroidSTT.stop();
+    this._voskTeardown();
+    this.voskLoading = false;
+    this._voskStarting = false;
     this.listening = false;
     this.render();
   },
@@ -2081,8 +2293,11 @@ const STT = {
     panel.hidden = false;
     const bits = [];
     if (this.listening) {
-      bits.push('<span class="stt-dot"></span><span class="stt-label">listening… · ' +
-        '<bdi class="fa" lang="fa" dir="rtl">در حال شنیدن…</bdi></span>');
+      bits.push('<span class="stt-dot"></span><span class="stt-label">' +
+        (this.voskLoading
+          ? 'loading voice engine… · <bdi class="fa" lang="fa" dir="rtl">آماده‌سازی موتور گفتار…</bdi>'
+          : 'listening… · <bdi class="fa" lang="fa" dir="rtl">در حال شنیدن…</bdi>') +
+        '</span>');
     }
     if (this.interim)
       bits.push('<span class="stt-interim">' + escapeHtml(this.interim) + '</span>');

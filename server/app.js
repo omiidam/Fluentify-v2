@@ -118,6 +118,7 @@ const APP_FILES = {
   'howler.min.js': 'web/app/howler.min.js',
   'main-mid.js': 'web/app/main-mid.js',
   'main-late.js': 'web/app/main-late.js',
+  'vosk.js': 'web/vosk/vosk.js',
   'crossword.js': 'web/app/crossword.js',
   'wordquest.js': 'web/app/wordquest.js',
   'heroquest.js': 'web/app/heroquest.js',
@@ -174,9 +175,10 @@ app.get('/sw.js', (req, res) => {
    chat dictionary shards. Long cache for brand pictures and dictionary
    shards; everything else revalidates with ETag/304 (Express static sends
    both) instead of downloading again. */
-for (const dir of ['fonts', 'nlp', 'spell', 'kids', 'brand', 'lexicon']) {
-  app.use(`/${dir}`, express.static(path.join(config.ROOT, dir), {
-    maxAge: dir === 'brand' || dir === 'lexicon' ? '7d' : 0,
+for (const dir of ['fonts', 'nlp', 'spell', 'kids', 'brand', 'lexicon', 'vosk']) {
+  const source = dir === 'vosk' ? path.join(config.ROOT, 'web', 'vosk') : path.join(config.ROOT, dir);
+  app.use(`/${dir}`, express.static(source, {
+    maxAge: dir === 'vosk' ? '30d' : (dir === 'brand' || dir === 'lexicon' ? '7d' : 0),
     etag: true,
     lastModified: true,
   }));

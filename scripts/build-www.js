@@ -99,6 +99,18 @@ for (const [name, rel] of Object.entries(APP_FILES)) {
 fs.writeFileSync(path.join(appDir, 'local-chat.js'), page.localChatScript());
 fs.writeFileSync(path.join(www, 'sw.js'), page.swScript);
 
+/* Offline voice engine for the APK. The script sits beside the other app
+   files; the model sits in vosk/ so the page finds it at the same relative
+   path it uses on the web (vosk/vosk-model-...tar.gz). */
+const voskScript = path.join(root, 'web', 'vosk', 'vosk.js');
+const voskModel = path.join(root, 'web', 'vosk', 'vosk-model-small-en-us-0.15.tar.gz');
+if (fs.existsSync(voskScript)) fs.copyFileSync(voskScript, path.join(appDir, 'vosk.js'));
+if (fs.existsSync(voskModel)) {
+  const voskDir = path.join(www, 'vosk');
+  fs.mkdirSync(voskDir, { recursive: true });
+  fs.copyFileSync(voskModel, path.join(voskDir, 'vosk-model-small-en-us-0.15.tar.gz'));
+}
+
 const copy = (from, to) => {
   fs.mkdirSync(path.dirname(to), { recursive: true });
   fs.cpSync(from, to, { recursive: true, dereference: true });
