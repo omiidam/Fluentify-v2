@@ -12815,3 +12815,209 @@ body.low-level .lowguide {
     color: var(--ink-3);
   }
   #gpanel .gpat-ex { margin-top: 12px; }
+
+  /* ---- Fluenty chat polish --------------------------------------------
+     The transcript, cards and logos were three different shapes: avatars
+     floated beside timestamps, role-play pills ran in the opposite direction
+     of the starter pills, and the active role-play bar sat under the
+     practice button. This block gives the section one calm rhythm: a mark
+     and a bubble per speaker, a card for the first choices, and a role-play
+     line that belongs to the header instead of the middle of the chat. */
+  #chat { padding: 12px clamp(14px, 2.4vw, 24px) 14px; gap: 14px; }
+  .row { gap: 9px; align-items: flex-start; }
+  .row + .row { margin-top: 0; }
+  .mav { width: 34px; height: 34px; border-radius: 50%; }
+  .mav svg, .mav img { width: 24px; height: 24px; }
+  /* Fluenty's mark: navy-to-gold tile with the AI sparkle, matching the
+     toolbar button. */
+  .mav.bot.ai {
+    background: linear-gradient(145deg, var(--fill-slate, #40577a), var(--fill-navy3, #1f2a44) 62%, var(--gold-ink, #8a6416));
+    border: 1px solid color-mix(in srgb, var(--gold-ink, #8a6416) 35%, var(--line));
+    color: var(--on-fill, #fffdf5);
+  }
+  .mav.bot.ai svg, .mav.bot.ai img { width: 20px; height: 20px; border-radius: 0; }
+  .mav.bot.ai img { border-radius: 50%; }
+  .row.user .mav { width: 34px; height: 34px; border-radius: 50%; }
+  .bubble-wrap { max-width: min(80%, 720px); gap: 4px; }
+  .msg {
+    padding: 11px 15px; border-radius: 18px; font-size: 15.5px;
+    box-shadow: none;
+  }
+  .msg.bot {
+    border-top-left-radius: 18px;
+    border: 1px solid var(--line);
+    background: linear-gradient(180deg, var(--surf-1) 0%, color-mix(in srgb, var(--surf-2) 82%, var(--surf-1)) 100%);
+  }
+  .msg.user { border-radius: 18px; border-bottom-right-radius: 6px; }
+  .meta {
+    padding: 0 4px; gap: 7px; font-size: 10.5px; line-height: 1.4;
+    color: var(--ink-3, #5a6475);
+  }
+  .meta .who { font-weight: 700; color: var(--ink-3, #5a6475); }
+  .tools-row { gap: 1px; opacity: .72; }
+  .row:hover .tools-row, .row:focus-within .tools-row { opacity: 1; }
+  .mtool { padding: 2px 5px; }
+  @media (hover: none) { .tools-row { opacity: .8; } }
+  .row.grouped .mav::before { top: 16px; bottom: -14px; }
+  .row + .row.grouped { margin-top: -10px; }
+
+  /* Active role-play line: normal flow between the header and the transcript. */
+  .rolebar {
+    flex: none; display: flex; align-items: center; justify-content: space-between;
+    gap: 10px; margin: 0 clamp(14px, 2.4vw, 24px) 4px; padding: 8px 12px;
+    border-radius: 12px; font-size: 12.5px;
+  }
+  .rolebar-t { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .rolebar-x { flex: none; white-space: nowrap; padding: 5px 11px; }
+
+  /* First screen: one card for real-life role-plays (as cards) and a row of
+     quick messages, so the first tap looks like a choice, not scattered pills. */
+  .starters.adult {
+    margin: 0 2px 2px 43px;
+    padding: 13px 14px 14px;
+    gap: 10px;
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    background: linear-gradient(180deg, var(--surf-1) 0%, var(--surf-2) 100%);
+    max-width: min(760px, calc(100% - 43px));
+  }
+  .starters.adult .rptitle,
+  .starters.adult .stitle {
+    display: flex; align-items: center; gap: 6px; margin: 0;
+    font-family: var(--font-fa); font-size: 12px; font-weight: 700;
+    line-height: 1.5; color: var(--ink-3, #5a6475);
+    direction: rtl; text-align: right;
+  }
+  .starters.adult .stitle {
+    margin-top: 2px; padding-top: 10px; border-top: 1px dashed var(--line);
+  }
+  .starters.adult .rptico { display: inline-grid; place-items: center; color: var(--gold-ink, #8a6416); }
+  .starters.adult .rptico svg { width: 14px; height: 14px; display: block; }
+  .starters.adult .rpchips {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(148px, 1fr));
+    gap: 8px; direction: rtl;
+  }
+  .starters.adult .rpchip {
+    display: flex; flex-direction: column; align-items: flex-start; gap: 2px;
+    min-height: 52px; padding: 9px 12px; border-radius: 12px;
+    background: var(--surf-1); border: 1px solid var(--line);
+    color: var(--ink, #243049); font-size: 13.5px; font-weight: 700;
+    line-height: 1.45; text-align: right; white-space: normal;
+    transition: border-color .15s, transform .15s, background .15s;
+  }
+  .starters.adult .rpchip:hover {
+    background: var(--ice, #e6eef6);
+    border-color: color-mix(in srgb, var(--leaf, #45a184) 45%, var(--line));
+    color: var(--ink, #243049); transform: translateY(-1px);
+  }
+  .starters.adult .rpfa { font-family: var(--font-fa); }
+  .starters.adult .rpen {
+    font-family: var(--font-body); font-size: 10.5px; font-weight: 500;
+    color: var(--ink-3, #5a6475); direction: ltr; text-align: left;
+  }
+  .starters.adult .schips:not(.rpchips) { gap: 7px; direction: rtl; justify-content: flex-start; }
+  .starters.adult .schip {
+    padding: 7px 13px; font-size: 13.5px; border-radius: 999px;
+    background: var(--ice, #e6eef6); color: var(--ice-ink, #274b6d);
+    border: 1px solid color-mix(in srgb, var(--ice-ink, #274b6d) 22%, var(--line));
+  }
+  .starters.adult .schip:hover { background: var(--ice2, #d9e8f6); transform: translateY(-1px); }
+  .starters.adult .schip:focus-visible, .starters.adult .rpchip:focus-visible {
+    outline: 2px solid var(--focus); outline-offset: 2px;
+  }
+
+  /* Composer polish: quieter placeholder cut cleanly at the edge. */
+  #input::placeholder {
+    font-size: 14.5px; color: var(--ink-3, #5a6475);
+    text-overflow: ellipsis;
+  }
+  .messageBox { box-shadow: none; }
+
+  /* Speech panel matches the chat cards. */
+  .stt-panel {
+    margin: 0 clamp(14px, 2.4vw, 24px) 8px; padding: 9px 13px;
+    border-radius: 12px; font-size: 13px;
+    background: var(--surf-1); border: 1px solid var(--line);
+  }
+  .stt-panel .stt-label { font-size: 12px; }
+
+  @media (max-width: 620px) {
+    #chat { padding: 10px 12px 12px; gap: 12px; }
+    .row { gap: 7px; }
+    .mav, .row.user .mav { width: 30px; height: 30px; }
+    .mav svg, .mav img { width: 21px; height: 21px; }
+    .mav.bot.ai svg, .mav.bot.ai img { width: 18px; height: 18px; }
+    .bubble-wrap { max-width: calc(100% - 38px); }
+    .msg { padding: 10px 13px; font-size: 15px; border-radius: 16px; }
+    .rolebar { margin: 0 10px 4px; padding: 7px 10px; font-size: 12px; }
+    .starters.adult {
+      margin: 0 0 2px 37px; padding: 11px; gap: 9px;
+      max-width: calc(100% - 37px); border-radius: 16px;
+    }
+    .starters.adult .rpchips { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+    .starters.adult .rpchip { min-height: 50px; padding: 8px 10px; font-size: 12.5px; }
+    .starters.adult .rpen { font-size: 10px; }
+    .starters.adult .schip { font-size: 12.5px; padding: 6px 11px; }
+    .stt-panel { margin: 0 10px 6px; }
+  }
+
+  /* ---- microphone permission recovery ---- */
+  .mic.mic-denied {
+    background: var(--fill-red, #c0392b) !important;
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--fill-red, #c0392b) 30%, transparent);
+    animation: micShake .35s ease;
+  }
+  @keyframes micShake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-3px); }
+    75% { transform: translateX(3px); }
+  }
+  .stt-panel .stt-error, .stt-error {
+    color: var(--fill-red, #c0392b);
+    font-weight: 600;
+  }
+  .stt-panel { transition: border-color .2s; }
+  .stt-panel:has(.stt-error) { border-color: color-mix(in srgb, var(--fill-red, #c0392b) 40%, var(--line)); background: color-mix(in srgb, var(--fill-red, #c0392b) 4%, var(--surf-1)); }
+
+  /* ---- chat header logo & avatars polish ---- */
+  .chathead .chlogo {
+    width: 42px; height: 42px; border-radius: 14px;
+    background: linear-gradient(145deg, var(--fill-slate, #40577a), var(--fill-navy3, #1f2a44) 55%, var(--gold-ink, #8a6416));
+    box-shadow: 0 6px 14px -8px color-mix(in srgb, var(--fill-navy3, #1f2a44) 60%, transparent);
+  }
+  .chathead .chlogo svg { width: 22px; height: 22px; }
+  .chathead .chname { font-size: 16px; }
+  .chathead .chsub { font-size: 11.5px; }
+
+  .mav.bot {
+    width: 34px; height: 34px;
+    box-shadow: 0 4px 10px -6px color-mix(in srgb, var(--gold-ink, #8a6416) 50%, transparent);
+  }
+  .mav.bot svg, .mav.bot img { width: 20px; height: 20px; }
+  .mav.me {
+    width: 34px; height: 34px;
+    box-shadow: 0 4px 10px -6px color-mix(in srgb, var(--season-ring, #e6a866) 50%, transparent);
+  }
+
+  /* ---- starter card polish ---- */
+  .starters.adult {
+    box-shadow: 0 10px 26px -18px rgba(20, 30, 40, .25);
+  }
+  .starters.adult .rpchip {
+    transition: border-color .15s, transform .15s, background .15s, box-shadow .15s;
+  }
+  .starters.adult .rpchip:hover {
+    box-shadow: 0 6px 14px -10px color-mix(in srgb, var(--leaf, #45a184) 40%, transparent);
+  }
+  .starters.adult .schip {
+    transition: background .15s, transform .15s, box-shadow .15s;
+  }
+  .starters.adult .schip:hover {
+    box-shadow: 0 4px 10px -8px color-mix(in srgb, var(--ice-ink, #274b6d) 35%, transparent);
+  }
+
+  @media (max-width: 620px) {
+    .chathead .chlogo { width: 38px; height: 38px; border-radius: 12px; }
+    .mav.bot, .mav.me { width: 30px; height: 30px; }
+    .mav.bot svg, .mav.bot img { width: 18px; height: 18px; }
+  }

@@ -53,4 +53,10 @@
     <!-- Permissions -->
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Fluenty voice chat and dictation record from the microphone. Without
+         this the WebView denies getUserMedia and the mic never opens. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <!-- Capacitor's WebView permission request asks for both of these together. -->
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+    <uses-feature android:name="android.hardware.microphone" android:required="false" />
 </manifest>

@@ -1916,6 +1916,15 @@ const STT = {
     const engine = this.engine();
     if (!engine) return false;
 
+    const micBtn = document.getElementById('mic');
+    if (micBtn) micBtn.classList.remove('mic-denied');
+    const sttPanel = document.getElementById('stt');
+    if (sttPanel && !sttPanel.hidden && sttPanel.querySelector('.stt-error')) {
+      sttPanel.hidden = true;
+      sttPanel.innerHTML = '';
+      document.body.classList.remove('stt-open');
+    }
+
     this.voskLoading = false;
     this.startedAt = Date.now();
     this.interim = '';
@@ -2139,14 +2148,35 @@ const STT = {
   async _voskStart() {
     if (this._voskStarting) return;
     this._voskStarting = true;
+    let stream = null;
     try {
-      const model = await this._loadVosk();
-      if (!this.listening) { this.voskLoading = false; this.render(); return; }
-      this.voskModel = model;
-      const stream = await navigator.mediaDevices.getUserMedia({
-        video: false,
-        audio: { echoCancellation: true, noiseSuppression: true, channelCount: 1 },
-      });
+      /* Ask for the microphone first, right inside the tap. Loading the model
+         can take seconds on a slow network; asking afterwards lost the user
+         gesture on some browsers and turned a working mic into a denied one.
+         It also fails early and plainly when permission is off. */
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        throw Object.assign(new Error('Microphone API is unavailable'), {name: 'NotSupportedError'});
+      }
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({
+          video: false,
+          audio: { echoCancellation: true, noiseSuppression: true, channelCount: 1 },
+        });
+      } catch (micErr) {
+        const name = (micErr && micErr.name) || '';
+        this._voskStarting = false;
+        this.voskLoading = false;
+        this.listening = false;
+        this.render();
+        if (name === 'NotAllowedError' || name === 'SecurityError' || name === 'PermissionDeniedError') {
+          this.onError('not-allowed');
+        } else if (name === 'NotFoundError' || name === 'DevicesNotFoundError') {
+          this.onError('audio-capture');
+        } else {
+          this.onError('service-not-allowed');
+        }
+        return;
+      }
       if (!this.listening) {
         stream.getTracks().forEach((t) => t.stop());
         this.voskLoading = false;
@@ -2154,6 +2184,13 @@ const STT = {
         return;
       }
       this.voskStream = stream;
+      const model = await this._loadVosk();
+      if (!this.listening) {
+        this.voskLoading = false;
+        this.render();
+        return;
+      }
+      this.voskModel = model;
       const AC = window.AudioContext || window.webkitAudioContext;
       let ctx;
       try { ctx = new AC({ sampleRate: 16000 }); }
@@ -2203,6 +2240,13 @@ const STT = {
       if (!this.listening) { this.render(); return; }
       this.listening = false;
       this.render();
+      /* The browser speech engine needs a working microphone too, so a mic
+         permission error is reported as itself, with the way to fix it. */
+      const name = (err && err.name) || '';
+      if (name === 'NotAllowedError' || name === 'SecurityError') {
+        this.onError('not-allowed');
+        return;
+      }
       /* Fallback: the browser's own recognizer. */
       const R = window.SpeechRecognition || window.webkitSpeechRecognition;
       this.voskBroken = true;
@@ -2264,15 +2308,30 @@ const STT = {
       /* A toast is one left-to-right paragraph, so the English comes first
          and the Persian follows it; the reverse put a right-to-left run at
          the start of the line, hanging off the left edge. */
-      'not-allowed': 'Microphone permission was denied — دسترسی به میکروفون داده نشد.',
-      'service-not-allowed': 'The speech service is unavailable — سرویس گفتار در دسترس نیست.',
+      'not-allowed': 'Microphone permission is off. Allow the microphone for this site (lock icon) or in phone Settings > Apps > Fluentify > Permissions, then tap the mic again. — اجازهٔ میکروفون داده نشده. در تنظیمات مرورگر یا گوشی، دسترسی میکروفون را روشن کن و دوباره دکمهٔ میکروفون را بزن.',
+      'service-not-allowed': 'Speech could not start here. Check the microphone and try again — گفتار شروع نشد. میکروفون را بررسی کن و دوباره تلاش کن.',
       'no-speech': 'Nothing heard, try again — چیزی نشنیدم، دوباره بگو.',
-      'audio-capture': 'No microphone found — میکروفون پیدا نشد.',
+      'audio-capture': 'No microphone found. Connect one and try again — میکروفونی پیدا نشد. دوباره تلاش کن.',
       'network': 'This browser needs a network connection — شبکه لازم است برای این مرورگر.',
       'aborted': '',
     };
     const msg = messages[code];
-    if (msg) toast(msg);
+    if (!msg) return;
+    toast(msg, code === 'not-allowed' ? 7000 : 2800);
+    /* Keep the fix visible after the toast goes away. */
+    if (code === 'not-allowed' || code === 'audio-capture' || code === 'service-not-allowed') {
+      const panel = document.getElementById('stt');
+      if (panel) {
+        panel.hidden = false;
+        panel.innerHTML = '<span class="stt-label stt-error">' + escapeHtml(msg) + '</span>';
+        document.body.classList.add('stt-open');
+      }
+      const mic = document.getElementById('mic');
+      if (mic) {
+        mic.classList.add('mic-denied');
+        mic.setAttribute('title', 'Microphone permission needed');
+      }
+    }
   },
 
   /* Interim text shown live above the composer while recording. */

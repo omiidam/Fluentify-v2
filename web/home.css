@@ -286,48 +286,89 @@ body.kids #kidstoggle { display: none !important; }
 }
 
 /* ---- Chat is a destination of its own ----
-   The transcript used to be the landing page. It is now a section with a
-   header that says what it is for; the header is a child of .chatwrap, so it
-   leaves with the transcript when a dashboard section opens. */
+   The header is one clear card: Fluenty's AI mark and name, the writing /
+   listening switch, and clear. It sits above the transcript and leaves with
+   it when another section opens. */
 .chathead {
-  flex: none; display: flex; align-items: center; gap: 11px;
-  padding: 10px clamp(14px, 2.4vw, 24px) 6px;
-  background: transparent; border-bottom: 0; margin: 0;
+  flex: none; display: flex; align-items: center; gap: 10px;
+  margin: 4px clamp(10px, 2vw, 18px) 8px;
+  padding: 9px 10px 9px 12px;
+  background: var(--surf-1); border: 1px solid var(--line);
+  border-radius: 16px;
 }
-.chathead .chstate { flex: none; display: inline-flex; align-items: center; gap: 5px; padding: 4px 8px; border-radius: 999px; background: var(--surf-1); border: 1px solid var(--line); font-size: 9px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: var(--green-ink); }
-.chathead .chstate i { width: 6px; height: 6px; border-radius: 50%; background: var(--leaf); }
-.chathead .chacts { flex: none; display: inline-flex; gap: 6px; align-items: center; margin-inline-start: auto; }
+.chathead .chid {
+  display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1 1 auto;
+}
+.chathead .chlogo {
+  flex: none; width: 38px; height: 38px; border-radius: 12px;
+  display: grid; place-items: center;
+  color: var(--on-fill, #fffdf5);
+  background: linear-gradient(145deg, var(--fill-slate, #40577a), var(--fill-navy3, #1f2a44) 62%, var(--gold-ink, #8a6416));
+}
+.chathead .chlogo svg { width: 21px; height: 21px; display: block; }
+.chathead .chtxt { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.chathead .chname {
+  font-family: var(--font-display); font-size: 15px; font-weight: 800;
+  line-height: 1.2; color: var(--ink, #243049); letter-spacing: -.1px;
+}
+.chathead .chsub {
+  font-size: 11px; line-height: 1.3; color: var(--ink-3, #5a6475);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.chathead .chacts { flex: none; display: inline-flex; gap: 6px; align-items: center; }
 /* Writing / listening switch: the same chat, two ways to answer. */
 .chathead .chmode {
-  flex: none; display: inline-flex; gap: 3px; padding: 3px;
-  border-radius: 999px; background: var(--surf-1); border: 1px solid var(--line);
+  flex: none; display: inline-flex; gap: 2px; padding: 3px;
+  border-radius: 12px; background: var(--surf-2); border: 1px solid var(--line);
 }
 .chathead .chmode-btn {
-  padding: 4px 10px; border: 0; border-radius: 999px; background: transparent;
-  color: var(--ink-3, #5a6475); font: inherit; font-size: 11.5px; font-weight: 800;
-  line-height: 1.5; cursor: pointer; transition: background .15s, color .15s;
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 6px 11px; border: 0; border-radius: 9px; background: transparent;
+  color: var(--ink-3, #5a6475); font: inherit; font-size: 12px; font-weight: 700;
+  line-height: 1.3; cursor: pointer; white-space: nowrap;
+  transition: background .15s, color .15s;
 }
+.chathead .chmode-btn svg { width: 14px; height: 14px; display: block; }
 .chathead .chmode-btn:hover { color: var(--ink, #243049); }
 .chathead .chmode-btn.on {
-  background: color-mix(in srgb, var(--leaf, #45a184) 18%, var(--surf-1));
-  color: var(--ink, #243049);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--leaf, #45a184) 45%, var(--line));
+  background: linear-gradient(135deg, var(--fill-slate, #40577a), var(--fill-navy3, #1f2a44));
+  color: var(--on-fill, #fffdf5);
 }
 .chathead .chmode-btn:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-/* In listening mode the composer's mic is the main control: give it a ring. */
+/* In listening mode the mic is the main control: a soft green ring and a
+   matching composer edge show where the next tap should go. */
 body.chat-listen .mic {
-  background: color-mix(in srgb, var(--leaf, #45a184) 18%, var(--surf-1));
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--leaf, #45a184) 40%, transparent);
+  background: var(--leaf, #45a184);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--leaf, #45a184) 28%, transparent);
 }
-.chathead .chclear { flex: none; width: 34px; height: 34px; min-height: 34px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: 9px; border: 1px solid var(--line2); background: var(--surf-1); cursor: pointer; }
-.chathead .chclear { color: var(--danger, #c0392b); }
+body.chat-listen .mic.rec {
+  background: var(--fill-red, #c0392b);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--fill-red, #c0392b) 26%, transparent);
+}
+body.chat-listen .messageBox {
+  border-color: color-mix(in srgb, var(--leaf, #45a184) 55%, var(--line));
+  background: linear-gradient(180deg, var(--surf-1), color-mix(in srgb, var(--leaf, #45a184) 8%, var(--surf-2)));
+}
+.chathead .chclear {
+  flex: none; width: 36px; height: 36px; min-height: 36px; padding: 0;
+  display: inline-flex; align-items: center; justify-content: center;
+  border-radius: 11px; border: 1px solid var(--line);
+  background: var(--surf-2); color: var(--danger, #c0392b); cursor: pointer;
+  transition: background .15s;
+}
 .chathead .chclear svg { width: 17px; height: 17px; display: block; }
-.chathead .chclear:hover { background: var(--ice); }
+.chathead .chclear:hover { background: var(--ice, #e6eef6); }
 .chathead .chclear:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 @media (max-width: 620px) {
-  .chathead { margin: 0 8px; padding: 8px 8px 7px; gap: 8px; }
-  .chathead .chstate { display: none; }
-  .chathead .chclear { width: 34px; height: 34px; padding: 0; }
+  .chathead { margin: 2px 8px 6px; padding: 7px 8px; gap: 7px; border-radius: 14px; }
+  .chathead .chid { gap: 8px; }
+  .chathead .chlogo { width: 34px; height: 34px; border-radius: 10px; }
+  .chathead .chlogo svg { width: 19px; height: 19px; }
+  .chathead .chname { font-size: 14px; }
+  .chathead .chsub { display: none; }
+  .chathead .chmode-btn { padding: 6px 9px; gap: 4px; font-size: 11px; }
+  .chathead .chmode-btn svg { width: 13px; height: 13px; }
+  .chathead .chclear { width: 34px; height: 34px; min-height: 34px; border-radius: 10px; }
 }
 
 /* ==========================================================================

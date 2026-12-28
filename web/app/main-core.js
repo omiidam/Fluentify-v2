@@ -6,6 +6,18 @@
 const MASCOT =
   '<img class="mface" src="brand/fox-face.png" alt="" width="26" ' +
   'height="26" decoding="async">';
+/* Fluenty's own mark for adult chat: the same AI sparkle as the Fluenty
+   button in the toolbar, so the tutor has one face everywhere. Children keep
+   the fox. */
+const AI_MASCOT =
+  '<svg class="aiface" viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
+  'stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+  '<path d="M12 3.2 13.9 7.1l3.9 1.9-3.9 1.9L12 14.8 10.1 10.9 6.2 9l3.9-1.9Z"/>' +
+  '<path d="M18.4 14.2l.8 1.8 1.8.8-1.8.8-.8 1.8-.8-1.8-1.8-.8 1.8-.8Z"/>' +
+  '<path d="M5.6 14.6l.6 1.4 1.4.6-1.4.6-.6 1.4-.6-1.4-1.4-.6 1.4-.6Z"/></svg>';
+function botFace() {
+  return (typeof Kids !== 'undefined' && Kids.on()) ? MASCOT : AI_MASCOT;
+}
 
 /* Reading a data file by name. The offline bundle defines this against its own
    data/*.json; the web build reads every section over /api instead, and the
@@ -1795,8 +1807,8 @@ function paintChatMode() {
   const box = document.getElementById('input');
   if (box) {
     box.placeholder = chatListenMode
-      ? 'بنویس یا میکروفون را بزن… — or hold the mic and speak'
-      : (box.getAttribute('data-write-ph') || box.placeholder);
+      ? 'Type or tap the mic… / تایپ کن یا میکروفون را بزن…'
+      : 'Ask Fluenty… / از Fluenty بپرس…';
     if (!box.getAttribute('data-write-ph')) box.setAttribute('data-write-ph', box.placeholder);
   }
 }
@@ -1846,8 +1858,7 @@ function setChatMode(mode) {
   try { localStorage.setItem(CHAT_MODE_KEY, next ? 'listen' : 'write'); } catch (e) { /* private */ }
   paintChatMode();
   if (next) {
-    add('حالت شنیدن روشن شد. حالا می‌توانی حرف بزنی؛ Fluenty جواب را بلند می‌گوید.\n' +
-        'Listening mode is on. Speak, and Fluenty will answer out loud.', 'bot');
+    toast('حالت شنیدن روشن شد — Listening mode is on', 2400);
     startChatListen();
   } else {
     stopChatListen();
@@ -1915,7 +1926,7 @@ function paintRoleBar() {
   bar.setAttribute('lang', 'fa');
   const label = document.createElement('span');
   label.className = 'rolebar-t';
-  label.textContent = 'نقش‌بازی: ' + chatRoleplayTitle;
+  label.textContent = 'نقش‌بازی فعال: ' + chatRoleplayTitle;
   const stop = document.createElement('button');
   stop.type = 'button';
   stop.className = 'rolebar-x';
@@ -1928,7 +1939,11 @@ function paintRoleBar() {
     input.focus();
   };
   bar.append(label, stop);
-  wrap.appendChild(bar);
+  /* Sits between the header and the transcript, so it never covers a message
+     or the practice button. */
+  const log = document.getElementById('chat');
+  if (log && log.parentNode === wrap) wrap.insertBefore(bar, log);
+  else wrap.appendChild(bar);
 }
 
 /* The tutor prompt is built on the server from these few facts: the measured
@@ -1999,7 +2014,7 @@ function renderStarters() {
   const old = document.getElementById('starters');
   if (old) old.remove();
   const wrap = document.createElement('div');
-  wrap.className = 'starters';
+  wrap.className = 'starters' + (Kids.on() ? '' : ' adult');
   wrap.id = 'starters';
 
   /* Adults get the real-life simulations first: they are the quickest way to
@@ -2009,19 +2024,34 @@ function renderStarters() {
     rpTitle.className = 'rptitle';
     rpTitle.setAttribute('dir', 'rtl');
     rpTitle.setAttribute('lang', 'fa');
-    rpTitle.textContent = 'تمرین موقعیت واقعی با مربی';
+    const rpDot = document.createElement('span');
+    rpDot.className = 'rptico';
+    rpDot.innerHTML = AI_MASCOT;
+    rpTitle.append(rpDot, document.createTextNode('تمرین موقعیت واقعی با Fluenty'));
     const rpRow = document.createElement('div');
     rpRow.className = 'schips rpchips';
     CHAT_ROLEPLAYS.forEach(([id, fa, en]) => {
       const b = document.createElement('button');
       b.type = 'button';
       b.className = 'schip rpchip';
-      b.textContent = fa;
+      const faEl = document.createElement('span');
+      faEl.className = 'rpfa';
+      faEl.textContent = fa;
+      const enEl = document.createElement('span');
+      enEl.className = 'rpen';
+      enEl.textContent = en;
+      b.append(faEl, enEl);
       b.title = en;
       b.onclick = () => startRoleplay(id);
       rpRow.appendChild(b);
     });
     wrap.append(rpTitle, rpRow);
+    const quickTitle = document.createElement('div');
+    quickTitle.className = 'stitle';
+    quickTitle.setAttribute('dir', 'rtl');
+    quickTitle.setAttribute('lang', 'fa');
+    quickTitle.textContent = 'یا یک پیام سریع بفرست';
+    wrap.append(quickTitle);
   }
 
   const row = document.createElement('div');
@@ -2359,8 +2389,9 @@ function add(text, who, opts = {}) {
   }
 
   const av = document.createElement('div');
-  av.className = 'mav' + (who === 'bot' ? ' bot' : ' me');
-  av.innerHTML = who === 'bot' ? MASCOT : avatarSVG(avatarId());
+  const kidBot = who === 'bot' && typeof Kids !== 'undefined' && Kids.on();
+  av.className = 'mav' + (who === 'bot' ? ' bot' + (kidBot ? '' : ' ai') : ' me');
+  av.innerHTML = who === 'bot' ? botFace() : avatarSVG(avatarId());
 
   const wrap = document.createElement('div');
   wrap.className = 'bubble-wrap';
@@ -2385,7 +2416,7 @@ function add(text, who, opts = {}) {
   // grouping can hide it - CSS cannot select a text node.
   meta.append(
     Object.assign(document.createElement('span'), {className: 'who',
-      textContent: who === 'bot' ? 'Fluentify' : 'You'}),
+      textContent: who === 'bot' ? 'Fluenty' : 'You'}),
     Object.assign(document.createElement('i'), {textContent: now()}),
   );
 
@@ -2530,8 +2561,9 @@ function showTyping() {
   const row = document.createElement('div');
   row.className = 'row bot';
   row.id = 'typing';
+  const kidBot = typeof Kids !== 'undefined' && Kids.on();
   row.innerHTML =
-    '<div class="mav bot">' + MASCOT + '</div>' +
+    '<div class="mav bot' + (kidBot ? '' : ' ai') + '">' + botFace() + '</div>' +
     '<div class="bubble-wrap"><div class="msg bot typing">' +
     '<span></span><span></span><span></span></div></div>';
   chat.appendChild(row);
