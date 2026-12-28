@@ -2,18 +2,20 @@
  *
  * It is built from the daily goal the learner already chose
  * (fluentify.home.goal.v1) and the last level check, so it needs no server
- * and works in the offline APK. The method follows evidence on how people
- * learn a language:
- *   - spacing: the daily goal is split into short sessions, one set per day,
- *     instead of one long block in the week;
- *   - retrieval practice: every day opens with a quick warm-up that asks the
- *     learner to recall words from the review deck before new material;
- *   - interleaving: grammar, vocabulary, listening, reading and speaking are
- *     mixed across the week rather than drilled as one block;
- *   - input and output: each day pairs receiving (reading, listening) with
- *     producing (speaking, writing);
- *   - light review near the weekend: Thursday and Friday carry review tasks,
- *     not new material;
+ * and works in the offline APK. The week follows a practical synthesis of
+ * second-language learning research:
+ *   - spaced practice: short daily sessions beat one long weekly block; a
+ *     2022 meta-analysis found a medium-to-large benefit for spacing
+ *     (Kim, Language Learning, doi:10.1111/lang.12479);
+ *   - retrieval first: every day opens with quick recall from the review deck
+ *     before new material, instead of rereading;
+ *   - varied focus, not one block: Saturday learns, Sunday gets input,
+ *     Monday produces, Tuesday mixes new and old, Wednesday targets the
+ *     weakest skill, Thursday combines skills, and Friday stays light;
+ *   - input and output balance (Nation's four strands): listening/reading and
+ *     speaking/writing both appear every week, with feedback/review;
+ *   - hybrid practice: focused work plus mixed review, which beat blocked or
+ *     interleaved-only practice in a Cambridge SLA study (2020);
  *   - deliberate practice: the weakest measured skill gets two extra slots.
  * The layout copies the landing page's weekly plan card: a time column with
  * the three session lengths and one column per day.
@@ -47,34 +49,38 @@ const DAYS = ['شنبه', 'یکشنبه', 'دوشنبه', 'سه‌شنبه', 'چ
 
 /* Three tiers: a beginner meets words and short sentences, a B1/B2 learner
    reads and listens in longer pieces, and a C1/C2 learner produces more. */
+/* Rows: warm = retrieval; main = the day's focus (Sat learn, Sun input,
+   Mon output, Tue learn+mix, Wed weak skill, Thu integrated, Fri light
+   review); review = consolidation/output or light input. */
 const TASKS: Record<PlanTier, {warm: string[]; main: string[]; review: string[]}> = {
   basic: {
-    warm: ['واژه‌های تازه', 'مرور کارت‌ها', 'واژه‌های تازه', 'مرور کارت‌ها', 'واژه‌های تازه', 'مرور سبک', 'مرور هفته'],
-    main: ['گرامر کوتاه', 'شنیدن کوتاه', 'داستان کوتاه', 'گرامر کوتاه', 'جمله‌سازی', 'شنیدن کوتاه', 'داستان کوتاه'],
-    review: ['تمرین تلفظ', 'جمله‌سازی', 'گفت‌وگوی کوتاه', 'تمرین تلفظ', 'مرور کارت‌ها', 'مرور سبک', 'مرور هفته'],
+    warm: ['مرور کارت‌ها', 'مرور کارت‌ها', 'مرور کارت‌ها', 'واژه‌های تازه', 'مرور کارت‌ها', 'مرور کارت‌ها', 'مرور سبک'],
+    main: ['واژه‌های تازه', 'شنیدن کوتاه', 'جمله‌سازی', 'گرامر کوتاه', 'داستان کوتاه', 'گفت‌وگوی کوتاه', 'مرور هفته'],
+    review: ['تمرین تلفظ', 'تمرین تلفظ', 'مرور کارت‌ها', 'مرور کارت‌ها', 'تمرین تلفظ', 'جمله‌سازی', 'شنیدن کوتاه'],
   },
   core: {
-    warm: ['مرور کارت‌ها', 'واژه‌های تازه', 'مرور کارت‌ها', 'واژه‌های تازه', 'مرور کارت‌ها', 'مرور سبک', 'مرور هفته'],
-    main: ['گرامر کوتاه', 'شنیدن کوتاه', 'داستان کوتاه', 'تحلیل یک جمله', 'گفت‌وگوی کوتاه', 'خواندن کوتاه', 'داستان کوتاه'],
-    review: ['تمرین تلفظ', 'تحلیل یک جمله', 'مرور کارت‌ها', 'گفت‌وگوی کوتاه', 'تمرین تلفظ', 'مرور سبک', 'مرور هفته'],
+    warm: ['مرور کارت‌ها', 'مرور کارت‌ها', 'مرور کارت‌ها', 'واژه‌های تازه', 'مرور کارت‌ها', 'مرور کارت‌ها', 'مرور سبک'],
+    main: ['واژه‌های تازه', 'شنیدن کوتاه', 'گفت‌وگوی کوتاه', 'گرامر کوتاه', 'خواندن کوتاه', 'داستان کوتاه', 'مرور هفته'],
+    review: ['جمله‌سازی', 'تمرین تلفظ', 'تمرین نوشتن', 'تحلیل یک جمله', 'تمرین تلفظ', 'خلاصه‌نویسی', 'داستان کوتاه'],
   },
   stretch: {
-    warm: ['واژه‌های تازه', 'مرور کارت‌ها', 'واژه‌های تازه', 'مرور کارت‌ها', 'واژه‌های تازه', 'مرور سبک', 'مرور هفته'],
-    main: ['گرامر پیشرفته', 'شنیدن بلند', 'داستان بلند', 'تحلیل یک جمله', 'گفت‌وگوی آزاد', 'کتاب خوانی', 'مرور هفته'],
-    review: ['تمرین تلفظ', 'خلاصه‌نویسی', 'مرور کارت‌ها', 'گفت‌وگوی آزاد', 'تمرین نوشتن', 'مرور سبک', 'مرور هفته'],
+    warm: ['واژه‌های تازه', 'مرور کارت‌ها', 'مرور کارت‌ها', 'واژه‌های تازه', 'مرور کارت‌ها', 'مرور کارت‌ها', 'مرور سبک'],
+    main: ['واژه‌های تازه', 'شنیدن بلند', 'گفت‌وگوی آزاد', 'گرامر پیشرفته', 'کتاب خوانی', 'داستان بلند', 'مرور هفته'],
+    review: ['جمله‌سازی', 'خلاصه‌نویسی', 'تمرین نوشتن', 'تحلیل یک جمله', 'تمرین تلفظ', 'خلاصه‌نویسی', 'کتاب خوانی'],
   },
 };
 
-/* The slot a measured weak skill takes on Saturday and Tuesday. */
+/* The measured weak skill takes Saturday's and Wednesday's focus slot. */
 const WEAK_TASK: Record<string, string> = {
   grammar: 'گرامر کوتاه',
   vocabulary: 'واژه‌های تازه',
   reading: 'داستان کوتاه',
   listening: 'شنیدن کوتاه',
   writing: 'جمله‌سازی',
+  speaking: 'گفت‌وگوی کوتاه',
 };
 
-const SKILL_ORDER = ['grammar', 'vocabulary', 'reading', 'listening', 'writing'];
+const SKILL_ORDER = ['grammar', 'vocabulary', 'reading', 'listening', 'writing', 'speaking'];
 const GOAL_MINUTES = [5, 10, 15, 30, 60];
 
 export function tierOf(level: string | null | undefined): PlanTier {
@@ -139,7 +145,7 @@ export function buildWeeklyPlan(
     const task = WEAK_TASK[weak];
     if (task) {
       main[0] = task;
-      main[3] = task;
+      main[4] = task;
     }
   }
   const [warmMin, mainMin, reviewMin] = sessionMinutes(goalMinutes);

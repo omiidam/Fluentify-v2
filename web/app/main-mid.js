@@ -11,19 +11,25 @@
  * Web Audio/HTML5 fallback, mobile unlock, seeking, pause/resume and errors.
  */
 const Player = (() => {
-  const ICON_PAUSE =
-    '<svg viewBox="0 0 20 20" aria-hidden="true"><rect x="5" y="4" width="3.6" ' +
-    'height="12" rx="1.2"/><rect x="11.4" y="4" width="3.6" height="12" rx="1.2"/></svg>';
-  const ICON_PLAY =
-    '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 4.2v11.6a1 1 0 ' +
-    '0 0 1.5.87l9.2-5.8a1 1 0 0 0 0-1.74l-9.2-5.8A1 1 0 0 0 6 4.2Z"/></svg>';
-
-  let el, toggle, stopBtn, titleEl, kindEl, track, fill, timeEl;
+  const RATES = [0.75, 1, 1.25, 1.5];
+  let mounted = false;
+  let els = null;
   let sound = null;            // Howl instance for the current clip
-  let clip = null;             // {src, title, owner}
+  let clip = null;             // {src, title, owner, kind}
+  let queue = null;            // {items, index, rate, title, kind, onLine, onEnd, token}
   let mode = null;             // null | 'clip' | 'speech'
   let paused = false;
-  let speechToken = null;      // which utterance the bar is showing
+  let currentRate = 1;         // user's chosen speed
+  let speechEntry = null;      // Speech.playing entry the bar is showing
+  let speechText = '';
+  let speechTitle = '';
+  let speechKind = 'Voice';
+  let speechElapsed = 0;       // ms already spoken
+  let speechSince = 0;         // timestamp the current stretch started
+  let queueSeq = 0;
+  let queueTimer = 0;
+  let queueTitle = '';
+  let queueKind = '';
   let seeking = false;
   let frame = 0;
   let frameAt = 0;
@@ -38,26 +44,51 @@ const Player = (() => {
     if (!isFinite(v) || v < 0) v = 0;
     return Math.floor(v / 60) + ':' + String(Math.floor(v % 60)).padStart(2, '0');
   };
+  const fmtRate = (r) => String(r).replace(/\.0+$/, '') + '×';
+  /* Speech defaults to 0.95 (a little under 1x); the bar's 1x keeps that
+     natural pace, while 0.75/1.25/1.5 map directly to the engine. */
+  const speechRate = (r) => {
+    const v = Number(r) || 1;
+    return Math.max(0.5, Math.min(1.5, v === 1 ? 0.95 : v));
+  };
+  const speechDuration = () => {
+    const text = (speechEntry && speechEntry.text) || speechText || '';
+    const r = (speechEntry && speechEntry.rate) || speechRate(currentRate);
+    return Math.max(1400, (text.length * 62) / r);
+  };
 
   function mount() {
-    el = document.getElementById('player');
+    if (mounted) return true;
+    const el = document.getElementById('player');
     if (!el) return false;
-    toggle = document.getElementById('pltoggle');
-    stopBtn = document.getElementById('plstop');
-    titleEl = document.getElementById('pltitle');
-    kindEl = document.getElementById('plkind');
-    track = document.getElementById('plseek');
-    timeEl = document.getElementById('pltime');
+    const toggle = document.getElementById('pltoggle');
+    const stopBtn = document.getElementById('plstop');
+    const titleEl = document.getElementById('pltitle');
+    const kindEl = document.getElementById('plkind');
+    const track = document.getElementById('plseek');
+    const timeEl = document.getElementById('pltime');
+    const prev = document.getElementById('plprev');
+    const next = document.getElementById('plnext');
+    const rateBtn = document.getElementById('plrate');
     if (!toggle || !stopBtn || !track || !titleEl || !kindEl || !timeEl) return false;
+    let fill = track.querySelector('i');
     if (!fill) { fill = document.createElement('i'); track.appendChild(fill); }
+    els = {
+      player: el, toggle, stop: stopBtn, prev, next, rateBtn,
+      title: titleEl, kind: kindEl, track, time: timeEl, fill,
+    };
     toggle.onclick = () => togglePlay();
     stopBtn.onclick = () => stopAll();
-    wireSeek();
+    if (prev) prev.onclick = () => step(-1);
+    if (next) next.onclick = () => step(1);
+    if (rateBtn) rateBtn.onclick = cycleRate;
+    wireSeek(track);
+    mounted = true;
     return true;
   }
 
   /* ---- seeking -------------------------------------------------------- */
-  const fracAt = (ev) => {
+  const fracAt = (track, ev) => {
     const r = track.getBoundingClientRect();
     if (!r.width) return 0;
     return Math.min(1, Math.max(0, (ev.clientX - r.left) / r.width));
@@ -67,15 +98,15 @@ const Player = (() => {
     const d = sound.duration();
     if (isFinite(d) && d > 0) { sound.seek(f * d); paint(); }
   }
-  function wireSeek() {
+  function wireSeek(track) {
     track.addEventListener('pointerdown', (ev) => {
       if (mode !== 'clip' || paused) return;
       seeking = true;
       try { track.setPointerCapture(ev.pointerId); } catch (e) { /* not fatal */ }
-      applySeek(fracAt(ev));
+      applySeek(fracAt(track, ev));
     });
     track.addEventListener('pointermove', (ev) => {
-      if (seeking) applySeek(fracAt(ev));
+      if (seeking) applySeek(fracAt(track, ev));
     });
     const done = (ev) => {
       if (!seeking) return;
@@ -85,13 +116,19 @@ const Player = (() => {
     track.addEventListener('pointerup', done);
     track.addEventListener('pointercancel', done);
     track.addEventListener('keydown', (ev) => {
+      if (mode === 'speech') {
+        if (ev.key === ' ' || ev.key === 'Enter') { togglePlay(); ev.preventDefault(); }
+        else if (ev.key === 'ArrowRight' && queue) { step(1); ev.preventDefault(); }
+        else if (ev.key === 'ArrowLeft' && queue) { step(-1); ev.preventDefault(); }
+        return;
+      }
       if (mode !== 'clip' || paused) return;
       const d = sound && isFinite(sound.duration()) ? sound.duration() : 0;
       if (!d) return;
-      const step = ev.shiftKey ? 0.1 : 0.02;
+      const stepSize = ev.shiftKey ? 0.1 : 0.02;
       let f = (sound.seek() || 0) / d;
-      if (ev.key === 'ArrowRight') f += step;
-      else if (ev.key === 'ArrowLeft') f -= step;
+      if (ev.key === 'ArrowRight') f += stepSize;
+      else if (ev.key === 'ArrowLeft') f -= stepSize;
       else if (ev.key === 'Home') f = 0;
       else if (ev.key === 'End') f = 1;
       else if (ev.key === ' ' || ev.key === 'Enter') {
@@ -104,68 +141,138 @@ const Player = (() => {
 
   /* ---- painting -------------------------------------------------------- */
   function paint() {
-    if (!el || !fill) return;
-    if (mode === 'speech') {
-      el.classList.add('speech');
-      kindEl.textContent = 'Speaking';
-      toggle.innerHTML = paused ? ICON_PLAY : ICON_PAUSE;
-      toggle.setAttribute('aria-label', paused ? 'Resume speaking' : 'Pause speaking');
-      toggle.title = paused ? 'Resume' : 'Pause';
-      timeEl.textContent = paused ? 'paused' : '…';
-      track.setAttribute('aria-valuenow', '0');
-      track.setAttribute('aria-valuetext',
-                         titleEl.textContent
-                           ? 'Speaking: ' + titleEl.textContent : 'Speaking');
-      fill.style.width = '100%';
+    if (!els) return;
+    const el = els.player;
+    if (!mode) {
+      el.hidden = true;
+      el.classList.remove('speech', 'paused');
+      if (els.prev) els.prev.hidden = true;
+      if (els.next) els.next.hidden = true;
+      els.fill.style.width = '0%';
       return;
     }
-    el.classList.remove('speech');
+    el.hidden = false;
+    const sp = mode === 'speech';
+    el.classList.toggle('speech', sp);
+    el.classList.toggle('paused', paused);
+    els.toggle.setAttribute('aria-label', paused ? 'Resume' : 'Pause');
+    els.toggle.title = paused ? 'Resume' : 'Pause';
+    if (els.rateBtn) els.rateBtn.textContent = fmtRate(currentRate);
+
+    if (sp) {
+      const entry = speechEntry;
+      const title = (entry && (entry.title || entry.text)) || (queue ? queueTitle : speechTitle) || '';
+      const kind = (entry && entry.kind) || (queue ? queueKind : speechKind) || 'Speaking';
+      els.title.textContent = title;
+      els.kind.textContent = kind;
+      let elapsed = speechElapsed;
+      if (!paused && speechSince) elapsed += Date.now() - speechSince;
+      const est = speechDuration();
+      const pct = est > 0 ? Math.min(100, Math.max(0, (elapsed / est) * 100)) : 0;
+      els.fill.style.width = pct.toFixed(1) + '%';
+      els.time.textContent = mmss(elapsed / 1000);
+      els.track.setAttribute('aria-valuenow', String(Math.round(pct)));
+      els.track.setAttribute('aria-valuetext', title ? title + ' — ' + Math.round(pct) + '%' : 'Speaking');
+      if (els.prev) els.prev.hidden = !queue;
+      if (els.next) els.next.hidden = !queue;
+      return;
+    }
+
     const dur = sound && isFinite(sound.duration()) ? sound.duration() : 0;
     const cur = sound ? (sound.seek() || 0) : 0;
     const pct = dur > 0 ? (cur / dur) * 100 : 0;
-    fill.style.width = pct.toFixed(2) + '%';
-    toggle.innerHTML = paused ? ICON_PLAY : ICON_PAUSE;
-    toggle.setAttribute('aria-label', paused ? 'Resume' : 'Pause');
-    toggle.title = paused ? 'Resume' : 'Pause';
-    timeEl.textContent = dur > 0 ? mmss(cur) + ' / ' + mmss(dur) : mmss(cur);
-    track.setAttribute('aria-valuenow', String(Math.round(pct)));
-    track.setAttribute('aria-valuetext',
-                       dur > 0 ? mmss(cur) + ' of ' + mmss(dur) : 'Not started');
+    els.fill.style.width = pct.toFixed(2) + '%';
+    els.title.textContent = clip ? (clip.title || '') : '';
+    els.kind.textContent = clip ? (clip.kind || 'Listening') : 'Listening';
+    els.time.textContent = dur > 0 ? mmss(cur) + ' / ' + mmss(dur) : mmss(cur);
+    els.track.setAttribute('aria-valuenow', String(Math.round(pct)));
+    els.track.setAttribute('aria-valuetext',
+      dur > 0 ? mmss(cur) + ' of ' + mmss(dur) : 'Not started');
+    if (els.prev) els.prev.hidden = true;
+    if (els.next) els.next.hidden = true;
   }
 
   /* ---- speech, wherever it was started from ----------------------------
-     Most of the page calls Speech.speak directly, so Player watches Speech
-     rather than asking to be called. Without that the bar would only ever
-     know about clips it started itself and would sit blank while a word was
-     being spoken.
+     Most of the page still calls Speech.speak directly. Player watches
+     Speech so the shared bar shows every utterance, its kind and its title.
+     Queue items are spoken through Speech with Player's own line metadata.
   */
   function sync() {
-    if (!el) return;
+    if (!els) return;
     const sp = Speech.playing;
-    if (sp) {
-      if (mode !== 'clip') mode = 'speech';
-      if (mode === 'speech') {
-        if (titleEl.textContent !== sp.text) titleEl.textContent = sp.text;
-        el.hidden = false;
-        /* A new utterance starts playing; the same token is only repainted,
-           so a paused bar keeps its Resume icon. */
-        if (speechToken !== sp.token) { speechToken = sp.token; paused = false; }
-        paint();
-      }
-      return;
-    }
-    if (mode === 'speech') {
-      // finished on its own, or Speech.stop() was called
-      if (sound && clip && sound.playing()) return;   // a clip took over
+    if (mode === 'clip' && sp) {
+      // A section asked for speech while an episode was playing: speech wins.
+      if (clip && clip.owner) clip.owner(false);
+      disposeSound();
+      clip = null;
       mode = null;
-      paused = false;
-      speechToken = null;
-      titleEl.textContent = '';
-      el.hidden = true;
+    }
+    if (mode === 'clip') return;
+    if (sp) {
+      if (queue) {
+        if (queue.expect) {
+          queue.expect = false;
+          queue.currentToken = sp.token;
+        } else if (sp.token !== queue.currentToken) {
+          queue = null;
+          clearTimeout(queueTimer);
+          queueSeq++;
+        }
+      }
+      mode = 'speech';
+      if (!speechEntry || speechEntry.token !== sp.token) {
+        speechEntry = sp;
+        speechElapsed = 0;
+        speechSince = sp.paused ? 0 : Date.now();
+        paused = !!sp.paused;
+        speechText = sp.text;
+        speechTitle = sp.title || sp.text;
+        speechKind = sp.kind || 'Speaking';
+      } else {
+        speechEntry = sp;
+        if (sp.paused) {
+          if (speechSince) {
+            speechElapsed += Date.now() - speechSince;
+            speechSince = 0;
+          }
+          paused = true;
+        } else if (paused) {
+          paused = false;
+          speechSince = Date.now();
+        }
+      }
+      startTick();
       paint();
       return;
     }
-    paint();
+    if (queue) {
+      // Speech ended between two queued lines; its onEnd advances at once.
+      // If no next line arrives, the queue was stopped from outside.
+      speechEntry = null;
+      if (speechSince) {
+        speechElapsed += Date.now() - speechSince;
+        speechSince = 0;
+      }
+      const q = queue;
+      clearTimeout(queueTimer);
+      queueTimer = setTimeout(() => {
+        if (queue === q && !Speech.playing) finishQueue();
+      }, 90);
+      paint();
+      return;
+    }
+    if (mode === 'speech') {
+      mode = null;
+      paused = false;
+      speechEntry = null;
+      speechElapsed = 0;
+      speechSince = 0;
+      speechText = '';
+      speechTitle = '';
+      speechKind = 'Voice';
+      stopTick();
+      paint();
+    }
   }
 
   /* ---- clips: howler.js engine, our own themed bar --------------------- */
@@ -174,9 +281,9 @@ const Player = (() => {
   }
   function tick() {
     frame = 0;
-    if (mode !== 'clip' || paused || !sound || !sound.playing()) return;
+    if (!mode || paused) return;
     const now = Date.now();
-    if (now - frameAt >= 80) { frameAt = now; paint(); }
+    if (now - frameAt >= 100) { frameAt = now; paint(); }
     frame = nextFrame(tick);
   }
   function startTick() {
@@ -198,14 +305,10 @@ const Player = (() => {
     clip = null;
     mode = null;
     paused = false;
-    if (el) el.hidden = true;
     paint();
     const num = typeof code === 'number' ? code : 0;
     const decode = num === 3 || (typeof code === 'string' && /decod|codec/i.test(code));
     const blocked = num === 4 || !navigator.onLine;
-    // MediaError distinguishes a network failure (2) from a decode or format
-    // problem (3) and from a blocked source (4), which cleartext HTTP on
-    // Android produced.
     toast(blocked
       ? '🔇 That clip is blocked on this device — open it on the web ' +
         'version. / این کلیپ روی این دستگاه مسدود است.'
@@ -243,8 +346,6 @@ const Player = (() => {
         clip = null;
         mode = null;
         paused = false;
-        titleEl.textContent = '';
-        el.hidden = true;
         paint();
         try { h.unload(); } catch (e) { /* already gone */ }
       },
@@ -259,44 +360,202 @@ const Player = (() => {
 
   /* owner(on) is how the originating card's button keeps its label honest,
      so the card and the bar can never disagree about what is playing. */
-  function playClip(src, title, owner) {
+  function playClip(src, title, owner, meta) {
     if (window.AndroidTTS && window.AndroidTTS.stop) window.AndroidTTS.stop();
+    if (queue) {
+      queue = null;
+      clearTimeout(queueTimer);
+      queueSeq++;
+    }
     Speech.stop();
     if (clip && clip.src !== src && clip.owner) clip.owner(false);
     const same = !!(clip && clip.src === src && sound);
+    const kind = (meta && meta.kind) || 'Listening';
     if (!same) {
-      clip = { src, title: title || '', owner: owner || null };
+      clip = { src, title: title || '', owner: owner || null, kind };
       if (!createSound(src)) { clipError('No audio support.'); return; }
     } else {
       clip.title = title || clip.title;
+      clip.kind = kind;
       if (owner) clip.owner = owner;
     }
     mode = 'clip';
     paused = false;
-    speechToken = null;
-    titleEl.textContent = clip.title;
-    kindEl.textContent = 'Listening';
-    el.hidden = false;
+    speechEntry = null;
+    try { if (sound && sound.rate) sound.rate(currentRate); } catch (e) { /* old engine */ }
     paint();
     if (same && sound.playing()) { startTick(); return; }
+    if (sound.playing && sound.playing()) sound.stop();
     const id = sound.play();
     if (id == null) clipError('No audio support.');
+  }
+
+  /* ---- queues: one line at a time, previous/next in the shared bar ---- */
+  function startQueueItem(idx) {
+    if (!queue) return;
+    if (idx < 0) idx = 0;
+    if (idx >= queue.items.length) { finishQueue(); return; }
+    queue.index = idx;
+    queue.expect = true;
+    const q = queue;
+    const item = q.items[idx];
+    const itemTitle = item.title || q.title || item.text;
+    const itemKind = item.kind || q.kind || 'Speaking';
+    queueTitle = itemTitle;
+    queueKind = itemKind;
+    mode = 'speech';
+    paused = false;
+    speechElapsed = 0;
+    speechSince = Date.now();
+    speechText = item.text;
+    speechTitle = itemTitle;
+    speechKind = itemKind;
+    if (q.onLine) { try { q.onLine(idx, item); } catch (e) { /* ignore */ } }
+    const speechOpts = {
+      rate: speechRate(q.rate), title: itemTitle, kind: itemKind, quietStop: true,
+    };
+    if (typeof item.onBoundary === 'function') {
+      speechOpts.boundary = true;
+      speechOpts.onBoundary = item.onBoundary;
+    }
+    if (typeof item.onStart === 'function') speechOpts.onStart = item.onStart;
+    const ok = Speech.speak(item.text, function (err) {
+      if (!queue || queue.token !== q.token) return;
+      if (err) { finishQueue(); return; }
+      if (queue.index === idx) startQueueItem(idx + 1);
+    }, speechOpts);
+    if (ok === false) { finishQueue(); return; }
+    if (!queue || queue.token !== q.token) return;
+    if (!Speech.playing) { finishQueue(); return; }
+    startTick();
+    paint();
+  }
+  function finishQueue() {
+    const q = queue;
+    queue = null;
+    clearTimeout(queueTimer);
+    mode = null;
+    paused = false;
+    speechEntry = null;
+    speechElapsed = 0;
+    speechSince = 0;
+    speechText = '';
+    speechTitle = '';
+    speechKind = 'Voice';
+    queueTitle = '';
+    queueKind = '';
+    stopTick();
+    paint();
+    if (q && q.onEnd) { try { q.onEnd(); } catch (e) { /* ignore */ } }
+  }
+  function playList(items, opts) {
+    const o = opts || {};
+    const list = (items || [])
+      .map((it) => (typeof it === 'string' ? { text: it } : it))
+      .filter((it) => it && String(it.text || '').trim());
+    if (!list.length) return false;
+    if (clip) {
+      if (clip.owner) clip.owner(false);
+      disposeSound();
+      clip = null;
+    }
+    if (Speech.playing) Speech.stop();
+    queue = {
+      items: list,
+      index: 0,
+      rate: o.rate == null ? currentRate : o.rate,
+      title: o.title || '',
+      kind: o.kind || 'Speaking',
+      onEnd: o.onEnd || null,
+      onLine: o.onLine || null,
+      token: ++queueSeq,
+      expect: false,
+      currentToken: null,
+    };
+    mode = 'speech';
+    paused = false;
+    speechEntry = null;
+    const start = Math.max(0, Math.min(list.length - 1, Number(o.start) || 0));
+    startQueueItem(start);
+    return !!queue;
+  }
+  function step(dir) {
+    if (!queue) return;
+    const next = queue.index + dir;
+    if (next < 0) { startQueueItem(0); return; }
+    if (next >= queue.items.length) {
+      if (Speech.playing) Speech.stop();
+      finishQueue();
+      return;
+    }
+    startQueueItem(next);
+  }
+  function cycleRate() {
+    const idx = RATES.indexOf(currentRate);
+    currentRate = RATES[(idx + 1) % RATES.length];
+    applyRate();
+    paint();
+  }
+  function applyRate() {
+    if (mode === 'clip') {
+      try { if (sound && sound.rate) sound.rate(currentRate); } catch (e) { /* old engine */ }
+      return;
+    }
+    if (mode !== 'speech') return;
+    if (queue) {
+      queue.rate = currentRate;
+      startQueueItem(queue.index);
+      return;
+    }
+    if (!speechText) return;
+    paused = false;
+    speechElapsed = 0;
+    speechSince = Date.now();
+    Speech.speak(speechText, null, {
+      rate: speechRate(currentRate), title: speechTitle, kind: speechKind,
+    });
+    speechEntry = Speech.playing || null;
+    startTick();
   }
 
   function togglePlay() {
     if (mode === 'speech') {
       /* Pause and Stop are two different controls: pause keeps the utterance
          and the bar, resume continues it; Stop cancels and hides the bar. */
+      if (!speechEntry && !Speech.playing) {
+        if (queue) startQueueItem(queue.index);
+        return;
+      }
       if (paused) {
-        if (Speech.resume && Speech.resume()) { paused = false; paint(); return; }
-        const t = titleEl.textContent;
+        if (Speech.resume && Speech.resume()) {
+          paused = false;
+          speechSince = Date.now();
+          startTick();
+          paint();
+          return;
+        }
+        if (queue) { startQueueItem(queue.index); return; }
         paused = false;
-        Speech.speak(t);
+        speechSince = Date.now();
+        Speech.speak(speechText, null, {
+          rate: speechRate(currentRate), title: speechTitle, kind: speechKind,
+        });
+        speechEntry = Speech.playing || null;
+        startTick();
         paint();
         return;
       }
-      if (Speech.pause && Speech.pause()) { paused = true; paint(); return; }
-      Speech.stop();
+      if (Speech.pause && Speech.pause()) {
+        paused = true;
+        if (speechSince) {
+          speechElapsed += Date.now() - speechSince;
+          speechSince = 0;
+        }
+        stopTick();
+        paint();
+        return;
+      }
+      stopAll();
       return;
     }
     if (!sound || !clip) return;
@@ -306,6 +565,7 @@ const Player = (() => {
         const id = sound.play();
         if (id == null) { clipError('No audio support.'); return; }
       }
+      startTick();
       paint();
     } else {
       sound.pause();
@@ -313,28 +573,47 @@ const Player = (() => {
   }
 
   function stopAll() {
-    if (mode === 'speech') {
-      paused = false;
-      speechToken = null;
-      Speech.stop();
-      return;
-    }
-    disposeSound();
+    const hadSpeech = mode === 'speech' || !!Speech.playing || !!queue;
+    queue = null;
+    clearTimeout(queueTimer);
+    queueSeq++;
     if (clip && clip.owner) clip.owner(false);
+    disposeSound();
     clip = null;
+    if (hadSpeech) {
+      try { Speech.stop(); } catch (e) { /* no engine */ }
+    }
     mode = null;
     paused = false;
-    if (el) { el.hidden = true; paint(); }
+    speechEntry = null;
+    speechElapsed = 0;
+    speechSince = 0;
+    speechText = '';
+    speechTitle = '';
+    speechKind = 'Voice';
+    queueTitle = '';
+    queueKind = '';
+    stopTick();
+    paint();
+  }
+
+  /* Route single utterances through the same metadata-aware path. Sections
+     may still call Speech.speak directly; the bar watches that too. */
+  function speak(text, onEnd, opts) {
+    return Speech.speak(text, onEnd, opts);
   }
 
   Speech.onchange = sync;
   return {
     mount,
     clip: playClip,
+    speak,
+    playList,
     stop: stopAll,
     toggle: togglePlay,
     get playing() { return mode !== null; },
     get currentSrc() { return clip ? clip.src : null; },
+    get queueIndex() { return queue ? queue.index : -1; },
   };
 })();
 
@@ -2010,6 +2289,8 @@ const Listen = (() => {
   let token = 0;
   let parts = null;
   let rate = 1;
+  let talkName = '';
+  let startingQueue = false;
   let showTrans = true;
   let showFa = true;
   let statusText = '';
@@ -2155,9 +2436,21 @@ const Listen = (() => {
     line = -1;
     statusText = '';
     statusErr = false;
-    if (typeof Speech !== 'undefined') Speech.stop();
+    if (typeof Player !== 'undefined' && Player.playing) Player.stop();
+    else if (typeof Speech !== 'undefined') Speech.stop();
     if (parts) sync();
   }
+
+  /* The shared bar's Stop ends a queued conversation too; keep the panel's
+     button and transcript in step without treating line changes as stops. */
+  document.addEventListener('fluentify:speech-stop', () => {
+    if (startingQueue || !playing || !parts) return;
+    token += 1;
+    playing = false;
+    statusText = line >= 0 ? 'Stopped at line ' + (line + 1) + '.' : '';
+    statusErr = false;
+    sync();
+  });
 
   function back(label, fn) {
     const b = el('button', 'lc-back', '\u2190 ' + label);
@@ -2408,6 +2701,7 @@ const Listen = (() => {
     statusText = '';
     statusErr = false;
     turns = Array.isArray(c.turns) ? c.turns.filter((x) => x && x.en) : [];
+    talkName = talkTitle(row, c);
     box.innerHTML = '';
     const root = el('div', 'lc');
     root.appendChild(back(t.title.en, () => paintTopic(t.id)));
@@ -2433,64 +2727,18 @@ const Listen = (() => {
     stage.appendChild(sbody);
     root.appendChild(stage);
 
-    const player = el('section', 'lc-player');
-    player.setAttribute('aria-label', 'Conversation player');
-    const controls = el('div', 'lc-controls');
+    const player = el('section', 'lc-playcard');
+    player.setAttribute('aria-label', 'Conversation playback');
+    const controls = el('div', 'lc-controls lc-launch');
     const play = el('button', 'lc-play');
     play.type = 'button';
     play.title = 'Play or pause — پخش یا مکث';
     play.innerHTML = '<span class="lc-ico">▶</span><span class="lc-play-label">Play conversation</span>';
-    const replay = el('button', 'lc-round', '↻');
-    replay.type = 'button';
-    replay.title = 'Start again from the first line';
-    replay.setAttribute('aria-label', 'Replay from the first line');
-    const prev = el('button', 'lc-round', '‹');
-    prev.type = 'button';
-    prev.title = 'Previous line';
-    prev.setAttribute('aria-label', 'Previous line');
-    const next = el('button', 'lc-round', '›');
-    next.type = 'button';
-    next.title = 'Next line';
-    next.setAttribute('aria-label', 'Next line');
-    const wave = el('span', 'lc-wave');
-    wave.setAttribute('aria-hidden', 'true');
-    for (let i = 0; i < 5; i += 1) wave.appendChild(el('i'));
-    controls.append(play, wave, replay, prev, next);
-
-    const track = el('div', 'lc-track');
-    track.setAttribute('role', 'progressbar');
-    track.setAttribute('aria-label', 'Conversation progress');
-    track.setAttribute('aria-valuemin', '0');
-    track.setAttribute('aria-valuemax', String(turns.length));
-    track.setAttribute('aria-valuenow', '0');
-    const fill = el('i', 'lc-fill');
-    track.appendChild(fill);
-    const pos = el('div', 'lc-pos');
-    const posText = el('span', '', '0 / ' + turns.length + ' lines');
-    pos.append(posText, el('span', '', 'Read aloud by this device’s English voice'));
-
-    const now = el('div', 'lc-now');
-    now.appendChild(el('span', 'lc-now-spk', 'Ready'));
-    now.appendChild(el('span', 'lc-now-text', 'Press play to hear the first line.'));
+    controls.appendChild(play);
+    controls.appendChild(el('span', 'lc-hint',
+      'Plays in the voice bar above · speed and line controls there'));
 
     const speedRow = el('div', 'lc-controls lc-speedrow');
-    speedRow.appendChild(el('span', 'lc-label', 'Speed'));
-    const speeds = SPEEDS.map((r) => {
-      const b = el('button', 'lc-speed', r === 1 ? '1×' : r + '×');
-      b.type = 'button';
-      b.dataset.rate = String(r);
-      b.title = r === 1 ? 'Normal speed' : (r < 1 ? 'Slower — easier to follow' : 'Faster');
-      b.onclick = () => {
-        rate = r;
-        remember();
-        if (parts) {
-          if (playing) playFrom(line);
-          else sync();
-        }
-      };
-      speedRow.appendChild(b);
-      return b;
-    });
     const transBtn = el('button', 'lc-btn lc-trans', 'Hide transcript');
     transBtn.type = 'button';
     transBtn.setAttribute('aria-expanded', 'true');
@@ -2512,7 +2760,7 @@ const Listen = (() => {
     const status = el('p', 'lc-status');
     status.setAttribute('role', 'status');
     status.setAttribute('aria-live', 'polite');
-    player.append(controls, track, pos, now, speedRow, status);
+    player.append(controls, speedRow, status);
     root.appendChild(player);
 
     if (Array.isArray(c.key) && c.key.length) {
@@ -2529,10 +2777,14 @@ const Listen = (() => {
         if (k.fa) b.appendChild(faLine(k.fa, 'lc-key-fa'));
         b.onclick = () => {
           pauseTalk();
-          statusText = 'Phrase: ' + k.en;
+          statusText = '';
           statusErr = false;
           sync();
-          Speech.speak(k.en, null, {rate});
+          if (typeof Player !== 'undefined' && Player.speak) {
+            Player.speak(k.en, null, {rate, kind: 'Phrase', title: k.en});
+          } else {
+            Speech.speak(k.en, null, {rate});
+          }
         };
         kgrid.appendChild(b);
       });
@@ -2574,8 +2826,11 @@ const Listen = (() => {
       if (turn.fa) text.appendChild(faLine(turn.fa, 'lc-turn-fa'));
       r.append(av, text);
       r.onclick = () => {
-        if (playing && line === i) pauseTalk();
-        else playFrom(i);
+        if (playing && line === i) {
+          if (typeof Player !== 'undefined' && Player.playing) Player.toggle();
+          return;
+        }
+        playFrom(i);
       };
       trans.appendChild(r);
       rows.push(r);
@@ -2583,18 +2838,17 @@ const Listen = (() => {
     root.appendChild(trans);
     box.appendChild(root);
 
-    parts = {play, replay, prev, next, wave, track, fill, posText, status, speeds, transBtn, faBtn,
-             trans, rows, now, nowSpk: now.querySelector('.lc-now-spk'),
-             nowText: now.querySelector('.lc-now-text'),
+    parts = {play, status, transBtn, faBtn, trans, rows,
              label: play.querySelector('.lc-play-label'), icon: play.querySelector('.lc-ico')};
 
     play.onclick = () => {
-      if (playing) pauseTalk();
-      else playFrom(line < 0 ? 0 : line);
+      if (playing) {
+        if (typeof Player !== 'undefined' && Player.playing) Player.toggle();
+        else { playing = false; sync(); }
+        return;
+      }
+      playFrom(line < 0 ? 0 : line);
     };
-    replay.onclick = () => playFrom(0);
-    prev.onclick = () => playFrom(line - 1);
-    next.onclick = () => playFrom(line + 1);
     sync();
   }
 
@@ -2603,32 +2857,52 @@ const Listen = (() => {
     if (i < 0) i = 0;
     if (i >= turns.length) i = turns.length - 1;
     if (!turns[i] || !turns[i].en) return;
-    const mine = ++token;
+    const my = ++token;
     line = i;
     playing = true;
-    statusText = 'Playing line ' + (i + 1) + ' of ' + turns.length + '…';
+    statusText = '';
     statusErr = false;
     sync();
-    const spoken = Speech.speak(turns[i].en, (err) => {
-      if (mine !== token) return;
-      if (err) {
-        playing = false;
-        statusText = 'This device could not play the voice. The transcript is still here.';
-        statusErr = true;
-        sync();
-        return;
-      }
-      if (i + 1 < turns.length) {
-        playing = true;
-        window.setTimeout(() => { if (mine === token) playFrom(i + 1); }, 240);
-      } else {
-        playing = false;
-        markHeard(talkId);
-        statusText = 'Finished — replay to listen again.';
-        sync();
-      }
-    }, {rate});
-    if (!spoken) {
+    const items = turns.map((t, k) => ({
+      text: t.en,
+      title: 'Line ' + (k + 1) + (t.who ? ' · ' + t.who : ''),
+      kind: 'Conversation',
+    }));
+    let reached = false;
+    startingQueue = true;
+    const ok = (typeof Player !== 'undefined' && Player.playList)
+      ? Player.playList(items, {
+          start: i,
+          rate,
+          title: talkName || 'Conversation',
+          kind: 'Conversation',
+          onLine: (idx) => {
+            if (my !== token) return;
+            reached = true;
+            line = idx;
+            playing = true;
+            statusText = '';
+            statusErr = false;
+            sync();
+          },
+          onEnd: () => {
+            if (my !== token) return;
+            playing = false;
+            if (!reached) {
+              statusText = 'No speech engine is available on this device. The transcript is still here to read.';
+              statusErr = true;
+            } else if (line >= turns.length - 1) {
+              markHeard(talkId);
+              statusText = 'Finished — play again or tap any line.';
+            } else {
+              statusText = '';
+            }
+            sync();
+          },
+        })
+      : false;
+    startingQueue = false;
+    if (ok === false) {
       playing = false;
       statusText = 'No speech engine is available on this device. The transcript is still here to read.';
       statusErr = true;
@@ -2639,9 +2913,11 @@ const Listen = (() => {
   function pauseTalk() {
     if (!parts) return;
     token += 1;
+    const was = playing;
     playing = false;
-    if (typeof Speech !== 'undefined') Speech.stop();
-    statusText = line >= 0 ? 'Paused at line ' + (line + 1) + '.' : '';
+    if (typeof Player !== 'undefined' && Player.playing) Player.stop();
+    else if (typeof Speech !== 'undefined') Speech.stop();
+    statusText = was && line >= 0 ? 'Stopped at line ' + (line + 1) + '.' : '';
     statusErr = false;
     sync();
   }
@@ -2649,42 +2925,18 @@ const Listen = (() => {
   function sync() {
     if (!parts || !map) return;
     const p = parts;
-    const total = turns.length;
-    const now = line < 0 ? 0 : line + 1;
     p.label.textContent = playing ? 'Pause' : (line >= 0 ? 'Resume' : 'Play conversation');
     p.icon.textContent = playing ? '❚❚' : '▶';
     p.play.setAttribute('aria-pressed', playing ? 'true' : 'false');
-    p.wave.classList.toggle('on', playing);
-    p.trans.classList.toggle('playing', playing);
-    p.replay.disabled = !total;
-    p.prev.disabled = !total || line <= 0;
-    p.next.disabled = !total || line >= total - 1;
-    p.fill.style.width = (total ? (now / total) * 100 : 0) + '%';
-    p.track.setAttribute('aria-valuenow', String(now));
-    p.posText.textContent = now + ' / ' + total + ' lines';
     p.status.textContent = statusText;
     p.status.classList.toggle('err', !!statusErr);
-    p.speeds.forEach((b) => {
-      const on = Number(b.dataset.rate) === rate;
-      b.classList.toggle('on', on);
-      b.setAttribute('aria-pressed', on ? 'true' : 'false');
-    });
     p.trans.hidden = !showTrans;
     p.trans.classList.toggle('nofa', !showFa);
+    p.trans.classList.toggle('playing', playing);
     p.transBtn.textContent = showTrans ? 'Hide transcript' : 'Show transcript';
     p.transBtn.setAttribute('aria-expanded', showTrans ? 'true' : 'false');
     p.faBtn.classList.toggle('on', showFa);
     p.faBtn.setAttribute('aria-pressed', showFa ? 'true' : 'false');
-    if (line >= 0 && turns[line]) {
-      p.nowSpk.textContent = turns[line].who || 'Speaker';
-      p.nowText.textContent = turns[line].en || '';
-      p.now.dataset.spk = String(Math.max(0,
-        turns.map((t) => t.who).filter((v, i, a) => a.indexOf(v) === i).indexOf(turns[line].who)) % 4);
-    } else {
-      p.nowSpk.textContent = 'Ready';
-      p.nowText.textContent = 'Press play to hear the first line.';
-      p.now.removeAttribute('data-spk');
-    }
     p.rows.forEach((r, i) => {
       const on = i === line;
       r.classList.toggle('on', on);
@@ -2939,7 +3191,7 @@ async function loadBBC() {
           // exactly as the bar does. Treating any playing clip as "stop"
           // meant the button said Play while pressing it wound up the audio.
           if (Player.currentSrc === ep.audio) { Player.toggle(); return; }
-          Player.clip(ep.audio, ep.title || ep.url, label);
+          Player.clip(ep.audio, ep.title || ep.url, label, {kind: 'Listening · BBC'});
         };
         bar2.appendChild(play);
 
@@ -3037,7 +3289,7 @@ function showWord(entry) {
   say.onclick = () => {
     if (Speech.isPlaying(entry.en)) { Speech.stop(); say.textContent = '▶'; return; }
     say.textContent = '❚❚';
-    Speech.speak(entry.en, () => (say.textContent = '▶'));
+    Speech.speak(entry.en, () => (say.textContent = '▶'), {kind: 'Word', title: entry.en});
   };
   say.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); say.click(); } };
 
@@ -3746,7 +3998,7 @@ const Travel = (() => {
   function say(text, btn) {
     const done = () => { if (btn) btn.classList.remove('on'); };
     if (btn) btn.classList.add('on');
-    if (!Speech.speak(text, done)) done();
+    if (!Speech.speak(text, done, {kind: 'Sentence', title: text})) done();
   }
 
   /* Travel has no entry card of its own any more. It is a journey like the
@@ -4020,14 +4272,27 @@ const Travel = (() => {
     const playAll = el('button', 'tr-chip', '▶ Play the dialogue');
     playAll.type = 'button';
     playAll.onclick = () => {
+      if (!lines.length) return;
+      const items = lines.map((line) => ({
+        text: line.en,
+        title: 'Dialogue · ' + (d.title_en || ''),
+        kind: 'Dialogue',
+      }));
+      playAll.classList.add('on');
+      if (typeof Player !== 'undefined' && Player.playList) {
+        Player.playList(items, {
+          title: d.title_en || 'Dialogue', kind: 'Dialogue',
+          onEnd: () => playAll.classList.remove('on'),
+        });
+        return;
+      }
       i = 0;
       const next = () => {
         if (i >= lines.length) { playAll.classList.remove('on'); return; }
         const line = lines[i];
         i += 1;
-        Speech.speak(line.en, () => setTimeout(next, 280));
+        Speech.speak(line.en, () => setTimeout(next, 280), {kind: 'Dialogue', title: line.en});
       };
-      playAll.classList.add('on');
       next();
     };
     box.append(playAll);
@@ -4608,7 +4873,7 @@ const Journey = (() => {
     if (btn) btn.classList.add('on');
     const done = () => { if (btn) btn.classList.remove('on'); };
     if (typeof Speech !== 'undefined' && Speech.speak) {
-      if (!Speech.speak(text, done)) done();
+      if (!Speech.speak(text, done, {kind: 'Sentence', title: text})) done();
     } else { done(); }
   }
   function playButton(text) {
@@ -5919,7 +6184,7 @@ const KAnim = (() => {
       if (btn) btn.classList.remove('on');
     };
     if (typeof KidsVoice !== 'undefined' && KidsVoice.play(text, {onend: done})) return;
-    if (!Speech.speak(text, done)) done();
+    if (!Speech.speak(text, done, {kind: 'Kids', title: text})) done();
   }
 
   function celebrate(host) {
@@ -5996,7 +6261,7 @@ const KAnim = (() => {
           if (state.stop) return;
           next();
         }, 240);
-      });
+      }, {kind: 'Sentences', title: text});
     };
     next();
     return () => { state.stop = true; rows.forEach((r) => r.classList.remove('now')); };
@@ -6265,7 +6530,7 @@ const KidsVoice = (() => {
     const speak = () => {
       try {
         if (typeof Speech !== 'undefined' && Speech.speak) {
-          if (!Speech.speak(t, o.onend || null, o) && o.onend) o.onend();
+          if (!Speech.speak(t, o.onend || null, Object.assign({kind: 'Kids', title: t}, o)) && o.onend) o.onend();
         } else if (o.onend) o.onend();
       } catch (e) { if (o.onend) o.onend(); }
     };
@@ -7494,7 +7759,7 @@ const Kids = (() => {
       body.appendChild(faLineEl);
     }
     row.append(n, body);
-    row.onclick = () => Speech.speak(line);
+    row.onclick = () => Speech.speak(line, null, {kind: 'Sentence', title: line});
     return row;
   }
 
@@ -7521,7 +7786,7 @@ const Kids = (() => {
       chip.append(a, b);
       const said = (pair[0] + ' ' + pair[1]).trim();
       chip.setAttribute('aria-label', 'Hear ' + said);
-      chip.onclick = () => Speech.speak(said);
+      chip.onclick = () => Speech.speak(said, null, {kind: 'Pattern', title: said});
       chips.appendChild(chip);
     });
     board.append(head, chips);
@@ -7697,7 +7962,7 @@ const Kids = (() => {
       saidFa.lang = 'fa';
       saidFa.textContent = (c.chantFa || [])[0] || '';
       bubble.append(said, saidFa);
-      bubble.onclick = () => Speech.speak(c.chant[0]);
+      bubble.onclick = () => Speech.speak(c.chant[0], null, {kind: 'Kids', title: c.chant[0]});
       hero.append(foxFace, bubble);
       card.appendChild(hero);
     }
@@ -7729,7 +7994,7 @@ const Kids = (() => {
       play.className = 'kplay';
       play.textContent = '▶';
       play.setAttribute('aria-label', 'Hear: ' + e.en);
-      play.onclick = () => Speech.speak(e.en);
+      play.onclick = () => Speech.speak(e.en, null, {kind: 'Kids', title: e.en});
       const body = document.createElement('div');
       const en = document.createElement('div');
       en.className = 'ken kseq';
@@ -12077,8 +12342,8 @@ const Practice = (() => {
   }
 
   function play() {
-    if (tab === 'dict') { const s = sentenceFor(1); if (s) Speech.speak(s.en); return; }
-    if (tab === 'say') { const s = sentenceFor(2); if (s) Speech.speak(s.en); }
+    if (tab === 'dict') { const s = sentenceFor(1); if (s) Speech.speak(s.en, null, {kind: 'Analyzer', title: s.en}); return; }
+    if (tab === 'say') { const s = sentenceFor(2); if (s) Speech.speak(s.en, null, {kind: 'Analyzer', title: s.en}); }
   }
 
   function mic() {
@@ -13605,7 +13870,7 @@ const Path = (() => {
         case 'exam-retake': startExam(); return;
         case 'exam-submit': return submitExam();
         case 'play': return playExample(id);
-        case 'dialogue': return Speech.speak(String(id), null, {rate: playRate()});
+        case 'dialogue': return Speech.speak(String(id), null, {rate: playRate(), kind: 'Dialogue', title: String(id)});
         case 'playsay': return playSay(id);
         case 'say': return captureSay(id, false);
         case 'exam-say': return captureSay(id, true);
@@ -13698,7 +13963,7 @@ const Path = (() => {
   function playExample(i) {
     const row = currentLesson();
     const ex = row && row.lesson.examples && row.lesson.examples[Number(i)];
-    if (ex && typeof Speech !== 'undefined') Speech.speak(ex.en, null, {rate: playRate()});
+    if (ex && typeof Speech !== 'undefined') Speech.speak(ex.en, null, {rate: playRate(), kind: 'Level', title: ex.en});
   }
 
   function examItem(id) {
@@ -13712,12 +13977,12 @@ const Path = (() => {
     const want = String(id).indexOf('say:') === 0 ? String(id).slice(4) : String(id);
     if (screen === 'exam') {
       const item = examItem(want);
-      if (item && item.say) Speech.speak(item.say, null, {rate: playRate()});
+      if (item && item.say) Speech.speak(item.say, null, {rate: playRate(), kind: 'Level', title: item.say});
       return;
     }
     const row = currentLesson();
     const e = row && row.lesson.exercises[Number(want)];
-    if (e && e.say) Speech.speak(e.say, null, {rate: playRate()});
+    if (e && e.say) Speech.speak(e.say, null, {rate: playRate(), kind: 'Level', title: e.say});
   }
 
   function captureSay(id, isExam) {
@@ -14083,7 +14348,7 @@ window.FluentifyPorts = {
     senses: (word) => sensesFor(word),
     /* mastery: handed over by the TypeScript app (window.Mastery) in main.tsx,
        so Vocab grades into the one ledger Review owns. */
-    speak: (text) => Speech.speak(String(text)),
+    speak: (text) => Speech.speak(String(text), null, {kind: 'Vocabulary', title: String(text)}),
     fold: (text) => PanelSearch.fold(String(text == null ? '' : text)),
     /* the day key is the panel's own calendar now (vocab/progress.ts) */
     dayKey: () => { const d = new Date(); const pad = (n) => String(n).padStart(2, '0'); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); },
@@ -14119,7 +14384,8 @@ window.FluentifyPorts = {
     openPanel: (id) => { if (typeof Panels !== 'undefined') Panels.set(String(id), true); },
     isKids: () => document.body.classList.contains('kids'),
     speak: (text, done, opts) => Speech.speak(String(text), done, opts),
-    stopSpeech: () => Speech.stop(),
+    playList: (items, opts) => Player.playList(items, opts),
+    stopSpeech: () => { if (Player.playing) Player.stop(); else Speech.stop(); },
     /* The 70,392-word lexicon, read one shard at a time, so a tap on any word
        in a story can show its meaning. Returns null when no entry exists. */
     define: async (word) => {
@@ -14196,7 +14462,7 @@ window.FluentifyPorts = {
      practice writer above call it there. */
   level: {
     loadBank: () => loadJSON('level_test'),
-    speak: (text, done) => Speech.speak(String(text), done),
+    speak: (text, done) => Speech.speak(String(text), done, {kind: 'Level check', title: String(text)}),
     storiesOpenLevel: (band) => {
       if (typeof window.Stories !== 'undefined' && window.Stories.openLevel)
         window.Stories.openLevel(String(band));

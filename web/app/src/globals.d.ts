@@ -15,7 +15,9 @@ import type { HomePorts } from './home/types';
 import type { LevelPorts } from './level/types';
 
 export interface SpeechApi {
-  speak(text: string): void;
+  speak(text: string, onEnd?: (err?: unknown) => void, opts?: {
+    rate?: number; kind?: string; title?: string; [key: string]: unknown;
+  }): unknown;
   stop(): void;
 }
 

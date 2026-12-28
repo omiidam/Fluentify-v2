@@ -47,6 +47,24 @@ export interface WordLookup {
   senses?: WordLookupSense[];
 }
 
+export interface PlayLine {
+  text: string;
+  title?: string;
+  kind?: string;
+  boundary?: boolean;
+  onStart?: () => void;
+  onBoundary?: (e: SpeakBoundary) => void;
+}
+
+export interface PlayListOptions {
+  start?: number;
+  rate?: number;
+  title?: string;
+  kind?: string;
+  onLine?: (index: number, item: PlayLine) => void;
+  onEnd?: () => void;
+}
+
 export interface ReadingPorts {
   /** One-tap save to the review line (window.Review.button). */
   bookmark?(entry: BookmarkEntry): HTMLElement | null;
@@ -68,8 +86,12 @@ export interface ReadingPorts {
     boundary?: boolean;
     onStart?: () => void;
     onBoundary?: (e: SpeakBoundary) => void;
+    kind?: string;
+    title?: string;
   }): unknown;
-  /** Stop any speech in progress (the page's Speech.stop). */
+  /** Read a list of lines through the shared voice bar (with prev/next). */
+  playList?(items: PlayLine[], opts?: PlayListOptions): boolean;
+  /** Stop any speech in progress (the page's shared player). */
   stopSpeech?(): void;
   /** The dictionary entry for one English word, or null when unknown. */
   define?(word: string): Promise<WordLookup | null>;

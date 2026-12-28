@@ -2234,10 +2234,10 @@ function add(text, who, opts = {}) {
       icon.className = 'e';
       icon.textContent = chip.icon;
       b.append(icon, Object.assign(document.createElement('span'), {textContent: chip.label}));
-      const say = () => Speech.speak(speakable(text));
+      const say = () => Speech.speak(speakable(text), null, {kind: 'Chat', title: speakable(text)});
       b.onclick = () => {
         if (chip.key === 'hear') say();
-        else if (chip.key === 'slow') Speech.speak(speakable(text), null, {rate: 0.72});
+        else if (chip.key === 'slow') Speech.speak(speakable(text), null, {rate: 0.72, kind: 'Chat', title: speakable(text)});
         else {
           add('⭐ I got it!', 'user', {quiet: true});
           add(Kids.kidCheer(text), 'bot');
@@ -3377,7 +3377,9 @@ const Speech = {
     const rate = o.rate == null ? 0.95 : Math.max(0.5, Math.min(1.5, Number(o.rate) || 1));
     const hadSpeech = !!this.playing;
     this.cancel();
-    if (hadSpeech) {
+    /* The shared player advances its own queue with quietStop, so moving to
+       the next line does not broadcast a stop that resets that section. */
+    if (hadSpeech && !o.quietStop) {
       try { document.dispatchEvent(new Event('fluentify:speech-stop')); } catch (e) { /* no document */ }
     }
     const token = ++this.seq;
@@ -3387,7 +3389,8 @@ const Speech = {
     // caller needs word timings and the page has an engine that reports them
     if (native && (!('speechSynthesis' in window) || !boundary)) {
       const entry = {
-        text, native: true, rate, token, id: '',
+        text, title: o.title || text, kind: o.kind || 'Voice',
+        native: true, rate, token, id: '',
         offset: 0, progress: 0, paused: false, onEnd: onEnd || null, timed: false,
       };
       this.playing = entry;
@@ -3456,7 +3459,7 @@ const Speech = {
     u.rate = rate;
     u.pitch = o.pitch == null ? 1.0 : o.pitch;
     u.volume = 1;
-    const entry = { text, utter: u, rate, token };
+    const entry = { text, title: o.title || text, kind: o.kind || 'Voice', utter: u, rate, token };
     this.playing = entry;
     u.onstart = () => {
       if (!this.current(u, token)) return;

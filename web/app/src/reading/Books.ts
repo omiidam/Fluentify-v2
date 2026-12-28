@@ -359,7 +359,7 @@ export class BooksModule {
     say.title = 'Say it — بشنو';
     say.setAttribute('aria-label', 'Say ' + w.word);
     say.textContent = '🔊';
-    say.onclick = () => this.ports.speak(w.word);
+    say.onclick = () => this.ports.speak(w.word, undefined, {kind: 'Word', title: w.word});
     h.appendChild(say);
     const bm = this.ports.bookmark?.({en: w.word, fa: w.fa || '', level: ''});
     if (bm) { bm.classList.add('rv-inline'); h.appendChild(bm); }
@@ -392,7 +392,7 @@ export class BooksModule {
         play.textContent = '▶';
         play.title = 'Hear the sentence — شنیدن جمله';
         play.setAttribute('aria-label', 'Hear: ' + sentence);
-        play.onclick = () => this.ports.speak(sentence);
+        play.onclick = () => this.ports.speak(sentence, undefined, {kind: 'Book', title: sentence});
         const line = document.createElement('span');
         line.textContent = sentence;
         li.append(play, line);
@@ -512,7 +512,7 @@ export class BooksModule {
       play.textContent = '▶';
       play.title = 'Hear the sentence — شنیدن جمله';
       play.setAttribute('aria-label', 'Hear: ' + ex.en);
-      play.onclick = () => this.ports.speak(ex.en);
+      play.onclick = () => this.ports.speak(ex.en, undefined, {kind: 'Book', title: ex.en});
       const line = document.createElement('span');
       line.textContent = ex.en;
       en.append(play, line);

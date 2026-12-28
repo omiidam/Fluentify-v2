@@ -49,12 +49,12 @@ const uniqueness = [
   },
 ] as const;
 
-const planDays = ['شنبه', 'دوشنبه', 'چهارشنبه'];
+const planDays = ['شنبه', 'دوشنبه', 'پنجشنبه'];
 
 const planRows = [
-  { time: '۵ دقیقه', tasks: ['واژه‌های تازه', 'شنیدن کوتاه', 'گرامر کوتاه'] },
-  { time: '۱۵ دقیقه', tasks: ['مرور کارت‌ها', 'تحلیل یک جمله', 'داستان کوتاه'] },
-  { time: '۱۰ دقیقه', tasks: ['تمرین تلفظ', 'گفت‌وگوی کوتاه', 'مرور هفته'] },
+  { time: '۵ دقیقه', tasks: ['مرور کارت‌ها', 'مرور کارت‌ها', 'مرور کارت‌ها'] },
+  { time: '۱۵ دقیقه', tasks: ['واژه‌های تازه', 'گفت‌وگوی کوتاه', 'داستان کوتاه'] },
+  { time: '۱۰ دقیقه', tasks: ['جمله‌سازی', 'تمرین نوشتن', 'خلاصه‌نویسی'] },
 ];
 
 export function StudyPlan() {
@@ -202,13 +202,13 @@ export function StudyPlan() {
                     </span>
                     <span className="inline-flex items-center gap-1.5">
                       <CheckCircle2 className="h-3.5 w-3.5 text-coral-500" aria-hidden="true" />
-                      پنجشنبه و جمعه: مرور سبک
+                      جمعه: مرور سبک و استراحت
                     </span>
                   </div>
 
                   <div className="mt-3 flex items-start gap-2 rounded-2xl border border-dashed border-leaf-500/25 bg-leaf-50/80 px-3 py-2.5 text-[10px] font-bold leading-5 text-leaf-700">
                     <Sparkles className="mt-0.5 h-3.5 w-3.5 shrink-0 text-coral-500" aria-hidden="true" />
-                    <span>برنامه با پیشرفت تو هر هفته کوتاه‌تر یا کامل‌تر می‌شود</span>
+                    <span>برنامه با سطح، هدف روزانه و ضعیف‌ترین مهارت تو تنظیم می‌شود</span>
                   </div>
                 </div>
               </div>

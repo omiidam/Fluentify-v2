@@ -32,6 +32,9 @@ export interface ListenOptions {
   known?: (word: string, key: string) => KnownMeaning | undefined;
   onTap?: (word: string, key: string, faText: string) => void;
   playLabel?: string;
+  /** Title and kind shown in the shared voice bar. */
+  title?: string;
+  kind?: string;
 }
 
 export interface ListenHandle {
@@ -59,6 +62,8 @@ function bindExternalStop(): void {
 export function cancelSpeech(ports: ReadingPorts): void {
   try { ports.stopSpeech?.(); } catch (e) { /* no voice on this device */ }
 }
+
+
 
 function lookupWord(ports: ReadingPorts, word: string): Promise<WordLookup | null> {
   const key = word.toLowerCase();
@@ -152,7 +157,7 @@ export function openWordCard(host: HTMLElement, o: WordCardOptions): HTMLElement
     sayBtn.addEventListener('click', () => {
       if (o.onSpeakWord) o.onSpeakWord();
       else cancelSpeech(o.ports);
-      o.ports.speak(o.word);
+      o.ports.speak(o.word, undefined, {kind: 'Word', title: o.word});
     });
     head.append(sayBtn);
     mean.replaceChildren();
@@ -200,6 +205,7 @@ export function createListen(o: ListenOptions): ListenHandle {
   let wordClock = 0;
   let startGate = 0;
   let boundarySeen = false;
+  let startingQueue = false;
   /* One token per player: each utterance bumps it, so a stopped passage can
      never walk on to the next sentence. */
   let speechToken = 0;
@@ -207,9 +213,6 @@ export function createListen(o: ListenOptions): ListenHandle {
   const playLabel = o.playLabel || 'Listen to the story';
   const playBtn = h('button', {type: 'button', class: 'stplaybig'}, '▶ ' + playLabel);
   const status = h('span', {class: 'ststatus'});
-  const rateBox = h('div', {class: 'strates', role: 'group', 'aria-label': 'Listening speed'});
-  const rateBtns: HTMLButtonElement[] = [];
-  const rates: [number, string][] = [[0.75, 'Slow'], [1, 'Normal']];
 
   function updateStatus() {
     status.textContent = current >= 0
@@ -319,6 +322,8 @@ export function createListen(o: ListenOptions): ListenHandle {
     }, {
       rate,
       boundary: true,
+      kind: o.kind || 'Reading',
+      title: o.title || playLabel,
       onStart: begin,
       onBoundary: (e: SpeakBoundary) => { if (my === speechToken) onBoundary(at, e); },
     });
@@ -340,6 +345,51 @@ export function createListen(o: ListenOptions): ListenHandle {
     playBtn.classList.add('on');
     playBtn.textContent = '■ Stop';
     const my = ++speechToken;
+    if (o.ports.playList) {
+      /* The shared voice bar owns the transport: play/pause, speed and
+         previous/next live there, while this panel keeps the script, the
+         active sentence and the word highlight. */
+      const items = rows.map((r, at) => ({
+        text: r.sentence,
+        title: o.title || playLabel,
+        kind: o.kind || 'Reading',
+        boundary: true,
+        onBoundary: (e: SpeakBoundary) => {
+          if (my === speechToken) onBoundary(at, e);
+        },
+      }));
+      startingQueue = true;
+      const ok = o.ports.playList(items, {
+        start: i,
+        rate,
+        title: o.title || playLabel,
+        kind: o.kind || 'Reading',
+        onLine: (idx: number) => {
+          if (my !== speechToken) return;
+          boundarySeen = false;
+          stopClock();
+          clearWordMarks();
+          markRow(idx);
+          startGate = window.setTimeout(() => {
+            startGate = 0;
+            if (my === speechToken && !boundarySeen) startClock(idx);
+          }, 320);
+        },
+        onEnd: () => {
+          if (my !== speechToken) return;
+          playing = false;
+          playBtn.classList.remove('on');
+          playBtn.textContent = '▶ ' + playLabel;
+          stopClock();
+          boundarySeen = false;
+          clearWordMarks();
+          updateStatus();
+        },
+      });
+      startingQueue = false;
+      if (ok === false) resetPlayer();
+      return;
+    }
     speakRow(i, my, (err) => {
       if (my !== speechToken || !playing) return;
       if (err) { resetPlayer(); return; }
@@ -402,22 +452,6 @@ export function createListen(o: ListenOptions): ListenHandle {
     });
   }
 
-  rates.forEach(([value, label]) => {
-    const b = h('button', {type: 'button', class: 'strbtn' + (value === rate ? ' on' : '')}, label) as HTMLButtonElement;
-    b.addEventListener('click', () => {
-      rate = value;
-      rateBtns.forEach((x, k) => { const pair = rates[k]; x.classList.toggle('on', !!pair && pair[0] === rate); });
-      if (playing && current >= 0) {
-        const at = current;
-        resetPlayer();
-        cancelSpeech(o.ports);
-        playFrom(at);
-      }
-    });
-    rateBtns.push(b);
-    rateBox.append(b);
-  });
-
   playBtn.addEventListener('click', () => {
     if (playing) { stop(); return; }
     playFrom(0);
@@ -425,12 +459,17 @@ export function createListen(o: ListenOptions): ListenHandle {
 
   bindExternalStop();
   const onExternalStop = () => {
+    if (startingQueue) return;
     speechToken += 1;
     resetPlayer();
   };
   externalStops.add(onExternalStop);
 
-  const player = h('div', {class: 'stplayer'}, playBtn, rateBox, status);
+  const player = h('div', {class: 'stlaunch'},
+    playBtn,
+    h('div', {class: 'stlaunch-meta'},
+      h('span', {class: 'stlaunch-hint'}, 'Plays in the voice bar above · speed and line controls there'),
+      status));
 
   o.chapters.forEach((ch) => {
     if (ch.title) {

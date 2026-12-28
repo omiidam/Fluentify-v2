@@ -183,6 +183,7 @@ function renderStory(id: string) {
     chapters: s.chapters.map((ch) => ({title: ch.title, paragraphs: [{lines: ch.pairs}]})),
     ports, level: levelName, persian: true,
     playLabel: 'Listen to the story',
+    title: s.title.en, kind: 'Story',
     known: (_word: string, key: string) => {
       const v = vocabMap.get(key);
       return v ? {fa: v.fa, pos: v.pos} : undefined;

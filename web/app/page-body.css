@@ -137,20 +137,23 @@
     .flock i { animation: none; }
   }
 
-  /* ---- the player ------------------------------------------------------
-     One bar under the header for everything that makes a sound. It is a
-     sibling of the chat, not of any panel, so a clip keeps playing - and
-     stays stoppable - when you open a list on top of it.
-  */
+  /* ---- the voice player ------------------------------------------------
+     One bar under the header for every voice and clip in the app. It is a
+     sibling of the chat, not of any panel, so sound keeps playing - and
+     stays stoppable - when a list opens on top of it. Sections only launch
+     playback; transport, speed, line navigation and progress live here. */
   .player {
-    display: flex; align-items: center; gap: 10px;
-    margin: 10px 16px 0; padding: 7px 14px 7px 7px;
-    border-radius: 16px;
-    background: linear-gradient(180deg, var(--line), var(--line));
-    border: 1px solid var(--line);
-
+    display: flex; align-items: center; gap: 12px;
+    margin: 10px 16px 0; padding: 9px 12px 9px 10px;
+    border-radius: 18px;
+    background: linear-gradient(135deg,
+      color-mix(in srgb, var(--surf-1) 92%, var(--leaf-soft)) 0%,
+      var(--surf-2) 100%);
+    border: 1px solid color-mix(in srgb, var(--leaf) 24%, var(--line));
+    box-shadow: 0 12px 28px -22px rgba(20, 30, 40, .55);
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
+    direction: ltr;
     animation: plIn .28s cubic-bezier(.22,1,.36,1);
   }
   /* display:flex would otherwise beat the hidden attribute */
@@ -160,68 +163,109 @@
     to   { opacity: 1; transform: none; }
   }
   .plbtn {
-    flex: 0 0 auto; width: 38px; height: 38px; display: grid; place-items: center;
+    flex: 0 0 auto; width: 36px; height: 36px; display: grid; place-items: center;
     border-radius: 50%; border: 1px solid var(--line);
-    background: linear-gradient(180deg, var(--line2), var(--line));
-    color: var(--ink); cursor: pointer; padding: 0;
-    transition: transform .16s cubic-bezier(.22, 1, .36, 1), background .16s;
+    background: var(--surf-1); color: var(--ink-2); cursor: pointer; padding: 0;
+    transition: transform .16s cubic-bezier(.22, 1, .36, 1), background .16s, color .16s;
   }
-  .plbtn:hover { background: linear-gradient(180deg, var(--line2), var(--line)); }
+  .plbtn:hover { background: var(--surf-2); color: var(--ink); }
   .plbtn:active { transform: scale(.93); }
   .plbtn svg { width: 18px; height: 18px; fill: currentColor; }
-  .plbtn:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-  .plbtn.ghost { width: 32px; height: 32px; color: var(--muted); }
+  .plbtn:focus-visible, .plrate:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .plbtn.ghost { width: 32px; height: 32px; color: var(--muted); background: transparent; }
+  .plbtn.ghost:hover { background: var(--line); color: var(--ink); }
   .plbtn.ghost svg { width: 14px; height: 14px; }
+  .plbtn.plmain {
+    width: 44px; height: 44px;
+    background: var(--leaf); color: var(--on-fill); border-color: transparent;
+    box-shadow: 0 8px 16px -9px color-mix(in srgb, var(--leaf) 65%, transparent);
+  }
+  .plbtn.plmain:hover { background: var(--leaf); color: var(--on-fill); filter: brightness(1.05); }
+  .player.speech .plbtn.plmain {
+    background: linear-gradient(135deg, var(--gold-ink), var(--gold2));
+    box-shadow: 0 8px 16px -9px color-mix(in srgb, var(--gold-ink) 55%, transparent);
+  }
+  .player.paused .plbtn.plmain { animation: none; }
+  .player:not(.paused) .plbtn.plmain::after {
+    content: ''; position: absolute; inset: -4px; border-radius: 50%;
+    border: 2px solid color-mix(in srgb, var(--leaf) 35%, transparent);
+    animation: plRing 1.8s ease-out infinite; pointer-events: none;
+  }
+  .player.speech:not(.paused) .plbtn.plmain::after {
+    border-color: color-mix(in srgb, var(--gold2) 45%, transparent);
+  }
+  .plbtn.plmain { position: relative; }
+  @keyframes plRing {
+    0% { transform: scale(.92); opacity: .7; }
+    100% { transform: scale(1.18); opacity: 0; }
+  }
+  .player.paused .ico-pause { display: none; }
+  .player:not(.paused) .ico-play { display: none; }
   .plbody { flex: 1 1 auto; min-width: 0; }
-  .plhead { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+  .plhead { display: flex; align-items: center; gap: 8px; min-width: 0; }
   .plkind {
-    flex: 0 0 auto; font-size: 10px; letter-spacing: .09em; text-transform: uppercase;
-    color: var(--gold-ink); font-weight: 700;
+    flex: 0 1 auto; max-width: 48%; padding: 2px 8px; border-radius: 999px;
+    background: color-mix(in srgb, var(--leaf-soft) 82%, transparent);
+    color: var(--leaf); font-size: 9.5px; letter-spacing: .06em;
+    text-transform: uppercase; font-weight: 800; white-space: nowrap;
+    overflow: hidden; text-overflow: ellipsis;
+  }
+  .player.speech .plkind {
+    background: color-mix(in srgb, var(--gold-soft, var(--line)) 72%, transparent);
+    color: var(--gold-ink);
   }
   .pltitle {
-    font-size: 13px; color: var(--ink); white-space: nowrap;
-    overflow: hidden; text-overflow: ellipsis; min-width: 0;
+    flex: 1 1 auto; font-size: 13.5px; font-weight: 650; color: var(--ink);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0;
   }
   .pltrack {
-    position: relative; height: 6px; margin-top: 6px; border-radius: 99px;
-    background: var(--line); cursor: pointer;
-    touch-action: none; overflow: hidden;
+    position: relative; height: 6px; margin-top: 7px; border-radius: 99px;
+    background: color-mix(in srgb, var(--line) 86%, transparent);
+    cursor: pointer; touch-action: none; overflow: hidden;
   }
   .pltrack:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
   .pltrack i {
     position: absolute; inset: 0 auto 0 0; width: 0%; border-radius: 99px;
-    background: linear-gradient(90deg, var(--fill-slate), var(--fill-slate2));
-  }
-  /* Speech has no duration to scrub, so the bar breathes instead of lying
-     about a position. */
-  .player.speech .pltrack i {
-    width: 100% !important;
-    background: linear-gradient(90deg, transparent, var(--gold2) 40%, var(--gold2) 60%, transparent);
-    animation: plScan 2.4s cubic-bezier(.45,0,.55,1) infinite;
-  }
-  @keyframes plScan {
-    0%   { transform: translateX(-100%); }
-    100% { transform: translateX(100%); }
+    background: linear-gradient(90deg, var(--leaf), var(--gold2));
+    transition: width .14s linear;
   }
   .player.speech .pltrack { cursor: default; }
-  .pltime {
-    /* was #a9adcf, the old theme's periwinkle: 2.0:1 on the paper bar the
-       player now sits on, i.e. the elapsed time was effectively invisible. */
-    flex: 0 0 auto; font-size: 12px; color: var(--muted);
-    font-variant-numeric: tabular-nums; min-width: 38px; text-align: right;
+  .player.speech .pltrack i {
+    background: linear-gradient(90deg, var(--gold2), var(--leaf));
+    transition: width .25s linear;
   }
-  @media (max-width: 560px) {
-    .player { margin: 8px 10px 0; gap: 8px; padding: 6px 10px 6px 6px; }
-    .plbtn { width: 34px; height: 34px; }
-    .plbtn.ghost { width: 30px; height: 30px; }
-    .pltitle { font-size: 12px; }
+  .player.paused .pltrack i { opacity: .55; }
+  .pltime {
+    flex: 0 0 auto; font-size: 11.5px; font-weight: 600; color: var(--muted);
+    font-variant-numeric: tabular-nums; min-width: 42px; text-align: right;
+  }
+  .placts { display: flex; align-items: center; gap: 5px; flex: 0 0 auto; }
+  .plnav[hidden] { display: none; }
+  .plrate {
+    height: 30px; min-width: 44px; padding: 0 9px; border-radius: 999px;
+    border: 1px solid var(--line); background: var(--surf-1);
+    color: var(--ink-2); font-family: inherit; font-size: 11px; font-weight: 700;
+    cursor: pointer; transition: background .16s, color .16s, border-color .16s;
+  }
+  .plrate:hover { border-color: var(--focus); color: var(--ink); background: var(--surf-2); }
+  @media (max-width: 640px) {
+    .stlaunch { padding: 9px 10px; gap: 9px; }
+    .stplaybig { flex: 1 1 100%; min-height: 40px; }
+    .lc-hint { flex-basis: 100%; }
+    .player { flex-wrap: wrap; row-gap: 8px; margin: 8px 10px 0; gap: 8px; padding: 8px 10px; }
+    .plbtn.plmain { width: 40px; height: 40px; }
+    .plbody { flex: 1 1 calc(100% - 56px); }
+    .pltime { order: 4; margin-inline-start: auto; font-size: 11px; }
+    .placts { order: 5; margin-inline-start: auto; }
+    .pltitle { font-size: 12.5px; }
+    .plkind { max-width: 42%; }
   }
   @media (prefers-reduced-motion: reduce) {
     .player { animation: none; }
     .emoji-panel { animation: none; }
     .stile { transition: none; }
-    .player.speech .pltrack i { animation: none; opacity: .7; }
-    .plbtn { transition: none; }
+    .pltrack i, .player.paused .pltrack i { transition: none; opacity: .75; }
+    .plbtn, .plbtn.plmain::after { animation: none; transition: none; }
   }
 
   .orb {
@@ -2444,29 +2488,31 @@
     box-shadow: 0 0 0 2px var(--sun-wash, var(--surf-2));
   }
   /* ---- listen first: the player and its script --------------------------- */
-  .stplayer {
-    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
-    margin: 0 0 12px;
+  .stlaunch {
+    display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+    margin: 0 0 12px; padding: 10px 12px;
+    border: 1px solid color-mix(in srgb, var(--leaf) 22%, var(--line));
+    border-radius: 14px;
+    background: linear-gradient(135deg,
+      color-mix(in srgb, var(--surf-1) 90%, var(--leaf-soft)) 0%,
+      var(--surf-2) 100%);
   }
   .stplaybig {
-    flex: 1 1 auto; min-width: 150px; min-height: 42px; padding: 0 14px;
-    border: 0; border-radius: 12px; background: var(--leaf); color: var(--base);
+    flex: 0 0 auto; min-width: 160px; min-height: 42px; padding: 0 16px;
+    border: 0; border-radius: 999px; background: var(--leaf); color: var(--base);
     font-family: inherit; font-size: 12.5px; font-weight: 800; cursor: pointer;
+    box-shadow: 0 8px 16px -10px color-mix(in srgb, var(--leaf) 65%, transparent);
+    transition: filter .16s, transform .16s;
   }
-  .stplaybig.on { background: var(--ink); color: var(--base); }
+  .stplaybig:hover { filter: brightness(1.05); }
+  .stplaybig:active { transform: scale(.97); }
+  .stplaybig.on { background: var(--ink); color: var(--base); box-shadow: none; }
   .stplaybig:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-  .strates {
-    display: inline-flex; gap: 4px; padding: 3px; border-radius: 999px;
-    background: var(--surf-2); border: 1px solid var(--line);
+  .stlaunch-meta {
+    flex: 1 1 200px; min-width: 0; display: flex; flex-direction: column; gap: 3px;
   }
-  .strbtn {
-    min-height: 32px; padding: 0 11px; border: 0; border-radius: 999px;
-    background: transparent; color: var(--ink-3);
-    font-family: inherit; font-size: 11px; font-weight: 700; cursor: pointer;
-  }
-  .strbtn.on { background: var(--surf-1); color: var(--leaf); box-shadow: 0 1px 0 var(--line); }
-  .strbtn:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
-  .ststatus { font-size: 10.5px; color: var(--muted); margin-inline-start: auto; }
+  .stlaunch-hint { font-size: 11px; line-height: 1.45; color: var(--muted); }
+  .ststatus { font-size: 11px; font-weight: 600; color: var(--ink-2); }
   .stw {
     display: inline; border: 0; padding: 0 1px; margin: 0; border-radius: 4px;
     background: transparent; color: inherit; font: inherit; cursor: pointer;
@@ -7589,11 +7635,13 @@
     background: var(--fill-navy); color: var(--on-fill); font-style: normal;
     font-size: 9.5px; font-weight: 700;
   }
-  .lc-player {
+  .lc-playcard {
     display: flex; flex-direction: column; gap: 9px; padding: 12px;
     border: 1px solid var(--line-strong); border-radius: 16px; background: var(--surf-3);
   }
   .lc-controls { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+  .lc-launch { gap: 10px; }
+  .lc-hint { flex: 1 1 180px; font-size: 11px; line-height: 1.45; color: var(--muted); }
   .lc-play {
     display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px;
     border-radius: 12px; border: 0; background: var(--fill-navy); color: var(--on-fill);

@@ -578,7 +578,7 @@ function readBody(s: Strategy, r: Passage, entry: LoopEntry | null, phase: numbe
         const card = openWordCard(para, {
           word, ports, level: r.level,
           known: gloss[key] ? {fa: gloss[key] as string} : undefined,
-          onHearSentence: () => { cancelSpeech(ports); ports.speak(sentence); },
+          onHearSentence: () => { cancelSpeech(ports); ports.speak(sentence, undefined, {kind: 'Reading', title: sentence}); },
           onResolved: (faText: string) => {
             btn.classList.add('tapped');
             if (!faText) return;
@@ -672,7 +672,7 @@ function preCard(_s: Strategy, _r: Passage, entry: LoopEntry | null) {
         title: 'Hear this word — شنیدن واژه', 'aria-label': 'Hear ' + w}, '▶');
       sayWord.addEventListener('click', () => {
         cancelSpeech(ports);
-        ports.speak(String(w));
+        ports.speak(String(w), undefined, {kind: 'Word', title: String(w)});
       });
       row.append(sayWord);
       const mark = ports.bookmark?.({en: String(w), fa: faText, level: ''});
@@ -984,6 +984,7 @@ function renderStrategy(id: string) {
     }],
     ports, level: r.level, persian: false,
     playLabel: 'Listen to the passage',
+    title: r.title.en, kind: 'Reading',
     known: (_word: string, key: string) => (entry && entry.gloss && entry.gloss[key])
       ? {fa: entry.gloss[key] as string} : undefined,
     onTap: (_word: string, key: string, faText: string) => {

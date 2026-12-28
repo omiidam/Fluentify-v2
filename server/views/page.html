@@ -317,23 +317,35 @@
     </nav>
   </header>
 
-  <div id="player" class="player" hidden role="region" aria-label="Listening player">
-    <button id="pltoggle" class="plbtn" aria-label="Pause" title="Pause">
-      <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="5" y="4" width="3.6" height="12" rx="1.2"/><rect x="11.4" y="4" width="3.6" height="12" rx="1.2"/></svg>
-    </button>
-    <button id="plstop" class="plbtn ghost" aria-label="Stop" title="Stop">
-      <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="5" y="5" width="10" height="10" rx="2"/></svg>
+  <div id="player" class="player" hidden role="region" aria-label="Voice player">
+    <button id="pltoggle" class="plbtn plmain" type="button" aria-label="Pause" title="Pause">
+      <svg class="ico-pause" viewBox="0 0 20 20" aria-hidden="true"><rect x="5" y="4" width="3.6" height="12" rx="1.2"/><rect x="11.4" y="4" width="3.6" height="12" rx="1.2"/></svg>
+      <svg class="ico-play" viewBox="0 0 20 20" aria-hidden="true"><path d="M6 4.2v11.6a1 1 0 0 1 1.5.87l9.2-5.8a1 1 0 0 0 0-1.74l-9.2-5.8A1 1 0 0 0 6 4.2Z"/></svg>
     </button>
     <div class="plbody">
       <div class="plhead">
-        <span class="plkind" id="plkind">Listening</span>
+        <span class="plkind" id="plkind">Voice</span>
         <span class="pltitle" id="pltitle"></span>
       </div>
       <div class="pltrack" id="plseek" role="slider" tabindex="0"
-           aria-label="Seek within the clip" aria-valuemin="0" aria-valuemax="100"
-           aria-valuenow="0" aria-valuetext="Not started"></div>
+           aria-label="Playback position" aria-valuemin="0" aria-valuemax="100"
+           aria-valuenow="0" aria-valuetext="Not started">
+        <i></i>
+      </div>
     </div>
     <span class="pltime" id="pltime">0:00</span>
+    <div class="placts">
+      <button id="plprev" class="plbtn ghost plnav" type="button" aria-label="Previous line" title="Previous line" hidden>
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.4 4.4 6.8 10l5.6 5.6V4.4Z"/></svg>
+      </button>
+      <button id="plnext" class="plbtn ghost plnav" type="button" aria-label="Next line" title="Next line" hidden>
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7.6 4.4 13.2 10l-5.6 5.6V4.4Z"/></svg>
+      </button>
+      <button id="plrate" class="plrate" type="button" aria-label="Playback speed" title="Playback speed">1×</button>
+      <button id="plstop" class="plbtn ghost" type="button" aria-label="Stop" title="Stop">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="5" y="5" width="10" height="10" rx="2"/></svg>
+      </button>
+    </div>
   </div>
 
   <div id="npanel">

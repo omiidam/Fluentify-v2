@@ -93,7 +93,7 @@ export function mountReview(doc: Document, win: Window): ReviewApi {
     if (!root) root = createRoot(body);
     const speech = win.FluentifyPorts?.speech ?? win.Speech;
     root.render(
-      <ReviewPanel deck={deck} speak={(text) => speech?.speak(text)} />,
+      <ReviewPanel deck={deck} speak={(text) => speech?.speak(text, undefined, {kind: 'Review', title: text})} />,
     );
   };
   paint();

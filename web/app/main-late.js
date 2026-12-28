@@ -644,7 +644,7 @@ document.addEventListener('click', (ev) => {
   const say = ev.target.closest && ev.target.closest('[data-say]');
   if (say) {
     const line = say.getAttribute('data-say') || '';
-    if (line && typeof Speech !== 'undefined') Speech.speak(line);
+    if (line && typeof Speech !== 'undefined') Speech.speak(line, null, {kind: 'Sentence', title: line});
     return;
   }
   const hit = ev.target.closest && ev.target.closest('[data-wi]');
