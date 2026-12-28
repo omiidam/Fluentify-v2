@@ -49,34 +49,43 @@ const DAYS = ['شنبه', 'یکشنبه', 'دوشنبه', 'سه‌شنبه', 'چ
 
 /* Three tiers: a beginner meets words and short sentences, a B1/B2 learner
    reads and listens in longer pieces, and a C1/C2 learner produces more. */
-/* Rows: warm = retrieval; main = the day's focus (Sat learn, Sun input,
-   Mon output, Tue learn+mix, Wed weak skill, Thu integrated, Fri light
-   review); review = consolidation/output or light input. */
+/* The week has a shape, and each day has one job:
+   Saturday  start the week and learn new words;
+   Sunday    take new input (listening, then reading);
+   Monday    produce (speaking, then pronunciation);
+   Tuesday   fix grammar and analyse one sentence;
+   Wednesday work on the measured weak skill and write;
+   Thursday  use the language in a whole story and summarise it;
+   Friday    light review, the weekly quiz and the week's paragraph.
+   Rows: warm = retrieval; main = the day's focus; review = consolidation
+   or light input. Labels name a real section of the app, so a learner can
+   open the app and start the task without guessing. */
 const TASKS: Record<PlanTier, {warm: string[]; main: string[]; review: string[]}> = {
   basic: {
-    warm: ['مرور کارت‌ها', 'مرور کارت‌ها', 'مرور کارت‌ها', 'واژه‌های تازه', 'مرور کارت‌ها', 'مرور کارت‌ها', 'مرور سبک'],
-    main: ['واژه‌های تازه', 'شنیدن کوتاه', 'جمله‌سازی', 'گرامر کوتاه', 'داستان کوتاه', 'گفت‌وگوی کوتاه', 'مرور هفته'],
-    review: ['تمرین تلفظ', 'تمرین تلفظ', 'مرور کارت‌ها', 'مرور کارت‌ها', 'تمرین تلفظ', 'جمله‌سازی', 'شنیدن کوتاه'],
+    warm: ['مرور کارت‌ها', 'مرور کارت‌ها', 'مرور کارت‌ها', 'مرور کارت‌ها', 'مرور کارت‌ها', 'مرور کارت‌ها', 'مرور سبک'],
+    main: ['واژه‌های تازه', 'شنیدن کوتاه', 'گفت‌وگوی کوتاه', 'گرامر کوتاه', 'خواندن کوتاه', 'داستان کوتاه', 'آزمون هفتگی'],
+    review: ['جمله‌سازی', 'تمرین تلفظ', 'واژه‌های تازه', 'جمله‌سازی', 'تمرین تلفظ', 'مرور کارت‌ها', 'استراحت'],
   },
   core: {
-    warm: ['مرور کارت‌ها', 'مرور کارت‌ها', 'مرور کارت‌ها', 'واژه‌های تازه', 'مرور کارت‌ها', 'مرور کارت‌ها', 'مرور سبک'],
-    main: ['واژه‌های تازه', 'شنیدن کوتاه', 'گفت‌وگوی کوتاه', 'گرامر کوتاه', 'خواندن کوتاه', 'داستان کوتاه', 'مرور هفته'],
-    review: ['جمله‌سازی', 'تمرین تلفظ', 'تمرین نوشتن', 'تحلیل یک جمله', 'تمرین تلفظ', 'خلاصه‌نویسی', 'داستان کوتاه'],
+    warm: ['مرور کارت‌ها', 'واژه‌های تازه', 'مرور کارت‌ها', 'مرور کارت‌ها', 'مرور کارت‌ها', 'مرور کارت‌ها', 'مرور سبک'],
+    main: ['واژه‌های تازه', 'شنیدن کوتاه', 'گفت‌وگوی کوتاه', 'گرامر کوتاه', 'خواندن کوتاه', 'داستان کوتاه', 'آزمون هفتگی'],
+    review: ['جمله‌سازی', 'خواندن کوتاه', 'تمرین تلفظ', 'تحلیل یک جمله', 'تمرین نوشتن', 'خلاصه‌نویسی', 'پاراگراف هفته'],
   },
   stretch: {
-    warm: ['واژه‌های تازه', 'مرور کارت‌ها', 'مرور کارت‌ها', 'واژه‌های تازه', 'مرور کارت‌ها', 'مرور کارت‌ها', 'مرور سبک'],
-    main: ['واژه‌های تازه', 'شنیدن بلند', 'گفت‌وگوی آزاد', 'گرامر پیشرفته', 'کتاب خوانی', 'داستان بلند', 'مرور هفته'],
-    review: ['جمله‌سازی', 'خلاصه‌نویسی', 'تمرین نوشتن', 'تحلیل یک جمله', 'تمرین تلفظ', 'خلاصه‌نویسی', 'کتاب خوانی'],
+    warm: ['واژه‌های تازه', 'مرور کارت‌ها', 'مرور کارت‌ها', 'مرور کارت‌ها', 'مرور کارت‌ها', 'مرور کارت‌ها', 'مرور سبک'],
+    main: ['واژه‌های تازه', 'شنیدن بلند', 'گفت‌وگوی آزاد', 'گرامر پیشرفته', 'کتاب‌خوانی', 'داستان بلند', 'آزمون هفتگی'],
+    review: ['جمله‌سازی', 'کتاب‌خوانی', 'تمرین نوشتن', 'تحلیل یک جمله', 'خلاصه‌نویسی', 'خلاصه‌نویسی', 'پاراگراف هفته'],
   },
 };
 
-/* The measured weak skill takes Saturday's and Wednesday's focus slot. */
+/* The measured weak skill takes Tuesday's and Wednesday's focus slot, so the
+   week spends two sessions on the skill the level check scored lowest. */
 const WEAK_TASK: Record<string, string> = {
   grammar: 'گرامر کوتاه',
   vocabulary: 'واژه‌های تازه',
-  reading: 'داستان کوتاه',
+  reading: 'خواندن کوتاه',
   listening: 'شنیدن کوتاه',
-  writing: 'جمله‌سازی',
+  writing: 'تمرین نوشتن',
   speaking: 'گفت‌وگوی کوتاه',
 };
 
@@ -144,7 +153,7 @@ export function buildWeeklyPlan(
   if (weak) {
     const task = WEAK_TASK[weak];
     if (task) {
-      main[0] = task;
+      main[3] = task;
       main[4] = task;
     }
   }

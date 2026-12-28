@@ -1118,7 +1118,7 @@ export function createAuth(ports: AuthPorts): AuthApi {
      sideways on a phone instead of squeezing seven days into a few pixels. */
   const WEEK_SKILL_FA: Record<string, string> = {
     grammar: 'گرامر', vocabulary: 'واژگان', reading: 'خواندن',
-    listening: 'شنیداری', writing: 'نوشتن',
+    listening: 'شنیداری', writing: 'نوشتن', speaking: 'گفت‌وگو',
   };
 
   function weeklyBlock(goal: number, band: string, acc: any): string {
@@ -1142,7 +1142,7 @@ export function createAuth(ports: AuthPorts): AuthApi {
           `stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">` +
           `<rect x="3.4" y="5.2" width="17.2" height="15.4" rx="3"/>` +
           `<path d="M8 3.4v3.4M16 3.4v3.4M3.4 10.6h17.2"/></svg></span>
-        <div class="ac-wk-title"><b>برنامه هفتگی</b><small>هفت روز کوتاه برای یادگیری، استفاده و مرور</small></div>
+        <div class="ac-wk-title"><b>برنامه هفتگی</b><small>سه جلسهٔ کوتاه در هر روز: مرور، تمرکز، تثبیت</small></div>
         <span class="ac-wk-badge">${esc(badge)}</span>
       </div>
       <p class="ac-wk-meta">${levelText}<span>${esc(goalLabel(goal))} در روز</span>${focus}</p>
@@ -1154,14 +1154,14 @@ export function createAuth(ports: AuthPorts): AuthApi {
         </div>
       </div>
       <div class="ac-wk-notes">
-        <span><i class="ac-wk-dot leaf" aria-hidden="true"></i>هر جلسه کوتاه‌تر از یک فنجان چای است</span>
-        <span><i class="ac-wk-dot coral" aria-hidden="true"></i>جمعه: مرور سبک و استراحت</span>
+        <span><i class="ac-wk-dot leaf" aria-hidden="true"></i>هر روز با مرور کارت‌ها شروع می‌شود</span>
+        <span><i class="ac-wk-dot coral" aria-hidden="true"></i>جمعه: آزمون هفتگی و پاراگراف هفته</span>
       </div>
       <p class="ac-wk-hint">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" ` +
           `stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">` +
           `<path d="m12 3 1.9 5.6L19.5 10l-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.4Z"/></svg>
-        <span>برنامه با سطح، هدف روزانه و ضعیف‌ترین مهارت تو تنظیم می‌شود</span>
+        <span>برنامه از سطح، هدف روزانه و ضعیف‌ترین مهارت تو در آزمون سطح ساخته می‌شود</span>
       </p>
     </div>`;
   }

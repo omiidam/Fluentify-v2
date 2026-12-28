@@ -49,12 +49,12 @@ const uniqueness = [
   },
 ] as const;
 
-const planDays = ['شنبه', 'دوشنبه', 'پنجشنبه'];
+const planDays = ['شنبه', 'چهارشنبه', 'جمعه'];
 
 const planRows = [
-  { time: '۵ دقیقه', tasks: ['مرور کارت‌ها', 'مرور کارت‌ها', 'مرور کارت‌ها'] },
-  { time: '۱۵ دقیقه', tasks: ['واژه‌های تازه', 'گفت‌وگوی کوتاه', 'داستان کوتاه'] },
-  { time: '۱۰ دقیقه', tasks: ['جمله‌سازی', 'تمرین نوشتن', 'خلاصه‌نویسی'] },
+  { time: '۵ دقیقه', tasks: ['مرور کارت‌ها', 'مرور کارت‌ها', 'مرور سبک'] },
+  { time: '۱۵ دقیقه', tasks: ['واژه‌های تازه', 'گفت‌وگوی کوتاه', 'آزمون هفتگی'] },
+  { time: '۱۰ دقیقه', tasks: ['جمله‌سازی', 'تمرین نوشتن', 'پاراگراف هفته'] },
 ];
 
 export function StudyPlan() {
@@ -143,7 +143,7 @@ export function StudyPlan() {
                       <div>
                         <strong className="block text-base font-black">برنامهٔ هفتگی</strong>
                         <span className="block text-[10px] font-semibold text-[#2b3049]/50">
-                          یک هفتهٔ نمونه برای پیشرفت پیوسته
+                          سه جلسهٔ کوتاه در هر روز: مرور، تمرکز، تثبیت
                         </span>
                       </div>
                     </div>
@@ -198,17 +198,17 @@ export function StudyPlan() {
                   <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-[10px] font-bold text-[#2b3049]/50">
                     <span className="inline-flex items-center gap-1.5">
                       <Clock3 className="h-3.5 w-3.5 text-leaf-600" aria-hidden="true" />
-                      هر جلسه کوتاه‌تر از یک فنجان چای است
+                      هر روز با مرور کارت‌ها شروع می‌شود
                     </span>
                     <span className="inline-flex items-center gap-1.5">
                       <CheckCircle2 className="h-3.5 w-3.5 text-coral-500" aria-hidden="true" />
-                      جمعه: مرور سبک و استراحت
+                      جمعه: آزمون هفتگی و پاراگراف هفته
                     </span>
                   </div>
 
                   <div className="mt-3 flex items-start gap-2 rounded-2xl border border-dashed border-leaf-500/25 bg-leaf-50/80 px-3 py-2.5 text-[10px] font-bold leading-5 text-leaf-700">
                     <Sparkles className="mt-0.5 h-3.5 w-3.5 shrink-0 text-coral-500" aria-hidden="true" />
-                    <span>برنامه با سطح، هدف روزانه و ضعیف‌ترین مهارت تو تنظیم می‌شود</span>
+                    <span>برنامه از سطح، هدف روزانه و ضعیف‌ترین مهارت تو در آزمون سطح ساخته می‌شود</span>
                   </div>
                 </div>
               </div>
