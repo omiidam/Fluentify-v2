@@ -1830,19 +1830,19 @@ const PanelSearch = (() => {
  *
  *   Android    window.AndroidSTT  — the on-device RecognizerIntent that ships
  *                                 with Android. No model to download, no key.
- *   Vosk       vosk-browser (WebAssembly, in web/vosk/). Runs fully in the
+ *   tinyasr    tinyasr (WebAssembly, in web/tinyasr/). Runs fully in the
  *                                 page with a small English model, so it works
  *                                 offline and in browsers without Web Speech.
  *                                 Used for the Fluenty listening loop, and
  *                                 wherever the browser has no speech engine.
  *   Web        window.SpeechRecognition / webkitSpeechRecognition — the
- *                                 browser's own. Fallback when Vosk cannot
+ *                                 browser's own. Fallback when tinyasr cannot
  *                                 load, and the normal dictation engine in
  *                                 Chrome, Edge and Safari.
  *
  * None of this uploads anything from this project: recognition is done in the
  * page, by the browser or by the OS, and the transcript lands in the composer
- * like typed text. If Vosk fails (no model, no WASM), the browser speech
+ * like typed text. If tinyasr fails (no model, no WASM), the browser speech
  * engine takes over, so a tap on the mic still works.
  */
 const STT = {
@@ -1853,20 +1853,23 @@ const STT = {
   final: '',
   startedAt: 0,
   language: null,
-  /* Vosk state. The model is loaded once and kept; each utterance gets a
-     fresh recognizer and audio graph. */
-  voskLoading: false,
-  voskBroken: false,
-  voskModel: null,
-  _voskPromise: null,
-  _voskStarting: false,
-  voskRec: null,
-  voskCtx: null,
-  voskStream: null,
-  voskNode: null,
-  voskSource: null,
-  voskMute: null,
-  _voskIdle: null,
+  /* tinyasr state. The model is loaded once and kept; each utterance gets a
+     fresh engine session and audio graph. */
+  tinyLoading: false,
+  tinyBroken: false,
+  tinyProgress: 0,
+  _tinyPromise: null,
+  _tinyStarting: false,
+  _tinyActive: false,
+  _tinyGen: 0,
+  _turnEnd: false,
+  tinyCtx: null,
+  tinyStream: null,
+  tinyNode: null,
+  tinySource: null,
+  tinyMute: null,
+  tinyWorklet: null,
+  _tinyIdle: null,
 
   /* Which engine is actually usable here, or null. */
   /* A dictation that ends in a text field is one use of this; a sentence the
@@ -1875,12 +1878,12 @@ const STT = {
      the field is left alone. */
   sink: null,
 
-  /* Vosk runs in the page with WebAssembly and needs the microphone. The
+  /* tinyasr runs in the page with WebAssembly and needs the microphone. The
      bundled model is English only, so other languages keep their engine. */
-  canVosk() {
-    const v = this.cfg.vosk || {};
-    if (v.enabled === false || this.voskBroken) return false;
-    if (typeof WebAssembly === 'undefined') return false;
+  canTiny() {
+    const v = this.cfg.tinyasr || {};
+    if (v.enabled === false || this.tinyBroken) return false;
+    if (typeof WebAssembly === 'undefined' || typeof Worker === 'undefined') return false;
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return false;
     return /^en/i.test(this.lang());
   },
@@ -1890,11 +1893,11 @@ const STT = {
     const R = window.SpeechRecognition || window.webkitSpeechRecognition;
     const listen = typeof chatListenMode !== 'undefined' && chatListenMode;
     /* Listening mode is a conversation: the learner must be able to talk back
-       at once, with no browser speech service. Vosk does that. The browser
+       at once, with no browser speech service. tinyasr does that. The browser
        engine stays as the fallback if the model cannot load. */
-    if (this.canVosk() && (listen || !R)) return 'vosk';
+    if (this.canTiny() && (listen || !R)) return 'tinyasr';
     if (R) return 'web';
-    if (this.canVosk()) return 'vosk';
+    if (this.canTiny()) return 'tinyasr';
     return null;
   },
   supported() { return this.engine() !== null; },
@@ -1926,17 +1929,18 @@ const STT = {
       document.body.classList.remove('stt-open');
     }
 
-    this.voskLoading = false;
+    this.tinyLoading = false;
+    this.tinyProgress = 0;
     this.startedAt = Date.now();
     this.interim = '';
     this.final = '';
     this._written = '';
 
-    if (engine === 'vosk') {
+    if (engine === 'tinyasr') {
       this.listening = true;
-      this.voskLoading = true;
+      this.tinyLoading = true;
       this.render();
-      this._voskStart();
+      this._tinyStart();
       return true;
     }
 
@@ -2071,11 +2075,9 @@ const STT = {
     return true;
   },
 
-  /* Vosk prints lowercase words with no punctuation. Give the transcript the
-     shape a learner expects: proper names and the pronoun "I", and a capital
-     letter at the start of each sentence. Keep it conservative, so the words
-     the learner said are not rewritten into something else. */
-  _voskPolish(text) {
+  /* tinyasr already prints punctuation and capitals. Add the names a course
+     uses and fill any missing sentence capital, without rewriting words. */
+  _tinyPolish(text) {
     let out = String(text || '').replace(/\s+/g, ' ').trim();
     if (!out) return '';
     const names = {
@@ -2088,106 +2090,106 @@ const STT = {
     return out;
   },
 
+  /* tinyasr words, joined the way the demo joins them. */
+  _tinyWords(ws) {
+    let out = '';
+    for (const w of (Array.isArray(ws) ? ws : [])) {
+      if (!w) continue;
+      const t = String(w.text == null ? '' : w.text);
+      if (!t) continue;
+      if (t === '\n' || t === '\n\n') { out += ' '; continue; }
+      if (out && !w.join) out += ' ';
+      out += t;
+    }
+    return out.trim();
+  },
+
   /* Dictation without listening mode ends when the learner stops talking.
      A phrase that has already been committed stays; this only closes the mic
      and clears the panel, so a forgotten tap is not a live microphone. */
-  _voskArmStop() {
-    clearTimeout(this._voskIdle);
-    this._voskIdle = null;
+  _tinyArmStop() {
+    clearTimeout(this._tinyIdle);
+    this._tinyIdle = null;
     /* Listening mode is a conversation: the mic stays open until a phrase is
        sent or the learner leaves it. Only plain dictation times out. */
     if (typeof chatListenMode !== 'undefined' && chatListenMode) return;
-    const ms = Number((this.cfg.vosk || {}).auto_stop_ms ||
+    const ms = Number((this.cfg.tinyasr || {}).auto_stop_ms ||
       (this.cfg.web || {}).auto_stop_ms || 0);
     if (!(ms > 0)) return;
-    this._voskIdle = setTimeout(() => {
-      this._voskIdle = null;
-      if (!this.listening || !this.voskRec) return;
+    this._tinyIdle = setTimeout(() => {
+      this._tinyIdle = null;
+      if (!this.listening || !this._tinyActive) return;
       this.commit();
       this.stop();
     }, ms);
   },
 
-  /* Load the Vosk script and model once. The promise is kept, so every
-     later utterance reuses the model; a failure clears it and marks Vosk
-     broken so the browser engine takes over for the rest of the page. */
-  _loadVosk() {
-    if (this._voskPromise) return this._voskPromise;
-    const v = this.cfg.vosk || {};
-    const src = v.script || 'app/vosk.js';
-    const modelUrl = v.model || 'vosk/vosk-model-small-en-us-0.15.tar.gz';
-    this._voskPromise = new Promise((resolve, reject) => {
-      const have = () => window.Vosk && (typeof window.Vosk.Model === 'function' ||
-        typeof window.Vosk.createModel === 'function');
-      const create = () => {
-        if (!have()) { reject(new Error('Vosk script loaded without Vosk')); return; }
-        /* createModel() only listens for the load event, so a bad archive or a
-           worker error would leave it pending forever. Drive Model directly
-           and reject on error and on a slow load, so the browser speech engine
-           can take over instead of a mic that never starts. */
-        if (typeof window.Vosk.Model === 'function') {
-          const m = new window.Vosk.Model(modelUrl, -1);
-          let done = false;
-          const fail = (why) => {
-            if (done) return;
-            done = true;
-            clearTimeout(timer);
-            try { m.terminate(); } catch (e) { /* never started */ }
-            reject(new Error(why));
-          };
-          const timer = setTimeout(() => fail('Vosk model timed out'), 100000);
-          m.on('load', (message) => {
-            if (done) return;
-            if (message && message.result) { done = true; clearTimeout(timer); resolve(m); }
-            else fail('Vosk model did not load');
+  /* Load the tinyasr script and model once. The promise is kept, so every
+     later utterance reuses the model; a failure clears it and marks the
+     engine broken so the browser speech engine takes over for the page. */
+  _loadTiny() {
+    if (this._tinyPromise) return this._tinyPromise;
+    const cfg = this.cfg.tinyasr || {};
+    const src = cfg.script || 'app/tinyasr.js';
+    const base = cfg.base || 'tinyasr/';
+    const model = cfg.model || 'en-ru-uk.tzf.gz';
+    this._tinyPromise = new Promise((resolve, reject) => {
+      const boot = async () => {
+        try {
+          if (!window.TinyASR) { reject(new Error('tinyasr script loaded without TinyASR')); return; }
+          window.TinyASR.configure({ base, model, lang: 'en' });
+          await window.TinyASR.loadModel((p) => {
+            if (!this.listening) return;
+            const pct = Math.round(Math.max(0, Math.min(1, Number(p) || 0)) * 100);
+            if (pct !== this.tinyProgress) { this.tinyProgress = pct; this.render(); }
           });
-          m.on('error', (message) => fail(String((message && message.error) || 'Vosk error')));
-          return;
-        }
-        window.Vosk.createModel(modelUrl, -1).then(resolve, () =>
-          reject(new Error('Vosk model did not load')));
+          resolve(window.TinyASR);
+        } catch (err) { reject(err); }
       };
-      if (have()) { create(); return; }
+      if (window.TinyASR) { boot(); return; }
       const s = document.createElement('script');
       s.src = src;
       s.async = true;
-      s.onload = create;
-      s.onerror = () => reject(new Error('Vosk script did not load'));
+      s.onload = boot;
+      s.onerror = () => reject(new Error('tinyasr script did not load'));
       document.head.appendChild(s);
     });
-    this._voskPromise.catch(() => {
-      this._voskPromise = null;
-      this.voskBroken = true;
+    this._tinyPromise.catch(() => {
+      this._tinyPromise = null;
+      this.tinyBroken = true;
     });
-    return this._voskPromise;
+    return this._tinyPromise;
   },
 
-  _voskTeardown() {
-    clearTimeout(this._voskIdle);
-    this._voskIdle = null;
-    const rec = this.voskRec;
-    this.voskRec = null;
-    if (rec) { try { rec.remove(); } catch (e) { /* already gone */ } }
-    if (this.voskNode) { try { this.voskNode.disconnect(); } catch (e) { /* fine */ } }
-    if (this.voskSource) { try { this.voskSource.disconnect(); } catch (e) { /* fine */ } }
-    if (this.voskMute) { try { this.voskMute.disconnect(); } catch (e) { /* fine */ } }
-    if (this.voskStream) {
-      try { this.voskStream.getTracks().forEach((t) => t.stop()); } catch (e) { /* fine */ }
+  _tinyTeardown() {
+    clearTimeout(this._tinyIdle);
+    this._tinyIdle = null;
+    this._tinyGen += 1;
+    this._tinyActive = false;
+    this._turnEnd = false;
+    if (window.TinyASR) { try { window.TinyASR.stop(); } catch (e) { /* already stopped */ } }
+    if (this.tinyNode) { try { this.tinyNode.disconnect(); } catch (e) { /* fine */ } }
+    if (this.tinySource) { try { this.tinySource.disconnect(); } catch (e) { /* fine */ } }
+    if (this.tinyMute) { try { this.tinyMute.disconnect(); } catch (e) { /* fine */ } }
+    if (this.tinyWorklet) { try { URL.revokeObjectURL(this.tinyWorklet); } catch (e) { /* fine */ } }
+    if (this.tinyStream) {
+      try { this.tinyStream.getTracks().forEach((t) => t.stop()); } catch (e) { /* fine */ }
     }
-    if (this.voskCtx) { try { this.voskCtx.close(); } catch (e) { /* fine */ } }
-    this.voskNode = null;
-    this.voskSource = null;
-    this.voskMute = null;
-    this.voskStream = null;
-    this.voskCtx = null;
+    if (this.tinyCtx) { try { this.tinyCtx.close(); } catch (e) { /* fine */ } }
+    this.tinyNode = null;
+    this.tinySource = null;
+    this.tinyMute = null;
+    this.tinyWorklet = null;
+    this.tinyStream = null;
+    this.tinyCtx = null;
   },
 
-  /* Start a Vosk utterance. Audio is captured at 16 kHz when the browser
-     allows it, streamed to the worker, and each finished phrase is committed
-     just like a Web Speech final result. A failure falls back to Web Speech. */
-  async _voskStart() {
-    if (this._voskStarting) return;
-    this._voskStarting = true;
+  /* Start a tinyasr utterance. Audio is resampled to 16 kHz, streamed to the
+     worker, and each finished phrase is committed just like a Web Speech
+     final result. A failure falls back to Web Speech. */
+  async _tinyStart() {
+    if (this._tinyStarting) return;
+    this._tinyStarting = true;
     let stream = null;
     try {
       /* Ask for the microphone first, right inside the tap. Loading the model
@@ -2204,8 +2206,8 @@ const STT = {
         });
       } catch (micErr) {
         const name = (micErr && micErr.name) || '';
-        this._voskStarting = false;
-        this.voskLoading = false;
+        this._tinyStarting = false;
+        this.tinyLoading = false;
         this.listening = false;
         this.render();
         if (name === 'NotAllowedError' || name === 'SecurityError' || name === 'PermissionDeniedError') {
@@ -2219,78 +2221,146 @@ const STT = {
       }
       if (!this.listening) {
         stream.getTracks().forEach((t) => t.stop());
-        this.voskLoading = false;
+        this.tinyLoading = false;
         this.render();
         return;
       }
-      this.voskStream = stream;
-      const model = await this._loadVosk();
+      this.tinyStream = stream;
+      const engine = await this._loadTiny();
       if (!this.listening) {
-        this.voskLoading = false;
+        this.tinyLoading = false;
         this.render();
         return;
       }
-      this.voskModel = model;
-      const AC = window.AudioContext || window.webkitAudioContext;
-      let ctx;
-      try { ctx = new AC({ sampleRate: 16000 }); }
-      catch (e) { ctx = new AC(); }
-      this.voskCtx = ctx;
-      if (ctx.state === 'suspended') { try { await ctx.resume(); } catch (e) { /* starts on gesture */ } }
-      if (!this.listening) { this._voskTeardown(); this.voskLoading = false; this.render(); return; }
-      /* Optional vocabulary bias, configured in stt.json as vosk.grammar.
-         Vosk's grammar limits recognition to the listed phrases (plus [unk]),
-         so it is left off by default for free conversation; a drill or a
-         role-play can supply the expected phrases to sharpen accuracy. */
-      const vcfg = this.cfg.vosk || {};
-      let grammar;
-      if (Array.isArray(vcfg.grammar) && vcfg.grammar.length) {
-        grammar = JSON.stringify(vcfg.grammar.concat('[unk]'));
+      const gen = ++this._tinyGen;
+      this._turnEnd = false;
+      await engine.start('en', {
+        onEvents: (evs) => {
+          if (gen !== this._tinyGen) return;
+          let changed = false;
+          for (const e of (evs || [])) {
+            if (!e) continue;
+            if (e.type === 'eou') {
+              if (Number(e.p) > 0.5) this._turnEnd = true;
+            } else if (e.type === 'commit') {
+              const text = this._tinyPolish(this._tinyWords(e.words));
+              this._turnEnd = false;
+              if (!text) continue;
+              this.final = (this.final + ' ' + text).trim();
+              this.interim = '';
+              this.render();
+              this.commit();
+              this._tinyArmStop();
+              /* A finished phrase is delivered once. Late events in the same
+                 batch belong to the next audio, not this phrase. */
+              return;
+            } else if (e.type === 'partial') {
+              const text = [this._tinyWords(e.open), this._tinyWords(e.tail)]
+                .filter(Boolean).join(' ');
+              this.interim = this._tinyPolish(text);
+              changed = true;
+            } else if (e.type === 'replace') {
+              this.final = this._tinyPolish(this._tinyWords(e.words));
+              this.interim = '';
+              changed = true;
+            }
+          }
+          if (changed) this.render();
+        },
+        onError: (err) => {
+          if (gen !== this._tinyGen) return;
+          console.error('[tinyasr]', err && err.message ? err.message : err);
+          this.tinyBroken = true;
+          this.listening = false;
+          this._tinyTeardown();
+          this.render();
+          const R = window.SpeechRecognition || window.webkitSpeechRecognition;
+          if (R) {
+            toast('tinyasr voice engine stopped — using browser speech. / موتور صوتی بارگذاری نشد؛ از گفتار مرورگر استفاده می‌شود.', 3600);
+            if (this._beginWeb()) return;
+          }
+          this.onError('service-not-allowed');
+        },
+      });
+      if (!this.listening || gen !== this._tinyGen) {
+        this._tinyTeardown();
+        this.tinyLoading = false;
+        this.render();
+        return;
       }
-      const rate = Number(vcfg.sample_rate) || ctx.sampleRate || 16000;
-      const rec = new model.KaldiRecognizer(rate, grammar);
-      this.voskRec = rec;
-      rec.on('result', (message) => {
-        if (this.voskRec !== rec) return;
-        const raw = String((message && message.result && message.result.text) || '').trim();
-        if (!raw) return;
-        const text = this._voskPolish(raw);
-        this.final = (this.final + ' ' + text).trim();
-        this.interim = '';
-        this.render();
-        this.commit();
-        this._voskArmStop();
-      });
-      rec.on('partialresult', (message) => {
-        if (this.voskRec !== rec) return;
-        const partial = String((message && message.result && message.result.partial) || '').trim();
-        if (partial) this._voskArmStop();
-        this.interim = this._voskPolish(partial);
-        this.render();
-      });
-      const node = ctx.createScriptProcessor(4096, 1, 1);
-      node.onaudioprocess = (event) => {
-        if (!this.listening || this.voskRec !== rec) return;
-        try { rec.acceptWaveform(event.inputBuffer); } catch (e) { /* buffer already gone */ }
-      };
+      this._tinyActive = true;
+      const AC = window.AudioContext || window.webkitAudioContext;
+      const ctx = new AC();
+      this.tinyCtx = ctx;
+      if (ctx.state === 'suspended') { try { await ctx.resume(); } catch (e) { /* starts on gesture */ } }
+      if (!this.listening || gen !== this._tinyGen) {
+        this._tinyTeardown(); this.tinyLoading = false; this.render(); return;
+      }
       const source = ctx.createMediaStreamSource(stream);
-      source.connect(node);
-      /* The processor runs only when connected to the destination. A silent
-         gain avoids sending the microphone back to the speaker. */
-      const mute = ctx.createGain();
-      mute.gain.value = 0;
-      node.connect(mute);
-      mute.connect(ctx.destination);
-      this.voskNode = node;
-      this.voskSource = source;
-      this.voskMute = mute;
-      this._voskStarting = false;
-      this.voskLoading = false;
+      this.tinySource = source;
+      const accept = (samples) => {
+        if (!this.listening || gen !== this._tinyGen) return;
+        engine.accept(samples);
+      };
+      if (ctx.audioWorklet && window.AudioWorkletNode) {
+        /* The microphone stays at the device rate and the worklet resamples
+           it to 16 kHz in 40 ms pieces. */
+        const proc = 'class TinyResampler extends AudioWorkletProcessor{' +
+          'constructor(){super();this.r=sampleRate/16000;this.t=0;this.p=0;this.q=0;this.o=[]}' +
+          'process(i){const c=i[0][0];if(!c)return true;const r=this.r,n=c.length,x=new Float32Array(n);' +
+          'for(let j=0;j<n;j++){const a=j>0?c[j-1]:this.p,b=c[j],d=j+1<n?c[j+1]:c[j];x[j]=r>=2?(a+b+d)/3:b}' +
+          'let t=this.t;while(t<n-1){const k=Math.floor(t),f=t-k,a=k<0?this.q:x[k];this.o.push(a+(x[k+1]-a)*f);t+=r}' +
+          'this.t=t-n;this.p=c[n-1];this.q=x[n-1];' +
+          'if(this.o.length>=640){const o=Float32Array.from(this.o);this.o=[];this.port.postMessage(o,[o.buffer])}return true}}' +
+          'registerProcessor("tinyasr-resampler", TinyResampler);';
+        const url = URL.createObjectURL(new Blob([proc], { type: 'text/javascript' }));
+        this.tinyWorklet = url;
+        await ctx.audioWorklet.addModule(url);
+        if (!this.listening || gen !== this._tinyGen) {
+          this._tinyTeardown(); this.tinyLoading = false; this.render(); return;
+        }
+        const node = new AudioWorkletNode(ctx, 'tinyasr-resampler');
+        node.port.onmessage = (ev) => accept(ev.data);
+        source.connect(node);
+        this.tinyNode = node;
+      } else {
+        /* Older WebView fallback: ScriptProcessor with a small resampler. */
+        const node = ctx.createScriptProcessor(4096, 1, 1);
+        const ratio = (ctx.sampleRate || 16000) / 16000;
+        let buf = new Float32Array(0);
+        let pos = 0;
+        node.onaudioprocess = (event) => {
+          if (!this.listening || gen !== this._tinyGen) return;
+          const input = event.inputBuffer.getChannelData(0);
+          if (ratio === 1) { accept(new Float32Array(input)); return; }
+          const x = new Float32Array(buf.length + input.length);
+          x.set(buf); x.set(input, buf.length);
+          const out = [];
+          while (pos + 1 < x.length) {
+            const k = Math.floor(pos), f = pos - k;
+            out.push(x[k] + (x[k + 1] - x[k]) * f);
+            pos += ratio;
+          }
+          const cut = Math.floor(pos);
+          buf = x.slice(cut);
+          pos -= cut;
+          if (out.length) accept(Float32Array.from(out));
+        };
+        const mute = ctx.createGain();
+        mute.gain.value = 0;
+        source.connect(node);
+        node.connect(mute);
+        mute.connect(ctx.destination);
+        this.tinyNode = node;
+        this.tinyMute = mute;
+      }
+      this._tinyStarting = false;
+      this.tinyLoading = false;
       this.render();
     } catch (err) {
-      this._voskStarting = false;
-      this.voskLoading = false;
-      this._voskTeardown();
+      this._tinyStarting = false;
+      this.tinyLoading = false;
+      this._tinyTeardown();
       if (!this.listening) { this.render(); return; }
       this.listening = false;
       this.render();
@@ -2303,9 +2373,9 @@ const STT = {
       }
       /* Fallback: the browser's own recognizer. */
       const R = window.SpeechRecognition || window.webkitSpeechRecognition;
-      this.voskBroken = true;
+      this.tinyBroken = true;
       if (R) {
-        toast('Vosk voice engine could not start — using browser speech. / موتور صوتی بارگذاری نشد؛ از گفتار مرورگر استفاده می‌شود.', 3600);
+        toast('tinyasr voice engine could not start — using browser speech. / موتور صوتی بارگذاری نشد؛ از گفتار مرورگر استفاده می‌شود.', 3600);
         if (this._beginWeb()) return;
       }
       this.onError('service-not-allowed');
@@ -2315,13 +2385,13 @@ const STT = {
   stop() {
     if (!this.listening) return;
     clearTimeout(this._idle);
-    clearTimeout(this._voskIdle);
-    this._voskIdle = null;
+    clearTimeout(this._tinyIdle);
+    this._tinyIdle = null;
     if (this.rec) { try { this.rec.stop(); } catch (e) { /* already stopped */ } }
     if (window.AndroidSTT && window.AndroidSTT.stop) window.AndroidSTT.stop();
-    this._voskTeardown();
-    this.voskLoading = false;
-    this._voskStarting = false;
+    this._tinyTeardown();
+    this.tinyLoading = false;
+    this._tinyStarting = false;
     this.listening = false;
     this.render();
   },
@@ -2409,9 +2479,10 @@ const STT = {
     const bits = [];
     if (this.listening) {
       bits.push('<span class="stt-dot"></span><span class="stt-label">' +
-        (this.voskLoading
-          ? 'loading voice engine… · <bdi class="fa" lang="fa" dir="rtl">آماده‌سازی موتور گفتار…</bdi>'
-          : 'listening… · <bdi class="fa" lang="fa" dir="rtl">در حال شنیدن…</bdi>') +
+        ((this.tinyLoading
+          ? ('loading voice engine' + (this.tinyProgress ? ' ' + this.tinyProgress + '%' : '') +
+            '… · <bdi class="fa" lang="fa" dir="rtl">آماده‌سازی موتور گفتار…</bdi>')
+          : 'listening… · <bdi class="fa" lang="fa" dir="rtl">در حال شنیدن…</bdi>')) +
         '</span>');
     }
     if (this.interim)

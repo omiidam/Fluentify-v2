@@ -100,15 +100,19 @@ fs.writeFileSync(path.join(appDir, 'local-chat.js'), page.localChatScript());
 fs.writeFileSync(path.join(www, 'sw.js'), page.swScript);
 
 /* Offline voice engine for the APK. The script sits beside the other app
-   files; the model sits in vosk/ so the page finds it at the same relative
-   path it uses on the web (vosk/vosk-model-...tar.gz). */
-const voskScript = path.join(root, 'web', 'vosk', 'vosk.js');
-const voskModel = path.join(root, 'web', 'vosk', 'vosk-model-small-en-us-0.15.tar.gz');
-if (fs.existsSync(voskScript)) fs.copyFileSync(voskScript, path.join(appDir, 'vosk.js'));
-if (fs.existsSync(voskModel)) {
-  const voskDir = path.join(www, 'vosk');
-  fs.mkdirSync(voskDir, { recursive: true });
-  fs.copyFileSync(voskModel, path.join(voskDir, 'vosk-model-small-en-us-0.15.tar.gz'));
+   files; the engine, VAD and model sit in tinyasr/ so the page finds them at
+   the same relative path it uses on the web. */
+const tinyDir = path.join(root, 'web', 'tinyasr');
+const tinyScript = path.join(tinyDir, 'tinyasr.js');
+if (fs.existsSync(tinyScript)) fs.copyFileSync(tinyScript, path.join(appDir, 'tinyasr.js'));
+if (fs.existsSync(tinyDir)) {
+  const dst = path.join(www, 'tinyasr');
+  fs.mkdirSync(dst, { recursive: true });
+  for (const name of ['tinyasr-relaxed.wasm', 'tinyasr.wasm', 'silero_vad.onnx.gz',
+    'en-ru-uk.tzf.gz', 'LICENSE']) {
+    const file = path.join(tinyDir, name);
+    if (fs.existsSync(file)) fs.copyFileSync(file, path.join(dst, name));
+  }
 }
 
 const copy = (from, to) => {

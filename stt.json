@@ -32,16 +32,15 @@
     "unsupported_message": "این مرورگر گفتار را تشخیص نمی‌دهد — تایپ کن یا از کروم استفاده کن. / This browser has no speech recognition — type instead, or use Chrome."
   },
 
-  "vosk": {
-    "_readme": "Offline engine: vosk-browser (WebAssembly, Apache-2.0) with the small English model in web/vosk/. It runs inside the page, downloads the model once (about 41 MB) and then needs no network and no browser speech service. Used for the Fluenty listening loop, and wherever Web Speech is missing. If it cannot load, the browser engine is the fallback. The bundled model is English only.",
+  "tinyasr": {
+    "_readme": "Offline engine: tinyasr (WebAssembly, Apache-2.0, https://github.com/dkaraush/tinyasr) with the English model in web/tinyasr/. It runs inside the page, downloads the engine and model once (about 33 MB) and then needs no network and no browser speech service. Used for the Fluenty listening loop, and wherever Web Speech is missing. If it cannot load, the browser engine is the fallback. The bundled model is English only.",
     "enabled": true,
-    "engine": "vosk",
-    "script": "app/vosk.js",
-    "model": "vosk/vosk-model-small-en-us-0.15.tar.gz",
+    "engine": "tinyasr",
+    "script": "app/tinyasr.js",
+    "base": "tinyasr/",
+    "model": "en-ru-uk.tzf.gz",
     "sample_rate": 16000,
-    "auto_stop_ms": 8000,
-    "_grammar": "Optional vocabulary bias: an array of phrases, for example [\"good morning\", \"i would like a coffee\"]. Vosk then recognises only these phrases plus unknown speech. Leave it out for free conversation.",
-    "grammar": []
+    "auto_stop_ms": 8000
   },
 
   "android": {
@@ -55,8 +54,8 @@
   },
 
   "cli": {
-    "_readme": "Optional local backends for tools/transcribe.py. It probes what is installed and says so plainly rather than failing quietly. faster-whisper is the best quality per watt; vosk is the lightest; the openai-whisper package is the reference implementation.",
-    "backends": ["faster-whisper", "whisper", "vosk"],
+    "_readme": "Optional local backends for tools/transcribe.py. It probes what is installed and says so plainly rather than failing quietly. faster-whisper is the best quality per watt; tinyasr is the lightest; the openai-whisper package is the reference implementation.",
+    "backends": ["faster-whisper", "whisper", "tinyasr"],
     "model": "base",
     "model_dir": "tools/.cache/models",
     "language": "en",
