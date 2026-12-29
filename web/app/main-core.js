@@ -1956,10 +1956,23 @@ const ChatMemory = {
   TURNS_MAX: 10,
   WORDS_KEY: 'fluentify.words.v1',
   FEEDBACK_KEY: 'fluentify.chat.feedback.v1',
+  REVIEW_KEY: 'fluentify.chat.review.v1',
+  REVIEW_MAX: 120,
+  REVIEW_INTERVALS: [1, 3, 7, 14, 30, 60],
+  MASTERY_STREAK: 3,
   turns: [],
 
   today() {
     try { return new Date().toISOString().slice(0, 10); } catch (e) { return ''; }
+  },
+
+  addDays(day, n) {
+    const base = String(day || this.today());
+    const p = base.split('-').map(Number);
+    if (p.length !== 3 || p.some((x) => !Number.isFinite(x))) return this.today();
+    try {
+      return new Date(Date.UTC(p[0], p[1] - 1, p[2] + n)).toISOString().slice(0, 10);
+    } catch (e) { return this.today(); }
   },
 
   addTurn(role, text) {
@@ -2051,6 +2064,208 @@ const ChatMemory = {
     } catch (e) { /* private mode */ }
   },
 
+  /* ---- chat review queue: due words and mistakes, with mastery ---------- */
+  parsePair(label) {
+    const m = String(label || '').match(/^(.{1,40}?)\s*(?:→|->)\s*(.{1,40})$/);
+    if (!m) return null;
+    const bad = m[1].trim(), good = m[2].trim();
+    return bad && good && bad.toLowerCase() !== good.toLowerCase() ? {bad, good} : null;
+  },
+
+  newMistake(pair, fallbackLabel, today, times) {
+    const bad = pair ? pair.bad : '';
+    const good = pair ? pair.good : String(fallbackLabel || '').trim();
+    const label = String(bad ? bad + ' → ' + good : good).slice(0, 80);
+    const id = bad ? 'm:' + bad.toLowerCase() + '→' + good.toLowerCase()
+                   : 'm:g:' + good.toLowerCase();
+    const n = Math.max(1, Number(times) || 1);
+    return {id, kind: 'mistake', label, bad: bad.slice(0, 40), good: good.slice(0, 120),
+      n, ok: 0, wrong: n, streak: 0, first: today, last: today, used: '',
+      due: n >= 2 ? today : this.addDays(today, 1), mastered: false};
+  },
+
+  writeReview(list) {
+    const rows = (Array.isArray(list) ? list : []).slice()
+      .sort((a, b) => String(b.last || b.first || '').localeCompare(String(a.last || a.first || '')))
+      .slice(0, this.REVIEW_MAX);
+    try { localStorage.setItem(this.REVIEW_KEY, JSON.stringify(rows)); } catch (e) {}
+    return rows;
+  },
+
+  reviewItems() {
+    let list = [];
+    try {
+      const raw = JSON.parse(localStorage.getItem(this.REVIEW_KEY) || '[]');
+      list = Array.isArray(raw) ? raw.filter((i) => i && i.kind && i.label) : [];
+    } catch (e) { list = []; }
+    let changed = false;
+    const ids = new Set(list.map((i) => String(i.id)));
+    const today = this.today();
+    /* Words already in the chat word list join the queue once. */
+    this.words().forEach((w) => {
+      const word = String(w.w || '').trim();
+      if (!word) return;
+      const id = 'w:' + word.toLowerCase();
+      if (ids.has(id)) return;
+      list.push({id, kind: 'word', label: word.slice(0, 40), n: Number(w.n) || 1,
+        ok: 0, wrong: 0, streak: 0, first: w.last || today, last: '', used: '',
+        due: today, mastered: false});
+      ids.add(id); changed = true;
+    });
+    /* Repeated slips already in the error log come back as due mistakes once. */
+    try {
+      const log = JSON.parse(localStorage.getItem('fluentify.errors.v1') || 'null');
+      const events = log && Array.isArray(log.events) ? log.events : [];
+      const counts = {};
+      events.forEach((e) => {
+        if (!e || (e.c !== 'spelling' && e.c !== 'grammar')) return;
+        const label = String(e.e || '').trim().slice(0, 80);
+        if (!label) return;
+        const pair = this.parsePair(label);
+        const id = pair ? 'm:' + pair.bad.toLowerCase() + '→' + pair.good.toLowerCase()
+                        : 'm:g:' + label.toLowerCase();
+        if (!counts[id]) counts[id] = {n: 0, label, pair};
+        counts[id].n += 1;
+      });
+      Object.keys(counts).forEach((id) => {
+        if (ids.has(id) || counts[id].n < 2) return;
+        const c = counts[id];
+        list.push(this.newMistake(c.pair, c.label, today, c.n));
+        ids.add(id); changed = true;
+      });
+    } catch (e) { /* no error log */ }
+    if (changed) this.writeReview(list);
+    return list;
+  },
+
+  scheduleMistake(pair, fallbackLabel) {
+    const today = this.today();
+    const list = this.reviewItems();
+    const id = pair ? 'm:' + pair.bad.toLowerCase() + '→' + pair.good.toLowerCase()
+                    : 'm:g:' + String(fallbackLabel || '').toLowerCase();
+    let item = list.find((x) => x.id === id);
+    if (!item && pair) {
+      /* A tutor correction can replace an earlier spelling guess for the
+         same wrong word ("goed → went" instead of "goed → geed"). */
+      item = list.find((x) => x.kind === 'mistake' && x.bad &&
+        String(x.bad).toLowerCase() === pair.bad.toLowerCase());
+      if (item) {
+        item.id = id;
+        item.good = pair.good.slice(0, 120);
+        item.label = (pair.bad + ' → ' + pair.good).slice(0, 80);
+      }
+    }
+    if (!item) {
+      item = this.newMistake(pair, fallbackLabel, today, 1);
+      list.push(item);
+    } else {
+      item.n = (Number(item.n) || 0) + 1;
+      item.wrong = (Number(item.wrong) || 0) + 1;
+      item.streak = 0;
+      item.mastered = false;
+      item.last = today;
+      item.used = '';
+      item.due = item.wrong >= 2 ? today : this.addDays(today, 1);
+    }
+    this.writeReview(list);
+    return item;
+  },
+
+  masteredSet() {
+    const out = new Set();
+    this.reviewItems().forEach((i) => {
+      if (!(i.mastered || (Number(i.streak) || 0) >= this.MASTERY_STREAK)) return;
+      out.add(String(i.label || '').toLowerCase());
+      if (i.bad && i.good) out.add((String(i.bad) + ' → ' + String(i.good)).toLowerCase());
+    });
+    return out;
+  },
+
+  usesPhrase(text, phrase) {
+    const p = String(phrase || '').trim().toLowerCase();
+    if (!p) return false;
+    const escaped = p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s+');
+    const suffix = /\s/.test(p) ? '' : '(?:s|es|ed|d|ing)?';
+    let re;
+    try { re = new RegExp('(^|[^a-z])' + escaped + suffix + '(?=$|[^a-z])', 'i'); }
+    catch (e) { return false; }
+    return re.test(String(text || ''));
+  },
+
+  usesFix(text, item) {
+    const norm = (s) => String(s || '').toLowerCase()
+      .replace(/[^a-z0-9' ]/g, ' ').replace(/\s+/g, ' ').trim();
+    const good = norm(item.good || '');
+    if (!good) return false;
+    const t = ' ' + norm(text) + ' ';
+    const hasGood = /\s/.test(good) || !item.bad
+      ? t.includes(' ' + good + ' ')
+      : this.usesPhrase(text, good);
+    if (!hasGood) return false;
+    const bad = norm(item.bad || '');
+    if (bad) {
+      const hasBad = /\s/.test(bad) ? t.includes(' ' + bad + ' ')
+                                    : this.usesPhrase(text, bad);
+      if (hasBad) return false;
+    }
+    return true;
+  },
+
+  /* Correct use in the learner's own message moves an item up the ladder.
+     Asking what a word means is not a correct use. Only one count per day. */
+  noteUsage(raw) {
+    const text = String(raw || '').trim();
+    if (!text || /^role-play:/i.test(text)) return [];
+    const words = text.split(/\s+/).filter(Boolean).length;
+    if (words <= 12 &&
+        (/\b(?:what does|what is|what's|meaning of|define|translate|how do i say|how to say)\b/i.test(text) ||
+         /معنی|یعنی|ترجمه/.test(text))) return [];
+    const today = this.today();
+    const list = this.reviewItems();
+    const done = [];
+    let changed = false;
+    list.forEach((item) => {
+      if (item.used === today) return;
+      const used = item.kind === 'word' ? this.usesPhrase(text, item.label)
+                                        : this.usesFix(text, item);
+      if (!used) return;
+      item.ok = (Number(item.ok) || 0) + 1;
+      item.streak = (Number(item.streak) || 0) + 1;
+      item.last = today;
+      item.used = today;
+      item.mastered = item.streak >= this.MASTERY_STREAK;
+      const step = Math.min(item.streak - 1, this.REVIEW_INTERVALS.length - 1);
+      item.due = this.addDays(today, this.REVIEW_INTERVALS[step]);
+      done.push({kind: item.kind, label: item.label, streak: item.streak,
+        mastered: item.mastered});
+      changed = true;
+    });
+    if (changed) this.writeReview(list);
+    return done;
+  },
+
+  dueReview(limit) {
+    const today = this.today();
+    return this.reviewItems()
+      .filter((i) => i.due && String(i.due) <= today)
+      .sort((a, b) => String(a.due).localeCompare(String(b.due)) ||
+        (Number(b.wrong) || 0) - (Number(a.wrong) || 0) ||
+        (Number(a.streak) || 0) - (Number(b.streak) || 0))
+      .slice(0, limit || 3)
+      .map((i) => ({kind: i.kind, label: String(i.label).slice(0, 80),
+        due: i.due, streak: Number(i.streak) || 0}));
+  },
+
+  masterySummary() {
+    const list = this.reviewItems();
+    const count = (kind) => {
+      const rows = list.filter((i) => i.kind === kind);
+      return {total: rows.length,
+        mastered: rows.filter((i) => i.mastered || (Number(i.streak) || 0) >= this.MASTERY_STREAK).length};
+    };
+    return {words: count('word'), mistakes: count('mistake')};
+  },
+
   /* Spelling and usage slips in what the learner just typed or said. */
   noteMistakes(text) {
     if (typeof Spell === 'undefined' || typeof Spell.checkText !== 'function') return;
@@ -2059,15 +2274,52 @@ const ChatMemory = {
     list.forEach((f) => {
       const fix = f.suggestions && f.suggestions[0] ? f.suggestions[0] : '';
       if (!f.word || !fix || fix.toLowerCase() === String(f.word).toLowerCase()) return;
-      this.addEvent(f.kind === 'context' ? 'grammar' : 'spelling',
-        String(f.word).slice(0, 30) + ' → ' + String(fix).slice(0, 30));
+      const pair = {bad: String(f.word).slice(0, 30), good: String(fix).slice(0, 30)};
+      const label = pair.bad + ' → ' + pair.good;
+      this.scheduleMistake(pair, label);
+      this.addEvent(f.kind === 'context' ? 'grammar' : 'spelling', label);
     });
   },
 
-  /* The role-play prompt asks the tutor for a "Correction:" line. Keep it. */
+  previousUserText() {
+    for (let i = this.turns.length - 1; i >= 0; i--) {
+      const t = this.turns[i];
+      if (t.role === 'assistant' && i === this.turns.length - 1) continue;
+      if (t.role === 'user') return String(t.content || '');
+    }
+    return '';
+  },
+
+  diffPair(prev, fixLine) {
+    const arrow = String(fixLine || '').match(/^(.{1,80}?)\s*(?:→|->)\s*(.{1,80})$/);
+    if (arrow) return {bad: arrow[1].trim(), good: arrow[2].trim()};
+    const clean = (s) => String(s || '').toLowerCase()
+      .replace(/[^a-z0-9' ]/g, ' ').replace(/\s+/g, ' ').trim();
+    const a = clean(prev).split(' ').filter(Boolean);
+    const b = clean(fixLine).split(' ').filter(Boolean);
+    if (!a.length || !b.length || a.join(' ') === b.join(' ')) return null;
+    if (a.length === b.length) {
+      let at = -1, diffs = 0;
+      for (let i = 0; i < a.length; i++) {
+        if (a[i] !== b[i]) { diffs++; at = i; }
+      }
+      if (diffs === 1 && a[at] && b[at] && a[at] !== b[at]) {
+        return {bad: a[at], good: b[at]};
+      }
+    }
+    return null;
+  },
+
+  /* The role-play prompt asks the tutor for a "Correction:" line. Keep it and
+     pair it with the learner's previous sentence for a due-review mistake. */
   noteTutorCorrection(text) {
     const m = String(text || '').match(/\bCorrection:\s*([^\n]+)/i);
-    if (m && m[1]) this.addEvent('grammar', m[1].trim().slice(0, 80));
+    if (!m || !m[1]) return;
+    const fixLine = m[1].trim().slice(0, 120);
+    const pair = this.diffPair(this.previousUserText(), fixLine);
+    const label = pair ? pair.bad + ' → ' + pair.good : fixLine.slice(0, 80);
+    this.scheduleMistake(pair, label);
+    this.addEvent('grammar', label);
   },
 
   feedback() {
@@ -2107,7 +2359,7 @@ const ChatMemory = {
    level, the goal, the target, repeated mistakes, recent turns, known words,
    feedback and the active role-play line. Nothing here leaves the device
    except in the chat call. */
-function learnerContext(currentText) {
+function learnerContext(currentText, reviewDone) {
   const ctx = {};
   try {
     const raw = localStorage.getItem('fluentify.level.v2.result');
@@ -2139,11 +2391,13 @@ function learnerContext(currentText) {
   try {
     const log = JSON.parse(localStorage.getItem('fluentify.errors.v1') || 'null');
     const events = log && Array.isArray(log.events) ? log.events : [];
+    const mastered = ChatMemory.masteredSet();
     const counts = {};
     const corr = {};
     events.forEach((e) => {
       if (!e || !e.c) return;
       const key = String(e.e || e.c);
+      if (mastered.has(key.toLowerCase())) return;
       if (!counts[key]) counts[key] = {n: 0, label: key};
       counts[key].n += 1;
       if (e.c === 'spelling' || e.c === 'grammar') {
@@ -2161,6 +2415,13 @@ function learnerContext(currentText) {
   } catch (e) { /* no log */ }
   const words = ChatMemory.knownWords(12);
   if (words.length) ctx.words = words;
+  const review = ChatMemory.dueReview(3);
+  if (review.length) ctx.review = review;
+  if (Array.isArray(reviewDone) && reviewDone.length) {
+    ctx.reviewDone = reviewDone.slice(0, 3);
+  }
+  const mastery = ChatMemory.masterySummary();
+  if (mastery.words.total || mastery.mistakes.total) ctx.mastery = mastery;
   const turns = ChatMemory.recentTurns(8, currentText);
   if (turns.length) ctx.history = turns;
   const fb = ChatMemory.feedback().slice(-3).map((f) => ({
@@ -3051,6 +3312,7 @@ async function send(text) {
   busy = true;
   sendbtn.disabled = true;
   lastUserText = text;
+  const reviewDone = ChatMemory.noteUsage(text);
   ChatMemory.noteMistakes(text);
   add(text, 'user');
   ChatFox.nod();
@@ -3068,7 +3330,7 @@ async function send(text) {
          the local tutor. The server uses a 45 s timeout by default. */
       const timer = ctrl ? setTimeout(() => { try { ctrl.abort(); } catch (e) {} }, 60000) : 0;
       try {
-        const ctx = learnerContext(text);
+        const ctx = learnerContext(text, reviewDone);
         const ctxParam = Object.keys(ctx).length
           ? '&ctx=' + encodeURIComponent(JSON.stringify(ctx)) : '';
         r = await fetch('/api/chat?message=' + encodeURIComponent(text) + ctxParam,

@@ -149,6 +149,41 @@ function learnerSystem(learner, base) {
   parts.push(words.length
     ? 'Introduce one new useful English word this turn, in **bold** with a short Persian meaning in parentheses.'
     : 'Introduce one useful new English word this turn, in **bold** with a short Persian meaning in parentheses, so the learner builds a word list.');
+  const review = Array.isArray(l.review) ? l.review.slice(0, 4) : [];
+  if (review.length) {
+    const rows = review.map((r) => {
+      const label = String((r && r.label) || '').slice(0, 80);
+      if (!label) return '';
+      const kind = r && r.kind === 'mistake' ? 'mistake' : 'word';
+      return `- ${kind}: ${label}`;
+    }).filter(Boolean);
+    if (rows.length) {
+      parts.push('Due for a quick review from earlier chats:\n' + rows.join('\n') +
+        '\nBring back one due item in this turn if it fits naturally. For a due word, ask a short question that invites the learner to use it. For a due mistake, give one short check without giving the answer first. Ask only one review item per turn, and keep the chat moving.');
+    }
+  }
+  const reviewDone = Array.isArray(l.reviewDone) ? l.reviewDone.slice(0, 4) : [];
+  if (reviewDone.length) {
+    const rows = reviewDone.map((r) => {
+      const label = String((r && r.label) || '').slice(0, 80);
+      if (!label) return '';
+      const state = r.mastered ? 'mastered' : 'streak ' + (Number(r.streak) || 1);
+      return label + ' (' + state + ')';
+    }).filter(Boolean);
+    if (rows.length) {
+      parts.push('In their latest message the learner used these review items correctly: ' +
+        rows.join('; ') + '. Praise this in one short sentence. Do not quiz them again this turn.');
+    }
+  }
+  const mastery = l.mastery && typeof l.mastery === 'object' ? l.mastery : null;
+  if (mastery) {
+    const w = mastery.words || {}, m = mastery.mistakes || {};
+    if (Number(w.total) || Number(m.total)) {
+      parts.push('Learner mastery so far: ' + (Number(w.mastered) || 0) + ' of ' +
+        (Number(w.total) || 0) + ' words mastered; ' + (Number(m.mastered) || 0) +
+        ' of ' + (Number(m.total) || 0) + ' mistakes mastered. Praise progress when it fits; do not list these numbers.');
+    }
+  }
   const feedback = Array.isArray(l.feedback) ? l.feedback.slice(-3) : [];
   if (feedback.length) {
     const rows = feedback.map((f) => {
