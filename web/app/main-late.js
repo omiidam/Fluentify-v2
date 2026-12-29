@@ -162,6 +162,7 @@ Path.init();
 function clearChat() {
   if (typeof stopChatListen === 'function') stopChatListen();
   chat.innerHTML = '';
+  if (typeof ChatMemory !== 'undefined') ChatMemory.resetTurns();
   history.length = 0;
   historyAt = -1;
   if (typeof resetChatRoleplay === 'function') resetChatRoleplay();

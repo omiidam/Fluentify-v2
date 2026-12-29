@@ -192,6 +192,16 @@ CREATE TABLE IF NOT EXISTS ai_settings (
   extra_headers TEXT NOT NULL DEFAULT '{}',
   updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
 );
+CREATE TABLE IF NOT EXISTS chat_feedback (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  device_id TEXT NOT NULL DEFAULT '',
+  roleplay TEXT NOT NULL DEFAULT '',
+  question TEXT NOT NULL DEFAULT '',
+  reply TEXT NOT NULL DEFAULT '',
+  label TEXT NOT NULL,
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+);
+CREATE INDEX IF NOT EXISTS idx_chat_feedback_created ON chat_feedback(created_at);
 CREATE TABLE IF NOT EXISTS auth_attempts (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   identifier TEXT NOT NULL,

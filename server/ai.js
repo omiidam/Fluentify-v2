@@ -125,15 +125,48 @@ function learnerSystem(learner, base) {
   parts.push(levelGuide(level));
   if (l.goal) parts.push('The learner\'s goal is: ' + String(l.goal).slice(0, 80) + '.');
   if (l.weak) parts.push('Their weakest measured skill is ' + String(l.weak).slice(0, 40) + '. Give extra practice on it when it fits.');
+  if (l.skills && typeof l.skills === 'object') {
+    const rows = Object.entries(l.skills).slice(0, 6)
+      .map(([k, v]) => String(k).slice(0, 20) + ': ' + String(v).slice(0, 8));
+    if (rows.length) parts.push('Measured skill bands: ' + rows.join(', ') + '.');
+  }
   const mistakes = Array.isArray(l.mistakes)
     ? l.mistakes.map((m) => String(m || '').slice(0, 80)).filter(Boolean).slice(0, 6) : [];
   if (mistakes.length) {
     parts.push('Mistakes this learner repeats: ' + mistakes.join('; ') + '. Watch for these and correct them gently when they appear.');
   }
+  const corrections = Array.isArray(l.corrections)
+    ? l.corrections.map((m) => String(m || '').slice(0, 80)).filter(Boolean).slice(0, 6) : [];
+  if (corrections.length) {
+    parts.push('Recent spelling/grammar slips saved for this learner: ' + corrections.join('; ') + '. Reuse one in a short, kind check when it fits.');
+  }
   if (l.target) parts.push('Their target level is ' + String(l.target).slice(0, 4) + '. Praise clear progress toward it.');
+  const words = Array.isArray(l.words)
+    ? l.words.map((w) => String(w || '').slice(0, 40)).filter(Boolean).slice(0, 16) : [];
+  if (words.length) {
+    parts.push('Words this learner already knows: ' + words.join(', ') + '. Reuse them naturally instead of switching to harder synonyms.');
+  }
+  parts.push(words.length
+    ? 'Introduce one new useful English word this turn, in **bold** with a short Persian meaning in parentheses.'
+    : 'Introduce one useful new English word this turn, in **bold** with a short Persian meaning in parentheses, so the learner builds a word list.');
+  const feedback = Array.isArray(l.feedback) ? l.feedback.slice(-3) : [];
+  if (feedback.length) {
+    const rows = feedback.map((f) => {
+      const label = f && f.label === 'wrong' ? 'wrong' : 'unclear';
+      const q = String((f && f.question) || '').slice(0, 120);
+      const a = String((f && f.answer) || '').slice(0, 140);
+      return `- [${label}] question: ${q || '(none)'} | answer: ${a}`;
+    });
+    parts.push('The learner marked earlier answers as wrong or unclear:\n' + rows.join('\n') +
+      '\nExplain those points differently this time. Do not repeat the same wording or mistake.');
+  }
   if (l.roleplay && ROLEPLAYS[l.roleplay]) {
     const rp = ROLEPLAYS[l.roleplay];
     parts.push('ROLE-PLAY: You are ' + rp.role + '. Stay in this role and never answer as a general assistant.');
+    if (l.roleplayLine) {
+      parts.push('The line you last said in this role-play is: "' +
+        String(l.roleplayLine).slice(0, 300) + '". Treat a short answer such as "yes" or "medium" as a reply to that question.');
+    }
     parts.push('Write one or two short sentences, then stop and let the learner answer. Stay at their level.');
     parts.push('If the learner makes a clear mistake, add one short line at the end starting with "Correction:" that shows the fixed sentence, then ask the next question in role.');
     parts.push('If the learner asks for help or writes in Persian, step out of role for one line and explain simply, then return to the role.');
@@ -142,10 +175,27 @@ function learnerSystem(learner, base) {
   return parts.filter(Boolean).join('\n');
 }
 
+/* Recent turns from the page, oldest first, cleaned and capped. */
+function historyMessages(learner, message) {
+  const raw = Array.isArray(learner && learner.history) ? learner.history : [];
+  const out = [];
+  for (const item of raw.slice(-10)) {
+    if (!item) continue;
+    const role = item.role === 'assistant' ? 'assistant' : (item.role === 'user' ? 'user' : '');
+    if (!role) continue;
+    const content = String(item.content == null ? '' : item.content).slice(0, 600).trim();
+    if (content) out.push({ role, content });
+  }
+  const last = out[out.length - 1];
+  if (last && last.role === 'user' && last.content === String(message || '').trim()) out.pop();
+  return out.slice(-8);
+}
+
 async function tutor(message, learner) {
   const cfg = settings();
   return complete([
     { role: 'system', content: learnerSystem(learner, cfg.system_prompt || DEFAULT_SYSTEM) },
+    ...historyMessages(learner, message),
     { role: 'user', content: String(message) },
   ], { cfg });
 }
@@ -200,14 +250,19 @@ function fitMessages(messages, budget) {
 /* A deployment can set the gateway in the environment (or in the local .env
    file loaded by config.js) instead of the admin panel. Environment settings
    win when all three values are present, so the deployment keeps its router
-   even if an old gateway is still enabled in the admin panel. */
+   even if an old gateway is still enabled in the admin panel.
+
+   The neutral AI_* names (IranRouter and other OpenAI-compatible gateways)
+   are checked before the old ARVAN_AI_* names. A server that still carries
+   ARVAN_AI_* variables from an earlier ArvanCloud setup therefore follows
+   the AI_* gateway in .env instead of quietly sending the chat there. */
 function envSettings() {
-  const base = String(process.env.ARVAN_AI_ENDPOINT || process.env.AI_BASE_URL ||
-    process.env.OPENAI_BASE_URL || '').trim();
-  const key = String(process.env.ARVAN_AI_API_KEY || process.env.AI_API_KEY ||
-    process.env.OPENAI_API_KEY || '').trim();
-  const model = String(process.env.ARVAN_AI_MODEL || process.env.AI_MODEL ||
-    process.env.OPENAI_MODEL || '').trim();
+  const base = String(process.env.AI_BASE_URL || process.env.OPENAI_BASE_URL ||
+    process.env.ARVAN_AI_ENDPOINT || '').trim();
+  const key = String(process.env.AI_API_KEY || process.env.OPENAI_API_KEY ||
+    process.env.ARVAN_AI_API_KEY || '').trim();
+  const model = String(process.env.AI_MODEL || process.env.OPENAI_MODEL ||
+    process.env.ARVAN_AI_MODEL || '').trim();
   if (!base || !key || !model) return null;
   const out = { enabled: 1, base_url: base, model: model, api_key: key };
   const timeout = Number(process.env.AI_TIMEOUT_MS);
@@ -315,6 +370,6 @@ async function chat(message) {
 
 module.exports = {
   settings, configured, endpoint, complete, chat, tutor, fitMessages, estimateTokens,
-  learnerSystem, levelGuide, ROLEPLAYS, DEFAULT_SYSTEM,
+  learnerSystem, levelGuide, historyMessages, ROLEPLAYS, DEFAULT_SYSTEM,
   DEFAULT_INPUT_TOKENS, DEFAULT_OUTPUT_TOKENS,
 };

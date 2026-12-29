@@ -1291,6 +1291,14 @@ router.post('/admin/ai/test', wrap(async (req, res) => {
   }
 }));
 
+/* Learner feedback on chat answers, newest first, for prompt tuning. */
+router.get('/admin/ai/feedback', (req, res) => {
+  requireAdmin(req);
+  const rows = db.prepare(`SELECT id, device_id, roleplay, question, reply, label, created_at
+    FROM chat_feedback ORDER BY id DESC LIMIT 100`).all();
+  return ok(res, { feedback: rows });
+});
+
 router.use((err, req, res, next) => {
   if (res.headersSent) return next(err);
   if (err instanceof ApiError) {

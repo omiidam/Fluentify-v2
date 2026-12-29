@@ -215,6 +215,11 @@ app.get(/^\/api\/[a-z_]+$/, (req, res, next) => {
   Promise.resolve(content.handle(req, res)).catch(next);
 });
 
+/* Chat feedback: the learner marked a reply as wrong or unclear. */
+app.post('/api/chat/feedback', (req, res, next) => {
+  Promise.resolve(content.feedback(req, res)).catch(next);
+});
+
 app.get('/login', (req, res) => {
   res.type('html').sendFile(path.join(__dirname, 'views', 'login.html'));
 });

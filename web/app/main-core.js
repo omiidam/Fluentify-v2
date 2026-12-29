@@ -1946,10 +1946,168 @@ function paintRoleBar() {
   else wrap.appendChild(bar);
 }
 
-/* The tutor prompt is built on the server from these few facts: the measured
-   level, the goal, the target, the repeated mistakes in the error log, and the
-   active role-play. Nothing here leaves the device except in the chat call. */
-function learnerContext() {
+/* ---- learner memory for the chat tutor --------------------------------
+   A small, local profile sent with each chat message so the answer fits the
+   person: recent turns, the active role-play line, the words the tutor has
+   already taught, repeated spelling/grammar slips, and answers the learner
+   marked as wrong or unclear. Nothing here leaves the device except in the
+   chat request, where the server uses it to shape the prompt. */
+const ChatMemory = {
+  TURNS_MAX: 10,
+  WORDS_KEY: 'fluentify.words.v1',
+  FEEDBACK_KEY: 'fluentify.chat.feedback.v1',
+  turns: [],
+
+  today() {
+    try { return new Date().toISOString().slice(0, 10); } catch (e) { return ''; }
+  },
+
+  addTurn(role, text) {
+    const clean = String(text || '').trim();
+    if (!clean) return;
+    this.turns.push({role: role === 'user' ? 'user' : 'assistant',
+                     content: clean.slice(0, 800)});
+    if (this.turns.length > this.TURNS_MAX) {
+      this.turns = this.turns.slice(-this.TURNS_MAX);
+    }
+  },
+
+  resetTurns() { this.turns = []; },
+
+  /* The last turns, without the message that is being sent right now: the
+     server adds that one itself. */
+  recentTurns(limit, currentText) {
+    const list = this.turns.slice();
+    const last = list[list.length - 1];
+    if (currentText && last && last.role === 'user' &&
+        last.content === String(currentText).trim().slice(0, 800)) {
+      list.pop();
+    }
+    return list.slice(-(limit || 8)).map((t) => ({
+      role: t.role, content: t.content.slice(0, 500),
+    }));
+  },
+
+  words() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(this.WORDS_KEY) || '[]');
+      return Array.isArray(raw) ? raw.filter((w) => w && w.w) : [];
+    } catch (e) { return []; }
+  },
+
+  /* Words the tutor already used, plus the learner's own spelling list. */
+  knownWords(limit) {
+    const list = this.words().slice().sort((a, b) =>
+      String(b.last || '').localeCompare(String(a.last || '')));
+    const out = list.slice(0, limit || 12).map((w) => String(w.w));
+    try {
+      const mine = JSON.parse(localStorage.getItem('fluentify.spell.words') || '[]');
+      (Array.isArray(mine) ? mine : []).slice(-6).forEach((w) => {
+        const s = String(w || '').trim();
+        if (s && !out.some((x) => x.toLowerCase() === s.toLowerCase())) out.push(s);
+      });
+    } catch (e) { /* private mode */ }
+    return out.slice(0, (limit || 12) + 4);
+  },
+
+  /* The tutor bolds one new word per turn, as the prompt asks. Keep those
+     words so the next turn can reuse them instead of teaching endlessly. */
+  learnFromReply(text) {
+    const found = [];
+    String(text || '').replace(/\*\*([^*\n]{2,40})\*\*/g, (m, raw) => {
+      const w = raw.replace(/[^A-Za-z' -]/g, '').replace(/\s+/g, ' ').trim();
+      if (w.length >= 2 && /^[A-Za-z]/.test(w) && w.split(' ').length <= 3) {
+        found.push(w);
+      }
+      return m;
+    });
+    if (!found.length) return;
+    const map = new Map(this.words().map((w) => [String(w.w).toLowerCase(), w]));
+    found.forEach((w) => {
+      const key = w.toLowerCase();
+      const cur = map.get(key) || {w: w, n: 0, last: ''};
+      cur.w = cur.w && cur.w[0] === cur.w[0].toUpperCase() ? cur.w : w;
+      cur.n = (Number(cur.n) || 0) + 1;
+      cur.last = this.today();
+      map.set(key, cur);
+    });
+    const out = [...map.values()]
+      .sort((a, b) => String(b.last || '').localeCompare(String(a.last || '')))
+      .slice(0, 80);
+    try { localStorage.setItem(this.WORDS_KEY, JSON.stringify(out)); } catch (e) {}
+  },
+
+  /* Keep a mistake event in the same log the drills write, so one "what keeps
+     slipping" profile serves both the panels and the chat prompt. */
+  addEvent(cls, label) {
+    try {
+      const raw = localStorage.getItem('fluentify.errors.v1');
+      const s = raw ? JSON.parse(raw) : {events: [], cards: {}, seq: 0};
+      const events = Array.isArray(s.events) ? s.events : [];
+      events.push({c: cls, e: label, f: '', d: this.today()});
+      s.events = events.slice(-400);
+      if (!s.cards) s.cards = {};
+      localStorage.setItem('fluentify.errors.v1', JSON.stringify(s));
+    } catch (e) { /* private mode */ }
+  },
+
+  /* Spelling and usage slips in what the learner just typed or said. */
+  noteMistakes(text) {
+    if (typeof Spell === 'undefined' || typeof Spell.checkText !== 'function') return;
+    let list = [];
+    try { list = Spell.checkText(text) || []; } catch (e) { return; }
+    list.forEach((f) => {
+      const fix = f.suggestions && f.suggestions[0] ? f.suggestions[0] : '';
+      if (!f.word || !fix || fix.toLowerCase() === String(f.word).toLowerCase()) return;
+      this.addEvent(f.kind === 'context' ? 'grammar' : 'spelling',
+        String(f.word).slice(0, 30) + ' → ' + String(fix).slice(0, 30));
+    });
+  },
+
+  /* The role-play prompt asks the tutor for a "Correction:" line. Keep it. */
+  noteTutorCorrection(text) {
+    const m = String(text || '').match(/\bCorrection:\s*([^\n]+)/i);
+    if (m && m[1]) this.addEvent('grammar', m[1].trim().slice(0, 80));
+  },
+
+  feedback() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(this.FEEDBACK_KEY) || '[]');
+      return Array.isArray(raw) ? raw.filter((f) => f && f.label) : [];
+    } catch (e) { return []; }
+  },
+
+  /* "Wrong" or "unclear" from the learner. Saved locally for the next prompt
+     and posted to the server for prompt tuning; a failed post changes nothing
+     in the chat. */
+  addFeedback(item) {
+    const rec = {
+      label: item.label === 'wrong' ? 'wrong' : 'unclear',
+      question: String(item.question || '').slice(0, 400),
+      reply: String(item.reply || '').slice(0, 600),
+      roleplay: String(item.roleplay || '').slice(0, 40),
+      at: this.today(),
+    };
+    try {
+      const list = this.feedback();
+      list.push(rec);
+      localStorage.setItem(this.FEEDBACK_KEY, JSON.stringify(list.slice(-20)));
+    } catch (e) { /* private mode: still posted below */ }
+    try {
+      fetch('/api/chat/feedback', {
+        method: 'POST',
+        headers: Object.assign({'Content-Type': 'application/json'}, deviceHeaders()),
+        body: JSON.stringify(rec), keepalive: true,
+      }).catch(() => {});
+    } catch (e) { /* offline: local copy stays */ }
+  },
+};
+
+/* The tutor prompt is built on the server from these facts: the measured
+   level, the goal, the target, repeated mistakes, recent turns, known words,
+   feedback and the active role-play line. Nothing here leaves the device
+   except in the chat call. */
+function learnerContext(currentText) {
   const ctx = {};
   try {
     const raw = localStorage.getItem('fluentify.level.v2.result');
@@ -1982,20 +2140,40 @@ function learnerContext() {
     const log = JSON.parse(localStorage.getItem('fluentify.errors.v1') || 'null');
     const events = log && Array.isArray(log.events) ? log.events : [];
     const counts = {};
+    const corr = {};
     events.forEach((e) => {
       if (!e || !e.c) return;
-      const key = e.c;
-      if (!counts[key]) counts[key] = {n: 0, label: e.e || key};
+      const key = String(e.e || e.c);
+      if (!counts[key]) counts[key] = {n: 0, label: key};
       counts[key].n += 1;
-      if (e.e) counts[key].label = e.e;
+      if (e.c === 'spelling' || e.c === 'grammar') {
+        if (!corr[key]) corr[key] = {n: 0, label: key};
+        corr[key].n += 1;
+      }
     });
     ctx.mistakes = Object.keys(counts)
       .sort((a, b) => counts[b].n - counts[a].n)
       .slice(0, 4).map((k) => counts[k].label);
+    const repeated = Object.keys(corr)
+      .sort((a, b) => corr[b].n - corr[a].n)
+      .slice(0, 5).map((k) => corr[k].label);
+    if (repeated.length) ctx.corrections = repeated;
   } catch (e) { /* no log */ }
+  const words = ChatMemory.knownWords(12);
+  if (words.length) ctx.words = words;
+  const turns = ChatMemory.recentTurns(8, currentText);
+  if (turns.length) ctx.history = turns;
+  const fb = ChatMemory.feedback().slice(-3).map((f) => ({
+    label: f.label, question: String(f.question || '').slice(0, 160),
+    answer: String(f.reply || '').slice(0, 200),
+  })).filter((f) => f.question || f.answer);
+  if (fb.length) ctx.feedback = fb;
   if (chatRoleplay) {
     ctx.roleplay = chatRoleplay;
     ctx.turn = chatTurn;
+    const lastBot = ChatMemory.turns.slice().reverse()
+      .find((t) => t.role === 'assistant');
+    if (lastBot) ctx.roleplayLine = lastBot.content.slice(0, 300);
   }
   return ctx;
 }
@@ -2372,6 +2550,7 @@ let lastUserText = '';
 
 function add(text, who, opts = {}) {
   if (!String(text || '').trim()) return;
+  const questionForFeedback = lastUserText;
   const row = document.createElement('div');
   row.className = 'row ' + who;
 
@@ -2492,7 +2671,42 @@ function add(text, who, opts = {}) {
       send(again);
     };
 
-    tools.append(copyBtn, againBtn);
+    // Say it after Fluenty: record the learner's repetition of the first
+    // sentence and show which expected words were not heard.
+    const sayBtn = document.createElement('button');
+    sayBtn.className = 'mtool';
+    sayBtn.type = 'button';
+    sayBtn.textContent = '🎙';
+    sayBtn.title = 'Repeat after Fluenty — تکرار کن';
+    sayBtn.setAttribute('aria-label', 'Repeat after Fluenty for pronunciation feedback');
+    sayBtn.onclick = () => repeatAfter(text, wrap);
+
+    // Mark a reply as wrong or unclear; the flag shapes the next prompt and
+    // is stored on the server for tuning.
+    const fbBtns = [
+      ['wrong', '✗', 'Wrong answer — پاسخ نادرست'],
+      ['unclear', '?', 'Unclear — نامفهوم'],
+    ].map(([label, mark, title]) => {
+      const b = document.createElement('button');
+      b.className = 'mtool';
+      b.type = 'button';
+      b.textContent = mark;
+      b.title = title;
+      b.setAttribute('aria-label', title);
+      b.onclick = () => {
+        if (b.classList.contains('on')) return;
+        ChatMemory.addFeedback({label: label, question: questionForFeedback,
+          reply: text, roleplay: chatRoleplay});
+        b.classList.add('on');
+        b.textContent = '✓';
+        toast(label === 'wrong'
+          ? 'Thanks — I will explain it another way. / ممنون؛ این را جور دیگری می‌گویم.'
+          : 'Thanks — I will make it clearer. / ممنون؛ ساده‌ترش می‌کنم.', 2200);
+      };
+      return b;
+    });
+
+    tools.append(copyBtn, againBtn, sayBtn, ...fbBtns);
     meta.appendChild(tools);
   }
 
@@ -2537,20 +2751,73 @@ function add(text, who, opts = {}) {
   row.appendChild(av);
   row.appendChild(wrap);
   chat.appendChild(row);
+  /* Remember real conversation turns for the next prompt, and collect the
+     words and corrections the tutor introduced. */
+  if (!opts.err && !opts.typing && !opts.quiet && !opts.html &&
+      (who === 'user' || who === 'bot')) {
+    ChatMemory.addTurn(who === 'user' ? 'user' : 'assistant', text);
+    if (who === 'bot') {
+      ChatMemory.learnFromReply(text);
+      ChatMemory.noteTutorCorrection(text);
+    }
+  }
   if (pinned) chat.scrollTop = chat.scrollHeight;
   else paintJump();
   return bubble;
 }
 
+/* Pronunciation feedback: record the learner repeating the first sentence of
+   a reply, compare what was heard with the words on screen, and show the
+   words that were missed. It reports words, not phonemes. */
+function repeatAfter(text, wrap) {
+  if (typeof STT === 'undefined' || !STT.supported()) {
+    toast('This device has no speech recognition — type instead. / این دستگاه تشخیص گفتار ندارد.', 3600);
+    return;
+  }
+  if (typeof SayMatch === 'undefined') return;
+  const line = (speakable(text).match(/[^.!?]+[.!?]?/) || [''])[0].trim().slice(0, 180);
+  if (!line) return;
+  let fb = wrap.querySelector('.pronfb');
+  if (!fb) {
+    fb = document.createElement('div');
+    fb.className = 'meta pronfb';
+    wrap.appendChild(fb);
+  }
+  if (STT.listening) { try { STT.stop(); } catch (e) { /* already stopped */ } }
+  const wasListen = typeof chatListenMode !== 'undefined' && chatListenMode;
+  if (wasListen) stopChatListen();
+  fb.textContent = 'Listening… say: ' + line;
+  STT.sink = (heard) => {
+    STT.sink = null;
+    const cmp = SayMatch.compare(line, heard || '');
+    if (cmp.empty) {
+      fb.textContent = 'Nothing was heard. Tap the microphone and try again. / چیزی شنیده نشد.';
+    } else {
+      fb.innerHTML = '<b>Pronunciation check:</b> ' + cmp.right + ' of ' + cmp.total +
+        ' words heard (' + cmp.percent + '%)' +
+        (cmp.missing.length
+          ? ' · missed: <span class="miss">' + escapeHtml(cmp.missing.join(', ')) + '</span>'
+          : ' · all words heard ✓');
+    }
+    if (wasListen) setTimeout(() => { if (typeof startChatListen === 'function') startChatListen(); }, 600);
+  };
+  if (!STT.begin()) {
+    STT.sink = null;
+    fb.textContent = 'The microphone did not start. / میکروفون شروع نشد.';
+  }
+}
+
 /* What a reply sounds like out loud: the markup off, the emoji out (a voice
-   reads them as their names), and the Persian lines out, because an English
-   voice reading Persian is noise. */
+   reads them as their names), and the Persian words out, because an English
+   voice reading Persian is noise. A bilingual line keeps its English part;
+   dropping the whole line left a short reply silent. */
 function speakable(text) {
   return String(text || '')
     .replace(/```[\s\S]*?```/g, ' ')
     .replace(/[*_`#>|]/g, ' ')
     .split('\n')
-    .filter((line) => !/[\u0600-\u06FF]/.test(line))
+    .map((line) => line.replace(/[\u0600-\u06FF\u200c\u200f]+/g, ' ').trim())
+    .filter(Boolean)
     .join(' ')
     .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu, ' ')
     .replace(/\s+/g, ' ')
@@ -2784,6 +3051,7 @@ async function send(text) {
   busy = true;
   sendbtn.disabled = true;
   lastUserText = text;
+  ChatMemory.noteMistakes(text);
   add(text, 'user');
   ChatFox.nod();
   input.value = '';
@@ -2800,7 +3068,7 @@ async function send(text) {
          the local tutor. The server uses a 45 s timeout by default. */
       const timer = ctrl ? setTimeout(() => { try { ctrl.abort(); } catch (e) {} }, 60000) : 0;
       try {
-        const ctx = learnerContext();
+        const ctx = learnerContext(text);
         const ctxParam = Object.keys(ctx).length
           ? '&ctx=' + encodeURIComponent(JSON.stringify(ctx)) : '';
         r = await fetch('/api/chat?message=' + encodeURIComponent(text) + ctxParam,
@@ -3368,7 +3636,17 @@ const Spell = (() => {
     load();
   }
 
-  return { init, refresh, close };
+  return {
+    init, refresh, close,
+    /* Read-only check for a sentence the learner sends, without changing the
+       composer. Uses the same spelling and usage rules as the underlines. */
+    checkText(text) {
+      try {
+        if (!ready) load();
+        return check(String(text || ''));
+      } catch (e) { return []; }
+    },
+  };
 })();
 Spell.init();
 /* ---------- motion seed: the bird fills up with daily usage ---------- */

@@ -1866,6 +1866,7 @@ const STT = {
   voskNode: null,
   voskSource: null,
   voskMute: null,
+  _voskIdle: null,
 
   /* Which engine is actually usable here, or null. */
   /* A dictation that ends in a text field is one use of this; a sentence the
@@ -2070,6 +2071,43 @@ const STT = {
     return true;
   },
 
+  /* Vosk prints lowercase words with no punctuation. Give the transcript the
+     shape a learner expects: proper names and the pronoun "I", and a capital
+     letter at the start of each sentence. Keep it conservative, so the words
+     the learner said are not rewritten into something else. */
+  _voskPolish(text) {
+    let out = String(text || '').replace(/\s+/g, ' ').trim();
+    if (!out) return '';
+    const names = {
+      i: 'I', "i'm": "I'm", "i've": "I've", "i'll": "I'll", "i'd": "I'd",
+      fluenty: 'Fluenty', english: 'English', persian: 'Persian',
+      iran: 'Iran', iranian: 'Iranian',
+    };
+    out = out.replace(/\b[a-z]+(?:'[a-z]+)?\b/g, (word) => names[word] || word);
+    out = out.replace(/(^|[.!?]\s+)([a-z])/g, (m, lead, ch) => lead + ch.toUpperCase());
+    return out;
+  },
+
+  /* Dictation without listening mode ends when the learner stops talking.
+     A phrase that has already been committed stays; this only closes the mic
+     and clears the panel, so a forgotten tap is not a live microphone. */
+  _voskArmStop() {
+    clearTimeout(this._voskIdle);
+    this._voskIdle = null;
+    /* Listening mode is a conversation: the mic stays open until a phrase is
+       sent or the learner leaves it. Only plain dictation times out. */
+    if (typeof chatListenMode !== 'undefined' && chatListenMode) return;
+    const ms = Number((this.cfg.vosk || {}).auto_stop_ms ||
+      (this.cfg.web || {}).auto_stop_ms || 0);
+    if (!(ms > 0)) return;
+    this._voskIdle = setTimeout(() => {
+      this._voskIdle = null;
+      if (!this.listening || !this.voskRec) return;
+      this.commit();
+      this.stop();
+    }, ms);
+  },
+
   /* Load the Vosk script and model once. The promise is kept, so every
      later utterance reuses the model; a failure clears it and marks Vosk
      broken so the browser engine takes over for the rest of the page. */
@@ -2125,6 +2163,8 @@ const STT = {
   },
 
   _voskTeardown() {
+    clearTimeout(this._voskIdle);
+    this._voskIdle = null;
     const rec = this.voskRec;
     this.voskRec = null;
     if (rec) { try { rec.remove(); } catch (e) { /* already gone */ } }
@@ -2198,20 +2238,34 @@ const STT = {
       this.voskCtx = ctx;
       if (ctx.state === 'suspended') { try { await ctx.resume(); } catch (e) { /* starts on gesture */ } }
       if (!this.listening) { this._voskTeardown(); this.voskLoading = false; this.render(); return; }
-      const rec = new model.KaldiRecognizer(ctx.sampleRate || 16000);
+      /* Optional vocabulary bias, configured in stt.json as vosk.grammar.
+         Vosk's grammar limits recognition to the listed phrases (plus [unk]),
+         so it is left off by default for free conversation; a drill or a
+         role-play can supply the expected phrases to sharpen accuracy. */
+      const vcfg = this.cfg.vosk || {};
+      let grammar;
+      if (Array.isArray(vcfg.grammar) && vcfg.grammar.length) {
+        grammar = JSON.stringify(vcfg.grammar.concat('[unk]'));
+      }
+      const rate = Number(vcfg.sample_rate) || ctx.sampleRate || 16000;
+      const rec = new model.KaldiRecognizer(rate, grammar);
       this.voskRec = rec;
       rec.on('result', (message) => {
         if (this.voskRec !== rec) return;
-        const text = String((message && message.result && message.result.text) || '').trim();
-        if (!text) return;
+        const raw = String((message && message.result && message.result.text) || '').trim();
+        if (!raw) return;
+        const text = this._voskPolish(raw);
         this.final = (this.final + ' ' + text).trim();
         this.interim = '';
         this.render();
         this.commit();
+        this._voskArmStop();
       });
       rec.on('partialresult', (message) => {
         if (this.voskRec !== rec) return;
-        this.interim = String((message && message.result && message.result.partial) || '').trim();
+        const partial = String((message && message.result && message.result.partial) || '').trim();
+        if (partial) this._voskArmStop();
+        this.interim = this._voskPolish(partial);
         this.render();
       });
       const node = ctx.createScriptProcessor(4096, 1, 1);
@@ -2261,6 +2315,8 @@ const STT = {
   stop() {
     if (!this.listening) return;
     clearTimeout(this._idle);
+    clearTimeout(this._voskIdle);
+    this._voskIdle = null;
     if (this.rec) { try { this.rec.stop(); } catch (e) { /* already stopped */ } }
     if (window.AndroidSTT && window.AndroidSTT.stop) window.AndroidSTT.stop();
     this._voskTeardown();
@@ -12449,12 +12505,13 @@ const Practice = (() => {
         '<button type="button" class="prmic' + (STT.listening ? ' rec' : '') +
         '" data-pr-mic="1">🎙 ' + (STT.listening ? 'Listening…' : 'Say it') + '</button>' +
       '</div>' +
-      (diff ? '<div class="prdiff">' + diff.words.map((w) =>
+      (diff ? '<p class="wq-detail" dir="ltr"><b>Pronunciation feedback — بازخورد تلفظ</b></p>' +
+        '<div class="prdiff">' + diff.words.map((w) =>
         '<span class="w' + (w.ok ? '' : ' miss') + '">' + esc(w.w) + '</span>').join('') +
         '</div>' +
         '<p class="wq-detail" dir="ltr">' + diff.right + ' of ' + diff.total +
         ' words heard (' + diff.percent + '%)' +
-        (diff.missing.length ? ' · not heard: ' + esc(diff.missing.join(', ')) : '') +
+        (diff.missing.length ? ' · missed: ' + esc(diff.missing.join(', ')) : ' · all words heard') +
         '</p>' : '') +
       '<div class="wq-actions">' +
         '<button type="button" class="lv-btn" data-pr-next="1">Next sentence</button>' +

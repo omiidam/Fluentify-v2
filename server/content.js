@@ -562,14 +562,14 @@ async function handle(req, res) {
       if (!message.trim()) {
         return res.json({ reply: '', chat: { allowance: 25, used: 0, left: 25 } });
       }
-      /* The page sends a small learner context: level, goal, target, repeated
-         mistakes and the active role-play. It is optional and is used only to
-         shape the tutor prompt, never for anything else. */
+      /* The page sends the learner context: level, goal, target, repeated
+         mistakes, recent turns, known words, feedback and the active
+         role-play line. It is optional and only shapes the prompt. */
       let learner = null;
       if (req.query.ctx) {
         try {
           const raw = String(Array.isArray(req.query.ctx) ? req.query.ctx[0] : req.query.ctx);
-          if (raw.length <= 4000) learner = JSON.parse(raw);
+          if (raw.length <= 16000) learner = JSON.parse(raw);
         } catch (e) { learner = null; }
       }
       /* One gateway for every learner. The key is on this server only. A slow
@@ -644,4 +644,27 @@ function build(prefix) {
   return routeText(prefix + '|full', () => hit[1](null)).text;
 }
 
-module.exports = { handle, raw, doc, build, ROUTES };
+/* POST /api/chat/feedback: "wrong" or "unclear" from the learner. The row
+   stays on the server for prompt tuning (admin: GET /api/v1/admin/ai/feedback)
+   and the page also keeps its own copy for the next prompt. */
+async function feedback(req, res) {
+  const body = req.body || {};
+  const label = body.label === 'wrong' || body.label === 'unclear' ? body.label : '';
+  if (!label) {
+    return res.status(400).json({ ok: false, error: { code: 'bad_feedback', message: 'Choose wrong or unclear.' } });
+  }
+  const device = String(req.headers['x-fluentify-device'] || '').slice(0, 80);
+  const roleplay = String(body.roleplay || '').slice(0, 40);
+  const question = String(body.question || '').slice(0, 400);
+  const reply = String(body.reply || '').slice(0, 600);
+  try {
+    db.prepare(`INSERT INTO chat_feedback(device_id, roleplay, question, reply, label)
+      VALUES (?,?,?,?,?)`).run(device, roleplay, question, reply, label);
+  } catch (e) {
+    console.error('[feedback]', e.message);
+    return res.status(500).json({ ok: false, error: { code: 'server_error', message: 'Could not save feedback.' } });
+  }
+  return res.json({ ok: true });
+}
+
+module.exports = { handle, raw, doc, build, ROUTES, feedback };

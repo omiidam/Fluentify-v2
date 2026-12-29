@@ -38,7 +38,10 @@
     "engine": "vosk",
     "script": "app/vosk.js",
     "model": "vosk/vosk-model-small-en-us-0.15.tar.gz",
-    "sample_rate": 16000
+    "sample_rate": 16000,
+    "auto_stop_ms": 8000,
+    "_grammar": "Optional vocabulary bias: an array of phrases, for example [\"good morning\", \"i would like a coffee\"]. Vosk then recognises only these phrases plus unknown speech. Leave it out for free conversation.",
+    "grammar": []
   },
 
   "android": {
