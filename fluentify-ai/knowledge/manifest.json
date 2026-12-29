@@ -1,0 +1,395 @@
+{
+  "name": "Fluentify AI Knowledge Base",
+  "version": "1.0.0",
+  "last_updated": "2026-12-29",
+  "description": "Authoritative Phase 1 Knowledge Base for Fluentify application guidance and English learning support.",
+  "documents": [
+    {
+      "id": "core-app-overview",
+      "path": "knowledge/core/app-overview.md",
+      "category": "core",
+      "related_feature_ids": ["home-dashboard", "vocabulary", "grammar", "listening", "reading", "level-assessment", "ai-assistant", "kids-mode", "adults-mode"],
+      "implementation_status": null,
+      "last_updated": "2026-12-29",
+      "version": "1.0.0"
+    },
+    {
+      "id": "core-application-architecture",
+      "path": "knowledge/core/application-architecture.md",
+      "category": "core",
+      "related_feature_ids": ["ai-assistant", "account", "progress-tracking"],
+      "implementation_status": null,
+      "last_updated": "2026-12-29",
+      "version": "1.0.0"
+    },
+    {
+      "id": "core-user-categories",
+      "path": "knowledge/core/user-categories.md",
+      "category": "core",
+      "related_feature_ids": ["kids-mode", "adults-mode"],
+      "implementation_status": null,
+      "last_updated": "2026-12-29",
+      "version": "1.0.0"
+    },
+    {
+      "id": "core-navigation",
+      "path": "knowledge/core/navigation.md",
+      "category": "core",
+      "related_feature_ids": ["home-dashboard", "vocabulary", "grammar", "listening", "reading", "level-assessment", "ai-assistant", "kids-tools", "kids-games"],
+      "implementation_status": null,
+      "last_updated": "2026-12-29",
+      "version": "1.0.0"
+    },
+    {
+      "id": "core-terminology",
+      "path": "knowledge/core/terminology.md",
+      "category": "core",
+      "related_feature_ids": ["review", "study-plan", "learning-path", "ai-assistant"],
+      "implementation_status": null,
+      "last_updated": "2026-12-29",
+      "version": "1.0.0"
+    },
+    {
+      "id": "feature-home",
+      "path": "knowledge/features/home.md",
+      "category": "features",
+      "related_feature_ids": ["home-dashboard", "study-plan", "learning-goals", "progress-tracking", "review", "level-assessment", "learning-path"],
+      "implementation_status": "IMPLEMENTED",
+      "last_updated": "2026-12-29",
+      "version": "1.0.0"
+    },
+    {
+      "id": "feature-today",
+      "path": "knowledge/features/today.md",
+      "category": "features",
+      "related_feature_ids": ["todays-english", "vocabulary", "everyday-sentences", "review"],
+      "implementation_status": "IMPLEMENTED",
+      "last_updated": "2026-12-29",
+      "version": "1.0.0"
+    },
+    {
+      "id": "feature-vocabulary",
+      "path": "knowledge/features/vocabulary.md",
+      "category": "features",
+      "related_feature_ids": ["vocabulary", "review", "todays-english", "study-plan", "sentence-analyzer", "ai-assistant"],
+      "implementation_status": "IMPLEMENTED",
+      "last_updated": "2026-12-29",
+      "version": "1.0.0"
+    },
+    {
+      "id": "feature-grammar",
+      "path": "knowledge/features/grammar.md",
+      "category": "features",
+      "related_feature_ids": ["grammar", "study-plan", "sentence-analyzer", "practice-exercises", "level-assessment"],
+      "implementation_status": "IMPLEMENTED",
+      "last_updated": "2026-12-29",
+      "version": "1.0.0"
+    },
+    {
+      "id": "feature-listening",
+      "path": "knowledge/features/listening.md",
+      "category": "features",
+      "related_feature_ids": ["listening", "study-plan", "vocabulary", "reading", "level-assessment", "practice-exercises", "todays-english"],
+      "implementation_status": "IMPLEMENTED",
+      "last_updated": "2026-12-29",
+      "version": "1.0.0"
+    },
+    {
+      "id": "feature-reading",
+      "path": "knowledge/features/reading.md",
+      "category": "features",
+      "related_feature_ids": ["reading", "mini-stories", "books", "vocabulary", "review", "study-plan", "level-assessment"],
+      "implementation_status": "IMPLEMENTED",
+      "last_updated": "2026-12-29",
+      "version": "1.0.0"
+    },
+    {
+      "id": "feature-stories",
+      "path": "knowledge/features/stories.md",
+      "category": "features",
+      "related_feature_ids": ["mini-stories", "reading", "vocabulary", "review", "study-plan", "level-assessment"],
+      "implementation_status": "IMPLEMENTED",
+      "last_updated": "2026-12-29",
+      "version": "1.0.0"
+    },
+    {
+      "id": "feature-books",
+      "path": "knowledge/features/books.md",
+      "category": "features",
+      "related_feature_ids": ["books", "vocabulary", "grammar", "reading", "review", "study-plan", "level-assessment"],
+      "implementation_status": "IMPLEMENTED",
+      "last_updated": "2026-12-29",
+      "version": "1.0.0"
+    },
+    {
+      "id": "feature-sentences",
+      "path": "knowledge/features/sentences.md",
+      "category": "features",
+      "related_feature_ids": ["everyday-sentences", "vocabulary", "grammar", "review", "study-plan", "level-assessment", "todays-english"],
+      "implementation_status": "IMPLEMENTED",
+      "last_updated": "2026-12-29",
+      "version": "1.0.0"
+    },
+    {
+      "id": "feature-sentence-analyzer",
+      "path": "knowledge/features/sentence-analyzer.md",
+      "category": "features",
+      "related_feature_ids": ["sentence-analyzer", "grammar", "ai-assistant", "writing", "practice-exercises"],
+      "implementation_status": "IMPLEMENTED",
+      "last_updated": "2026-12-29",
+      "version": "1.0.0"
+    },
+    {
+      "id": "feature-review",
+      "path": "knowledge/features/review.md",
+      "category": "features",
+      "related_feature_ids": ["review", "vocabulary", "everyday-sentences", "weekly-quiz", "progress-tracking", "study-plan", "practice-exercises"],
+      "implementation_status": "IMPLEMENTED",
+      "last_updated": "2026-12-29",
+      "version": "1.0.0"
+    },
+    {
+      "id": "feature-exercises",
+      "path": "knowledge/features/exercises.md",
+      "category": "features",
+      "related_feature_ids": ["practice-exercises", "grammar", "books", "speaking", "writing", "review", "weekly-quiz", "progress-tracking"],
+      "implementation_status": "IMPLEMENTED",
+      "last_updated": "2026-12-29",
+      "version": "1.0.0"
+    },
+    {
+      "id": "feature-writing",
+      "path": "knowledge/features/writing.md",
+      "category": "features",
+      "related_feature_ids": ["writing", "level-assessment", "weekly-quiz", "practice-exercises", "ai-assistant", "review"],
+      "implementation_status": "PARTIALLY_IMPLEMENTED",
+      "last_updated": "2026-12-29",
+      "version": "1.0.0"
+    },
+    {
+      "id": "feature-speaking",
+      "path": "knowledge/features/speaking.md",
+      "category": "features",
+      "related_feature_ids": ["speaking", "ai-assistant", "practice-exercises", "level-assessment", "listening", "kids-tools"],
+      "implementation_status": "PARTIALLY_IMPLEMENTED",
+      "last_updated": "2026-12-29",
+      "version": "1.0.0"
+    },
+    {
+      "id": "feature-weekly-quiz",
+      "path": "knowledge/features/weekly-quiz.md",
+      "category": "features",
+      "related_feature_ids": ["weekly-quiz", "review", "writing", "home-dashboard", "practice-exercises", "progress-tracking"],
+      "implementation_status": "IMPLEMENTED",
+      "last_updated": "2026-12-29",
+      "version": "1.0.0"
+    },
+    {
+      "id": "feature-kids-games",
+      "path": "knowledge/features/kids-games.md",
+      "category": "features",
+      "related_feature_ids": ["kids-games", "kids-mode", "kids-tools", "vocabulary"],
+      "implementation_status": "IMPLEMENTED",
+      "last_updated": "2026-12-29",
+      "version": "1.0.0"
+    },
+    {
+      "id": "feature-kids-tools",
+      "path": "knowledge/features/kids-tools.md",
+      "category": "features",
+      "related_feature_ids": ["kids-tools", "kids-mode", "kids-games", "review", "speaking", "vocabulary"],
+      "implementation_status": "IMPLEMENTED",
+      "last_updated": "2026-12-29",
+      "version": "1.0.0"
+    },
+    {
+      "id": "learning-cefr-levels",
+      "path": "knowledge/learning/cefr-levels.md",
+      "category": "learning",
+      "related_feature_ids": ["level-assessment", "learning-path", "study-plan"],
+      "implementation_status": null,
+      "last_updated": "2026-12-29",
+      "version": "1.0.0"
+    },
+    {
+      "id": "learning-level-assessment",
+      "path": "knowledge/learning/level-assessment.md",
+      "category": "learning",
+      "related_feature_ids": ["level-assessment", "study-plan", "learning-path", "writing", "speaking", "home-dashboard"],
+      "implementation_status": "IMPLEMENTED",
+      "last_updated": "2026-12-29",
+      "version": "1.0.0"
+    },
+    {
+      "id": "learning-study-plan",
+      "path": "knowledge/learning/study-plan.md",
+      "category": "learning",
+      "related_feature_ids": ["study-plan", "level-assessment", "home-dashboard", "learning-goals", "progress-tracking", "learning-path", "ai-assistant"],
+      "implementation_status": "IMPLEMENTED",
+      "last_updated": "2026-12-29",
+      "version": "1.0.0"
+    },
+    {
+      "id": "learning-learning-goals",
+      "path": "knowledge/learning/learning-goals.md",
+      "category": "learning",
+      "related_feature_ids": ["learning-goals", "home-dashboard", "progress-tracking", "study-plan", "weekly-quiz", "kids-tools"],
+      "implementation_status": "IMPLEMENTED",
+      "last_updated": "2026-12-29",
+      "version": "1.0.0"
+    },
+    {
+      "id": "learning-progress-tracking",
+      "path": "knowledge/learning/progress-tracking.md",
+      "category": "learning",
+      "related_feature_ids": ["progress-tracking", "home-dashboard", "review", "learning-goals", "study-plan", "account", "weekly-quiz"],
+      "implementation_status": "IMPLEMENTED",
+      "last_updated": "2026-12-29",
+      "version": "1.0.0"
+    },
+    {
+      "id": "learning-learning-path",
+      "path": "knowledge/learning/learning-path.md",
+      "category": "learning",
+      "related_feature_ids": ["learning-path", "level-assessment", "study-plan", "grammar", "vocabulary", "reading", "listening", "writing", "speaking"],
+      "implementation_status": "IMPLEMENTED",
+      "last_updated": "2026-12-29",
+      "version": "1.0.0"
+    },
+    {
+      "id": "user-account",
+      "path": "knowledge/user/account.md",
+      "category": "user",
+      "related_feature_ids": ["account", "user-profile", "subscriptions", "kids-mode", "adults-mode", "progress-tracking"],
+      "implementation_status": "IMPLEMENTED",
+      "last_updated": "2026-12-29",
+      "version": "1.0.0"
+    },
+    {
+      "id": "user-user-profile",
+      "path": "knowledge/user/user-profile.md",
+      "category": "user",
+      "related_feature_ids": ["user-profile", "account", "kids-mode", "adults-mode", "subscriptions", "progress-tracking"],
+      "implementation_status": "IMPLEMENTED",
+      "last_updated": "2026-12-29",
+      "version": "1.0.0"
+    },
+    {
+      "id": "user-kids-mode",
+      "path": "knowledge/user/kids-mode.md",
+      "category": "user",
+      "related_feature_ids": ["kids-mode", "kids-tools", "kids-games", "adults-mode", "account"],
+      "implementation_status": "IMPLEMENTED",
+      "last_updated": "2026-12-29",
+      "version": "1.0.0"
+    },
+    {
+      "id": "user-adults-mode",
+      "path": "knowledge/user/adults-mode.md",
+      "category": "user",
+      "related_feature_ids": ["adults-mode", "home-dashboard", "level-assessment", "study-plan", "learning-path", "books", "practice-exercises", "subscriptions", "kids-mode"],
+      "implementation_status": "IMPLEMENTED",
+      "last_updated": "2026-12-29",
+      "version": "1.0.0"
+    },
+    {
+      "id": "user-subscriptions",
+      "path": "knowledge/user/subscriptions.md",
+      "category": "user",
+      "related_feature_ids": ["subscriptions", "account", "ai-assistant", "books", "vocabulary", "grammar", "listening", "reading"],
+      "implementation_status": "PARTIALLY_IMPLEMENTED",
+      "last_updated": "2026-12-29",
+      "version": "1.0.0"
+    },
+    {
+      "id": "ai-assistant",
+      "path": "knowledge/ai/ai-assistant.md",
+      "category": "ai",
+      "related_feature_ids": ["ai-assistant", "account", "speaking", "review", "sentence-analyzer"],
+      "implementation_status": "IMPLEMENTED",
+      "last_updated": "2026-12-29",
+      "version": "1.0.0"
+    },
+    {
+      "id": "ai-deepseek-integration",
+      "path": "knowledge/ai/deepseek-integration.md",
+      "category": "ai",
+      "related_feature_ids": ["ai-assistant", "level-assessment", "study-plan", "account"],
+      "implementation_status": "IMPLEMENTED",
+      "last_updated": "2026-12-29",
+      "version": "1.0.0"
+    },
+    {
+      "id": "ai-capabilities",
+      "path": "knowledge/ai/ai-capabilities.md",
+      "category": "ai",
+      "related_feature_ids": ["ai-assistant", "level-assessment", "study-plan", "sentence-analyzer", "review"],
+      "implementation_status": null,
+      "last_updated": "2026-12-29",
+      "version": "1.0.0"
+    },
+    {
+      "id": "ai-limitations",
+      "path": "knowledge/ai/ai-limitations.md",
+      "category": "ai",
+      "related_feature_ids": ["ai-assistant", "speaking", "level-assessment", "subscriptions"],
+      "implementation_status": null,
+      "last_updated": "2026-12-29",
+      "version": "1.0.0"
+    },
+    {
+      "id": "policy-feature-availability",
+      "path": "knowledge/policies/feature-availability.md",
+      "category": "policies",
+      "related_feature_ids": ["home-dashboard", "ai-assistant", "account", "subscriptions"],
+      "implementation_status": null,
+      "last_updated": "2026-12-29",
+      "version": "1.0.0"
+    },
+    {
+      "id": "policy-access-control",
+      "path": "knowledge/policies/access-control.md",
+      "category": "policies",
+      "related_feature_ids": ["account", "subscriptions", "kids-mode"],
+      "implementation_status": null,
+      "last_updated": "2026-12-29",
+      "version": "1.0.0"
+    },
+    {
+      "id": "policy-known-limitations",
+      "path": "knowledge/policies/known-limitations.md",
+      "category": "policies",
+      "related_feature_ids": ["ai-assistant", "subscriptions", "level-assessment", "writing", "speaking"],
+      "implementation_status": null,
+      "last_updated": "2026-12-29",
+      "version": "1.0.0"
+    },
+    {
+      "id": "policy-unsupported-functionality",
+      "path": "knowledge/policies/unsupported-functionality.md",
+      "category": "policies",
+      "related_feature_ids": ["subscriptions", "ai-assistant", "writing", "speaking"],
+      "implementation_status": null,
+      "last_updated": "2026-12-29",
+      "version": "1.0.0"
+    },
+    {
+      "id": "faq",
+      "path": "knowledge/faq/frequently-asked-questions.md",
+      "category": "faq",
+      "related_feature_ids": ["home-dashboard", "vocabulary", "grammar", "listening", "reading", "level-assessment", "study-plan", "learning-goals", "account", "subscriptions", "kids-mode", "adults-mode", "ai-assistant"],
+      "implementation_status": null,
+      "last_updated": "2026-12-29",
+      "version": "1.0.0"
+    },
+    {
+      "id": "agent-system-prompt",
+      "path": "agent/system-prompt.md",
+      "category": "agent",
+      "related_feature_ids": ["ai-assistant"],
+      "implementation_status": null,
+      "last_updated": "2026-12-29",
+      "version": "1.0.0"
+    }
+  ]
+}

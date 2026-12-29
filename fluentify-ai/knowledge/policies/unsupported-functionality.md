@@ -1,0 +1,44 @@
+# Unsupported and Not-Implemented Functionality
+
+The assistant must not claim any item here is available. If the code has a limited placeholder, the status is stated.
+
+## Verified Not Implemented / Not Configured
+
+- **Payments and checkout:** `POST /api/v1/me/market/order` returns `400 not_configured`; `GET /me/market` returns `{plans: [], packs: []}`; order status returns 404; token purchases have no backend. Upgrade requests only queue an audit event.
+- **Email delivery:** `/auth/password/forgot` returns `sent:false` with a note that email delivery is not configured; `/auth/password/reset` and `/auth/verify-email` throw `not_configured`.
+- **Account deletion:** no learner UI/API for deleting the account.
+- **Notifications/reminders:** Account notifications page says this version sends none and has no setting.
+- **Dedicated adult Writing course/panel:** no standalone Writing panel; writing exists inside Level check, Weekly quiz, exercises, chat, and kids tools.
+- **Dedicated adult Speaking course:** no standalone Speaking panel/course; speaking exists via chat listen mode, Practice Say it/Dictation, level-check unscored practice, and kids say-the-word. Speaking is not scored.
+- **C2 assessment:** the level check tests A1–C1 only, even though the path defines C2 and AI level guidance includes C2.
+- **Kids access to adult sections:** no Level check, Learning path, Books, Practice drawer, Weekly quiz, or adult Review deck for kids. Kids content is a smaller separate set.
+- **Teacher/parent web dashboard:** no online teacher panel or separate parent account; only the local parent report and admin panel exist.
+- **Social/community features:** no friends, chat between users, forums, leaderboards, or public profiles.
+- **Uploads:** no user file, image, or audio upload; speech recognition is input only and recordings are not stored by the app.
+- **Custom content creation:** no user-created courses, stories, or vocabulary lists; content is static shipped JSON.
+- **Payments/free-trial billing:** subscription statuses include `trialing` in the schema, but no trial/billing flow exists in the app.
+- **Server chat quota accounting:** the chat route does not count messages or decrement quota; it returns fixed quota data.
+- **RAG / embeddings / vector database / vector search / retrieval API / tool calling:** explicitly out of scope for Phase 1 and not present in the application.
+- **Model fine-tuning:** not present and out of scope.
+- **Streaming chat:** not implemented; responses are non-streaming.
+- **Email/SMS/push announcements:** announcements are in-app only.
+
+## Present but Limited (do not overstate)
+
+- **Daily chat limit:** displayed and locally counted by `Seed` (5 free / 25 Premium), reset at 00:00 GMT+3:30; server-side enforcement/accounting is incomplete.
+- **AI study plan:** can refine/reorder only the fixed section registry; server validates AI output and falls back deterministically; may be pending or unavailable offline.
+- **AI level evaluation:** asynchronous up to 10 minutes; requires the server gateway; local result/deterministic plan remain if AI fails; admin retry exists.
+- **Remote speech recognition:** tinyasr offline models are bundled, but browser/Android speech support and microphone permissions vary; unsupported browsers fall back to typing with an explanation.
+- **Sync:** record batch sync with cursor, not real-time; local-first; 14-day offline grace for server-auth sessions.
+- **Books/lessons audio/speaking:** some exercises are skipped when the device has no speech recognizer.
+
+## Out-of-Scope for This Phase
+
+- Phase 2 RAG integration, retrieval APIs, embeddings, chunking pipelines, and tool calling.
+- Any change to the existing DeepSeek/AI gateway integration, backend framework, frontend architecture, or unrelated functionality.
+
+## Source References
+
+- `server/api.js`, `server/content.js`, `server/assessment.js`, `server/db.js`
+- `web/app/src/account/Auth.ts`, `web/app/main-mid.js`, `web/app/main-core.js`, `web/app/src/level/Level.ts`
+- `web/app/kids-tools.js`, `README.md`, `Readme.txt`
