@@ -238,6 +238,7 @@
   #app nav button[data-tab="content"]::before{color:#4f46e5;background:rgba(79,70,229,.12)}
   #app nav button[data-tab="lessons"]::before{color:#be185d;background:rgba(190,24,93,.11)}
   #app nav button[data-tab="ai"]::before{color:#7e22ce;background:rgba(126,34,206,.12)}
+  #app nav button[data-tab="feedback"]::before{color:#0369a1;background:rgba(3,105,161,.12)}
   #app nav button[data-tab="audit"]::before{color:#475569;background:rgba(71,85,105,.12)}
   #app nav button[data-tab="mfa"]::before{color:#b45309;background:rgba(180,83,9,.12)}
   #app nav button.on::before{color:#fff;background:rgba(255,255,255,.18)}
@@ -451,6 +452,10 @@
     .pagehead-title{align-items:flex-start}
     .pageico{width:40px;height:40px;border-radius:12px;font-size:16px}
   }
+  /* ===================== chat feedback ===================== */
+  .fbtable{min-width:780px}
+  .fbtable .fb-cell{max-width:320px;white-space:pre-wrap;overflow-wrap:anywhere;direction:ltr;text-align:left}
+  .fbtable .fb-time{white-space:nowrap;direction:ltr;font-variant-numeric:tabular-nums;color:var(--muted);font-size:11.5px}
   @media(prefers-reduced-motion:reduce){
     *,*::before,*::after{animation-duration:.01ms !important;transition-duration:.01ms !important}
   }
@@ -508,6 +513,7 @@
       <button data-tab="lessons" data-ico="LS">دسترسی درس‌ها</button>
       <span class="navlabel">کنترل‌ها</span>
       <button data-tab="ai" data-ico="AI">هوش مصنوعی</button>
+      <button data-tab="feedback" data-ico="FB">بازخورد چت</button>
       <button data-tab="audit" data-ico="AU">گزارش فعالیت</button>
       <button data-tab="mfa" data-ico="SC">امنیت</button>
     </nav>
@@ -734,6 +740,7 @@
           <p class="muted">اگر درگاه خاموش یا ناموفق باشد، نتیجه و برنامهٔ محلی برنامه معتبر می‌ماند.</p>
           <div class="quickactions">
             <button class="act ghost sm" type="button" data-goto="assessments">دیدن سنجش‌های سطح</button>
+            <button class="act ghost sm" type="button" data-goto="feedback">دیدن بازخورد چت</button>
           </div>
         </div>
         <div class="row">
@@ -777,6 +784,15 @@
           <button class="act ghost" id="aitest">ارسال درخواست آزمایشی</button>
         </div>
         <div id="aitestout"></div>
+      </section>
+
+      <section id="tab-feedback" aria-busy="false">
+        <div class="quickbar">
+          <button class="act ghost sm" type="button" id="fbrefresh">به‌روزرسانی</button>
+        </div>
+        <p class="muted">پاسخ‌هایی که زبان‌آموزان نادرست یا نامفهوم علامت زده‌اند، از تازه‌ترین. پرسش، پاسخ مربی، برچسب، نقش‌آفرینی و زمان هر مورد را ببین تا دستور سیستم را بهتر کنی.</p>
+        <div id="fbcounts"></div>
+        <div id="feedback"></div>
       </section>
 
       <section id="tab-audit" aria-busy="false">
@@ -824,6 +840,7 @@
     content: ["بسته‌های محتوا", "انتشار بستهٔ محتوای بررسی‌شده برای دانلود برنامه.", "▤"],
     lessons: ["دسترسی درس‌ها", "مشخص کن حساب رایگان در هر بخش چه چیزی را باز کند.", "◫"],
     ai: ["درگاه هوش مصنوعی", "تنظیمات اتصال گفت‌وگوی زبان‌آموزان.", "✧"],
+    feedback: ["بازخورد چت", "پاسخ‌هایی که زبان‌آموزان نادرست یا نامفهوم علامت زده‌اند، از تازه‌ترین.", "⚑"],
     audit: ["گزارش فعالیت", "همهٔ تغییرات مدیریت، از تازه‌ترین.", "☰"],
     mfa: ["امنیت", "ورود دو مرحله‌ای برای این مدیر.", "⛨"],
   };
@@ -1047,7 +1064,7 @@
     const map = {
       dashboard: "stats", users: "users", assessments: "assessments", config: "cfghistory", flags: "flags",
       announce: "annlist", releases: "releases", content: "packages",
-      lessons: "lesson_sections", audit: "audit", ai: "aiinfo",
+      lessons: "lesson_sections", audit: "audit", ai: "aiinfo", feedback: "feedback",
     };
     const id = map[tab];
     const box = id ? $(id) : null;
@@ -1891,6 +1908,38 @@
       "<br>همهٔ گفت‌وگوهای زبان‌آموزان از این درگاه استفاده می‌کنند. کلید روی سرور می‌ماند.";
   }
   LOADERS.ai = loadAi;
+
+  /* ---------------------------------------------------- chat feedback */
+  const FB_LABEL_FA = {wrong: "نادرست", unclear: "نامفهوم"};
+  async function loadFeedback(force) {
+    const d = await api("/ai/feedback", {force: !!force});
+    const rows = d.feedback || [];
+    const wrong = rows.filter((r) => r.label === "wrong").length;
+    const unclear = rows.filter((r) => r.label === "unclear").length;
+    $("fbcounts").innerHTML = '<div class="table-topline"><span class="countpill">' +
+      esc(rows.length) + ' مورد</span><span class="muted">' + esc(wrong) +
+      ' نادرست · ' + esc(unclear) + ' نامفهوم · از تازه‌ترین</span></div>';
+    if (!rows.length) {
+      $("feedback").innerHTML = '<div class="empty">هنوز بازخوردی ثبت نشده است.</div>';
+      return;
+    }
+    $("feedback").innerHTML = '<div class="table-wrap"><table class="fbtable"><thead><tr>' +
+      '<th>زمان</th><th>برچسب</th><th>پرسش زبان‌آموز</th><th>پاسخ مربی</th><th>نقش‌آفرینی</th>' +
+      '</tr></thead><tbody>' + rows.map((r) => {
+        const cls = r.label === "wrong" ? "bad" : r.label === "unclear" ? "warn" : "";
+        const reply = String(r.reply || "").replace(/\*\*/g, "");
+        return '<tr>' +
+          '<td class="fb-time" dir="ltr">' + esc(fmtTime(r.created_at)) + '</td>' +
+          '<td><span class="pill ' + cls + '">' + esc(FB_LABEL_FA[r.label] || r.label) + '</span></td>' +
+          '<td class="fb-cell" dir="ltr">' + esc(r.question || "—") + '</td>' +
+          '<td class="fb-cell" dir="ltr">' + esc(reply || "—") + '</td>' +
+          '<td class="fb-cell" dir="ltr">' + esc(r.roleplay || "—") + '</td>' +
+        '</tr>';
+      }).join("") + '</tbody></table></div>';
+  }
+  LOADERS.feedback = loadFeedback;
+  $("fbrefresh").addEventListener("click", () =>
+    loadFeedback(true).catch((e) => msg(e.message)));
 
   $("aisave").addEventListener("click", async () => {
     const btn = $("aisave");
