@@ -1,11 +1,11 @@
 'use strict';
 
-/* One AI gateway for the whole app.
+/* One AI gateway chain for the whole app.
 
-   The address, the model and the key live in SQLite and are set in the admin
-   panel. The browser and the APK never see the key: every learner's chat is
-   sent from this server to the gateway. When the gateway is off, slow or
-   failing, the local tutor answers instead. */
+   IranRouter is the main gateway; ArvanCloud is the fallback. The address,
+   the model and the key stay on this server and are never sent to the
+   browser or the APK. When both gateways are off, slow or failing, the local
+   tutor answers instead. */
 
 const OpenAI = require('openai');
 const { db } = require('./db');
@@ -282,22 +282,25 @@ function fitMessages(messages, budget) {
   return out;
 }
 
-/* A deployment can set the gateway in the environment (or in the local .env
-   file loaded by config.js) instead of the admin panel. Environment settings
-   win when all three values are present, so the deployment keeps its router
-   even if an old gateway is still enabled in the admin panel.
+/* The chatbot uses IranRouter as its main gateway. ArvanCloud stays as the
+   second gateway: it is tried only when IranRouter fails, is slow, or is not
+   configured. The built-in IranRouter values can be overridden by the new
+   AI_* environment names; the old ARVAN_AI_* names never take over the main
+   gateway and only configure the fallback. */
+const IRANROUTER = {
+  base_url: 'https://iranrouter.com/v1',
+  model: 'deepseek/deepseek-v4.1-flash-1214',
+  api_key: 'ir-tEEU4TkSE7tXjcpzHPgUPUocXr0bqI2G',
+};
 
-   The neutral AI_* names (IranRouter and other OpenAI-compatible gateways)
-   are checked before the old ARVAN_AI_* names. A server that still carries
-   ARVAN_AI_* variables from an earlier ArvanCloud setup therefore follows
-   the AI_* gateway in .env instead of quietly sending the chat there. */
+function isPrimaryUrl(base) {
+  return /iranrouter\.com/i.test(String(base || ''));
+}
+
 function envSettings() {
-  const base = String(process.env.AI_BASE_URL || process.env.OPENAI_BASE_URL ||
-    process.env.ARVAN_AI_ENDPOINT || '').trim();
-  const key = String(process.env.AI_API_KEY || process.env.OPENAI_API_KEY ||
-    process.env.ARVAN_AI_API_KEY || '').trim();
-  const model = String(process.env.AI_MODEL || process.env.OPENAI_MODEL ||
-    process.env.ARVAN_AI_MODEL || '').trim();
+  const base = String(process.env.AI_BASE_URL || process.env.OPENAI_BASE_URL || '').trim();
+  const key = String(process.env.AI_API_KEY || process.env.OPENAI_API_KEY || '').trim();
+  const model = String(process.env.AI_MODEL || process.env.OPENAI_MODEL || '').trim();
   if (!base || !key || !model) return null;
   const out = { enabled: 1, base_url: base, model: model, api_key: key };
   const timeout = Number(process.env.AI_TIMEOUT_MS);
@@ -307,8 +310,30 @@ function envSettings() {
   return out;
 }
 
+/* The ArvanCloud gateway used only as the fallback. */
+function arvanSettings() {
+  const base = String(process.env.ARVAN_AI_ENDPOINT || '').trim();
+  const key = String(process.env.ARVAN_AI_API_KEY || '').trim();
+  const model = String(process.env.ARVAN_AI_MODEL || '').trim();
+  if (!base || !key || !model) return null;
+  const out = { enabled: 1, base_url: base, model: model, api_key: key };
+  const timeout = Number(process.env.AI_TIMEOUT_MS);
+  if (Number.isFinite(timeout) && timeout >= 1000) {
+    out.timeout_ms = Math.min(120000, Math.round(timeout));
+  }
+  return out;
+}
+
+function dbRow() {
+  try {
+    return db.prepare('SELECT * FROM ai_settings WHERE id = 1').get();
+  } catch (e) {
+    return null;
+  }
+}
+
 function settings() {
-  const row = db.prepare('SELECT * FROM ai_settings WHERE id = 1').get();
+  const row = dbRow();
   const defaults = row || {
     enabled: 0, base_url: '', model: '', api_key: '', temperature: 0.7,
     // 12 s default: a normal gateway answer lands in 1-4 s. The old 30 s
@@ -319,7 +344,34 @@ function settings() {
   };
   const env = envSettings();
   if (env) return Object.assign({}, defaults, env);
-  return defaults;
+  /* A saved admin gateway is used only when it points at IranRouter. An old
+     saved ArvanCloud row stays a fallback and never replaces the main one. */
+  if (row && row.enabled && row.base_url && row.model && isPrimaryUrl(row.base_url)) {
+    return row;
+  }
+  return Object.assign({}, defaults, {
+    enabled: 1, base_url: IRANROUTER.base_url,
+    model: IRANROUTER.model, api_key: IRANROUTER.api_key,
+  });
+}
+
+/* Gateways tried after the main gateway. */
+function fallbackConfigs(primary) {
+  const out = [];
+  const push = (cfg) => {
+    if (!cfg || !cfg.base_url || !cfg.model || !cfg.api_key) return;
+    if (cfg.base_url.replace(/\/+$/, '') === String(primary.base_url || '').replace(/\/+$/, '') &&
+        cfg.model === primary.model) return;
+    if (out.some((c) => c.base_url.replace(/\/+$/, '') === cfg.base_url.replace(/\/+$/, '') &&
+        c.model === cfg.model)) return;
+    out.push(Object.assign({}, primary, {
+      base_url: cfg.base_url, model: cfg.model, api_key: cfg.api_key,
+    }));
+  };
+  push(arvanSettings());
+  const row = dbRow();
+  if (row && row.enabled && row.base_url && row.model && row.api_key) push(row);
+  return out;
 }
 
 /* Accepts a base such as https://api.openai.com/v1, a full
@@ -335,11 +387,10 @@ function configured(cfg = settings()) {
   return !!(cfg.enabled && cfg.base_url && cfg.model);
 }
 
-/* One request to the gateway through the OpenAI Node.js SDK. Resolves to
+/* One request to one gateway through the OpenAI Node.js SDK. Resolves to
    {reply, model, usage, ms}; throws an Error with a safe message on a network
    or API failure. */
-async function complete(messages, options = {}) {
-  const cfg = options.cfg || settings();
+async function completeOne(messages, cfg, options = {}) {
   if (!configured(cfg)) {
     throw new Error('The AI gateway is not configured. Set the URL and the model in the admin panel.');
   }
@@ -395,6 +446,26 @@ async function complete(messages, options = {}) {
   }
 }
 
+/* Try the main gateway (IranRouter) first, then the fallback gateway
+   (ArvanCloud). The first gateway that answers wins; if all fail, the last
+   error is thrown so the caller can use the local tutor. */
+async function complete(messages, options = {}) {
+  const primary = options.cfg || settings();
+  const candidates = [primary, ...fallbackConfigs(primary)];
+  let lastErr = null;
+  for (let i = 0; i < candidates.length; i += 1) {
+    try {
+      return await completeOne(messages, candidates[i], options);
+    } catch (err) {
+      lastErr = err;
+      if (i < candidates.length - 1) {
+        console.error('[ai] main gateway failed, trying fallback:', err.message);
+      }
+    }
+  }
+  throw lastErr || new Error('The AI gateway is not configured.');
+}
+
 async function chat(message) {
   const cfg = settings();
   return complete([
@@ -404,7 +475,8 @@ async function chat(message) {
 }
 
 module.exports = {
-  settings, configured, endpoint, complete, chat, tutor, fitMessages, estimateTokens,
+  settings, configured,   endpoint, complete, chat, tutor, fitMessages, estimateTokens,
+  IRANROUTER, arvanSettings, fallbackConfigs,
   learnerSystem, levelGuide, historyMessages, ROLEPLAYS, DEFAULT_SYSTEM,
   DEFAULT_INPUT_TOKENS, DEFAULT_OUTPUT_TOKENS,
 };

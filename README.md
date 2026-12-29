@@ -155,17 +155,22 @@ The page has no external stylesheet or font link.
 
 ## AI gateway
 
-Set the gateway in `.env` (automatic on server start; existing process
-variables win) or open `/admin` → **AI**. One gateway serves every learner.
+The chatbot uses **IranRouter** (`https://iranrouter.com/v1`, model
+`deepseek/deepseek-v4.1-flash-1214`) as its main gateway. If IranRouter is not
+reachable or fails, the server tries **ArvanCloud** (`ARVAN_AI_*`) next. If
+both fail, the local tutor answers. One gateway chain serves every learner.
 
 `.env` keys:
 
-- `AI_BASE_URL`: for example `https://iranrouter.com/v1`
-- `AI_MODEL`: for example `deepseek/deepseek-v4.1-flash-1214`
-- `AI_API_KEY`: the server-side key
+- `AI_BASE_URL`: override the main IranRouter URL
+- `AI_MODEL`: override the main model
+- `AI_API_KEY`: override the main key (stays on the server)
 - `AI_TIMEOUT_MS`: optional timeout, default 45000 ms
+- `ARVAN_AI_ENDPOINT`, `ARVAN_AI_MODEL`, `ARVAN_AI_API_KEY`: fallback gateway
 
-When the environment holds all three values, they override the admin panel.
+When the environment holds all three `AI_*` values, they override the main
+gateway. A saved ArvanCloud URL in `/admin` → **AI** is used only as the
+fallback and cannot replace IranRouter.
 
 Admin panel settings:
 
