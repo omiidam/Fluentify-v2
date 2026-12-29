@@ -1858,7 +1858,6 @@ const STT = {
   tinyLoading: false,
   tinyBroken: false,
   tinyProgress: 0,
-  _tinyPromise: null,
   _tinyStarting: false,
   _tinyActive: false,
   _tinyGen: 0,
@@ -1879,13 +1878,18 @@ const STT = {
   sink: null,
 
   /* tinyasr runs in the page with WebAssembly and needs the microphone. The
-     bundled model is English only, so other languages keep their engine. */
+     bundled models are English and Persian, so other languages keep their
+     browser engine. */
+  _tinyLang() {
+    return /^fa/i.test(this.lang()) ? 'fa' : 'en';
+  },
+
   canTiny() {
     const v = this.cfg.tinyasr || {};
     if (v.enabled === false || this.tinyBroken) return false;
     if (typeof WebAssembly === 'undefined' || typeof Worker === 'undefined') return false;
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return false;
-    return /^en/i.test(this.lang());
+    return /^(en|fa)/i.test(this.lang());
   },
 
   engine() {
@@ -2124,21 +2128,25 @@ const STT = {
     }, ms);
   },
 
-  /* Load the tinyasr script and model once. The promise is kept, so every
-     later utterance reuses the model; a failure clears it and marks the
-     engine broken so the browser speech engine takes over for the page. */
-  _loadTiny() {
-    if (this._tinyPromise) return this._tinyPromise;
+  /* Load the tinyasr script and the model for the current language once.
+     Each language model is kept, so later utterances reuse it; a failure
+     clears it and marks the engine broken so the browser engine takes over. */
+  _loadTiny(lang) {
+    const code = lang === 'fa' ? 'fa' : 'en';
+    if (!this._tinyPromises) this._tinyPromises = {};
+    if (this._tinyPromises[code]) return this._tinyPromises[code];
     const cfg = this.cfg.tinyasr || {};
     const src = cfg.script || 'app/tinyasr.js';
     const base = cfg.base || 'tinyasr/';
-    const model = cfg.model || 'en-ru-uk.tzf.gz';
-    this._tinyPromise = new Promise((resolve, reject) => {
+    const models = Object.assign({ en: 'en-ru-uk.tzf.gz', fa: 'fa.tzf.gz' },
+      cfg.models || {});
+    if (cfg.model) models.en = cfg.model;
+    this._tinyPromises[code] = new Promise((resolve, reject) => {
       const boot = async () => {
         try {
           if (!window.TinyASR) { reject(new Error('tinyasr script loaded without TinyASR')); return; }
-          window.TinyASR.configure({ base, model, lang: 'en' });
-          await window.TinyASR.loadModel((p) => {
+          window.TinyASR.configure({ base, models, lang: code });
+          await window.TinyASR.loadModel(code, (p) => {
             if (!this.listening) return;
             const pct = Math.round(Math.max(0, Math.min(1, Number(p) || 0)) * 100);
             if (pct !== this.tinyProgress) { this.tinyProgress = pct; this.render(); }
@@ -2154,11 +2162,11 @@ const STT = {
       s.onerror = () => reject(new Error('tinyasr script did not load'));
       document.head.appendChild(s);
     });
-    this._tinyPromise.catch(() => {
-      this._tinyPromise = null;
+    this._tinyPromises[code].catch(() => {
+      delete this._tinyPromises[code];
       this.tinyBroken = true;
     });
-    return this._tinyPromise;
+    return this._tinyPromises[code];
   },
 
   _tinyTeardown() {
@@ -2226,7 +2234,8 @@ const STT = {
         return;
       }
       this.tinyStream = stream;
-      const engine = await this._loadTiny();
+      const lang = this._tinyLang();
+      const engine = await this._loadTiny(lang);
       if (!this.listening) {
         this.tinyLoading = false;
         this.render();
@@ -2234,7 +2243,7 @@ const STT = {
       }
       const gen = ++this._tinyGen;
       this._turnEnd = false;
-      await engine.start('en', {
+      await engine.start(lang, {
         onEvents: (evs) => {
           if (gen !== this._tinyGen) return;
           let changed = false;

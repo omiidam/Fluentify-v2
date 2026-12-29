@@ -109,7 +109,7 @@ if (fs.existsSync(tinyDir)) {
   const dst = path.join(www, 'tinyasr');
   fs.mkdirSync(dst, { recursive: true });
   for (const name of ['tinyasr-relaxed.wasm', 'tinyasr.wasm', 'silero_vad.onnx.gz',
-    'en-ru-uk.tzf.gz', 'LICENSE']) {
+    'en-ru-uk.tzf.gz', 'fa.tzf.gz', 'LICENSE']) {
     const file = path.join(tinyDir, name);
     if (fs.existsSync(file)) fs.copyFileSync(file, path.join(dst, name));
   }

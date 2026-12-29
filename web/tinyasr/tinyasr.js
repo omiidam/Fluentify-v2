@@ -138,13 +138,13 @@
 
   const TinyASR = {
     base: 'tinyasr/',
-    model: 'en-ru-uk.tzf.gz',
+    models: { en: 'en-ru-uk.tzf.gz', fa: 'fa.tzf.gz' },
     lang: 'en',
     _worker: null,
     _init: null,
-    _model: null,
+    _loadedModels: {},
+    _modelLoads: {},
     _bootReady: false,
-    _modelReady: false,
     _pendingInit: null,
     _pendingModel: null,
     _handlers: null,
@@ -153,8 +153,19 @@
     configure: function (opts) {
       const o = opts || {};
       if (o.base) this.base = String(o.base);
-      if (o.model) this.model = String(o.model);
+      if (o.models) Object.assign(this.models, o.models);
+      if (o.model) this.models.en = String(o.model);
       if (o.lang) this.lang = String(o.lang);
+    },
+
+    _langCode: function (lang) {
+      const code = String(lang || this.lang || 'en').toLowerCase();
+      return code.indexOf('fa') === 0 ? 'fa' : 'en';
+    },
+
+    _modelFor: function (lang) {
+      const code = this._langCode(lang);
+      return this.models[code] || this.models.en;
     },
 
     _url: function (name) {
@@ -246,7 +257,7 @@
       if (m.type === 'ready') {
         if (this._pendingInit) { this._pendingInit.resolve(); this._pendingInit = null; }
       } else if (m.type === 'loaded') {
-        this._modelReady = true;
+        if (m.file) this._loadedModels[m.file] = true;
         if (this._pendingModel) { this._pendingModel.resolve(m); this._pendingModel = null; }
       } else if (m.type === 'events') {
         const h = this._handlers;
@@ -276,38 +287,47 @@
       }
     },
 
-    /* Download and load the speech model once. onProgress gets 0..1. */
-    loadModel: function (onProgress) {
-      if (this._modelReady) return Promise.resolve({ cached: true });
-      if (this._model) return this._model;
+    /* Download and load the speech model for a language once (en or fa).
+       onProgress gets 0..1. Each model stays loaded in the worker. */
+    loadModel: function (lang, onProgress) {
+      if (typeof lang === 'function') { onProgress = lang; lang = 'en'; }
+      const code = this._langCode(lang);
+      const file = this._modelFor(code);
+      if (this._loadedModels[file]) return Promise.resolve({ cached: true, file: file });
+      if (this._modelLoads[file]) return this._modelLoads[file];
       const self = this;
-      this._model = (async function () {
+      const load = (async function () {
         await self._boot();
-        const response = await self._fetch(self.model);
+        const response = await self._fetch(file);
         const raw = await self._streamToBuffer(response, onProgress);
         const buf = await gunzip(raw);
         if (!self._worker) throw new Error('the speech worker was closed');
         const loaded = deferred();
         self._pendingModel = loaded;
-        self._worker.postMessage({ type: 'model', file: self.model, buf: buf }, [buf]);
+        self._worker.postMessage({ type: 'model', file: file, buf: buf }, [buf]);
         await loaded.promise;
+        self._loadedModels[file] = true;
+        return { file: file };
       })();
-      this._model.catch(function () {
-        self._model = null;
-        self._modelReady = false;
+      this._modelLoads[file] = load;
+      load.catch(function () {
+        delete self._modelLoads[file];
+        delete self._loadedModels[file];
       });
-      return this._model;
+      return load;
     },
 
-    /* Start a session. Resolves once the engine and model are ready and the
-       worker has been told to listen. handlers: {onEvents, onStopped, onError}. */
+    /* Start a session. Resolves once the engine and model for the language
+       are ready and the worker has been told to listen.
+       handlers: {onEvents, onStopped, onError}. */
     start: async function (lang, handlers) {
+      const code = this._langCode(lang);
       await this._boot();
-      await this.loadModel();
+      await this.loadModel(code);
       this._handlers = handlers || {};
       this._active = true;
       this._worker.postMessage({
-        type: 'start', file: this.model, lang: lang || this.lang || 'en',
+        type: 'start', file: this._modelFor(code), lang: code,
       });
     },
 

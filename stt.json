@@ -33,12 +33,15 @@
   },
 
   "tinyasr": {
-    "_readme": "Offline engine: tinyasr (WebAssembly, Apache-2.0, https://github.com/dkaraush/tinyasr) with the English model in web/tinyasr/. It runs inside the page, downloads the engine and model once (about 33 MB) and then needs no network and no browser speech service. Used for the Fluenty listening loop, and wherever Web Speech is missing. If it cannot load, the browser engine is the fallback. The bundled model is English only.",
+    "_readme": "Offline engine: tinyasr (WebAssembly, Apache-2.0, https://github.com/dkaraush/tinyasr) with English and Persian models in web/tinyasr/. It runs inside the page, downloads the engine and the model for the selected language once (about 32 MB English, 34 MB Persian) and then needs no network and no browser speech service. Used for the Fluenty listening loop, and wherever Web Speech is missing. If it cannot load, the browser engine is the fallback.",
     "enabled": true,
     "engine": "tinyasr",
     "script": "app/tinyasr.js",
     "base": "tinyasr/",
-    "model": "en-ru-uk.tzf.gz",
+    "models": {
+      "en": "en-ru-uk.tzf.gz",
+      "fa": "fa.tzf.gz"
+    },
     "sample_rate": 16000,
     "auto_stop_ms": 8000
   },
