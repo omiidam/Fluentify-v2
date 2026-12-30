@@ -1,8 +1,8 @@
-# Fluentify AI Knowledge Base — Phase 1
+# Fluentify AI Knowledge Base
 
-This folder is the authoritative, implementation-based knowledge source about the Fluentify learner application. It is written for developers, future RAG pipelines, and the Fluentify AI assistant.
+This folder is the authoritative, implementation-based knowledge source about the Fluentify learner application. It is written for developers, the RAG retrieval pipeline, and the Fluentify AI assistant.
 
-Phase 1 covers documentation and validation only. It does not add RAG, embeddings, vector storage, tool calling, or model fine-tuning.
+Phase 1 created the documentation and validator. Phase 2 adds retrieval-augmented generation (RAG) ingestion and hybrid retrieval in `server/rag/`; see `eval/rag-eval.json` for the Persian/English evaluation dataset. Tool calling, agent orchestration, and model fine-tuning are not part of Phase 2.
 
 ## Structure
 

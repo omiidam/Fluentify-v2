@@ -187,6 +187,76 @@ Set:
 shows the answer and the time. If the gateway is off, slow or failing, the chat
 falls back to the local tutor, so learners never see an error.
 
+## Retrieval-augmented generation (RAG)
+
+The Fluenty section grounds application questions in the Fluentify Knowledge
+Base (`fluentify-ai/knowledge/manifest.json`). The RAG pipeline lives in
+`server/rag/` and uses the existing SQLite database: `baai/bge-m3` embeddings
+(1024-dimensional, multilingual) plus FTS5 keyword search combined with
+Reciprocal Rank Fusion. The embedding provider is configured with
+`EMBEDDING_*` environment variables (or falls back to `AI_BASE_URL` /
+`AI_API_KEY`), independently from the DeepSeek chat model.
+
+When an application question has verified context, the server adds a bounded
+`FLUENTIFY KNOWLEDGE CONTEXT` block to the existing system prompt and sends it
+through the existing DeepSeek gateway chain. When context is missing or
+insufficient, the server returns an explicit fallback instead of inventing an
+answer. General English questions keep the normal tutor path. See
+`.env.example` for tuning variables.
+
+Run ingestion manually or manage the index from the admin API:
+
+- `npm run rag:ingest` — incremental ingest (skips unchanged documents)
+- `npm run rag:reindex` — full rebuild
+- `npm run rag:eval` — Persian/English retrieval evaluation
+- Admin endpoints (admin session required): `POST /api/v1/admin/knowledge/ingest`,
+  `POST /api/v1/admin/knowledge/reindex`, `GET /api/v1/admin/knowledge/search`,
+  `GET /api/v1/admin/knowledge/status`.
+
+The server also starts a background incremental ingest after it begins
+listening (`RAG_AUTO_INGEST=0` turns this off).
+
+## AI Agent and tool calling (Phase 3)
+
+The Fluenty chat is also an Agent for supported user-specific requests. The
+Agent lives in `server/agent/` and uses the same gateway chain in `server/ai.js`
+(IranRouter primary, ArvanCloud fallback). It does not select providers itself.
+Both configured providers support native OpenAI-style tool calls; the existing
+`complete` router sends tool definitions and normalized tool results, and the
+provider capability registry skips a provider only when it reports unsupported
+tools.
+
+- **Read tools:** `get_user_profile`, `get_user_level`, `get_learning_progress`,
+  `get_today_tasks`, `get_weekly_progress`, `get_study_plan`,
+  `get_subscription_status`, `get_available_features`, `search_learning_content`,
+  `get_learning_content`, and `navigate_to_page` (returns an approved frontend
+  action; never an external URL).
+- **Write tool:** `update_study_goal` changes the adult daily goal (5, 10, 15, 30,
+  or 60 minutes). It creates a pending confirmation in SQLite; nothing changes
+  until the user confirms by chat (`yes` / `بله`) or the confirmation card. The
+  approval writes through `sync_records`, verifies the value, returns `apply_goal`
+  for the device key, and cannot run twice.
+- **Security:** tool identity comes only from the authenticated session; model
+  arguments cannot supply a user id. Unknown tools, invalid arguments,
+  unauthorized calls, unknown routes, and Kids/Adult mismatches are rejected.
+  Confirmation rows are user- and argument-bound and expire after 10 minutes by
+  default. `POST /api/v1/agent/confirm` is the explicit approval endpoint.
+- **Data limits:** user data comes from server SQLite and synced records only;
+  unsynced device-only progress is reported as unavailable, not invented.
+  Writing, speaking, and exercises have no standalone searchable content library.
+- **Logging:** structured `[agent]` logs and `agent_tool_logs` store request id,
+  provider/fallback, tool, status, duration, and argument hash, never keys,
+  tokens, raw arguments, or full conversations.
+
+Environment overrides: `AGENT_ENABLED=1`, `AGENT_MAX_TOOL_ROUNDS=4` (max 8),
+`AGENT_TOOL_TIMEOUT_MS=5000`, `AGENT_CONFIRM_TTL_MS=600000`.
+
+Run the Agent tests with a temporary database and local mock provider:
+
+```
+npm run test:agent
+```
+
 ## Chat dictionary
 
 Open the Chat section. The local tutor reads `lexicon/` (739 shards, 70,392

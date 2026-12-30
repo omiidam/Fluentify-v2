@@ -17,6 +17,8 @@ const content = require('./content');
 const lessons = require('./lessons');
 const siteData = require('./site-data');
 const chatQuota = require('./chat-quota');
+const rag = require('./rag');
+const agent = require('./agent');
 
 const router = express.Router();
 router.use(express.json({ limit: '8mb' }));
@@ -1291,6 +1293,102 @@ router.post('/admin/ai/test', wrap(async (req, res) => {
     throw new ApiError(502, 'gateway_error', err.message);
   }
 }));
+
+/* Protected Knowledge Base management endpoints for RAG. */
+router.get('/admin/knowledge/status', (req, res) => {
+  requireAdmin(req);
+  return ok(res, rag.status());
+});
+
+router.post('/admin/knowledge/ingest', wrap(async (req, res) => {
+  const admin = requireAdmin(req);
+  const body = req.body || {};
+  const force = body.force === true || body.mode === 'full';
+  try {
+    const result = await rag.ingest({ force, mode: force ? 'full' : 'incremental' });
+    audit(admin.id, admin.email, 'knowledge.ingest', '', {
+      mode: result.mode, indexed: result.documents_indexed,
+      skipped: result.documents_skipped, failed: result.documents_failed,
+    }, clientIp(req));
+    return ok(res, { result, status: rag.status() });
+  } catch (err) {
+    throw new ApiError(502, 'ingest_failed', err.message);
+  }
+}));
+
+router.post('/admin/knowledge/reindex', wrap(async (req, res) => {
+  const admin = requireAdmin(req);
+  try {
+    const result = await rag.reindex({});
+    audit(admin.id, admin.email, 'knowledge.reindex', '', {
+      indexed: result.documents_indexed, failed: result.documents_failed,
+    }, clientIp(req));
+    return ok(res, { result, status: rag.status() });
+  } catch (err) {
+    throw new ApiError(502, 'reindex_failed', err.message);
+  }
+}));
+
+router.get('/admin/knowledge/search', wrap(async (req, res) => {
+  requireAdmin(req);
+  const q = String(req.query.q || '').trim();
+  if (!q) throw new ApiError(400, 'missing_query', 'Enter a search question.');
+  const filters = {
+    document_id: req.query.document_id,
+    category: req.query.category,
+    feature_id: req.query.feature_id,
+    implementation_status: req.query.implementation_status,
+  };
+  const result = await rag.search(q, {
+    filters,
+    topK: req.query.top_k ? Number(req.query.top_k) : undefined,
+  });
+  return ok(res, {
+    status: result.status,
+    query: result.query,
+    filters: result.filters,
+    results: result.results,
+    context: result.context,
+    context_tokens: result.context_tokens,
+    timings: result.timings,
+    degraded: result.degraded,
+    errors: result.errors,
+  });
+}));
+
+/* Explicit confirmation for Agent write operations. Bound to the signed-in
+   user and the exact pending confirmation id; approval runs the write once. */
+router.post('/agent/confirm', (req, res, next) => {
+  try {
+    const user = requireUser(req);
+    const body = req.body && typeof req.body === 'object' ? req.body : {};
+    const id = String(body.id || '').trim();
+    const decision = String(body.decision || '').trim().toLowerCase();
+    if (!id) throw new ApiError(400, 'missing_confirmation', 'A confirmation id is required.');
+    if (!['approve', 'cancel', 'yes', 'no'].includes(decision)) {
+      throw new ApiError(400, 'invalid_decision', 'Decision must be approve or cancel.');
+    }
+    const requestId = rag.newRequestId('agent');
+    let result;
+    try {
+      result = agent.confirm.resolveConfirmation(user, id, decision, {
+        requestId, userId: user.id,
+        deviceId: String(req.headers['x-fluentify-device'] || '').slice(0, 80),
+      });
+    } catch (err) {
+      const status = {
+        confirmation_not_found: 404, confirmation_expired: 410,
+        confirmation_already_resolved: 409, confirmation_invalid: 400,
+        auth_required: 401, unsupported_for_audience: 403,
+      }[err && err.code];
+      if (status) throw new ApiError(status, err.code, err.message);
+      throw err;
+    }
+    return ok(res, { reply: result.reply, actions: result.actions || [], status: result.status });
+  } catch (err) {
+    return next(err);
+  }
+});
 
 /* Learner feedback on chat answers, newest first, for prompt tuning. */
 router.get('/admin/ai/feedback', (req, res) => {

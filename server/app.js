@@ -15,6 +15,7 @@ const page = require('./page');
 const content = require('./content');
 const { router } = require('./api');
 const releases = require('./release');
+const rag = require('./rag');
 
 /* Publish the release metadata that came with the latest pull before the
    server accepts requests, so check and bootstrap return the new APK link. */
@@ -298,6 +299,11 @@ const server = app.listen(config.PORT, config.HOST, () => {
   console.log(`Web app: http://localhost:${config.PORT}/app`);
   console.log(`Admin panel: http://localhost:${config.PORT}/admin`);
   console.log(`Android and LAN clients: http://<your-ip>:${config.PORT}`);
+  /* Index the Knowledge Base after the server is listening so ingestion never
+     blocks normal app requests. Set RAG_AUTO_INGEST=0 to turn this off. */
+  if (process.env.RAG_AUTO_INGEST !== '0' && process.env.RAG_ENABLED !== '0') {
+    setTimeout(() => { rag.autoSync().catch(() => {}); }, 50);
+  }
 });
 
 process.on('SIGTERM', () => server.close(() => process.exit(0)));

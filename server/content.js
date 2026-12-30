@@ -13,6 +13,7 @@ const { db } = require('./db');
 const auth = require('./auth');
 const lessons = require('./lessons');
 const chatQuota = require('./chat-quota');
+const rag = require('./rag');
 
 const crypto = require('crypto');
 
@@ -583,32 +584,98 @@ async function handle(req, res) {
           if (raw.length <= 16000) learner = JSON.parse(raw);
         } catch (e) { learner = null; }
       }
-      /* One gateway for every learner. The key is on this server only. A slow
-         or broken gateway falls back to the local tutor, never to an error. */
+      /* Phase 3 Agent: confirmations and tool-backed user requests go through
+         the Agent orchestrator. General chat and Knowledge Base questions stay
+         on the existing tutor/RAG path below. */
+      const ragRequestId = rag.newRequestId('chat');
+      const deviceId = String(req.headers['x-fluentify-device'] || '').slice(0, 80);
+      const agent = require('./agent');
+      if (user) {
+        const confirmed = agent.handleConfirmationMessage({ message, user, requestId: ragRequestId, deviceId, req });
+        if (confirmed) {
+          return res.json({
+            reply: confirmed.reply,
+            chat: counted.chat,
+            actions: confirmed.actions || [],
+            ai: {
+              source: 'gateway',
+              rag: { status: 'skipped', results: 0, context_tokens: 0, degraded: false, request_id: ragRequestId },
+              agent: confirmed.meta,
+            },
+          });
+        }
+      }
+      try {
+        const agentOut = await agent.run({ message, learner, user, req, requestId: ragRequestId, deviceId });
+        if (agentOut && agentOut.reply) {
+          return res.json({
+            reply: agentOut.reply,
+            chat: counted.chat,
+            actions: agentOut.actions || [],
+            ai: {
+              source: 'gateway',
+              rag: agentOut.ragInfo || { status: 'skipped', results: 0, context_tokens: 0, degraded: false, request_id: ragRequestId },
+              agent: agentOut.meta,
+            },
+          });
+        }
+      } catch (agentErr) {
+        console.error('[agent]', agentErr && agentErr.message ? agentErr.message : String(agentErr));
+      }
+      /* Application questions use the verified Knowledge Base context. General
+         English questions keep the existing chat path with no extra cost. */
+      const appQuestion = rag.looksLikeAppQuestion(message);
+      let ragResult = null;
+      let ragInfo = { status: appQuestion ? 'insufficient' : 'skipped', results: 0, context_tokens: 0, degraded: false };
+      if (appQuestion) {
+        try {
+          ragResult = await rag.retrieve(message, { requestId: ragRequestId });
+          ragInfo = {
+            status: ragResult.status,
+            results: (ragResult.results || []).length,
+            context_tokens: ragResult.context_tokens || 0,
+            degraded: !!ragResult.degraded,
+            request_id: ragRequestId,
+          };
+        } catch (err) {
+          console.error('[rag]', err.message);
+          ragResult = { status: 'unavailable', context: '', results: [], errors: [err.message], timings: {} };
+          ragInfo = { status: 'unavailable', results: 0, context_tokens: 0, degraded: true, request_id: ragRequestId };
+        }
+      }
+      const hasContext = !!(ragResult && ragResult.status === 'ok' && ragResult.context);
       let reply = '';
       let source = 'local';
-      try {
-        if (ai.configured()) {
-          const answer = await ai.tutor(message, learner);
-          reply = answer.reply;
-          source = 'gateway';
-        }
-      } catch (err) {
-        console.error('[ai]', err.message);
-      }
-      if (!reply) {
+      if (appQuestion && !hasContext) {
+        /* Explicit insufficient-context fallback: never present an ungrounded
+           application answer as verified. */
+        reply = rag.fallbackReply(ragResult ? ragResult.status : 'insufficient');
+      } else {
+        /* One gateway for every learner. The key is on this server only. A slow
+           or broken gateway falls back to the local tutor, never to an error. */
         try {
-          reply = tutor.reply(message, learner);
+          if (ai.configured()) {
+            const answer = await ai.tutor(message, learner, { rag: ragResult, appQuestion });
+            reply = answer.reply;
+            source = 'gateway';
+          }
         } catch (err) {
-          console.error('[tutor]', err);
-          reply = 'I could not read the lesson data just now. Ask me again in a moment.';
+          console.error('[ai]', err.message);
         }
+        if (!reply) {
+          try {
+            reply = tutor.reply(message, learner);
+          } catch (err) {
+            console.error('[tutor]', err);
+            reply = 'I could not read the lesson data just now. Ask me again in a moment.';
+          }
+        }
+        if (!reply) reply = 'Ask me for a word, a sentence, or a grammar point.';
       }
-      if (!reply) reply = 'Ask me for a word, a sentence, or a grammar point.';
       return res.json({
         reply,
         chat: counted.chat,
-        ai: { source },
+        ai: { source, rag: ragInfo },
       });
     } catch (err) {
       console.error('[chat]', err);
@@ -678,4 +745,313 @@ async function feedback(req, res) {
   return res.json({ ok: true });
 }
 
-module.exports = { handle, raw, doc, build, ROUTES, feedback };
+/* ------------------------------------------------------------------ Phase 3
+   Read-only content helpers used by the Agent tool layer. They reuse the
+   same builders and Free/Premium gate as the HTTP content routes and never
+   return locked payload content. */
+
+function toolGate(user) {
+  return {
+    premium: !!chatQuota.isPremium(user),
+    sections: lessons.lessonAccess(),
+    free: lessons.freeOpenPerGroup(),
+  };
+}
+
+function toolFold(value) {
+  return String(value == null ? '' : value).toLowerCase()
+    .replace(/[\u064a\u0649]/g, '\u06cc').replace(/\u0643/g, '\u06a9')
+    .replace(/[\u200c\u064b-\u0652]/g, '');
+}
+
+function toolError(code, message) {
+  const err = new Error(message);
+  err.code = code;
+  return err;
+}
+
+function toolTitle(value) {
+  if (!value) return '';
+  if (typeof value === 'string') return value;
+  return value.en || value.fa || '';
+}
+
+function toolHay() {
+  return Array.prototype.map.call(arguments, (x) => toolFold(x)).join(' ');
+}
+
+function toolMatches(terms, hay) {
+  return terms.length > 0 && terms.every((term) => hay.includes(term));
+}
+
+function toolKidsFlat() {
+  const rawKids = doc('kids.json');
+  const out = [];
+  for (const [category, value] of Object.entries(rawKids || {})) {
+    if (!Array.isArray(value)) continue;
+    value.forEach((item, index) => {
+      if (!item || typeof item !== 'object') return;
+      const id = String(item.id || item.key || (category + '_' + index));
+      out.push({ id, category, item });
+    });
+  }
+  return out;
+}
+
+function toolNormalizeCategory(raw) {
+  const c = String(raw || '').trim().toLowerCase();
+  const aliases = {
+    vocab: 'vocabulary', words: 'vocabulary', vocabularies: 'vocabulary',
+    listen: 'listening', listenings: 'listening',
+    story: 'stories', book: 'books', phrase: 'phrases',
+    read: 'reading', grammars: 'grammar',
+  };
+  return aliases[c] || c;
+}
+
+const TOOL_CATEGORIES = new Set(['vocabulary', 'grammar', 'reading', 'listening', 'stories', 'books', 'phrases', 'bbc']);
+const TOOL_UNSUPPORTED = {
+  writing: 'Writing has no standalone content library; it is generated in the Writing panel.',
+  speaking: 'Speaking has no standalone content library; it is practised in the Speaking and role-play panels.',
+  exercises: 'Exercises are attached to lessons and grammar topics, not a separate searchable library. Search grammar, vocabulary, reading, listening, books, stories, phrases, or BBC instead.',
+};
+
+function toolSearch(rawQuery, rawCategory, gate, user) {
+  const category = toolNormalizeCategory(rawCategory || 'all');
+  const query = String(rawQuery || '').trim();
+  if (!query) throw toolError('invalid_arguments', 'Provide a search query.');
+  if (TOOL_UNSUPPORTED[category]) {
+    return { category, query, supported: false, reason: TOOL_UNSUPPORTED[category], results: [] };
+  }
+  if (category !== 'all' && !TOOL_CATEGORIES.has(category)) {
+    throw toolError('unsupported_category', 'Supported categories: vocabulary, grammar, reading, listening, stories, books, phrases, bbc.');
+  }
+  const terms = toolFold(query).split(/\s+/).filter(Boolean).slice(0, 8);
+
+  if (user && user.audience === 'kids') {
+    const results = [];
+    for (const entry of toolKidsFlat()) {
+      if (category !== 'all' && entry.category !== category && entry.category !== category.replace(/s$/, '')) continue;
+      const item = entry.item;
+      const hay = toolHay(item.title, item.title_en, item.title_fa, item.word, item.en, item.fa,
+        item.sentence, item.sentence_en, item.sentence_fa, item.topic, item.id, entry.id);
+      if (!toolMatches(terms, hay)) continue;
+      results.push({
+        id: entry.id, category: entry.category, title: toolTitle(item.title) || item.title_en || item.word || item.en || entry.id,
+        title_fa: item.title_fa || item.fa || '', preview: String(item.blurb || item.translation || item.fa || '').slice(0, 120),
+      });
+      if (results.length >= 5) break;
+    }
+    return { category, query, supported: true, audience: 'kids', results };
+  }
+
+  const results = [];
+  const push = (item) => { if (results.length < 5) results.push(item); };
+  const want = (name) => category === 'all' || category === name;
+
+  if (want('vocabulary')) {
+    for (const { items } of vocabGroups(gate).list) {
+      for (const { row, d, locked } of items) {
+        if (results.length >= 5 || category !== 'vocabulary' && results.length >= 5) break;
+        let matchedWord = null;
+        if (!locked && Array.isArray(d.words)) {
+          const wordTerm = terms.find((t) => t.length >= 2);
+          if (wordTerm) {
+            const hit = d.words.find((pair) => Array.isArray(pair) &&
+              toolHay(pair[0], pair[1]).includes(wordTerm));
+            if (hit) matchedWord = { en: hit[0], fa: hit[1] == null ? '' : hit[1] };
+          }
+        }
+        const hay = toolHay(d.list_label && d.list_label.en, d.list_label && d.list_label.fa, row.id,
+          matchedWord ? matchedWord.en : '', matchedWord ? matchedWord.fa : '');
+        if (!toolMatches(terms, hay)) continue;
+        push({ category: 'vocabulary', id: row.id, title_en: toolTitle(d.list_label), title_fa: (d.list_label && d.list_label.fa) || '',
+          level: d.level || 'A1', count: (d.words || []).length, locked, matched_word: matchedWord });
+      }
+      if (results.length >= 5) break;
+    }
+  }
+
+  if (category === 'all' || category === 'grammar') {
+    for (const t of grammar(gate)) {
+      if (results.length >= 5) break;
+      const hay = toolHay(t.id, t.title_en, t.title_fa, t.query_en, t.query_fa);
+      if (!toolMatches(terms, hay)) continue;
+      push({ category: 'grammar', id: t.id, title_en: t.title_en, title_fa: t.title_fa,
+        level: t.level, minutes: t.minutes, locked: t.locked, practice_n: t.practice_n, exam_n: t.exam_n });
+    }
+  }
+
+  if (category === 'all' || category === 'reading') {
+    for (const s of reading(gate).strategies || []) {
+      if (results.length >= 5) break;
+      const hay = toolHay(s.id, toolTitle(s.title), s.blurb && s.blurb.en, s.blurb && s.blurb.fa);
+      if (!toolMatches(terms, hay)) continue;
+      push({ category: 'reading', id: s.id, title_en: (s.title && s.title.en) || '', title_fa: (s.title && s.title.fa) || '',
+        level: s.level, minutes: s.minutes, locked: !!s.locked });
+    }
+  }
+
+  if (category === 'all' || category === 'listening') {
+    for (const row of listenRows(gate).conversations || []) {
+      if (results.length >= 5) break;
+      const hay = toolHay(row.id, row.title_en, row.title_fa, row.topic);
+      if (!toolMatches(terms, hay)) continue;
+      push({ category: 'listening', id: row.id, title_en: row.title_en || '', title_fa: row.title_fa || '',
+        topic: row.topic || '', locked: !!row.locked });
+    }
+  }
+
+  if (category === 'all' || category === 'bbc') {
+    for (const ep of bbc(gate).episodes || []) {
+      if (results.length >= 5) break;
+      const hay = toolHay(ep.id, ep.title, ep.blurb, ep.level, ep.series);
+      if (!toolMatches(terms, hay)) continue;
+      push({ category: 'bbc', id: ep.id, title: ep.title || '', level: ep.level || '',
+        duration: ep.duration || '', locked: !!ep.locked });
+    }
+  }
+
+  if (category === 'all' || category === 'stories') {
+    const stories = doc('stories.json').stories || [];
+    for (const s of stories) {
+      if (results.length >= 5) break;
+      const hay = toolHay(s.id, toolTitle(s.title), s.blurb && s.blurb.en, s.blurb && s.blurb.fa, s.level);
+      if (!toolMatches(terms, hay)) continue;
+      push({ category: 'stories', id: s.id, title_en: (s.title && s.title.en) || '', title_fa: (s.title && s.title.fa) || '',
+        level: s.level || '', words: s.words || 0, minutes: s.minutes || 0, locked: false });
+    }
+  }
+
+  if (category === 'all' || category === 'books') {
+    for (const book of books(gate).books || []) {
+      if (results.length >= 5) break;
+      for (const lesson of book.lessons || []) {
+        if (results.length >= 5) break;
+        const hay = toolHay(book.id, book.title, book.title_fa, lesson.n, lesson.title, lesson.title_fa);
+        if (!toolMatches(terms, hay)) continue;
+        push({ category: 'books', id: book.id + ':' + lesson.n, book_id: book.id, book_title: book.title || '',
+          lesson_number: lesson.n, title_en: lesson.title || '', title_fa: lesson.title_fa || '', locked: !!lesson.locked });
+      }
+    }
+  }
+
+  if (category === 'all' || category === 'phrases') {
+    const topics = doc('phrases.json').topics || {};
+    for (const [id, t] of Object.entries(topics)) {
+      if (results.length >= 5) break;
+      const hay = toolHay(id, t.title && t.title.en, t.title && t.title.fa);
+      if (!toolMatches(terms, hay)) continue;
+      push({ category: 'phrases', id, title_en: (t.title && t.title.en) || '', title_fa: (t.title && t.title.fa) || '',
+        level: t.level || 'A1', count: (t.phrases || []).length, locked: false });
+    }
+  }
+
+  return { category, query, supported: true, results };
+}
+
+function toolGet(rawCategory, rawId, gate, user) {
+  const category = toolNormalizeCategory(rawCategory);
+  const id = String(rawId || '').trim();
+  if (!category) throw toolError('invalid_arguments', 'Provide a content category.');
+  if (!id) throw toolError('invalid_arguments', 'Provide a content id from search_learning_content.');
+  if (TOOL_UNSUPPORTED[category]) {
+    return { category, id, supported: false, reason: TOOL_UNSUPPORTED[category] };
+  }
+  if (!TOOL_CATEGORIES.has(category)) {
+    throw toolError('unsupported_category', 'Supported categories: vocabulary, grammar, reading, listening, stories, books, phrases, bbc.');
+  }
+
+  if (user && user.audience === 'kids') {
+    const hit = toolKidsFlat().find((entry) => entry.id === id) ||
+      toolKidsFlat().find((entry) => entry.category === category && entry.id === id);
+    if (!hit) throw toolError('not_found', 'No matching Kids item was found.');
+    return { category: hit.category, id: hit.id, supported: true, audience: 'kids', item: hit.item };
+  }
+
+  if (category === 'vocabulary') {
+    const { rows } = vocabGroups(gate);
+    const hit = rows.find((row) => row.id === id);
+    if (!hit) throw toolError('not_found', 'No vocabulary topic with that id was found.');
+    const theme = vocabularyTheme(gate, id);
+    return { category, id, title_en: toolTitle(hit.domain.list_label), title_fa: (hit.domain.list_label && hit.domain.list_label.fa) || '',
+      level: hit.domain.level || 'A1', locked: !!hit.locked, count: (hit.domain.words || []).length, words: theme.words || [] };
+  }
+
+  if (category === 'grammar') {
+    const topic = grammar(gate).find((t) => t.id === id);
+    if (!topic) throw toolError('not_found', 'No grammar topic with that id was found.');
+    if (topic.locked) return { category, id, title_en: topic.title_en, title_fa: topic.title_fa, level: topic.level, locked: true, practice_n: topic.practice_n, exam_n: topic.exam_n };
+    const out = Object.assign({ category }, topic);
+    out.practice = (out.practice || []).slice(0, 3);
+    out.exam = (out.exam || []).slice(0, 4);
+    return out;
+  }
+
+  if (category === 'reading') {
+    const strategy = (reading(gate).strategies || []).find((s) => s.id === id);
+    if (!strategy) throw toolError('not_found', 'No reading strategy with that id was found.');
+    if (strategy.locked) return { category, id, title: strategy.title, level: strategy.level, minutes: strategy.minutes, counts: strategy.counts, locked: true };
+    const loop = readingLoop(gate);
+    const out = { category, locked: false, strategy, loop: (loop.passages && loop.passages[id]) || null };
+    if (out.loop && out.loop.passages) out.loop = Object.assign({}, out.loop, { passages: out.loop.passages.slice(0, 2) });
+    return out;
+  }
+
+  if (category === 'listening') {
+    const row = (listenRows(gate).conversations || []).find((r) => r.id === id);
+    if (!row) {
+      const level = listening().find((lv) => lv.id === id);
+      if (!level) throw toolError('not_found', 'No listening item with that id was found.');
+      return { category, id, title_en: level.title_en, title_fa: level.title_fa, blurb_en: level.blurb_en, blurb_fa: level.blurb_fa,
+        sentences: (level.sentences || []).slice(0, 6), locked: false };
+    }
+    if (row.locked) return { category, id, title_en: row.title_en, title_fa: row.title_fa, topic: row.topic, locked: true };
+    return Object.assign({ category, locked: false }, row);
+  }
+
+  if (category === 'bbc') {
+    const ep = (bbc(gate).episodes || []).find((e) => e.id === id);
+    if (!ep) throw toolError('not_found', 'No BBC episode with that id was found.');
+    if (ep.locked) return { category, id, title: ep.title, level: ep.level, duration: ep.duration, locked: true };
+    return Object.assign({ category, locked: false }, ep);
+  }
+
+  if (category === 'stories') {
+    const story = (doc('stories.json').stories || []).find((s) => s.id === id);
+    if (!story) throw toolError('not_found', 'No story with that id was found.');
+    return { category, locked: false, id: story.id, title: story.title, level: story.level, blurb: story.blurb,
+      words: story.words, minutes: story.minutes, text: story.text, chapters: story.chapters, vocab: story.vocab, expressions: story.expressions };
+  }
+
+  if (category === 'books') {
+    const parts = id.split(':');
+    const bookId = parts[0];
+    const book = (books(gate).books || []).find((b) => b.id === bookId);
+    if (!book) throw toolError('not_found', 'No book with that id was found.');
+    if (parts.length > 1) {
+      const n = Number(parts[1]);
+      const lesson = (book.lessons || []).find((l) => Number(l.n) === n);
+      if (!lesson) throw toolError('not_found', 'No lesson with that number was found.');
+      if (lesson.locked) return { category, id, book_id: book.id, title: book.title, lesson_number: lesson.n, lesson_title: lesson.title, locked: true, counts: lesson.counts };
+      return { category, id, book_id: book.id, book_title: book.title, locked: false, lesson };
+    }
+    return { category, id: book.id, title: book.title, title_fa: book.title_fa, author: book.author,
+      locked: (book.lessons || []).every((l) => l.locked),
+      lessons: (book.lessons || []).map((l) => l.locked
+        ? { n: l.n, title: l.title, title_fa: l.title_fa, locked: true, counts: l.counts }
+        : { n: l.n, title: l.title, title_fa: l.title_fa, locked: false, words_n: (l.words || []).length }) };
+  }
+
+  if (category === 'phrases') {
+    const topics = doc('phrases.json').topics || {};
+    const t = topics[id];
+    if (!t) throw toolError('not_found', 'No phrase topic with that id was found.');
+    return { category, id, title_en: (t.title && t.title.en) || '', title_fa: (t.title && t.title.fa) || '',
+      level: t.level || 'A1', locked: false, phrases: t.phrases || [] };
+  }
+
+  throw toolError('unsupported_category', 'Unsupported content category.');
+}
+
+module.exports = { handle, raw, doc, build, ROUTES, feedback, toolGate, toolSearch, toolGet };

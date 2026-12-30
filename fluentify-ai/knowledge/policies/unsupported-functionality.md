@@ -17,7 +17,7 @@ The assistant must not claim any item here is available. If the code has a limit
 - **Uploads:** no user file, image, or audio upload; speech recognition is input only and recordings are not stored by the app.
 - **Custom content creation:** no user-created courses, stories, or vocabulary lists; content is static shipped JSON.
 - **Payments/free-trial billing:** subscription statuses include `trialing` in the schema, but no trial/billing flow exists in the app.
-- **RAG / embeddings / vector database / vector search / retrieval API / tool calling:** explicitly out of scope for Phase 1 and not present in the application.
+- **Unsupported Agent operations:** the Phase 3 Agent has read tools for the authenticated user's profile, level, progress, today tasks, weekly progress, study plan, subscription, available features, and gated learning content, plus approved panel navigation and confirmed daily-goal updates. Subscription changes, password/account changes, payments, account deletion, arbitrary SQL/code execution, arbitrary URLs, writing/speaking/exercise standalone content search, adaptive/predictive personalization, proactive notifications, and autonomous background agents are not implemented.
 - **Model fine-tuning:** not present and out of scope.
 - **Streaming chat:** not implemented; responses are non-streaming.
 - **Email/SMS/push announcements:** announcements are in-app only.
@@ -33,8 +33,9 @@ The assistant must not claim any item here is available. If the code has a limit
 
 ## Out-of-Scope for This Phase
 
-- Phase 2 RAG integration, retrieval APIs, embeddings, chunking pipelines, and tool calling.
-- Any change to the existing DeepSeek/AI gateway integration, backend framework, frontend architecture, or unrelated functionality.
+- Phase 4 personalization and adaptive learning intelligence: automatic weakness detection, historical behavioral recommendations, predictive analytics, automatic study-plan optimization, long-term behavioral memory, and proactive/background agents.
+- Replacing IranRouter or ArvanCloud, bypassing the existing AI gateway chain, or adding Python/FastAPI/PostgreSQL.
+- Any change to unrelated functionality or existing chat behavior.
 
 ## Source References
 

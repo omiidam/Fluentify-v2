@@ -2,7 +2,7 @@
   "name": "Fluentify AI Knowledge Base",
   "version": "1.0.0",
   "last_updated": "2026-12-29",
-  "description": "Authoritative Phase 1 Knowledge Base for Fluentify application guidance and English learning support.",
+  "description": "Authoritative Knowledge Base for Fluentify application guidance and English learning support.",
   "documents": [
     {
       "id": "core-app-overview",

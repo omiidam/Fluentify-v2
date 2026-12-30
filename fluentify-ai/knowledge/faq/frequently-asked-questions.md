@@ -102,4 +102,4 @@ Chat context is held locally on the device; the server does not store the conver
 Server-side IranRouter primary gateway with the DeepSeek model (default `deepseek/deepseek-v4.1-flash-1214`), ArvanCloud fallback, and local tutor fallback. Keys stay on the server. See `knowledge/ai/deepseek-integration.md`.
 
 **Does Fluentify use RAG or tool calling?**
-No. Phase 1 is Knowledge Base construction only; RAG, embeddings, vector search, and tool calling are not implemented. See `knowledge/policies/unsupported-functionality.md`.
+Fluentify uses both. Phase 2 RAG retrieves verified Knowledge Base chunks with multilingual embeddings and keyword search for application questions and grounds DeepSeek answers in that context. Phase 3 Agent tool calling handles supported user-data requests (profile, level, progress, study plan, tasks, subscription, available features), gated content search/get, approved panel navigation, and confirmed daily-goal updates for the signed-in user. General and knowledge questions stay on the RAG/tutor path without unnecessary tool calls. See `knowledge/ai/ai-assistant.md` and `knowledge/policies/unsupported-functionality.md`.

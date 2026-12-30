@@ -5,7 +5,7 @@
 - **No streaming:** AI replies arrive as one complete response (`stream: false`); long gateway waits can delay the reply.
 - **Fallback is silent to the learner:** if the AI gateway fails, the local rule-based tutor answers; the UI still shows a normal reply.
 - **No server conversation storage:** chat transcripts/history are local to the browser/device (`ChatMemory`); the server stores only feedback rows, not conversations.
-- **Context is bounded:** message ≤2,000 chars; learner context JSON ≤16,000 chars; history up to 8 messages after cleaning, 600 chars each; input budget default 4,000 tokens with newest turns kept first; output default 2,000 tokens (admin-settable).
+- **Context is bounded:** message ≤2,000 chars; learner context JSON ≤16,000 chars; history up to 8 messages after cleaning, 600 chars each; input budget default 4,000 tokens (Agent requests use at least 8,000 input tokens to fit tool instructions/results), newest turns kept first; output default 2,000 tokens (admin-settable). Agent tool rounds default to 4 (max 8) and tool results are capped at 6,000 characters per message.
 - **Role-play content is fixed to six scenarios** (`ROLEPLAYS`) with predefined scripts; the model is instructed to stay in role.
 - **Local tutor is rule-based:** it covers specific lookup/explanation patterns from shipped JSON/lexicon data; it is not a general conversation partner.
 - **AI evaluation of the level check is asynchronous** and can wait up to 10 minutes; if the gateway fails, no AI narrative is produced and the local result/plan remain. Writing evaluation depends on the gateway; speaking is unscored.
@@ -16,7 +16,7 @@
 
 - Never expose API keys, credentials, tokens, admin secrets, or private user data.
 - Never disclose another user's account, progress, level, or subscription.
-- Never claim access to user data (level, plan, progress, subscription) unless it is supplied as verified context in the current request.
+- Never claim access to user data (level, plan, progress, subscription) unless it is supplied as verified context in the current request or returned by an authorized backend Agent tool for the authenticated user.
 - Never invent pages, buttons, features, prices, plans, or navigation paths.
 - Do not promise Premium access, payments, refunds, email reset/verification, or future features.
 - Do not claim a level check tests C2 or scores speaking.
@@ -28,12 +28,13 @@
 
 - Payments/market orders are not configured (`not_configured`; empty plans/packs).
 - Email verification and email password reset are not configured.
-- No RAG/tool calling/agent actions in Phase 1.
+- Phase 2 RAG retrieves indexed Knowledge Base documents for Persian/English application questions. If retrieval is unavailable or the context is insufficient, the server returns an explicit fallback and does not invent an answer.
+- Phase 3 Agent tools read only server-side SQLite/synced data for the authenticated user. Unsynced local progress, per-task durations/completion, and historical behavioral analytics are unavailable. The only write tool is changing the adult daily goal, which requires explicit confirmation, expires after 10 minutes by default, is single-use, and is verified after saving. No subscription, password, payment, or account-deletion actions exist. Navigation returns a frontend action and is only available for approved panels respecting Adult/Kids mode.
 - The AI gateway availability and response quality depend on the configured provider; no SLA or offline AI model is included for chat (only local tutor fallback).
 
 ## Source References
 
-- `server/ai.js`, `server/content.js`, `server/assessment.js`, `server/api.js`, `server/tutor.js`
+- `server/ai.js`, `server/content.js`, `server/assessment.js`, `server/api.js`, `server/tutor.js`, `server/rag.js`, `server/rag/`, `server/agent/`
 - `web/app/main-core.js` (`Seed`, chat handling, `ChatMemory`, `learnerContext`)
 - `web/app/main-mid.js`, `web/app/local-chat.js`
 - `web/tinyasr/tinyasr.js`, `stt.json`, `server/chat-quota.js`

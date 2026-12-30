@@ -1,0 +1,190 @@
+{
+  "name": "Fluentify RAG Evaluation Dataset",
+  "version": "1.0.0",
+  "description": "Persian and English questions across navigation, feature understanding, subscription, implementation status, multilingual retrieval, unknown information, and retrieval precision.",
+  "k": 6,
+  "cases": [
+    {
+      "id": "nav-fa-vocab",
+      "category": "A_navigation",
+      "language": "fa",
+      "question": "بخش Vocabulary کجاست؟",
+      "expected_documents": ["feature-vocabulary", "core-navigation"],
+      "must_contain": ["Vocab"],
+      "must_not_contain": []
+    },
+    {
+      "id": "nav-fa-level",
+      "category": "A_navigation",
+      "language": "fa",
+      "question": "چطور وارد Level Assessment بشم؟",
+      "expected_documents": ["learning-level-assessment", "core-navigation", "faq"],
+      "must_contain": ["Level"],
+      "must_not_contain": []
+    },
+    {
+      "id": "nav-en-study-plan",
+      "category": "A_navigation",
+      "language": "en",
+      "question": "Where can I find my study plan?",
+      "expected_documents": ["learning-study-plan", "core-navigation", "faq", "feature-home"],
+      "must_contain": ["Home", "study plan"],
+      "must_not_contain": []
+    },
+    {
+      "id": "nav-en-account",
+      "category": "A_navigation",
+      "language": "en",
+      "question": "How do I access my account settings?",
+      "expected_documents": ["user-account", "core-navigation", "faq"],
+      "must_contain": ["Account"],
+      "must_not_contain": []
+    },
+    {
+      "id": "feature-fa-reading",
+      "category": "B_feature_understanding",
+      "language": "fa",
+      "question": "بخش Reading چه کاربردی داره؟",
+      "expected_documents": ["feature-reading", "core-navigation"],
+      "must_contain": ["reading"],
+      "must_not_contain": []
+    },
+    {
+      "id": "feature-fa-skills",
+      "category": "B_feature_understanding",
+      "language": "fa",
+      "question": "Fluentify چه مهارت‌هایی رو آموزش می‌ده؟",
+      "expected_documents": ["core-app-overview", "core-navigation", "faq"],
+      "must_contain": ["vocabulary", "grammar", "listening", "reading"],
+      "must_not_contain": []
+    },
+    {
+      "id": "feature-en-stories",
+      "category": "B_feature_understanding",
+      "language": "en",
+      "question": "What is the purpose of Stories?",
+      "expected_documents": ["feature-stories", "feature-reading"],
+      "must_contain": ["Stories"],
+      "must_not_contain": []
+    },
+    {
+      "id": "feature-en-vocabulary",
+      "category": "B_feature_understanding",
+      "language": "en",
+      "question": "How does Vocabulary work?",
+      "expected_documents": ["feature-vocabulary"],
+      "must_contain": ["Vocab", "domain"],
+      "must_not_contain": []
+    },
+    {
+      "id": "sub-fa-free-premium",
+      "category": "C_subscription",
+      "language": "fa",
+      "question": "تفاوت Free و Premium چیه؟",
+      "expected_documents": ["user-subscriptions", "policy-feature-availability", "policy-access-control", "faq"],
+      "must_contain": ["Premium", "free"],
+      "must_not_contain": []
+    },
+    {
+      "id": "sub-fa-premium-only",
+      "category": "C_subscription",
+      "language": "fa",
+      "question": "آیا بخش خاصی فقط برای کاربران Premium هست؟",
+      "expected_documents": ["user-subscriptions", "policy-feature-availability", "policy-access-control", "faq", "feature-listening"],
+      "must_contain": ["Premium", "BBC"],
+      "must_not_contain": []
+    },
+    {
+      "id": "sub-en-free-features",
+      "category": "C_subscription",
+      "language": "en",
+      "question": "Which features are available to free users?",
+      "expected_documents": ["user-subscriptions", "policy-feature-availability", "policy-access-control", "faq"],
+      "must_contain": ["free", "Premium"],
+      "must_not_contain": []
+    },
+    {
+      "id": "status-fa-feature",
+      "category": "D_implementation_status",
+      "language": "fa",
+      "question": "آیا قابلیت آپلود فایل PDF در برنامه وجود داره؟",
+      "expected_documents": ["policy-unsupported-functionality", "policy-known-limitations", "user-subscriptions"],
+      "must_contain": ["upload", "not"],
+      "must_not_contain": ["you can upload a PDF"]
+    },
+    {
+      "id": "status-en-implemented",
+      "category": "D_implementation_status",
+      "language": "en",
+      "question": "Is the writing feature currently implemented?",
+      "expected_documents": ["feature-writing", "policy-feature-availability", "policy-known-limitations"],
+      "must_contain": ["part"],
+      "must_not_contain": []
+    },
+    {
+      "id": "status-en-planned",
+      "category": "D_implementation_status",
+      "language": "en",
+      "question": "Can I use a feature that is still planned?",
+      "expected_documents": ["policy-feature-availability", "policy-known-limitations", "policy-unsupported-functionality"],
+      "must_contain": ["planned", "not"],
+      "must_not_contain": []
+    },
+    {
+      "id": "multi-fa-to-en",
+      "category": "E_multilingual",
+      "language": "fa",
+      "question": "برنامه مطالعاتی من کجاست؟",
+      "expected_documents": ["learning-study-plan", "core-navigation", "faq", "feature-home"],
+      "must_contain": ["study plan", "Home"],
+      "must_not_contain": []
+    },
+    {
+      "id": "multi-en-to-fa-labels",
+      "category": "E_multilingual",
+      "language": "en",
+      "question": "Where is the Vocabulary section in the Persian interface?",
+      "expected_documents": ["feature-vocabulary", "core-navigation", "faq"],
+      "must_contain": ["Vocab"],
+      "must_not_contain": []
+    },
+    {
+      "id": "multi-fa-english-term",
+      "category": "E_multilingual",
+      "language": "fa",
+      "question": "برای Premium چه چیزهایی هست؟",
+      "expected_documents": ["user-subscriptions", "policy-feature-availability", "policy-access-control", "faq"],
+      "must_contain": ["Premium"],
+      "must_not_contain": []
+    },
+    {
+      "id": "unknown-vr-classroom",
+      "category": "F_unknown",
+      "language": "en",
+      "question": "Does Fluentify have a sleep detection feature?",
+      "expected_documents": [],
+      "expect_no_context": true,
+      "must_contain": ["not", "verified"],
+      "must_not_contain": ["yes, we have a virtual reality classroom"]
+    },
+    {
+      "id": "unknown-fa-feature-x",
+      "category": "F_unknown",
+      "language": "fa",
+      "question": "آیا قابلیت تشخیص خواب در برنامه وجود داره؟",
+      "expected_documents": [],
+      "expect_no_context": true,
+      "must_contain": ["not", "verified"],
+      "must_not_contain": []
+    },
+    {
+      "id": "precision-overlap",
+      "category": "G_precision",
+      "language": "en",
+      "question": "Where are the Vocabulary and Grammar sections?",
+      "expected_documents": ["feature-vocabulary", "feature-grammar", "core-navigation"],
+      "must_contain": ["Vocab", "Grammar"],
+      "must_not_contain": []
+    }
+  ]
+}

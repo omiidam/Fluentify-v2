@@ -7,7 +7,8 @@ This matrix comes from the actual code. "Free limited" means the section is gate
 | Feature | Free | Premium | Gate / limit | Status |
 |---|---|---|---|---|
 | Home dashboard | Yes | Yes | None | IMPLEMENTED |
-| Fluenty AI chat | Yes | Yes | 5 msg/day free, 25/day Premium displayed; local counter; server `/api/chat` not counting | IMPLEMENTED |
+| Fluenty AI chat | Yes | Yes | 5 msg/day free, 25/day Premium; server `/api/chat` counts per signed-in user or guest device (local `Seed` meter offline) | IMPLEMENTED |
+| Fluenty Agent tools | Yes (signed-in data) | Yes (signed-in data) | Reads own profile/level/progress/plan/tasks/subscription/features and gated content; approved navigation; daily-goal update needs explicit confirmation and is adult-only; data limited to synced server records | IMPLEMENTED |
 | Today's English | Yes | Yes | None | IMPLEMENTED |
 | Level check | Yes | Yes | Adults only; AI evaluation needs server | IMPLEMENTED |
 | Study plan | Yes | Yes | Adults only; AI refine best-effort | IMPLEMENTED |

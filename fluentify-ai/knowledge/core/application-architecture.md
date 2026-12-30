@@ -12,6 +12,8 @@ Fluentify is a Node.js/Express application that serves its frontend, API, admin 
 - **API router:** `server/api.js` contains auth, learner account, bootstrap, content manifest, sync, assessment sitting, study plan, market/upgrade request, and admin endpoints under `/api/v1`.
 - **Content routes:** `server/content.js` serves `/api/*` JSON content such as `/api/vocabulary`, `/api/grammar`, `/api/listening`, `/api/bbc`, `/api/reading`, `/api/books`, `/api/stories`, `/api/daily`, `/api/kids`, `/api/level_test`, `/api/path`, and `/api/chat`. It also applies free/premium content gating.
 - **AI gateway:** `server/ai.js` wraps an OpenAI-compatible chat-completions client around the IranRouter primary gateway and ArvanCloud fallback, and appends learner context to the system prompt.
+- **RAG:** `server/rag.js` and `server/rag/` ingest the Fluentify Knowledge Base into SQLite (`knowledge_documents`, `knowledge_chunks`, `knowledge_collections`, `knowledge_fts`), embed chunks with multilingual `baai/bge-m3`, run hybrid vector + FTS5 retrieval, filter results, and build bounded context for application questions. `scripts/rag-ingest.js` and `scripts/eval-rag.js` provide ingestion and evaluation; admin routes manage ingestion/search/status.
+- **AI Agent:** `server/agent/` orchestrates Phase 3 intents, sends tool definitions/results through the existing `server/ai.js` gateway chain, executes validated/authorized tools (`server/agent/tools/`), stores pending confirmations and structured tool logs in SQLite (`agent_confirmations`, `agent_tool_logs`), and returns frontend `actions` handled by `web/app/main-core.js`. `POST /api/v1/agent/confirm` approves or cancels one exact pending write.
 - **Local tutor:** `server/tutor.js` answers vocabulary, grammar, phrase, listening, and correction questions from repository JSON files and `lexicon/` when the gateway is unavailable.
 - **Assessment:** `server/assessment.js` stores level-check sittings, builds the evaluation prompt, parses the AI JSON, builds a study plan, and supports admin retry.
 - **Auth:** `server/auth.js` hashes passwords with scrypt, issues hashed access and refresh sessions, rotates refresh tokens, lists devices, and revokes sessions.
@@ -40,7 +42,7 @@ Fluentify is a Node.js/Express application that serves its frontend, API, admin 
 
 ## Database Schema (SQLite)
 
-Tables: `schema_migrations`, `users`, `admins`, `sessions`, `subscriptions`, `settings`, `config_versions`, `feature_flags`, `announcements`, `releases`, `content_packages`, `sync_records`, `assessment_sittings`, `ai_settings`, `chat_feedback`, `auth_attempts`, `audit_logs`.
+Tables: `schema_migrations`, `users`, `admins`, `sessions`, `subscriptions`, `settings`, `config_versions`, `feature_flags`, `announcements`, `releases`, `content_packages`, `sync_records`, `assessment_sittings`, `ai_settings`, `chat_usage`, `chat_feedback`, `auth_attempts`, `audit_logs`, `knowledge_collections`, `knowledge_documents`, `knowledge_chunks`, `knowledge_fts` (FTS5).
 
 Important stored learner records: user account and audience; subscription plan/status; sync records for device progress; assessment sitting with result, answers, writing, evaluation, and study plan JSON; AI gateway settings (server-side only); chat feedback rows.
 
@@ -50,7 +52,7 @@ The learner page has one chat transcript at its base. The header `nav.tools` ope
 
 ## Environment and Configuration
 
-`.env` (git-ignored) and environment variables configure the server port/host, database path, sign-in key, AI base URL/model/key, ArvanCloud fallback, AI model/timeout, audit retention, and Svix webhook key. The admin panel controls saved AI settings, feature flags, lesson access policy, announcements, releases, content packages, admins, and audit logs.
+`.env` (git-ignored) and environment variables configure the server port/host, database path, sign-in key, AI base URL/model/key, ArvanCloud fallback, AI model/timeout, embedding provider (`EMBEDDING_*`, default `baai/bge-m3`), RAG retrieval limits, Agent limits/confirmation expiry (`AGENT_*`), audit retention, and Svix webhook key. The admin panel controls saved AI settings, feature flags, lesson access policy, announcements, releases, content packages, admins, and audit logs.
 
 ## Existing Documentation
 

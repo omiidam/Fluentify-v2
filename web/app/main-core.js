@@ -3257,6 +3257,148 @@ async function localChatReply(text) {
 
 /* One stable install id, so an account-less install still has a server-side
    token bucket of its own instead of sharing the machine's address. */
+/* Phase 3 Agent actions. The server validates destinations and confirmations;
+   the client re-checks the panel whitelist and audience before opening a panel,
+   and binds each confirmation button to the exact pending confirmation id. */
+const AGENT_PANELS = {
+  hpanel: {toggle: 'hometoggle', kids: false}, dpanel: {toggle: 'dtoggle', kids: false},
+  vpanel: {toggle: 'vtoggle', kids: true}, gpanel: {toggle: 'gtoggle', kids: false},
+  fpanel: {toggle: 'ftoggle', kids: false}, lpanel: {toggle: 'ltoggle', kids: false},
+  rdpanel: {toggle: 'rdtoggle', kids: false}, stpanel: {toggle: 'stoggle', kids: false},
+  bpanel: {toggle: 'btoggle', kids: false}, npanel: {toggle: 'ntoggle', kids: false},
+  lvlpanel: {toggle: 'lvltoggle', kids: false}, pathpanel: {toggle: 'pathtoggle', kids: false},
+  acpanel: {toggle: 'actoggle', kids: true}, rpanel: {toggle: 'rtoggle', kids: false},
+  prpanel: {toggle: null, kids: false}, wqpanel: {toggle: null, kids: false},
+  kpanel: {toggle: 'kidstoggle', kids: true}, hqpanel: {toggle: 'hqtoggle', kids: true},
+  wrqpanel: {toggle: 'wrqtoggle', kids: true}, cwpanel: {toggle: 'cwtoggle', kids: true},
+  krpanel: {toggle: null, kids: true}, sbpanel: {toggle: null, kids: true},
+  kspanel: {toggle: null, kids: true}, ksaypanel: {toggle: null, kids: true},
+  kppanel: {toggle: null, kids: true},
+};
+
+function agentIsKids() {
+  try { return typeof Kids !== 'undefined' && typeof Kids.on === 'function' && !!Kids.on(); }
+  catch (e) { return false; }
+}
+
+function openAgentPanel(panel, toggle) {
+  const meta = AGENT_PANELS[panel];
+  if (!meta) return false;
+  if (agentIsKids() && !meta.kids) return false;
+  if (!agentIsKids() && meta.kids) return false;
+  try {
+    if (typeof Panels !== 'undefined' && Panels && typeof Panels.set === 'function') {
+      const onOpen = typeof PANEL_ON_OPEN !== 'undefined' ? PANEL_ON_OPEN[panel] : undefined;
+      Panels.set(panel, true, onOpen);
+      return true;
+    }
+  } catch (e) { /* try the toggle below */ }
+  const id = meta.toggle || toggle;
+  const btn = id ? document.getElementById(id) : null;
+  if (btn) { btn.click(); return true; }
+  return false;
+}
+
+function applyGoalAction(minutes) {
+  const allowed = [5, 10, 15, 30, 60];
+  const n = Number(minutes);
+  if (!allowed.includes(n)) return;
+  try {
+    localStorage.setItem('fluentify.home.goal.v1', JSON.stringify({minutes: n}));
+    window.dispatchEvent(new CustomEvent('fluentify:goal-changed', {detail: {minutes: n}}));
+  } catch (e) { /* private mode */ }
+}
+
+function applyAgentActions(bubble, actions) {
+  if (!bubble || !Array.isArray(actions) || !actions.length) return;
+  actions.forEach((action) => {
+    if (!action || typeof action !== 'object') return;
+    if (action.type === 'navigate') {
+      // Navigation is requested by the validated server action; the panel is
+      // opened through the existing app router. External URLs are never used.
+      if (AGENT_PANELS[action.panel]) openAgentPanel(action.panel, action.toggle);
+    } else if (action.type === 'apply_goal') {
+      applyGoalAction(action.minutes);
+    } else if (action.type === 'confirm' && action.id) {
+      renderAgentConfirm(bubble, action);
+    }
+  });
+}
+
+function renderAgentConfirm(bubble, action) {
+  if (!action || !action.id || !bubble) return;
+  if (bubble.querySelector('.agent-confirm[data-id="' + String(action.id).replace(/"/g, '') + '"]')) return;
+  const card = document.createElement('div');
+  card.className = 'agent-confirm';
+  card.dataset.id = String(action.id);
+  card.setAttribute('role', 'group');
+  card.style.cssText = 'display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px;padding-top:8px;border-top:1px solid rgba(128,128,128,.25)';
+  const summary = document.createElement('span');
+  summary.style.cssText = 'flex:1 1 180px;font-size:13px;line-height:1.5';
+  summary.textContent = String(action.summary || 'Confirm this change.');
+  const btnStyle = 'padding:6px 11px;border-radius:9px;border:1px solid rgba(128,128,128,.35);background:transparent;color:inherit;font:inherit;font-size:12px;cursor:pointer';
+  const yes = document.createElement('button');
+  yes.type = 'button';
+  yes.dataset.decision = 'approve';
+  yes.style.cssText = btnStyle;
+  yes.textContent = 'Confirm ✓ | تأیید';
+  const no = document.createElement('button');
+  no.type = 'button';
+  no.dataset.decision = 'cancel';
+  no.style.cssText = btnStyle;
+  no.textContent = 'Cancel | لغو';
+  const done = (decision) => submitAgentConfirmation(action.id, decision, card, bubble);
+  yes.onclick = () => done('approve');
+  no.onclick = () => done('cancel');
+  card.append(summary, yes, no);
+  bubble.appendChild(card);
+}
+
+async function submitAgentConfirmation(id, decision, card, bubble) {
+  if (!id || card.dataset.busy === '1') return;
+  card.dataset.busy = '1';
+  const buttons = [...card.querySelectorAll('button')];
+  buttons.forEach((b) => { b.disabled = true; });
+  try {
+    const res = await fetch('/api/v1/agent/confirm', {
+      method: 'POST',
+      headers: Object.assign({'Content-Type': 'application/json'}, deviceHeaders(), authHeaders()),
+      body: JSON.stringify({id: String(id), decision: decision}),
+    });
+    let payload = null;
+    try { payload = JSON.parse(await res.text()); } catch (e) { payload = null; }
+    if (!res.ok || !payload || !payload.ok) {
+      const code = payload && payload.error && payload.error.code;
+      const msg = code === 'confirmation_expired'
+        ? 'That confirmation has expired. Please ask me again. / مهلت تأیید تمام شد؛ دوباره درخواست بده.'
+        : code === 'confirmation_already_resolved'
+          ? 'That confirmation was already handled. / این تأیید قبلاً بررسی شده است.'
+          : code === 'auth_required'
+            ? 'Please sign in again to confirm. / لطفاً دوباره وارد حساب شوید.'
+            : 'The change could not be completed. Nothing was changed. / تغییر انجام نشد.';
+      const note = document.createElement('span');
+      note.textContent = msg;
+      buttons.forEach((b) => b.remove());
+      card.appendChild(note);
+      card.dataset.busy = '0';
+      return;
+    }
+    const data = payload.data || {};
+    card.remove();
+    if (data.reply) {
+      const wrapped = (typeof Kids !== 'undefined' && Kids.on && Kids.on() && Kids.says)
+        ? Kids.says('', data.reply) : data.reply;
+      const b = add(wrapped, 'bot');
+      chatAfterReply(data.reply);
+      applyAgentActions(b, data.actions || []);
+    }
+  } catch (e) {
+    buttons.forEach((b) => { b.disabled = false; });
+    card.dataset.busy = '0';
+    toast('The confirmation could not be sent. Try again. / ارسال تأیید ناموفق بود.', 2600);
+  }
+}
+
 async function send(text) {
   // the opening prompt has done its job once the learner says anything
   const starters = document.getElementById('starters');
@@ -3395,8 +3537,9 @@ async function send(text) {
         try { if (typeof Premium !== 'undefined' && Premium.clearDraft) Premium.clearDraft(); } catch (e) {}
         /* The kids layer wraps the same reply: the knowledge base is untouched,
            and an adult's reply is passed through exactly as it arrived. */
-        add(Kids.says(text, data.reply), 'bot');
+        const agentBubble = add(Kids.says(text, data.reply), 'bot');
         chatAfterReply(data.reply);
+        applyAgentActions(agentBubble, data.actions || []);
         if (chatRoleplay) chatTurn += 1;
         // finishing a practice unlocks that topic's exam — refresh the panel so
         // the 🎓 button stops showing the lock

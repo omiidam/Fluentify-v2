@@ -210,6 +210,98 @@ CREATE TABLE IF NOT EXISTS chat_feedback (
   created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
 );
 CREATE INDEX IF NOT EXISTS idx_chat_feedback_created ON chat_feedback(created_at);
+CREATE TABLE IF NOT EXISTS knowledge_collections (
+  id INTEGER PRIMARY KEY CHECK (id = 1),
+  embedding_model TEXT NOT NULL DEFAULT '',
+  embedding_dimensions INTEGER NOT NULL DEFAULT 0,
+  manifest_version TEXT NOT NULL DEFAULT '',
+  status TEXT NOT NULL DEFAULT 'empty',
+  last_ingested_at TEXT,
+  last_error TEXT NOT NULL DEFAULT '',
+  stats TEXT NOT NULL DEFAULT '{}',
+  updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+);
+CREATE TABLE IF NOT EXISTS knowledge_documents (
+  document_id TEXT PRIMARY KEY,
+  source_file TEXT NOT NULL,
+  title TEXT NOT NULL DEFAULT '',
+  category TEXT NOT NULL DEFAULT '',
+  version TEXT NOT NULL DEFAULT '',
+  last_updated TEXT NOT NULL DEFAULT '',
+  content_hash TEXT NOT NULL,
+  chunk_count INTEGER NOT NULL DEFAULT 0,
+  status TEXT NOT NULL DEFAULT 'indexed',
+  error TEXT NOT NULL DEFAULT '',
+  indexed_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+);
+CREATE TABLE IF NOT EXISTS knowledge_chunks (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  document_id TEXT NOT NULL REFERENCES knowledge_documents(document_id) ON DELETE CASCADE,
+  chunk_id TEXT NOT NULL,
+  title TEXT NOT NULL DEFAULT '',
+  category TEXT NOT NULL DEFAULT '',
+  feature_id TEXT NOT NULL DEFAULT '',
+  implementation_status TEXT,
+  source_file TEXT NOT NULL DEFAULT '',
+  section_title TEXT NOT NULL DEFAULT '',
+  content TEXT NOT NULL,
+  language TEXT NOT NULL DEFAULT 'en',
+  version TEXT NOT NULL DEFAULT '',
+  last_updated TEXT NOT NULL DEFAULT '',
+  metadata TEXT NOT NULL DEFAULT '{}',
+  content_hash TEXT NOT NULL,
+  embedding_model TEXT NOT NULL DEFAULT '',
+  embedding BLOB,
+  active INTEGER NOT NULL DEFAULT 1,
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+  updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+  UNIQUE (document_id, chunk_id)
+);
+CREATE INDEX IF NOT EXISTS idx_knowledge_chunks_document ON knowledge_chunks(document_id);
+CREATE INDEX IF NOT EXISTS idx_knowledge_chunks_category ON knowledge_chunks(category);
+CREATE INDEX IF NOT EXISTS idx_knowledge_chunks_status ON knowledge_chunks(implementation_status);
+CREATE INDEX IF NOT EXISTS idx_knowledge_chunks_feature ON knowledge_chunks(feature_id);
+CREATE INDEX IF NOT EXISTS idx_knowledge_chunks_model ON knowledge_chunks(embedding_model);
+CREATE INDEX IF NOT EXISTS idx_knowledge_chunks_hash ON knowledge_chunks(content_hash);
+CREATE VIRTUAL TABLE IF NOT EXISTS knowledge_fts USING fts5(
+  chunk_rowid UNINDEXED,
+  title,
+  section_title,
+  content,
+  feature_id,
+  category,
+  status,
+  tokenize = 'unicode61 remove_diacritics 2'
+);
+CREATE TABLE IF NOT EXISTS agent_confirmations (
+  id TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  device_id TEXT NOT NULL DEFAULT '',
+  tool_name TEXT NOT NULL,
+  args_json TEXT NOT NULL,
+  args_hash TEXT NOT NULL,
+  summary TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending','executed','canceled','expired','failed')),
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+  expires_at TEXT NOT NULL,
+  resolved_at TEXT,
+  result_json TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_agent_confirmations_user ON agent_confirmations(user_id, status, created_at);
+CREATE TABLE IF NOT EXISTS agent_tool_logs (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  request_id TEXT NOT NULL DEFAULT '',
+  user_hash TEXT NOT NULL DEFAULT '',
+  tool_name TEXT NOT NULL,
+  category TEXT NOT NULL DEFAULT '',
+  status TEXT NOT NULL DEFAULT '',
+  error_code TEXT NOT NULL DEFAULT '',
+  duration_ms INTEGER NOT NULL DEFAULT 0,
+  args_hash TEXT NOT NULL DEFAULT '',
+  result_chars INTEGER NOT NULL DEFAULT 0,
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+);
+CREATE INDEX IF NOT EXISTS idx_agent_tool_logs_created ON agent_tool_logs(created_at);
 CREATE TABLE IF NOT EXISTS auth_attempts (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   identifier TEXT NOT NULL,
@@ -259,6 +351,7 @@ function migrate() {
   db.exec(SCHEMA);
   db.prepare('INSERT OR IGNORE INTO schema_migrations(version) VALUES (1)').run();
   db.prepare('INSERT OR IGNORE INTO schema_migrations(version) VALUES (2)').run();
+  db.prepare('INSERT OR IGNORE INTO schema_migrations(version) VALUES (3)').run();
   /* Additive migration for older databases: add the input-token budget and
      move the old 512-token output default to the new 2000-token setting. */
   try {
