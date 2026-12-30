@@ -26,12 +26,12 @@ The chat panel is **Fluenty**. It sends requests to the server, which tries the 
 
 ## Content and Data
 
-Content is shipped as JSON files in the repository (vocabulary glossary and lexicon dictionary shards, grammar topics, listening catalog and BBC catalog, reading strategies, stories, books, phrases, daily English, path courses, kids content, games, and level test). Learner progress is stored mainly in the browser/device (`localStorage`) and can be synchronized to the server's SQLite database after sign-in. The database also stores accounts, sessions, subscriptions, assessment sittings, feature flags, announcements, releases, content packages, audit logs, and chat feedback.
+Content is shipped as JSON files in the repository (vocabulary glossary and lexicon dictionary shards, grammar topics, listening catalog and BBC catalog, reading strategies, stories, books, phrases, daily English, path courses, kids content, games, and level test). Learner progress is stored mainly in the browser/device (`localStorage`) and can be synchronized to the server's SQLite database after sign-in. The database also stores accounts, sessions, subscriptions, assessment sittings, feature flags, announcements, releases, content packages, audit logs, chat feedback, and daily chat usage.
 
 ## Platforms and Access
 
 - **Web app:** `/app`, works with a server for sign-in, sync, AI chat, and some content routes.
-- **Android app:** built from the same `www/` files with Capacitor. It opens offline with bundled content and speech models. It needs the server for sign-in, sync, and AI gateway chat. Offline speech recognition uses tinyasr with English (`en-ru-uk.tzf.gz`) and Persian (`fa.tzf.gz`) models.
+- **Android app:** built from the same `www/` files with Capacitor. It opens offline with bundled content and the English speech model. It needs the server for sign-in, sync, and AI gateway chat. Speech recognition uses tinyasr with one English model (`en-ru-uk.tzf.gz`) in the web app and both adult and kids Android bands.
 - **Admin panel:** `/admin`, administrator-only; not part of the learner knowledge scope except where admin settings change learner behavior.
 
 ## Implementation Status

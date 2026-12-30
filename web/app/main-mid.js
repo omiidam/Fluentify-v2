@@ -1825,43 +1825,32 @@ const PanelSearch = (() => {
 })();
 
 /* ------------------------------------------------------------------ STT ---
- * Speech to text, configured entirely by stt.json so the web app, the CLI and
- * the Android app cannot drift apart. Three engines, chosen at runtime:
+ * Speech to text for the Fluenty section in the web app and both Android
+ * bands (adult and kids). One engine:
  *
- *   Android    window.AndroidSTT  — the on-device RecognizerIntent that ships
- *                                 with Android. No model to download, no key.
- *   tinyasr    tinyasr (WebAssembly, in web/tinyasr/). Runs fully in the
- *                                 page with a small English model, so it works
- *                                 offline and in browsers without Web Speech.
- *                                 Used for the Fluenty listening loop, and
- *                                 wherever the browser has no speech engine.
- *   Web        window.SpeechRecognition / webkitSpeechRecognition — the
- *                                 browser's own. Fallback when tinyasr cannot
- *                                 load, and the normal dictation engine in
- *                                 Chrome, Edge and Safari.
+ *   tinyasr    tinyasr (WebAssembly, in web/tinyasr/) with the bundled
+ *              English model. Runs fully on the device, in a Web Worker,
+ *              with no browser speech service and no network after the
+ *              model is loaded.
  *
- * None of this uploads anything from this project: recognition is done in the
- * page, by the browser or by the OS, and the transcript lands in the composer
- * like typed text. If tinyasr fails (no model, no WASM), the browser speech
- * engine takes over, so a tap on the mic still works.
+ * The transcript lands in the composer like typed text, or in `sink` for a
+ * drill. Audio never leaves the device. If tinyasr cannot load, the mic
+ * shows an error and typing still works.
  */
 const STT = {
   cfg: window.STT_CONFIG || {},
-  rec: null,
   listening: false,
   interim: '',
   final: '',
   startedAt: 0,
-  language: null,
   /* tinyasr state. The model is loaded once and kept; each utterance gets a
      fresh engine session and audio graph. */
   tinyLoading: false,
-  tinyBroken: false,
   tinyProgress: 0,
+  _tinyPromise: null,
   _tinyStarting: false,
   _tinyActive: false,
   _tinyGen: 0,
-  _turnEnd: false,
   tinyCtx: null,
   tinyStream: null,
   tinyNode: null,
@@ -1877,42 +1866,17 @@ const STT = {
      the field is left alone. */
   sink: null,
 
-  /* tinyasr runs in the page with WebAssembly and needs the microphone. The
-     bundled models are English and Persian, so other languages keep their
-     browser engine. */
-  _tinyLang() {
-    return /^fa/i.test(this.lang()) ? 'fa' : 'en';
-  },
-
   canTiny() {
     const v = this.cfg.tinyasr || {};
-    if (v.enabled === false || this.tinyBroken) return false;
+    if (v.enabled === false) return false;
     if (typeof WebAssembly === 'undefined' || typeof Worker === 'undefined') return false;
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return false;
-    return /^(en|fa)/i.test(this.lang());
+    if (!(window.AudioContext || window.webkitAudioContext)) return false;
+    return true;
   },
 
-  engine() {
-    if (window.AndroidSTT && window.AndroidSTT.available) return 'android';
-    const R = window.SpeechRecognition || window.webkitSpeechRecognition;
-    const listen = typeof chatListenMode !== 'undefined' && chatListenMode;
-    /* Listening mode is a conversation: the learner must be able to talk back
-       at once, with no browser speech service. tinyasr does that. The browser
-       engine stays as the fallback if the model cannot load. */
-    if (this.canTiny() && (listen || !R)) return 'tinyasr';
-    if (R) return 'web';
-    if (this.canTiny()) return 'tinyasr';
-    return null;
-  },
+  engine() { return this.canTiny() ? 'tinyasr' : null; },
   supported() { return this.engine() !== null; },
-
-  lang() {
-    if (this.language) return this.language;
-    const l = this.cfg.language || {};
-    return l.default || l.fallback || 'en-US';
-  },
-
-  setLanguage(code) { this.language = code; },
 
   /* What this utterance has already put in the composer, so a late final
      result cannot repeat it. Reset per utterance, not per page. */
@@ -1921,8 +1885,7 @@ const STT = {
 
   begin() {
     if (this.listening) return true;
-    const engine = this.engine();
-    if (!engine) return false;
+    if (!this.canTiny()) return false;
 
     const micBtn = document.getElementById('mic');
     if (micBtn) micBtn.classList.remove('mic-denied');
@@ -1940,142 +1903,10 @@ const STT = {
     this.final = '';
     this._written = '';
 
-    if (engine === 'tinyasr') {
-      this.listening = true;
-      this.tinyLoading = true;
-      this.render();
-      this._tinyStart();
-      return true;
-    }
-
-    if (engine === 'android') {
-      this.listening = true;
-      this.interim = '';
-      this._written = '';
-      this.render();
-      window.AndroidSTT.start(this.lang(), (partial) => {
-        this.interim = partial || '';
-        if (this.cfg.show_interim !== false) this.render();
-      }, (final) => {
-        this.listening = false;
-        this.interim = '';
-        this.final = final || '';
-        this.render();
-        /* Always commit, and commit here rather than in the button's stop().
-           Two things made dictation record but never write, on a phone:
-           stopListening() is asynchronous, so pressing the button committed
-           an empty final and threw away what was said a moment later; and
-           this was gated on submit_on_final, which is about sending a
-           message, not about filling the composer. Gating the two together
-           is why every word went missing. */
-        this.commit();
-      }, (err) => {
-        this.listening = false;
-        this.interim = '';
-        this.final = '';
-        this._written = '';
-        this.render();
-        if (err) this.onError(err);
-      });
-      return true;
-    }
-
-    return this._beginWeb();
-  },
-
-  /* Browser Web Speech API, the fallback and the normal dictation engine. */
-  _beginWeb() {
-    const R = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!R) return false;
-    const rec = new R();
-    this.cfg.web = this.cfg.web || {};
-    rec.lang = this.lang();
-    rec.continuous = !!this.cfg.web.continuous;
-    rec.interimResults = this.cfg.web.interim_results !== false;
-    rec.maxAlternatives = this.cfg.web.max_alternatives || 1;
-
-    // On-device recognition is deliberately NOT touched.
-    //
-    // It is supposed to stop the Web Speech API streaming audio to a Google
-    // service, which is worth having. But on Android WebView the on-device
-    // speech interfaces are exposed with no binder behind them, and merely
-    // asking about them is fatal: Chromium logs
-    //
-    //   Terminating render process for bad Mojo message: No binder found
-    //   for interface media.mojom.OnDeviceSpeechRecognition
-    //
-    // and kills the renderer. Observed on the device as a crash loop, because
-    // the renderer-death handler reloads the page, the page asks again, and
-    // the renderer dies again - a black screen that never settles.
-    //
-    // So neither SpeechRecognition.available() nor processLocally is touched
-    // here. Dictation uses the cloud engine on Android and on the web; the
-    // native SpeechRecognizer bridge is what the APK uses, and it is already
-    // on-device. Revisit only with a WebView that implements the interface.
-    this.rec = rec;
     this.listening = true;
-    this.startedAt = Date.now();
-    this.interim = '';
-    this.final = '';
-    this._written = '';
-
-    rec.onresult = (e) => {
-      let interim = '';
-      let final = '';
-      for (let i = e.resultIndex; i < e.results.length; i++) {
-        const r = e.results[i];
-        if (r.isFinal) final += r[0].transcript;
-        else interim += r[0].transcript;
-      }
-      if (final) this.final = (this.final + ' ' + final).trim();
-      this.interim = interim.trim();
-      this.render();
-    };
-    rec.onerror = (e) => {
-      this.listening = false;
-      this.rec = null;
-      this.render();
-      this.onError(e.error);
-    };
-    rec.onend = () => {
-      this.listening = false;
-      this.rec = null;
-      this.render();
-      /* Same reasoning as the auto-stop: the engine can end a session on its
-         own, and by then the ledger in commit() makes a repeat harmless. */
-      this.commit();
-    };
-    try {
-      rec.start();
-    } catch (err) {
-      this.listening = false;
-      this.rec = null;
-      this.render();
-      return false;
-    }
+    this.tinyLoading = true;
     this.render();
-    /* The browser has no "user stopped talking" event, so auto-stop after a
-       pause in results. Silence that long is not someone thinking about a word. */
-    if (this.cfg.web.auto_stop_ms) {
-      clearTimeout(this._idle);
-      const watch = () => {
-        if (!this.listening) return;
-        const gap = Date.now() - this.startedAt;
-        if (gap > (this.cfg.web.min_speech_ms || 900)) {
-          this._stopped = true;
-          this.stop();
-          /* Write it. The browser ending a session is not a reason to throw
-             away what was said: this fires after the engine has already
-             delivered its result, and nothing else would ever commit it. A
-             tap that started dictation then goes quiet had the same effect -
-             the words were recognized, held in final, and dropped. */
-          this.commit();
-        } else {
-          this._idle = setTimeout(watch, 500);
-        }
-      };
-      this._idle = setTimeout(watch, this.cfg.web.auto_stop_ms);
-    }
+    this._tinyStart();
     return true;
   },
 
@@ -2086,8 +1917,7 @@ const STT = {
     if (!out) return '';
     const names = {
       i: 'I', "i'm": "I'm", "i've": "I've", "i'll": "I'll", "i'd": "I'd",
-      fluenty: 'Fluenty', english: 'English', persian: 'Persian',
-      iran: 'Iran', iranian: 'Iranian',
+      fluenty: 'Fluenty', english: 'English',
     };
     out = out.replace(/\b[a-z]+(?:'[a-z]+)?\b/g, (word) => names[word] || word);
     out = out.replace(/(^|[.!?]\s+)([a-z])/g, (m, lead, ch) => lead + ch.toUpperCase());
@@ -2117,8 +1947,7 @@ const STT = {
     /* Listening mode is a conversation: the mic stays open until a phrase is
        sent or the learner leaves it. Only plain dictation times out. */
     if (typeof chatListenMode !== 'undefined' && chatListenMode) return;
-    const ms = Number((this.cfg.tinyasr || {}).auto_stop_ms ||
-      (this.cfg.web || {}).auto_stop_ms || 0);
+    const ms = Number((this.cfg.tinyasr || {}).auto_stop_ms || 0);
     if (!(ms > 0)) return;
     this._tinyIdle = setTimeout(() => {
       this._tinyIdle = null;
@@ -2128,25 +1957,21 @@ const STT = {
     }, ms);
   },
 
-  /* Load the tinyasr script and the model for the current language once.
-     Each language model is kept, so later utterances reuse it; a failure
-     clears it and marks the engine broken so the browser engine takes over. */
-  _loadTiny(lang) {
-    const code = lang === 'fa' ? 'fa' : 'en';
-    if (!this._tinyPromises) this._tinyPromises = {};
-    if (this._tinyPromises[code]) return this._tinyPromises[code];
+  /* Load the tinyasr script and the English model once. The model is kept,
+     so later utterances reuse it. A failure clears the promise so the next
+     tap can try again. */
+  _loadTiny() {
+    if (this._tinyPromise) return this._tinyPromise;
     const cfg = this.cfg.tinyasr || {};
     const src = cfg.script || 'app/tinyasr.js';
     const base = cfg.base || 'tinyasr/';
-    const models = Object.assign({ en: 'en-ru-uk.tzf.gz', fa: 'fa.tzf.gz' },
-      cfg.models || {});
-    if (cfg.model) models.en = cfg.model;
-    this._tinyPromises[code] = new Promise((resolve, reject) => {
+    const model = cfg.model || 'en-ru-uk.tzf.gz';
+    this._tinyPromise = new Promise((resolve, reject) => {
       const boot = async () => {
         try {
           if (!window.TinyASR) { reject(new Error('tinyasr script loaded without TinyASR')); return; }
-          window.TinyASR.configure({ base, models, lang: code });
-          await window.TinyASR.loadModel(code, (p) => {
+          window.TinyASR.configure({ base, model });
+          await window.TinyASR.loadModel((p) => {
             if (!this.listening) return;
             const pct = Math.round(Math.max(0, Math.min(1, Number(p) || 0)) * 100);
             if (pct !== this.tinyProgress) { this.tinyProgress = pct; this.render(); }
@@ -2162,11 +1987,8 @@ const STT = {
       s.onerror = () => reject(new Error('tinyasr script did not load'));
       document.head.appendChild(s);
     });
-    this._tinyPromises[code].catch(() => {
-      delete this._tinyPromises[code];
-      this.tinyBroken = true;
-    });
-    return this._tinyPromises[code];
+    this._tinyPromise.catch(() => { this._tinyPromise = null; });
+    return this._tinyPromise;
   },
 
   _tinyTeardown() {
@@ -2174,7 +1996,6 @@ const STT = {
     this._tinyIdle = null;
     this._tinyGen += 1;
     this._tinyActive = false;
-    this._turnEnd = false;
     if (window.TinyASR) { try { window.TinyASR.stop(); } catch (e) { /* already stopped */ } }
     if (this.tinyNode) { try { this.tinyNode.disconnect(); } catch (e) { /* fine */ } }
     if (this.tinySource) { try { this.tinySource.disconnect(); } catch (e) { /* fine */ } }
@@ -2193,8 +2014,7 @@ const STT = {
   },
 
   /* Start a tinyasr utterance. Audio is resampled to 16 kHz, streamed to the
-     worker, and each finished phrase is committed just like a Web Speech
-     final result. A failure falls back to Web Speech. */
+     worker, and each finished phrase is committed as a result. */
   async _tinyStart() {
     if (this._tinyStarting) return;
     this._tinyStarting = true;
@@ -2229,31 +2049,28 @@ const STT = {
       }
       if (!this.listening) {
         stream.getTracks().forEach((t) => t.stop());
+        this._tinyStarting = false;
         this.tinyLoading = false;
         this.render();
         return;
       }
       this.tinyStream = stream;
-      const lang = this._tinyLang();
-      const engine = await this._loadTiny(lang);
+      const engine = await this._loadTiny();
       if (!this.listening) {
+        this._tinyStarting = false;
         this.tinyLoading = false;
         this.render();
         return;
       }
       const gen = ++this._tinyGen;
-      this._turnEnd = false;
-      await engine.start(lang, {
+      await engine.start({
         onEvents: (evs) => {
           if (gen !== this._tinyGen) return;
           let changed = false;
           for (const e of (evs || [])) {
             if (!e) continue;
-            if (e.type === 'eou') {
-              if (Number(e.p) > 0.5) this._turnEnd = true;
-            } else if (e.type === 'commit') {
+            if (e.type === 'commit') {
               const text = this._tinyPolish(this._tinyWords(e.words));
-              this._turnEnd = false;
               if (!text) continue;
               this.final = (this.final + ' ' + text).trim();
               this.interim = '';
@@ -2279,20 +2096,16 @@ const STT = {
         onError: (err) => {
           if (gen !== this._tinyGen) return;
           console.error('[tinyasr]', err && err.message ? err.message : err);
-          this.tinyBroken = true;
           this.listening = false;
+          this._tinyStarting = false;
           this._tinyTeardown();
           this.render();
-          const R = window.SpeechRecognition || window.webkitSpeechRecognition;
-          if (R) {
-            toast('tinyasr voice engine stopped — using browser speech. / موتور صوتی بارگذاری نشد؛ از گفتار مرورگر استفاده می‌شود.', 3600);
-            if (this._beginWeb()) return;
-          }
           this.onError('service-not-allowed');
         },
       });
       if (!this.listening || gen !== this._tinyGen) {
         this._tinyTeardown();
+        this._tinyStarting = false;
         this.tinyLoading = false;
         this.render();
         return;
@@ -2303,7 +2116,11 @@ const STT = {
       this.tinyCtx = ctx;
       if (ctx.state === 'suspended') { try { await ctx.resume(); } catch (e) { /* starts on gesture */ } }
       if (!this.listening || gen !== this._tinyGen) {
-        this._tinyTeardown(); this.tinyLoading = false; this.render(); return;
+        this._tinyTeardown();
+        this._tinyStarting = false;
+        this.tinyLoading = false;
+        this.render();
+        return;
       }
       const source = ctx.createMediaStreamSource(stream);
       this.tinySource = source;
@@ -2326,7 +2143,11 @@ const STT = {
         this.tinyWorklet = url;
         await ctx.audioWorklet.addModule(url);
         if (!this.listening || gen !== this._tinyGen) {
-          this._tinyTeardown(); this.tinyLoading = false; this.render(); return;
+          this._tinyTeardown();
+          this._tinyStarting = false;
+          this.tinyLoading = false;
+          this.render();
+          return;
         }
         const node = new AudioWorkletNode(ctx, 'tinyasr-resampler');
         node.port.onmessage = (ev) => accept(ev.data);
@@ -2373,20 +2194,14 @@ const STT = {
       if (!this.listening) { this.render(); return; }
       this.listening = false;
       this.render();
-      /* The browser speech engine needs a working microphone too, so a mic
-         permission error is reported as itself, with the way to fix it. */
+      /* A microphone permission error is reported as itself, with the way
+         to fix it. Other failures mean tinyasr could not start. */
       const name = (err && err.name) || '';
       if (name === 'NotAllowedError' || name === 'SecurityError') {
         this.onError('not-allowed');
         return;
       }
-      /* Fallback: the browser's own recognizer. */
-      const R = window.SpeechRecognition || window.webkitSpeechRecognition;
-      this.tinyBroken = true;
-      if (R) {
-        toast('tinyasr voice engine could not start — using browser speech. / موتور صوتی بارگذاری نشد؛ از گفتار مرورگر استفاده می‌شود.', 3600);
-        if (this._beginWeb()) return;
-      }
+      console.error('[tinyasr]', err && err.message ? err.message : err);
       this.onError('service-not-allowed');
     }
   },
@@ -2396,8 +2211,6 @@ const STT = {
     clearTimeout(this._idle);
     clearTimeout(this._tinyIdle);
     this._tinyIdle = null;
-    if (this.rec) { try { this.rec.stop(); } catch (e) { /* already stopped */ } }
-    if (window.AndroidSTT && window.AndroidSTT.stop) window.AndroidSTT.stop();
     this._tinyTeardown();
     this.tinyLoading = false;
     this._tinyStarting = false;
@@ -2410,11 +2223,8 @@ const STT = {
     this.final = '';
     this.interim = '';
     if (!text) return false;
-    /* Only what has not been written yet. Android streams partials and then
-       answers with the whole utterance again, so a stop that committed the
-       interim was followed a moment later by the same words being appended:
-       "what is a verb what is a verb". The web engine never does this, which
-       is why it only showed up on a phone. */
+    /* Only what has not been written yet. A late partial from the same
+       utterance cannot repeat words that were already committed. */
     if (this._written && text.startsWith(this._written))
       text = text.slice(this._written.length).trim();
     if (!text) { this.render(); return false; }
@@ -2445,10 +2255,7 @@ const STT = {
          the start of the line, hanging off the left edge. */
       'not-allowed': 'Microphone permission is off. Allow the microphone for this site (lock icon) or in phone Settings > Apps > Fluentify > Permissions, then tap the mic again. — اجازهٔ میکروفون داده نشده. در تنظیمات مرورگر یا گوشی، دسترسی میکروفون را روشن کن و دوباره دکمهٔ میکروفون را بزن.',
       'service-not-allowed': 'Speech could not start here. Check the microphone and try again — گفتار شروع نشد. میکروفون را بررسی کن و دوباره تلاش کن.',
-      'no-speech': 'Nothing heard, try again — چیزی نشنیدم، دوباره بگو.',
       'audio-capture': 'No microphone found. Connect one and try again — میکروفونی پیدا نشد. دوباره تلاش کن.',
-      'network': 'This browser needs a network connection — شبکه لازم است برای این مرورگر.',
-      'aborted': '',
     };
     const msg = messages[code];
     if (!msg) return;
@@ -2489,7 +2296,7 @@ const STT = {
     if (this.listening) {
       bits.push('<span class="stt-dot"></span><span class="stt-label">' +
         ((this.tinyLoading
-          ? ('loading voice engine' + (this.tinyProgress ? ' ' + this.tinyProgress + '%' : '') +
+          ? ('loading speech engine' + (this.tinyProgress ? ' ' + this.tinyProgress + '%' : '') +
             '… · <bdi class="fa" lang="fa" dir="rtl">آماده‌سازی موتور گفتار…</bdi>')
           : 'listening… · <bdi class="fa" lang="fa" dir="rtl">در حال شنیدن…</bdi>')) +
         '</span>');
@@ -2561,8 +2368,7 @@ function mountMic() {
     // hide the control - which is what made it look missing - show it in a
     // muted state and explain itself on tap.
     btn.setAttribute('aria-disabled', 'true');
-    btn.title = STT.cfg?.web?.unsupported_message
-      || 'This browser has no speech recognition — type instead. / این مرورگر گفتار را تشخیص نمی‌دهد — تایپ کن.';
+    btn.title = 'Speech recognition needs WebAssembly, Web Audio and microphone access — type instead. / تشخیص گفتار در این مرورگر ممکن نشد — تایپ کن.';
     btn.setAttribute('aria-label', btn.title);
     btn.addEventListener('click', () => toast(btn.title, 4200));
   } else {

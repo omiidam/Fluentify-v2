@@ -194,7 +194,7 @@ app.use((req, res, next) => {
     res.set('Access-Control-Allow-Origin', origin);
     res.set('Vary', 'Origin');
     res.set('Access-Control-Allow-Credentials', 'true');
-    res.set('Access-Control-Allow-Headers', 'Content-Type, Authorization, If-None-Match, X-Fluentify-Platform, X-Fluentify-Version, X-Fluentify-Client');
+    res.set('Access-Control-Allow-Headers', 'Content-Type, Authorization, If-None-Match, X-Fluentify-Platform, X-Fluentify-Version, X-Fluentify-Client, X-Fluentify-Device');
     res.set('Access-Control-Expose-Headers', 'ETag');
     res.set('Access-Control-Allow-Methods', 'GET, POST, PATCH, PUT, DELETE, OPTIONS');
     if (req.method === 'OPTIONS') return res.sendStatus(204);

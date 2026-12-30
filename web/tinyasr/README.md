@@ -1,6 +1,7 @@
 # tinyasr voice engine
 
-Offline speech-to-text for the Fluenty chat, listening loop and dictation.
+Offline speech-to-text for the Fluenty chat, listening loop and dictation, in
+the web app and the Android app.
 
 - `tinyasr.js` — a small page wrapper around the tinyasr WebAssembly engine
   (https://github.com/dkaraush/tinyasr, Apache-2.0). It runs recognition in a
@@ -9,17 +10,14 @@ Offline speech-to-text for the Fluenty chat, listening loop and dictation.
   of tinyasr (relaxed SIMD when the browser supports it, plain SIMD otherwise).
 - `silero_vad.onnx.gz` — Silero VAD model (MIT), used by tinyasr for speech
   detection and end-of-turn.
-- `en-ru-uk.tzf.gz` — the English/Russian/Ukrainian model from the tinyasr
-  models folder (Apache-2.0). Fluentify uses its `en` language.
-- `fa.tzf.gz` — the Persian model from the tinyasr models folder
-  (Apache-2.0). Fluentify uses `fa` for Persian (`fa-IR`).
+- `en-ru-uk.tzf.gz` — the model from the tinyasr models folder (Apache-2.0).
+  Fluentify uses its English (`en`) language and ships no other model.
 - `LICENSE` — Apache License 2.0 from tinyasr.
 
-The page loads `app/tinyasr.js` and the assets in `tinyasr/` only when the
-offline engine is used. The model for the selected language downloads once
-(about 32 MB English, 34 MB Persian gzip) and is then cached by the browser.
-If the engine or model cannot load, the app uses the browser or Android speech
-engine instead.
+The page loads `app/tinyasr.js` and the assets in `tinyasr/` when the mic is
+used. The English model downloads once (about 32 MB gzip) and is then cached by
+the browser. If the engine or model cannot load, the mic shows an error and
+typing still works.
 
 In dictation, a phrase ends by itself after `tinyasr.auto_stop_ms` of silence.
 Listening mode keeps the microphone open until a phrase is sent. The transcript

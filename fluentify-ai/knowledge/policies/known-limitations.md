@@ -13,7 +13,7 @@ These limitations are verified in the current repository. Do not present them as
 ## Access and Quotas
 
 - Adult free lesson access is limited by the server policy (defaults: first 2 vocabulary domains, first 2 grammar lessons per level, Travel listening topic, first reading strategy, first book lesson; BBC all locked for free). Counts can be changed by an admin; locked content intentionally returns only metadata.
-- Chat daily allowance (5 free/25 Premium) is displayed and enforced by the local `Seed` counter; the server `/api/chat` response hardcodes `{allowance:25, used:0, left:25}` and does not increment usage. There is no complete server-side chat quota accounting.
+- Chat daily allowance (5 free/25 Premium, reset 00:00 GMT+3:30) is counted and enforced by the server per signed-in user or guest device for messages sent through `/api/chat`. The client `Seed` meter mirrors the server count online and counts locally only when offline. Local chat commands that never reach `/api/chat` do not use the allowance.
 - Local band switch in the account panel writes the local account record; server audience is derived from age on `/me` update, so local band and server audience can differ if only the local switch is used.
 - The Kids experience bypasses adult lesson locks; there is no paid kids plan or kid subscription.
 - Feature flags are enforced mainly at bootstrap/UI surfaces; content routes enforce subscription lesson policy, not every feature flag per request.
@@ -51,8 +51,8 @@ These limitations are verified in the current repository. Do not present them as
 
 ## Platform and Packaging
 
-- Android is a Capacitor WebView; it needs the server for sign-in, sync, and AI chat. Speech recognition uses bundled tinyasr models (English/Persian) plus browser/OS support; browser/device limitations apply.
-- The APK includes both English and Persian speech models (~66 MB) plus content (~103 MB in `www/`, ~83 MB APK compressed as of release 1.0.115), so app size is large.
+- Android is a Capacitor WebView; it needs the server for sign-in, sync, and AI chat. Speech recognition uses the bundled tinyasr English model on the device; it needs WebAssembly, Web Audio, microphone permission, and a WebView with `DecompressionStream`.
+- The APK includes one English speech model (`en-ru-uk.tzf.gz`, about 32 MB gzip) plus bundled content, so app size stays large.
 - The public root site, learner app `/app`, admin `/admin`, and API share one Express process/database.
 - Dark theme is restricted to adults.
 
@@ -61,4 +61,4 @@ These limitations are verified in the current repository. Do not present them as
 - `server/api.js`, `server/content.js`, `server/lessons.js`, `server/ai.js`, `server/assessment.js`, `server/db.js`, `server/tutor.js`, `README.md`, `Readme.txt`
 - `web/app/main-core.js`, `web/app/main-mid.js`, `web/app/main-late.js`
 - `web/app/src/account/Auth.ts`, `web/app/src/level/Level.ts`, `web/app/src/home/studyPlan.ts`
-- `web/app/kids-tools.js`, `web/app/kids-account.js`, `web/app/tinyasr/tinyasr.js`, `stt.json`
+- `web/app/kids-tools.js`, `web/app/kids-account.js`, `web/tinyasr/tinyasr.js`, `stt.json`, `server/chat-quota.js`

@@ -16,6 +16,7 @@ const path = require('path');
 const content = require('./content');
 const lessons = require('./lessons');
 const siteData = require('./site-data');
+const chatQuota = require('./chat-quota');
 
 const router = express.Router();
 router.use(express.json({ limit: '8mb' }));
@@ -255,7 +256,7 @@ function subscriptionFor(userId) {
   return db.prepare('SELECT * FROM subscriptions WHERE user_id = ?').get(userId) || null;
 }
 
-function entitlementFor(user) {
+function entitlementFor(user, req) {
   const sub = user ? subscriptionFor(user.id) : null;
   const plan = sub ? sub.plan : 'free';
   const premium = !!sub && plan !== 'free' && (sub.status === 'active' || sub.status === 'trialing');
@@ -265,7 +266,7 @@ function entitlementFor(user) {
     audience: user ? user.audience : 'adult',
     sections,
     free_open_per_group: lessons.freeOpenPerGroup(),
-    chat: { allowance: premium ? 25 : 5, used: 0, left: premium ? 25 : 5 },
+    chat: chatQuota.quotaFor(req, user),
     listening: { premium: premium || sections.listening === 'open' },
   };
 }
@@ -276,7 +277,7 @@ router.get('/me', (req, res) => {
   return ok(res, {
     user: auth.publicUser(user),
     subscription: sub ? { plan: sub.plan, status: sub.status, current_period_end: sub.current_period_end } : null,
-    entitlement: entitlementFor(user),
+    entitlement: entitlementFor(user, req),
     sessions: auth.devices(db, user.id, user.session_id),
   });
 });
@@ -298,9 +299,9 @@ router.get('/me/subscription', (req, res) => {
   return ok(res, { subscription: subscriptionFor(user.id) });
 });
 
-router.get('/me/entitlement', (req, res) => ok(res, { entitlement: entitlementFor(userFrom(req)) }));
-router.get('/me/access-policy', (req, res) => ok(res, { entitlement: entitlementFor(userFrom(req)) }));
-router.get('/chat/quota', (req, res) => ok(res, { chat: entitlementFor(userFrom(req)).chat }));
+router.get('/me/entitlement', (req, res) => ok(res, { entitlement: entitlementFor(userFrom(req), req) }));
+router.get('/me/access-policy', (req, res) => ok(res, { entitlement: entitlementFor(userFrom(req), req) }));
+router.get('/chat/quota', (req, res) => ok(res, { chat: chatQuota.quotaFor(req, userFrom(req)) }));
 
 router.get('/me/devices', (req, res) => {
   const user = requireUser(req);
@@ -383,7 +384,7 @@ router.get('/app/bootstrap', (req, res) => {
     account,
     subscription: sub ? { plan: sub.plan, status: sub.status, current_period_end: sub.current_period_end }
       : { plan: 'free', status: 'none' },
-    entitlement: entitlementFor(user),
+    entitlement: entitlementFor(user, req),
     maintenance: document.maintenance,
     application,
     content: { manifest_version: contentVersion.v || 0, config_manifest_version: document.content.manifest_version },
@@ -633,13 +634,13 @@ router.post('/study-plan', (req, res) => {
 });
 
 /* ---------------------------------------------------------------- market */
-router.get('/me/market', (req, res) => ok(res, { entitlement: entitlementFor(userFrom(req)), market: { plans: [], packs: [] } }));
+router.get('/me/market', (req, res) => ok(res, { entitlement: entitlementFor(userFrom(req), req), market: { plans: [], packs: [] } }));
 router.get('/me/market/order/status', () => { throw new ApiError(404, 'order_not_found', 'No such order.'); });
 router.post('/me/market/order', () => { throw new ApiError(400, 'not_configured', 'Payments are not configured in the Node migration.'); });
 router.post('/me/upgrade-request', (req, res) => {
   const user = requireUser(req);
   audit(user.id, user.email, 'upgrade.requested', user.id, {}, clientIp(req));
-  return ok(res, { request: { queued: true }, subscription: entitlementFor(user).plan }, 201);
+  return ok(res, { request: { queued: true }, subscription: entitlementFor(user, req).plan }, 201);
 });
 
 /* ----------------------------------------------------------------- admin */

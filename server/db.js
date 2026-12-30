@@ -192,6 +192,14 @@ CREATE TABLE IF NOT EXISTS ai_settings (
   extra_headers TEXT NOT NULL DEFAULT '{}',
   updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
 );
+CREATE TABLE IF NOT EXISTS chat_usage (
+  subject TEXT NOT NULL,
+  day TEXT NOT NULL,
+  used INTEGER NOT NULL DEFAULT 0,
+  updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+  PRIMARY KEY (subject, day)
+);
+CREATE INDEX IF NOT EXISTS idx_chat_usage_day ON chat_usage(day);
 CREATE TABLE IF NOT EXISTS chat_feedback (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   device_id TEXT NOT NULL DEFAULT '',

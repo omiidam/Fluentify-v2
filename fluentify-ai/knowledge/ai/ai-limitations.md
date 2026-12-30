@@ -9,8 +9,8 @@
 - **Role-play content is fixed to six scenarios** (`ROLEPLAYS`) with predefined scripts; the model is instructed to stay in role.
 - **Local tutor is rule-based:** it covers specific lookup/explanation patterns from shipped JSON/lexicon data; it is not a general conversation partner.
 - **AI evaluation of the level check is asynchronous** and can wait up to 10 minutes; if the gateway fails, no AI narrative is produced and the local result/plan remain. Writing evaluation depends on the gateway; speaking is unscored.
-- **Speech features depend on STT availability:** tinyasr offline models/browser or device recognition; browser/OS speech recognition may use vendor services. No recordings are stored by the app.
-- **Daily chat allowance:** UI/entitlement says 5/day free and 25/day Premium; local `Seed` counts/resets at 00:00 GMT+3:30, while the current server `/api/chat` response hardcodes allowance 25 and `used: 0` and does not increment usage. Do not claim server-enforced limits or exact usage tracking.
+- **Speech features depend on STT availability:** the Fluenty section uses the bundled tinyasr English model on the device. It needs WebAssembly, a Web Worker, Web Audio, microphone permission, and browser support for `DecompressionStream`; if unavailable, speech input shows an error and typing still works. No recordings are stored or uploaded by the app.
+- **Daily chat allowance:** 5 messages/day for free and 25/day for Premium, reset at 00:00 GMT+3:30. Online `/api/chat` counts and enforces the allowance per signed-in user or guest device and returns HTTP 429 `chat_quota_exhausted` when spent. Offline replies are counted only by the client `Seed` meter.
 
 ## Safety and Honesty Rules for the Assistant
 
@@ -36,5 +36,5 @@
 - `server/ai.js`, `server/content.js`, `server/assessment.js`, `server/api.js`, `server/tutor.js`
 - `web/app/main-core.js` (`Seed`, chat handling, `ChatMemory`, `learnerContext`)
 - `web/app/main-mid.js`, `web/app/local-chat.js`
-- `web/app/tinyasr/tinyasr.js`, `stt.json`
+- `web/tinyasr/tinyasr.js`, `stt.json`, `server/chat-quota.js`
 - `fluentify-ai/agent/system-prompt.md`

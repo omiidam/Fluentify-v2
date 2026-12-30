@@ -14,7 +14,7 @@
   "user_inputs": ["Open store", "Request upgrade", "View locks/allowance"],
   "outputs": ["Entitlement JSON", "Locked/unlocked panels", "Chat allowance meter", "Upgrade request record"],
   "related_features": ["account", "feature-availability", "access-control", "ai-assistant", "books", "vocabulary", "grammar", "listening", "reading"],
-  "limitations": ["Online payments/checkout are not configured", "Market plans/packs arrays are empty", "Tokens purchase is shown as a store block but no token payment backend exists", "Chat usage is not server-counted in the current chat route"],
+  "limitations": ["Online payments/checkout are not configured", "Market plans/packs arrays are empty", "Tokens purchase is shown as a store block but no token payment backend exists"],
   "source_files": ["server/api.js", "server/lessons.js", "server/content.js", "web/premium.js", "web/app/main-core.js", "web/app/src/account/Auth.ts", "server/db.js", "README.md"]
 }
 ```
@@ -37,11 +37,11 @@ Adults. The server marks the `subscriptions` feature flag as adult-only; kids by
 
 ## 5. How It Works
 
-**Server entitlement:** `entitlementFor(user)` returns `plan`, `tier`, `premium`, `audience`, `sections` (from `lessonAccess()`), `free_open_per_group` (default 2, range 0–50), `chat: {allowance, used, left}` (25 for premium, 5 for free; currently `used: 0`, `left: allowance`), and `listening: {premium: premium || sections.listening === 'open'}`. Endpoints: `GET /api/v1/me/subscription`, `/me/entitlement`, `/me/access-policy`, `/chat/quota`; bootstrap also includes subscription/entitlement.
+**Server entitlement:** `entitlementFor(user, req)` returns `plan`, `tier`, `premium`, `audience`, `sections` (from `lessonAccess()`), `free_open_per_group` (default 2, range 0–50), `chat` from `server/chat-quota.js`, and `listening: {premium: premium || sections.listening === 'open'}`. `chat` has `allowance` (25 for Premium, 5 for free), `daily_allowance`, `used`, `left`, `remaining`, `daily_remaining`, `bought: 0`, `exhausted`, `reset_at`, and `day`. Endpoints: `GET /api/v1/me/subscription`, `/me/entitlement`, `/me/access-policy`, `/chat/quota`; bootstrap also includes subscription/entitlement.
 
 **Lesson policy:** defaults: vocabulary `limited`, grammar `limited`, listening `limited` (Travel topic only), BBC `premium`, reading `limited` (first strategy only), books `limited` (first lesson of each book). Free count default 2 applies to vocabulary (first N domains overall), grammar (first N lessons of each level), and BBC (first N episodes); reading and books always use 1; listening limited opens Travel only. Premium/open modes see all; `premium` mode locks all for free. The server gates `/api/vocabulary*`, `/api/grammar`, `/api/listening`, `/api/bbc`, `/api/read_map`-family, `/api/daily`, `/api/reading`, `/api/reading_loop`, `/api/books` and the client repeats the gate.
 
-**Chat allowance:** 5 messages/day free, 25/day Premium; shown in the header seed meter and Home/UI. Note: the server chat route returns fixed quota `{allowance:25, used:0, left:25}` and does not increment usage; local `Seed`/client logic uses the fetched allowance and enforces/records the daily count locally.
+**Chat allowance:** 5 messages/day free, 25/day Premium; shown in the header seed meter and Home/UI. The server counts each non-empty `/api/chat` message (typed or voice) in the `chat_usage` table for the current Tehran day (00:00 GMT+3:30 reset). Signed-in learners are counted by user id across devices; guests are counted by `X-Fluentify-Device`, with IP as a fallback. When `used` reaches `allowance`, `/api/chat` returns HTTP 429 with `error.code = 'chat_quota_exhausted'`. Local commands that do not call `/api/chat` do not use the allowance. Offline replies are counted only by the client `Seed` meter.
 
 **Store/payment:** `GET /api/v1/me/market` returns `{plans: [], packs: []}`. `POST /me/market/order` returns `400 not_configured` ("Payments are not configured in the Node migration"); order status returns 404. `POST /api/v1/me/upgrade-request` requires a signed-in user, writes an audit event `upgrade.requested`, and returns `{request:{queued:true}, subscription: plan}` with 201; it does not change the plan. An administrator can change a user's subscription via `PATCH /api/v1/admin/users/:id/subscription`. New registrations get `free`/`active`.
 
@@ -51,7 +51,7 @@ Adults. The server marks the `subscriptions` feature flag as adult-only; kids by
 
 - Free/Premium entitlement and plan display.
 - Section access modes and per-section locks; locked items show metadata only.
-- Chat daily allowance display and local daily enforcement (5 vs 25).
+- Chat daily allowance display with server counting and enforcement online (5 vs 25), and local `Seed` counting offline.
 - Upgrade request queue (`upgrade.requested` audit) and admin plan status change.
 - Store view and Premium prompts; no working checkout.
 
@@ -77,9 +77,9 @@ Account, Feature Availability, Access Control, AI Assistant (chat allowance), Vo
 
 ## 11. Limitations
 
-- **Working:** entitlement, lesson locking, chat allowance display/local counting, upgrade request, admin subscription change, lock UI.
+- **Working:** entitlement, lesson locking, chat allowance display and server counting/enforcement online (local counting offline), upgrade request, admin subscription change, lock UI.
 - **Missing / not configured:** online checkout/payment, market plans/packs, order handling, purchase of tokens, real subscription billing/renewal; `GET /me/market` returns empty arrays and order creation returns `not_configured`.
-- Chat allowance is not counted server-side in the current `/api/chat` implementation; the response hardcodes 25 and `used: 0`.
+- Bought tokens are always 0 because token purchase is not implemented; the chat counter covers the daily allowance only.
 - Free lesson counts are admin-configurable and may change; do not promise exact free lesson counts beyond the current setting.
 - No refunds/cancellation flow in the learner app.
 
@@ -91,7 +91,8 @@ Account, Feature Availability, Access Control, AI Assistant (chat allowance), Vo
 
 - `server/api.js` (`entitlementFor`, `/me/subscription`, `/me/entitlement`, `/chat/quota`, `/me/market*`, `/me/upgrade-request`, admin subscription update)
 - `server/lessons.js` (`DEFAULTS`, `SECTIONS`, `MODES`, `freeOpenPerGroup`)
-- `server/content.js` (`premiumFor`, `openPlan`, `GATED`)
+- `server/content.js` (`premiumFor`, `openPlan`, `GATED`, `/api/chat`)
+- `server/chat-quota.js` (`quotaFor`, `consume`, daily Tehran day and reset)
 - `web/premium.js`, `web/app/main-core.js` (`lessonPlan`, `Seed`), `web/app/src/account/Auth.ts` (store/upgrade)
 - `server/db.js` (`subscriptions`, `DEFAULT_FLAGS`)
 - `README.md` (payment/email notes)

@@ -12,6 +12,7 @@ const ai = require('./ai');
 const { db } = require('./db');
 const auth = require('./auth');
 const lessons = require('./lessons');
+const chatQuota = require('./chat-quota');
 
 const crypto = require('crypto');
 
@@ -50,24 +51,20 @@ const FREE_LISTEN_TOPICS = new Set(['travel']);
 
 /* ------------------------------------------------------------ access gate */
 
-function premiumFor(req) {
+function chatUser(req) {
   const rawHeader = String(req.headers.authorization || '');
   const bearer = rawHeader.replace(/^Bearer\s+/i, '').trim();
   const token = bearer || String(req.headers['x-fluentify-access'] || '').trim();
-  if (!token) return false;
-  let user = null;
+  if (!token) return null;
   try {
-    user = auth.userForAccess(db, token);
+    return auth.userForAccess(db, token);
   } catch (e) {
-    user = null;
+    return null;
   }
-  if (!user) return false;
-  try {
-    const sub = db.prepare('SELECT * FROM subscriptions WHERE user_id = ?').get(user.id);
-    return !!sub && sub.plan !== 'free' && (sub.status === 'active' || sub.status === 'trialing');
-  } catch (e) {
-    return false;
-  }
+}
+
+function premiumFor(req) {
+  return chatQuota.isPremium(chatUser(req));
 }
 
 function buildGate(req) {
@@ -557,10 +554,24 @@ async function handle(req, res) {
     return res.type('application/json; charset=utf-8').send(text);
   }
   if (pathname.startsWith('/api/chat')) {
+    let user = null;
     try {
       const message = String(req.query.message || '').slice(0, 2000);
+      user = chatUser(req);
       if (!message.trim()) {
-        return res.json({ reply: '', chat: { allowance: 25, used: 0, left: 25 } });
+        return res.json({ reply: '', chat: chatQuota.quotaFor(req, user) });
+      }
+      const counted = chatQuota.consume(req, user);
+      if (!counted.allowed) {
+        return res.status(429).json({
+          reply: '',
+          chat: counted.chat,
+          error: {
+            code: 'chat_quota_exhausted',
+            message: 'Your daily chat allowance is finished.',
+          },
+          ai: { source: 'local' },
+        });
       }
       /* The page sends the learner context: level, goal, target, repeated
          mistakes, recent turns, known words, feedback and the active
@@ -596,14 +607,14 @@ async function handle(req, res) {
       if (!reply) reply = 'Ask me for a word, a sentence, or a grammar point.';
       return res.json({
         reply,
-        chat: { allowance: 25, used: 0, left: 25 },
+        chat: counted.chat,
         ai: { source },
       });
     } catch (err) {
       console.error('[chat]', err);
       return res.json({
         reply: 'Ask me for a word, a sentence, or a grammar point.',
-        chat: { allowance: 25, used: 0, left: 25 },
+        chat: chatQuota.quotaFor(req, user),
         ai: { source: 'local' },
       });
     }

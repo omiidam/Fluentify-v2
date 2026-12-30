@@ -45,7 +45,7 @@ Adults. Practice is explicitly blocked for kids (`Practice.setOpen` returns when
 ## 6. Available Capabilities
 
 - Five adult drills with immediate answer feedback.
-- Speech input via tinyasr/STT for dictation/say-it where supported.
+- Speech input via the bundled tinyasr English recognizer for dictation/say-it where supported.
 - Error-log capture of missed items and recall questions.
 - Grammar lesson practice and exam; Books lesson exercises and exam.
 - Daily/repeatable seeds with no network requirement when content is bundled.

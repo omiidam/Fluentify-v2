@@ -3334,7 +3334,8 @@ async function send(text) {
         const ctxParam = Object.keys(ctx).length
           ? '&ctx=' + encodeURIComponent(JSON.stringify(ctx)) : '';
         r = await fetch('/api/chat?message=' + encodeURIComponent(text) + ctxParam,
-                        {headers: deviceHeaders(), signal: ctrl ? ctrl.signal : undefined});
+                        {headers: Object.assign({}, deviceHeaders(), authHeaders()),
+                         signal: ctrl ? ctrl.signal : undefined});
       } finally {
         if (timer) clearTimeout(timer);
       }
@@ -3355,8 +3356,8 @@ async function send(text) {
       if (data && data.chat) Seed.sync(data.chat);
       if (!r.ok) {
         if (data && data.error && data.error.code === 'chat_quota_exhausted') {
-          add('🌙 Your free Chat tokens for today are finished — 5 of 5. / ' +
-              'سهمیهٔ امروز چت رایگان (۵ پیام) تمام شد.\n' +
+          add(`🌙 Your Chat tokens for today are finished — ${SEED_GOAL} of ${SEED_GOAL}. / ` +
+              `سهمیهٔ امروز چت (${SEED_GOAL} پیام) تمام شد.\n` +
               `The next ${SEED_GOAL} arrive in ${Seed.msText()} (00:00 GMT+3:30).\n` +
               'برای گفتگوی بیشتر، روی «+» کنار شمار توکن بزن تا بازارچه باز شود. / ' +
               'پریمیوم روزی ۲۵ پیام می‌دهد.', 'bot');

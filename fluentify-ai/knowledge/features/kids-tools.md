@@ -41,7 +41,7 @@ From the kids home (`kpanel`) and the kids account/tools area, children open the
 
 - **Review:** picks five words for the day, shows picture + audio, and records the completed set.
 - **Sentence builder:** shows shuffled tiles and a Persian hint; the child arranges the sentence.
-- **Say the word:** presents a word with audio and checks the child's spoken attempt via speech recognition.
+- **Say the word:** presents a word with audio, records the child's voice with `MediaRecorder`, and lets the child play it back; it does not transcribe or score the recording.
 - **Story maker:** lets the child assemble/read a simple story from kid content and counts created stories.
 - **Parent report:** renders a Persian progress report with activity, words, stars/badges, and a printable certificate (browser print).
 
@@ -49,7 +49,7 @@ From the kids home (`kpanel`) and the kids account/tools area, children open the
 
 - Daily five-word review list tied to the day.
 - Drag/tap sentence construction with correctness feedback.
-- Say-the-word speech check and audio modeling.
+- Say-the-word recording, playback, and audio modeling.
 - Story maker progress counting.
 - Parent report with printing and certificate overlay.
 - Kid progress persists words, days, time, stories, badges, and review history.
@@ -67,7 +67,7 @@ From the kids home (`kpanel`) and the kids account/tools area, children open the
 
 ## 9. Access Requirements
 
-Kids mode only; no Premium gate. Available offline from bundled content. Some language tools need speech support/microphone permission.
+Kids mode only; no Premium gate. Available offline from bundled content. Say the word needs microphone access and `MediaRecorder`; Fluenty speech input in kids mode uses the same tinyasr English recognizer as the adult app.
 
 ## 10. Related Features
 
@@ -78,7 +78,7 @@ Kids Mode, Kids Games, Review, Speaking, Vocabulary, Progress Tracking, Account.
 - Not available to adults.
 - Parent report reflects local kids progress; it is not a teacher assessment.
 - Story maker and review use the small `kids.json` set.
-- Say the word cannot work without a speech recognizer; print depends on the platform print dialog.
+- Say the word cannot record without microphone access and `MediaRecorder`; playback needs audio output. Print depends on the platform print dialog.
 - No dedicated server-side parent account or report sharing.
 
 ## 12. Implementation Status

@@ -10,12 +10,12 @@
 
 ## Subscription and Entitlement Logic
 
-`entitlementFor(user)`:
+`entitlementFor(user, req)`:
 - `plan = subscription.plan || 'free'`.
 - `premium = subscription exists && plan !== 'free' && status is 'active' or 'trialing'`.
 - `sections = lessons.lessonAccess()` (current server policy).
 - `free_open_per_group = lessons.freeOpenPerGroup()` (default 2, clamped 0–50).
-- `chat = {allowance: premium ? 25 : 5, used: 0, left: allowance}`.
+- `chat = {allowance, daily_allowance, used, left, remaining, daily_remaining, bought, exhausted, reset_at, day}` from `server/chat-quota.js`; allowance is 25 for Premium and 5 for free, `bought` is always 0, and `used` is the current Tehran-day count for the signed-in user or for the guest's `X-Fluentify-Device` (IP fallback).
 - `listening = {premium: premium || sections.listening === 'open'}`.
 - `audience = user?.audience || 'adult'`.
 

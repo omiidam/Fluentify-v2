@@ -37,7 +37,7 @@ Header tile `Fluenty` (`#chattoggle`) shows the chat transcript and closes any o
 
 ## 5. How It Works
 
-The page sends `GET /api/chat?message=...&ctx=...` (message truncated to 2,000 chars; `ctx` JSON up to 16,000 chars). `server/content.js` checks whether `ai.configured()`; if so it calls `ai.tutor(message, learner)`, which builds a system prompt from the admin/default prompt plus learner facts and sends the message with recent history to the AI gateway chain. If the gateway fails or is unconfigured, `server/tutor.js` answers from local lesson data and the dictionary. The response JSON is `{reply, chat:{allowance, used, left}, ai:{source: 'gateway'|'local'}}`. The browser renders markdown-like bold/code/links with direction handling, supports speech playback, and handles commands such as saving a word, opening a panel by name, or analyzing a sentence. Conversation turns are held in browser memory/local storage (`ChatMemory`) for context and chat display; the server does not store the conversation transcript.
+The page sends `GET /api/chat?message=...&ctx=...` (message truncated to 2,000 chars; `ctx` JSON up to 16,000 chars). `server/content.js` checks whether `ai.configured()`; if so it calls `ai.tutor(message, learner)`, which builds a system prompt from the admin/default prompt plus learner facts and sends the message with recent history to the AI gateway chain. If the gateway fails or is unconfigured, `server/tutor.js` answers from local lesson data and the dictionary. The response JSON is `{reply, chat:{allowance, daily_allowance, used, left, remaining, daily_remaining, bought, exhausted, reset_at, day}, ai:{source: 'gateway'|'local'}}`. Every non-empty chat message (typed or voice) counts once before the reply is generated; when the daily allowance is spent, the server returns HTTP 429 with `error.code = 'chat_quota_exhausted'` and the current counter. The counter is stored per Tehran day in `chat_usage`: signed-in users by user id across devices, guests by `X-Fluentify-Device`, with IP as a fallback. The browser renders markdown-like bold/code/links with direction handling, supports speech playback, and handles commands such as saving a word, opening a panel by name, or analyzing a sentence. Conversation turns are held in browser memory/local storage (`ChatMemory`) for context and chat display; the server does not store the conversation transcript.
 
 **Learner context** (`learnerContext` in `main-core.js`) can include: level/band and weak skills from the level result, daily goal minutes, target level, repeated mistakes, recent turns (up to 10 sent; server keeps up to 8 after slicing/cleaning), known words (up to 16), corrections, due/done review items, mastery counts, feedback (wrong/unclear, last 3), role-play id/current line, and other learning facts.
 
@@ -71,7 +71,7 @@ The page sends `GET /api/chat?message=...&ctx=...` (message truncated to 2,000 c
 
 ## 9. Access Requirements
 
-Available to free and Premium accounts and kids; no Premium lock on the chat panel itself. Chat allowance is 5 messages/day for free, 25/day for Premium; local `Seed` meter tracks/enforces the daily count and resets at midnight (00:00 GMT+3:30); online `/api/v1/chat/quota` supplies the allowance. Sending messages needs the server for AI gateway/local tutor; the separate offline `local-chat.js` script (bundled for APK offline) allows local chat replies when the server is unreachable. Server chat feedback requires the server.
+Available to free and Premium accounts and kids; no Premium lock on the chat panel itself. Chat allowance is 5 messages/day for free, 25/day for Premium and resets at midnight (00:00 GMT+3:30). Online, the server counts and enforces every message through `server/chat-quota.js`, and `/api/v1/chat/quota` plus entitlements return the same counter. The client `Seed` meter mirrors the server count; offline it counts locally. Sending messages needs the server for AI gateway/local tutor; the separate offline `local-chat.js` script (bundled for APK offline) allows local chat replies when the server is unreachable. Server chat feedback requires the server.
 
 ## 10. Related Features
 
@@ -81,7 +81,7 @@ DeepSeek Integration, AI Capabilities, AI Limitations, Speaking (listen mode), R
 
 - Conversation history is not persisted on the server; clearing browser/app data or changing device loses it (synced records may carry some state, but chat transcript is local).
 - No streaming responses; one complete reply per request.
-- Server chat quota response currently hardcodes allowance 25 and `used: 0`; actual daily counting/enforcement is client-side (`Seed`), so server-side quota accounting is not complete.
+- Daily allowance counts messages sent through `/api/chat`; local commands handled before the request (open a panel, clear chat, analyze a sentence, review commands) do not use the allowance. Offline replies are counted only by the local `Seed` meter.
 - Local tutor (`server/tutor.js`) is rule-based and covers vocabulary, phrases, grammar, listening, corrections and dictionary lookups; it is not a general-purpose tutor.
 - AI gateway errors are hidden behind fallback; learners may not know the answer came from the local tutor.
 - No image, file upload, or audio response feature; speech input depends on STT availability.

@@ -17,12 +17,12 @@ This glossary uses the names found in the code and the learner UI.
 - **Review** — the saved-word/repeated-mistake review list and mastery ledger (`rpanel`, adult `Review`; kids have daily five-word review).
 - **Weekly quiz** — a weekly review quiz built from items learned that week (`wqpanel`, `Weekly`/`WeeklyQuiz`).
 - **Practice** — the adult drill drawer (`#prdrawer`): Word partners, Register, Dictation, Say it, What slips.
-- **Seed / chat allowance** — the daily chat message quota: 5 per day for free, 25 per day for Premium. Displayed by the header seed meter (`Seed`).
+- **Seed / chat allowance** — the daily chat message quota: 5 per day for free, 25 per day for Premium, reset at 00:00 GMT+3:30. Online, `/api/chat` counts and enforces it per signed-in user or guest device; offline, the header seed meter (`Seed`) counts locally.
 - **Entitlement** — the learner's plan and access rights returned by `/api/v1/me/entitlement`: plan, premium flag, audience, section access modes, free count, chat allowance, listening flag.
 - **Lesson access policy** — server setting for six sections (`vocabulary`, `grammar`, `listening`, `bbc`, `reading`, `books`) with modes `open`, `limited`, or `premium`, plus `free_open_per_group` (default 2).
 - **Free / Premium** — subscription plan values. Any non-`free` plan with status `active` or `trialing` is treated as Premium.
 - **Feature flag** — server-side toggle (`feature_flags` table) filtered by platform and audience; bootstrap returns the effective map.
-- **Tinyasr** — the offline speech-to-text engine bundled in the app, with English and Persian models. It also handles the listening/dictation input in chat and drills.
+- **Tinyasr** — the offline speech-to-text engine bundled in the app, with one English model. It handles dictation and listening input in the Fluenty section for the web app and both adult and kids bands.
 - **Lexicon** — the local dictionary shards under `lexicon/` used by the chat dictionary and word lookup (about 70k headwords in the shipped shards).
 - **Glossary / vocabulary domains** — the adult vocabulary catalog (`glossary.json` domains) organized into groups.
 - **Mastery** — the local ledger of known words, mistakes, review items, streaks, and mastered counts.

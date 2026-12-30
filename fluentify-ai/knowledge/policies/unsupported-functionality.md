@@ -17,7 +17,6 @@ The assistant must not claim any item here is available. If the code has a limit
 - **Uploads:** no user file, image, or audio upload; speech recognition is input only and recordings are not stored by the app.
 - **Custom content creation:** no user-created courses, stories, or vocabulary lists; content is static shipped JSON.
 - **Payments/free-trial billing:** subscription statuses include `trialing` in the schema, but no trial/billing flow exists in the app.
-- **Server chat quota accounting:** the chat route does not count messages or decrement quota; it returns fixed quota data.
 - **RAG / embeddings / vector database / vector search / retrieval API / tool calling:** explicitly out of scope for Phase 1 and not present in the application.
 - **Model fine-tuning:** not present and out of scope.
 - **Streaming chat:** not implemented; responses are non-streaming.
@@ -25,10 +24,10 @@ The assistant must not claim any item here is available. If the code has a limit
 
 ## Present but Limited (do not overstate)
 
-- **Daily chat limit:** displayed and locally counted by `Seed` (5 free / 25 Premium), reset at 00:00 GMT+3:30; server-side enforcement/accounting is incomplete.
+- **Daily chat limit:** 5 free / 25 Premium per Tehran day. Online, `/api/chat` counts and enforces each message and returns HTTP 429 `chat_quota_exhausted`; offline, the client `Seed` meter counts locally.
 - **AI study plan:** can refine/reorder only the fixed section registry; server validates AI output and falls back deterministically; may be pending or unavailable offline.
 - **AI level evaluation:** asynchronous up to 10 minutes; requires the server gateway; local result/deterministic plan remain if AI fails; admin retry exists.
-- **Remote speech recognition:** tinyasr offline models are bundled, but browser/Android speech support and microphone permissions vary; unsupported browsers fall back to typing with an explanation.
+- **Speech recognition:** the Fluenty section uses the bundled tinyasr English model on the device (no browser or vendor speech service). It needs WebAssembly, a Web Worker, Web Audio, microphone permission, and `DecompressionStream`; where those are missing the mic explains the problem and typing still works.
 - **Sync:** record batch sync with cursor, not real-time; local-first; 14-day offline grace for server-auth sessions.
 - **Books/lessons audio/speaking:** some exercises are skipped when the device has no speech recognizer.
 

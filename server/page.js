@@ -75,7 +75,7 @@ const ASSETS = {
     try {
       return JSON.parse(fs.readFileSync(path.join(config.ROOT, 'stt.json'), 'utf8'));
     } catch (e) {
-      return { enabled: false, language: { default: 'en-GB' }, web: {}, cli: {} };
+      return { tinyasr: { enabled: false } };
     }
   })(),
   cloudJs: readAsset('web/cloud/cloud.js',

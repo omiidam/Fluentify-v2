@@ -14,7 +14,7 @@
   "user_inputs": ["Microphone speech or typing", "Repeat sentences aloud", "Use play controls"],
   "outputs": ["Recognized text/submission", "Word feedback on spoken attempts", "Pronunciation/audio model", "No level score for speaking"],
   "related_features": ["ai-assistant", "exercises", "level-assessment", "listening", "kids-tools"],
-  "limitations": ["No dedicated full speaking course or human tutor", "Speaking is not scored in the level check", "Speech recognition needs microphone permission and supported browser/device", "Accuracy depends on tinyasr models and device support"],
+  "limitations": ["No dedicated full speaking course or human tutor", "Speaking is not scored in the level check", "Speech recognition needs microphone permission and WebAssembly/Worker/Web Audio/DecompressionStream support", "Uses one bundled tinyasr English model; accuracy varies by accent and microphone"],
   "source_files": ["web/app/main-core.js", "web/app/main-mid.js", "web/tinyasr/tinyasr.js", "stt.json", "web/app/kids-tools.js", "level_test.json", "server/views/page.html"]
 }
 ```
@@ -40,7 +40,7 @@ Both Adults and Kids. Kids have the dedicated "Say the word" tool; adults have c
 
 ## 5. How It Works
 
-The app uses browser/Android speech recognition with the bundled tinyasr offline engine (English and Persian models) where supported; `stt.json` holds STT configuration. Chat captures recognized text and sends it as a learner message. Practice Say it reads a sentence and compares recognized words against the target; Dictation plays a line and checks typed words. Level-check speaking items are marked as practice and excluded from the scored band; the result notes speaking is unscored. Kids `Say the word` shows a word, plays audio, and checks the child's spoken word.
+The Fluenty section uses one on-device recognizer in the web app and both Android bands: tinyasr (WebAssembly in a Web Worker) with the bundled English model `en-ru-uk.tzf.gz`; `stt.json` holds its configuration and no browser/vendor speech engine is used. For chat, dictation and listen mode both run tinyasr; a committed transcript is sent through the same `send()` path as typed text, so it counts toward the daily chat allowance online. Practice Say it also compares the tinyasr transcript against the target sentence; Dictation plays a line and checks typed words. Level-check speaking items are marked as practice and excluded from the scored band; the result notes speaking is unscored. Kids `Say the word` records the child's voice and plays it back for self-checking; it does not score or transcribe the recording.
 
 ## 6. Available Capabilities
 
@@ -48,7 +48,7 @@ The app uses browser/Android speech recognition with the bundled tinyasr offline
 - Audio playback and pronunciation modeling via the speech/player engine.
 - Say it word-match feedback; Dictation.
 - Unscored speaking tasks in the level check.
-- Kids say-the-word with progress.
+- Kids say-the-word recording/playback with progress.
 
 ## 7. User Inputs
 
@@ -64,7 +64,7 @@ The app uses browser/Android speech recognition with the bundled tinyasr offline
 
 ## 9. Access Requirements
 
-Available to adult free/Premium accounts and kids; no Premium lock. Microphone access requires device/browser permission. Speech recognition may be unavailable on some browsers/devices; the UI explains the fallback to typing.
+Available to adult free/Premium accounts and kids; no Premium lock. Microphone access requires device/browser permission. tinyasr needs WebAssembly, a Web Worker, Web Audio, `DecompressionStream`, and microphone access; where those are missing the mic explains the problem and typing still works.
 
 ## 10. Related Features
 
@@ -72,11 +72,11 @@ AI Assistant (chat), Practice Exercises, Level Assessment, Listening, Kids Tools
 
 ## 11. Limitations
 
-- **Working:** speech input, pronunciation playback, word-match drills, kids say-the-word.
+- **Working:** tinyasr speech input (dictation and chat listen mode), pronunciation playback, word-match drills, kids say-the-word recording/playback.
 - **Missing:** no standalone adult speaking course, no scored speaking assessment, no human feedback.
 - Speaking is explicitly unscored in the level check.
-- Speech recognition may use browser/OS services; the app itself stores no recordings.
-- Recognition quality varies by accent, microphone, and language model.
+- Recognition runs on the device with tinyasr only; the app itself stores no recordings and sends no audio to a vendor speech service.
+- Recognition quality varies by accent, microphone, and the English model; the browser must support `DecompressionStream`.
 
 ## 12. Implementation Status
 

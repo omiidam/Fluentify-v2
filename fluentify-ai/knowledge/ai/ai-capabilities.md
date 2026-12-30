@@ -18,7 +18,7 @@ These are verified capabilities in the current code. The assistant should use th
 - Save a word/phrase to the review list from chat.
 - Mark a tutor reply as wrong or unclear; feedback is stored and reused in the next prompt.
 - Clear the conversation.
-- Start chat listening/voice input with tinyasr/browser speech recognition.
+- Start chat listening/voice input with the bundled tinyasr English recognizer.
 - Play tutor replies with text-to-speech.
 
 ## Local Tutor (offline/fallback)

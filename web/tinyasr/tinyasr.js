@@ -2,8 +2,8 @@
  *
  * tinyasr (https://github.com/dkaraush/tinyasr, Apache-2.0) runs in a Web
  * Worker with WebAssembly. This file loads the engine, the Silero VAD model
- * and the speech model from tinyasr/, streams 16 kHz microphone audio to the
- * worker, and sends the events (commit, partial, eou) to the page.
+ * and the English speech model from tinyasr/, streams 16 kHz microphone audio
+ * to the worker, and sends the events (commit, partial, eou) to the page.
  *
  * No audio leaves the device. The model downloads once (about 32 MB gzip) and
  * is kept by the worker for the rest of the page's life.
@@ -32,9 +32,8 @@
     let x = null;
     let MEM = null;
     let vad = null;
-    const models = {};
+    let model = 0;
     let S = 0;
-    let M = 0;
 
     function mem() { return new Uint8Array(MEM.buffer); }
     function str(p) {
@@ -57,7 +56,7 @@
       try { return f(p); } finally { x.tinyasr_dealloc(p, a.length * 4); }
     }
     function load(file, buf) {
-      if (models[file]) return;
+      if (model) return;
       const a = put(new Uint8Array(buf));
       const v = put(vad);
       const err = x.tinyasr_alloc(256);
@@ -68,16 +67,15 @@
       const e = str(err);
       x.tinyasr_dealloc(err, 256);
       if (!m) throw new Error(e || 'could not load ' + file);
-      models[file] = m;
+      model = m;
     }
-    function start(file, lang) {
+    function start(lang) {
       if (S) { x.tinyasr_session_free(S); S = 0; }
-      M = models[file];
-      if (!M) throw new Error('the speech model is not loaded');
+      if (!model) throw new Error('the speech model is not loaded');
       const l = cstr(lang || 'en');
       const err = x.tinyasr_alloc(512);
       mem()[err] = 0;
-      const p = x.tinyasr_session_new(M, l[0], x.tinyasr_clock(), 1, 0, err, 512);
+      const p = x.tinyasr_session_new(model, l[0], x.tinyasr_clock(), 1, 0, err, 512);
       const e = str(err);
       free(l);
       x.tinyasr_dealloc(err, 512);
@@ -108,7 +106,7 @@
           load(m.file, m.buf);
           self.postMessage({ type: 'loaded', file: m.file, ms: performance.now() - t });
         } else if (m.type === 'start') {
-          start(m.file, m.lang);
+          start(m.lang);
         } else if (m.type === 'audio') {
           if (S) {
             const evs = JSON.parse(str(withPcm(m.x, function (p) {
@@ -120,8 +118,6 @@
           const evs = finish();
           if (evs.length) self.postMessage({ type: 'events', ev: evs });
           self.postMessage({ type: 'stopped' });
-        } else if (m.type === 'free') {
-          if (S) { x.tinyasr_session_free(S); S = 0; }
         }
       } catch (err) {
         self.postMessage({ type: 'error', where: where, text: String((err && err.message) || err) });
@@ -138,12 +134,12 @@
 
   const TinyASR = {
     base: 'tinyasr/',
-    models: { en: 'en-ru-uk.tzf.gz', fa: 'fa.tzf.gz' },
+    model: 'en-ru-uk.tzf.gz',
     lang: 'en',
     _worker: null,
     _init: null,
-    _loadedModels: {},
-    _modelLoads: {},
+    _model: null,
+    _modelReady: false,
     _bootReady: false,
     _pendingInit: null,
     _pendingModel: null,
@@ -153,19 +149,7 @@
     configure: function (opts) {
       const o = opts || {};
       if (o.base) this.base = String(o.base);
-      if (o.models) Object.assign(this.models, o.models);
-      if (o.model) this.models.en = String(o.model);
-      if (o.lang) this.lang = String(o.lang);
-    },
-
-    _langCode: function (lang) {
-      const code = String(lang || this.lang || 'en').toLowerCase();
-      return code.indexOf('fa') === 0 ? 'fa' : 'en';
-    },
-
-    _modelFor: function (lang) {
-      const code = this._langCode(lang);
-      return this.models[code] || this.models.en;
+      if (o.model) this.model = String(o.model);
     },
 
     _url: function (name) {
@@ -239,6 +223,7 @@
           await ready.promise;
         } catch (err) {
           self._init = null;
+          self._bootReady = false;
           if (self._worker) { try { self._worker.terminate(); } catch (e) { /* gone */ } }
           self._worker = null;
           throw err;
@@ -257,7 +242,6 @@
       if (m.type === 'ready') {
         if (this._pendingInit) { this._pendingInit.resolve(); this._pendingInit = null; }
       } else if (m.type === 'loaded') {
-        if (m.file) this._loadedModels[m.file] = true;
         if (this._pendingModel) { this._pendingModel.resolve(m); this._pendingModel = null; }
       } else if (m.type === 'events') {
         const h = this._handlers;
@@ -287,48 +271,40 @@
       }
     },
 
-    /* Download and load the speech model for a language once (en or fa).
-       onProgress gets 0..1. Each model stays loaded in the worker. */
-    loadModel: function (lang, onProgress) {
-      if (typeof lang === 'function') { onProgress = lang; lang = 'en'; }
-      const code = this._langCode(lang);
-      const file = this._modelFor(code);
-      if (this._loadedModels[file]) return Promise.resolve({ cached: true, file: file });
-      if (this._modelLoads[file]) return this._modelLoads[file];
+    /* Download and load the English speech model once. onProgress gets 0..1. */
+    loadModel: function (onProgress) {
+      if (this._modelReady) return Promise.resolve({ cached: true, file: this.model });
+      if (this._model) return this._model;
       const self = this;
-      const load = (async function () {
+      this._model = (async function () {
         await self._boot();
-        const response = await self._fetch(file);
+        const response = await self._fetch(self.model);
         const raw = await self._streamToBuffer(response, onProgress);
         const buf = await gunzip(raw);
         if (!self._worker) throw new Error('the speech worker was closed');
         const loaded = deferred();
         self._pendingModel = loaded;
-        self._worker.postMessage({ type: 'model', file: file, buf: buf }, [buf]);
+        self._worker.postMessage({ type: 'model', file: self.model, buf: buf }, [buf]);
         await loaded.promise;
-        self._loadedModels[file] = true;
-        return { file: file };
+        self._modelReady = true;
+        return { file: self.model };
       })();
-      this._modelLoads[file] = load;
-      load.catch(function () {
-        delete self._modelLoads[file];
-        delete self._loadedModels[file];
+      this._model.catch(function () {
+        self._model = null;
+        self._modelReady = false;
       });
-      return load;
+      return this._model;
     },
 
-    /* Start a session. Resolves once the engine and model for the language
-       are ready and the worker has been told to listen.
-       handlers: {onEvents, onStopped, onError}. */
-    start: async function (lang, handlers) {
-      const code = this._langCode(lang);
+    /* Start a session. Resolves once the engine and model are ready and the
+       worker has been told to listen. handlers: {onEvents, onStopped, onError}. */
+    start: async function (handlers) {
       await this._boot();
-      await this.loadModel(code);
+      await this.loadModel();
+      if (!this._worker) throw new Error('the speech worker was closed');
       this._handlers = handlers || {};
       this._active = true;
-      this._worker.postMessage({
-        type: 'start', file: this._modelFor(code), lang: code,
-      });
+      this._worker.postMessage({ type: 'start', lang: this.lang });
     },
 
     /* Send one chunk of 16 kHz mono float audio. */
