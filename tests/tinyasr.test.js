@@ -40,7 +40,7 @@ function rms(a, from, to) {
 
 test('TinyASR DSP: 16 kHz bypass is lossless when stages are off', () => {
   const x = sine(16000, 0.5, 440, 0.4);
-  const { out } = runChunks(x, 16000, { dcBlock: false, agc: false, noiseReduction: false });
+  const { out } = runChunks(x, 16000, { dcBlock: false, agc: false });
   assert.equal(out.length, x.length);
   for (let i = 0; i < x.length; i++) assert.ok(Math.abs(out[i] - x[i]) < 1e-6);
 });
@@ -48,7 +48,7 @@ test('TinyASR DSP: 16 kHz bypass is lossless when stages are off', () => {
 test('TinyASR DSP: stereo downmix and malformed samples stay finite', () => {
   const left = new Float32Array([0.4, -0.2, NaN, 0.2]);
   const right = new Float32Array([0.2, 0.2, 0.6, Infinity]);
-  const proc = dsp.createStreamProcessor({ dcBlock: false, agc: false, noiseReduction: false });
+  const proc = dsp.createStreamProcessor({ dcBlock: false, agc: false });
   const y = proc.process([left, right], 16000);
   assert.equal(y.length, 4);
   assert.ok(Math.abs(y[0] - 0.3) < 1e-6);
@@ -60,7 +60,7 @@ test('TinyASR DSP: stereo downmix and malformed samples stay finite', () => {
 
 test('TinyASR DSP: DC removal settles a constant offset without touching the API', () => {
   const x = sine(16000, 1.0, 440, 0.1, 0.3);
-  const { out } = runChunks(x, 16000, { agc: false, noiseReduction: false });
+  const { out } = runChunks(x, 16000, { agc: false });
   assert.equal(out.length, x.length);
   let mean = 0;
   for (let i = 8000; i < out.length; i++) mean += out[i];
@@ -71,13 +71,13 @@ test('TinyASR DSP: DC removal settles a constant offset without touching the API
 test('TinyASR DSP: 48 kHz and 44.1 kHz downsampling keeps length and rejects aliases', () => {
   for (const rate of [48000, 44100]) {
     const x = sine(rate, 1.0, 1000, 0.5);
-    const { out } = runChunks(x, rate, { dcBlock: false, agc: false, noiseReduction: false });
+    const { out } = runChunks(x, rate, { dcBlock: false, agc: false });
     assert.ok(Math.abs(out.length - 16000) <= 1, rate + ' length ' + out.length);
     const level = rms(out, 4000, out.length);
     assert.ok(level > 0.25 && level < 0.45, rate + ' 1 kHz level ' + level);
   }
   const high = sine(48000, 0.5, 10000, 0.5);
-  const { out } = runChunks(high, 48000, { dcBlock: false, agc: false, noiseReduction: false });
+  const { out } = runChunks(high, 48000, { dcBlock: false, agc: false });
   assert.ok(rms(out, 1000, out.length) < 0.01, '10 kHz alias was not attenuated');
 });
 
@@ -92,7 +92,7 @@ test('TinyASR DSP: AGC boosts quiet speech but not silent noise', () => {
     const t = i / 16000;
     quiet[i] += 6e-5 * Math.sin(2 * Math.PI * 280 * t) * (0.6 + 0.4 * Math.sin(2 * Math.PI * 4 * t));
   }
-  const { out, stats } = runChunks(quiet, 16000, { noiseReduction: false });
+  const { out, stats } = runChunks(quiet, 16000, {});
   assert.equal(out.length, quiet.length);
   const before = rms(quiet, 5600, 19000);
   const after = rms(out, 5600, 19000);
@@ -102,29 +102,33 @@ test('TinyASR DSP: AGC boosts quiet speech but not silent noise', () => {
 
   const noiseOnly = new Float32Array(16000);
   for (let i = 0; i < noiseOnly.length; i++) noiseOnly[i] = rnd() * 0.0002;
-  const res = runChunks(noiseOnly, 16000, { noiseReduction: false });
+  const res = runChunks(noiseOnly, 16000, {});
   const ratio = rms(res.out, 4000, res.out.length) / Math.max(1e-9, rms(noiseOnly, 4000, noiseOnly.length));
   assert.ok(ratio < 2.5, 'background noise should not be amplified much: ' + ratio);
 });
 
-test('TinyASR DSP: optional stationary noise reduction lowers noise-only level', () => {
-  let seed = 3;
-  const rnd = () => { seed = (seed * 1103515245 + 12345) >>> 0; return seed / 4294967296 * 2 - 1; };
-  const x = new Float32Array(48000);
-  for (let i = 0; i < x.length; i++) x[i] = rnd() * 0.05;
-  const { out, stats } = runChunks(x, 16000, {
-    dcBlock: false, agc: false, noiseReduction: true,
-    noiseCalibMaxRatio: 1.0, noiseFloor: 0.5, noiseScale: 1.0,
-  });
-  assert.equal(out.length, x.length);
-  assert.equal(stats.nr.active, true);
-  assert.ok(rms(out, 16000, out.length) < rms(x, 16000, x.length) * 0.9);
+test('TinyASR DSP: AGC noise-floor ceiling caps background-noise gain', () => {
+  let seed = 11;
+  const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296 * 2 - 1; };
+  const n = 16000 * 2;
+  const mixed = new Float32Array(n);
+  for (let i = 0; i < n; i++) mixed[i] = rnd() * 0.001;
+  for (let i = Math.round(0.35 * 16000); i < Math.round(1.1 * 16000); i++) {
+    mixed[i] += 0.01 * Math.sin(2 * Math.PI * 280 * i / 16000);
+  }
+  const { out, stats } = runChunks(mixed, 16000, {});
+  assert.equal(out.length, mixed.length);
+  assert.ok(stats.noiseSafeGain < 10, 'noise ceiling should limit the gain: ' + stats.noiseSafeGain);
+  assert.ok(stats.gain <= stats.noiseSafeGain + 1e-6);
+  assert.ok(stats.clampCount === 0);
+  const tailRatio = rms(out, 24000, out.length) / Math.max(1e-9, rms(mixed, 24000, mixed.length));
+  assert.ok(tailRatio < 2.0, 'background noise should not stay amplified: ' + tailRatio);
 });
 
 test('TinyASR DSP: chunk size does not change the processed audio', () => {
   const x = sine(16000, 1.0, 220, 0.1);
-  const a = runChunks(x, 16000, { noiseReduction: false }, x.length);
-  const b = runChunks(x, 16000, { noiseReduction: false }, 128);
+  const a = runChunks(x, 16000, {}, x.length);
+  const b = runChunks(x, 16000, {}, 128);
   assert.equal(a.out.length, b.out.length);
   for (let i = 0; i < a.out.length; i++) assert.ok(Math.abs(a.out[i] - b.out[i]) < 1e-5);
 });

@@ -2064,12 +2064,7 @@ const STT = {
           }
           if (!window.TinyASR) await this._loadScript(src);
           if (!window.TinyASR) { reject(new Error('tinyasr script loaded without TinyASR')); return; }
-          window.TinyASR.configure({
-            base, model,
-            lang: cfg.lang || 'en',
-            beam: cfg.beam != null ? cfg.beam : 1,
-            lowCpu: cfg.low_cpu != null ? cfg.low_cpu : !!cfg.lowCpu,
-          });
+          window.TinyASR.configure({ base, model, lang: cfg.lang || 'en' });
           await window.TinyASR.loadModel((p) => {
             if (!this.listening) return;
             const pct = Math.round(Math.max(0, Math.min(1, Number(p) || 0)) * 100);

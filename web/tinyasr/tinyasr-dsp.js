@@ -4,7 +4,7 @@
  * fallback and the Node tests. All processing happens at 16 kHz mono float:
  *
  *   downmix / sanitize -> anti-alias resample -> DC blocker
- *   -> speech-gated slow AGC -> conservative spectral noise reduction
+ *   -> speech-gated slow AGC (with a noise-floor ceiling)
  *
  * It is a classic script: it sets window.TinyASRDSP and also exports the
  * same API from module.exports when loaded by Node tests. There are no
@@ -30,60 +30,6 @@
 
     function finite(v) {
       return typeof v === 'number' && isFinite(v) ? v : 0;
-    }
-
-    /* ---- FFT (fixed size, real input via complex FFT) ------------------- */
-    function makeFft(n) {
-      var levels = 0;
-      while ((1 << levels) < n) levels++;
-      var cosT = new Float64Array(n / 2);
-      var sinT = new Float64Array(n / 2);
-      for (var i = 0; i < n / 2; i++) {
-        cosT[i] = Math.cos(2 * Math.PI * i / n);
-        sinT[i] = Math.sin(2 * Math.PI * i / n);
-      }
-      var rev = new Uint32Array(n);
-      for (var j = 0; j < n; j++) {
-        var x = j, r = 0;
-        for (var b = 0; b < levels; b++) {
-          r = (r << 1) | (x & 1);
-          x >>= 1;
-        }
-        rev[j] = r;
-      }
-      function transform(re, im, inverse) {
-        var k, t, tmp;
-        for (k = 0; k < n; k++) {
-          var j2 = rev[k];
-          if (j2 > k) {
-            tmp = re[k]; re[k] = re[j2]; re[j2] = tmp;
-            tmp = im[k]; im[k] = im[j2]; im[j2] = tmp;
-          }
-        }
-        for (var size = 2; size <= n; size <<= 1) {
-          var half = size >> 1;
-          var step = n / size;
-          var sign = inverse ? 1 : -1;
-          for (var start = 0; start < n; start += size) {
-            for (k = 0; k < half; k++) {
-              var wr = cosT[k * step];
-              var wi = sign * sinT[k * step];
-              var a = start + k, b2 = a + half;
-              var tr = wr * re[b2] - wi * im[b2];
-              var ti = wr * im[b2] + wi * re[b2];
-              re[b2] = re[a] - tr;
-              im[b2] = im[a] - ti;
-              re[a] += tr;
-              im[a] += ti;
-            }
-          }
-        }
-        if (inverse) {
-          var invN = 1 / n;
-          for (k = 0; k < n; k++) { re[k] *= invN; im[k] *= invN; }
-        }
-      }
-      return transform;
     }
 
     /* ---- Streaming windowed-sinc resampler -----------------------------
@@ -200,207 +146,23 @@
       };
     }
 
-    /* ---- Noise reduction (STFT Wiener gate) ---------------------------- */
-    function createNoiseReducer(opts) {
-      var N = 512;
-      var H = 128;
-      var K = N / 2 + 1;
-      var transform = makeFft(N);
-      var win = new Float32Array(N);
-      for (var i = 0; i < N; i++) win[i] = 0.5 - 0.5 * Math.cos(2 * Math.PI * i / N);
-      var delay = N - H;
-
-      var inBuf = new Float32Array(N + H + 256);
-      var inLen = delay;
-      // The initial delay frames are zeros; they prime the overlap-add.
-      for (var z = 0; z < delay; z++) inBuf[z] = 0;
-
-      var ola = new Float32Array(N);
-      var re = new Float64Array(N);
-      var im = new Float64Array(N);
-      var noise = new Float64Array(K);
-      var power = new Float64Array(K);
-      var smooth = new Float64Array(K);
-      var prevGain = new Float64Array(K);
-      for (var k0 = 0; k0 < K; k0++) prevGain[k0] = 1;
-
-      var calibTarget = Math.max(4, Math.round((opts.noiseCalibMs || 140) * TARGET_RATE / 1000 / H));
-      var calibCount = 0;
-      var calibMinRms = Infinity;
-      var calibSumRms = 0;
-      var calibrated = false;
-      var nrActive = false;
-      var noiseRms = 0;
-      var calibMean = 0;
-      var totalRealIn = 0;
-      var produced = 0;          // samples emitted by the OLA timeline (incl. delay)
-      var flushed = false;
-
-      function appendInput(samples, count) {
-        if (inLen + count > inBuf.length) {
-          var cap = inBuf.length;
-          while (cap < inLen + count) cap *= 2;
-          var next = new Float32Array(cap);
-          next.set(inBuf.subarray(0, inLen));
-          inBuf = next;
-        }
-        inBuf.set(samples.subarray(0, count), inLen);
-        inLen += count;
-      }
-
-      function processFrame(out) {
-        var n, k;
-        var frameRms = 0;
-        for (n = 0; n < N; n++) {
-          re[n] = inBuf[n] * win[n];
-          im[n] = 0;
-          frameRms += re[n] * re[n];
-        }
-        frameRms = Math.sqrt(frameRms / N);
-        transform(re, im, false);
-        for (k = 0; k < K; k++) power[k] = re[k] * re[k] + im[k] * im[k];
-
-        if (!calibrated && produced >= delay) {
-          calibCount++;
-          calibSumRms += frameRms;
-          if (frameRms < calibMinRms) calibMinRms = frameRms;
-          if (calibMinRms > 0) {
-            if (frameRms <= calibMinRms * 1.6 + 1e-12) {
-              for (k = 0; k < K; k++) {
-                if (noise[k] === 0) noise[k] = power[k];
-                else noise[k] = 0.8 * noise[k] + 0.2 * power[k];
-              }
-            }
-          }
-          if (calibCount >= calibTarget) {
-            calibrated = true;
-            var meanRms = calibSumRms / calibCount;
-            calibMean = meanRms;
-            noiseRms = calibMinRms;
-            // If even the quietest part is close to the mean, there is no
-            // clean noise-only stretch to profile. Stay conservative.
-            var maxRatio = opts.noiseCalibMaxRatio == null ? 0.8 : Number(opts.noiseCalibMaxRatio);
-            nrActive = !!(noiseRms > 0 && meanRms > 0 && noiseRms / meanRms < maxRatio);
-            if (opts.noiseReduction === false) nrActive = false;
-          }
-        }
-
-        if (nrActive) {
-          var scale = opts.noiseScale == null ? 1.35 : Number(opts.noiseScale);
-          var gMin = opts.noiseFloor == null ? 0.35 : Number(opts.noiseFloor);
-          var quietFrame = frameRms < noiseRms * 1.45;
-          if (quietFrame) {
-            for (k = 0; k < K; k++) noise[k] = 0.97 * noise[k] + 0.03 * power[k];
-            noiseRms = 0.97 * noiseRms + 0.03 * frameRms;
-          } else {
-            // Track a quieter room slowly without letting speech into the profile.
-            for (k = 0; k < K; k++) {
-              if (power[k] < noise[k]) noise[k] = 0.9 * noise[k] + 0.1 * power[k];
-            }
-          }
-          for (k = 0; k < K; k++) {
-            var g = 1 - scale * noise[k] / (power[k] + 1e-15);
-            if (g < gMin) g = gMin;
-            if (g > 1) g = 1;
-            smooth[k] = g;
-          }
-          for (k = 0; k < K; k++) {
-            var lo = smooth[k > 0 ? k - 1 : 0];
-            var hi = smooth[k < K - 1 ? k + 1 : K - 1];
-            var gf = 0.25 * lo + 0.5 * smooth[k] + 0.25 * hi;
-            var gt = 0.55 * prevGain[k] + 0.45 * gf;
-            prevGain[k] = gt;
-            re[k] *= gt;
-            im[k] *= gt;
-            if (k > 0 && k < K - 1) {
-              re[N - k] *= gt;
-              im[N - k] *= gt;
-            }
-          }
-          // Restore Hermitian symmetry for the real inverse FFT.
-          re[0] = re[0];
-          im[0] = 0;
-          im[N / 2] = 0;
-          for (k = 1; k < N / 2; k++) {
-            // The positive/negative bins both got the same real gain above.
-            // Ensure exact conjugate symmetry after the independent loop.
-          }
-          // Rebuild from positive bins to remove any numerical asymmetry.
-          for (k = 1; k < N / 2; k++) {
-            var kr = N - k;
-            re[kr] = re[k];
-            im[kr] = -im[k];
-          }
-        }
-
-        transform(re, im, true);
-        for (n = 0; n < N; n++) ola[n] += re[n] * win[n];
-        var norm = 1 / 1.5;
-        for (n = 0; n < H; n++) {
-          var s = produced + n;
-          if (s >= delay) {
-            var ri = s - delay;
-            if (ri < totalRealIn) out.push(ola[n] * norm);
-          }
-        }
-        produced += H;
-        ola.copyWithin(0, H);
-        for (n = N - H; n < N; n++) ola[n] = 0;
-      }
-
-      return {
-        process: function (samples, count) {
-          if (flushed) return new Float32Array(0);
-          if (count > 0) {
-            totalRealIn += count;
-            appendInput(samples, count);
-          }
-          var out = [];
-          while (inLen >= N) {
-            processFrame(out);
-            inBuf.copyWithin(0, H, inLen);
-            inLen -= H;
-          }
-          return out.length ? new Float32Array(out) : new Float32Array(0);
-        },
-        flush: function () {
-          if (flushed) return new Float32Array(0);
-          flushed = true;
-          var pad = N + H;
-          var zeros = new Float32Array(pad);
-          // Feed zeros through the analysis so the last real frames get all
-          // their overlap-add contributions. They are not real input.
-          appendInput(zeros, pad);
-          var out = [];
-          while (inLen >= N) {
-            processFrame(out);
-            inBuf.copyWithin(0, H, inLen);
-            inLen -= H;
-          }
-          return out.length ? new Float32Array(out) : new Float32Array(0);
-        },
-        stats: function () {
-          return { active: nrActive, calibrated: calibrated, minRms: calibMinRms, meanRms: calibMean, noiseRms: noiseRms };
-        }
-      };
-    }
-
     /* ---- Main English front-end --------------------------------------- */
     function createStreamProcessor(options) {
       var opts = options || {};
       var dcEnabled = opts.dcBlock !== false;
       var resampleEnabled = opts.resample !== false;
       var agcEnabled = opts.agc !== false;
-      // Noise reduction is experimental: it is enabled only with an explicit flag.
-      var nrEnabled = opts.noiseReduction === true;
       var targetRms = opts.agcTargetRms == null ? 0.06 : Number(opts.agcTargetRms);
       var maxGain = opts.agcMaxGain == null ? 32 : Number(opts.agcMaxGain);
+      // Keep amplified background noise below this RMS ceiling.
+      var maxNoiseRms = opts.agcMaxNoiseRms == null ? 0.003 : Number(opts.agcMaxNoiseRms);
       if (!(targetRms > 0)) targetRms = 0.06;
       if (!(maxGain >= 1)) maxGain = 32;
+      if (!(maxNoiseRms > 0)) maxNoiseRms = 0.003;
 
       var resampler = null;
       var resamplerRate = 0;
-      var nr = nrEnabled ? createNoiseReducer(opts) : null;
+      var noiseSafe = maxGain;
       var dcX1 = 0, dcY1 = 0;
       var dcR = Math.exp(-2 * Math.PI * 25 / TARGET_RATE);
 
@@ -509,10 +271,11 @@
               speechActive = false;
               speechPeak += 0.02 * (quietFloor - speechPeak);
             }
+            noiseSafe = Math.min(maxGain, Math.max(1, maxNoiseRms / quietFloor));
             var desired = 1;
             if (speechActive && speechPeak > 1e-8) {
               desired = targetRms / speechPeak;
-              if (desired > maxGain) desired = maxGain;
+              if (desired > noiseSafe) desired = noiseSafe;
               if (desired < 1) desired = 1;
             }
             var oldGain = gain;
@@ -552,7 +315,6 @@
           else if (processed[j] < -1) processed[j] = -1;
         }
 
-        if (nr && processed.length) return nr.process(processed, processed.length);
         return processed;
       }
 
@@ -575,10 +337,6 @@
               if (processed.length) parts.push(processed);
             }
           }
-          if (nr) {
-            var nrTail = nr.flush();
-            if (nrTail.length) parts.push(nrTail);
-          }
           var total = 0;
           for (var i = 0; i < parts.length; i++) total += parts[i].length;
           if (!total) return new Float32Array(0);
@@ -589,8 +347,8 @@
         },
         stats: function () {
           return {
-            gain: gain, quietFloor: quietFloor, blockCount: blockCount, clampCount: clampCount,
-            nr: nr && nr.stats ? nr.stats() : null
+            gain: gain, quietFloor: quietFloor, noiseSafeGain: noiseSafe,
+            blockCount: blockCount, clampCount: clampCount
           };
         }
       };
@@ -598,8 +356,7 @@
 
     return {
       createStreamProcessor: createStreamProcessor,
-      createResampler: createResampler,
-      makeFft: makeFft
+      createResampler: createResampler
     };
   }
 

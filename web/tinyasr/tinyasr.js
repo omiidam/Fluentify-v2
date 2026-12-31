@@ -174,15 +174,14 @@
     function freeSession() {
       if (S) { x.tinyasr_session_free(S); S = 0; Ssid = 0; }
     }
-    function start(lang, beam, lowCpu, sid) {
+    function start(lang, sid) {
       freeSession();
       if (!model) throw new Error('the speech model is not loaded');
       const l = cstr(lang || 'en');
       const err = x.tinyasr_alloc(512);
       mem()[err] = 0;
-      const b = Number.isFinite(Number(beam)) ? Math.max(0, Math.min(8, Math.round(Number(beam)))) : 1;
-      const low = lowCpu ? 1 : 0;
-      const p = x.tinyasr_session_new(model, l[0], x.tinyasr_clock(), b, low, err, 512);
+      // Keep the original greedy streaming configuration (beam 1, low_cpu 0).
+      const p = x.tinyasr_session_new(model, l[0], x.tinyasr_clock(), 1, 0, err, 512);
       const e = str(err);
       free(l);
       x.tinyasr_dealloc(err, 512);
@@ -224,7 +223,7 @@
           load(m.file, m.buf);
           self.postMessage({ type: 'loaded', file: m.file, ms: performance.now() - t });
         } else if (m.type === 'start') {
-          start(m.lang, m.beam, m.lowCpu, m.sid);
+          start(m.lang, m.sid);
         } else if (m.type === 'audio') {
           if (S) {
             const evs = JSON.parse(str(withPcm(m.x, function (p) {
@@ -266,8 +265,6 @@
     base: 'tinyasr/',
     model: 'en-ru-uk.tzf.gz',
     lang: 'en',
-    beam: 1,
-    lowCpu: false,
     _worker: null,
     _init: null,
     _model: null,
@@ -289,14 +286,6 @@
       if (o.base) this.base = String(o.base);
       if (o.model) this.model = String(o.model);
       if (o.lang) this.lang = String(o.lang).toLowerCase();
-      if (o.beam != null && isFinite(Number(o.beam))) this.beam = Math.max(0, Math.min(8, Math.round(Number(o.beam))));
-      if (o.lowCpu != null && o.low_cpu != null) this.lowCpu = !!(o.lowCpu != null ? o.lowCpu : o.low_cpu);
-      else if (o.lowCpu != null) this.lowCpu = !!o.lowCpu;
-      else if (o.low_cpu != null) this.lowCpu = !!o.low_cpu;
-    },
-
-    isEnglish: function () {
-      return String(this.lang || 'en').toLowerCase().indexOf('en') === 0;
     },
 
     _url: function (name) {
@@ -503,14 +492,7 @@
         self._handlers = handlers || {};
         self._active = true;
         self._sessionOpen = true;
-        const english = self.isEnglish();
-        self._worker.postMessage({
-          type: 'start', sid: sid, lang: self.lang,
-          // English gets the configured two-pass beam; other languages keep
-          // the original greedy behaviour.
-          beam: english ? self.beam : 1,
-          lowCpu: english ? self.lowCpu : false,
-        });
+        self._worker.postMessage({ type: 'start', sid: sid, lang: self.lang });
         return sid;
       })();
       try {

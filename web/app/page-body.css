@@ -13021,3 +13021,75 @@ body.low-level .lowguide {
   }
   #gpanel .gpat-ex { margin-top: 12px; }
 
+
+/* ---- account: our story ----------------------------------------------- */
+#acpanel .ac-story { display: grid; gap: 12px; }
+#acpanel .ac-story-hero {
+  padding: 16px 15px 14px; border-radius: 18px; position: relative; overflow: hidden;
+  background: linear-gradient(150deg, color-mix(in srgb, var(--ac-8, var(--leaf)) 22%, var(--surf-1)), var(--surf-1));
+  border: 1px solid color-mix(in srgb, var(--ac-8, var(--leaf)) 34%, var(--line));
+}
+#acpanel .ac-story-kicker {
+  display: inline-block; font-size: 9.5px; letter-spacing: .12em; text-transform: uppercase;
+  font-weight: 800; color: var(--ac-8, var(--leaf)); margin-bottom: 6px;
+}
+#acpanel .ac-story-title {
+  margin: 0 0 8px; font-family: var(--font-display); font-size: 20px; line-height: 1.2;
+  letter-spacing: -.3px; color: var(--ink);
+}
+#acpanel .ac-story-lead {
+  margin: 0 0 6px; font-size: 15px; font-weight: 700; line-height: 1.7; color: var(--ink);
+}
+#acpanel .ac-story-text { margin: 0; font-size: 13px; line-height: 1.85; color: var(--ink-2); }
+#acpanel .ac-story-card {
+  padding: 13px 14px 12px; border-radius: 16px; background: var(--surf-1);
+  border: 1px solid var(--line);
+}
+#acpanel .ac-story-card h4 {
+  margin: 0 0 8px; font-family: var(--font-display); font-size: 14.5px;
+  letter-spacing: -.2px; color: var(--ink);
+}
+#acpanel .ac-story-card p { margin: 0 0 9px; font-size: 12.5px; line-height: 1.85; color: var(--ink-2); }
+#acpanel .ac-story-card p:last-child { margin-bottom: 0; }
+#acpanel .ac-story-note {
+  margin-top: 9px; padding: 9px 11px; border-radius: 12px;
+  background: var(--surf-2); border: 1px solid var(--line); font-size: 12px;
+  line-height: 1.8; color: var(--ink-3);
+}
+#acpanel .ac-story-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 10px 0; }
+#acpanel .ac-story-mini {
+  padding: 9px 8px; border-radius: 12px; background: var(--surf-2);
+  border: 1px solid var(--line); text-align: center;
+}
+#acpanel .ac-story-mini b { display: block; font-size: 12px; color: var(--ink); margin-bottom: 2px; }
+#acpanel .ac-story-mini span { display: block; font-size: 10px; line-height: 1.5; color: var(--ink-3); }
+#acpanel .ac-story-list { margin: 0 0 10px; padding: 0 18px 0 0; list-style: disc; }
+#acpanel .ac-story-list li { font-size: 12.5px; line-height: 1.85; color: var(--ink-2); margin-bottom: 4px; }
+#acpanel .ac-story-quote {
+  margin: 10px 0 0; padding: 11px 13px; border-radius: 12px;
+  border-inline-start: 3px solid var(--ac-8, var(--leaf));
+  background: var(--surf-2); font-size: 12.5px; line-height: 1.85; color: var(--ink);
+}
+#acpanel .ac-story-cta-quote { margin-top: 12px; }
+#acpanel .ac-story-beliefs .ac-beliefs { margin: 0; padding: 0 18px 0 0; list-style: disc; }
+#acpanel .ac-beliefs li { font-size: 12.5px; line-height: 1.85; color: var(--ink-2); margin-bottom: 6px; }
+#acpanel .ac-roadmap { list-style: none; padding: 0; margin: 10px 0 0; display: grid; gap: 8px; }
+#acpanel .ac-roadmap li { display: flex; gap: 10px; align-items: flex-start; }
+#acpanel .ac-roadmap-dot {
+  flex: 0 0 auto; width: 26px; height: 26px; border-radius: 50%;
+  display: grid; place-items: center; font-size: 12px; font-weight: 800;
+  background: var(--ac-8, var(--leaf)); color: var(--on-fill, #fff);
+}
+#acpanel .ac-roadmap li div b { display: block; font-size: 12.5px; color: var(--ink); margin-bottom: 1px; }
+#acpanel .ac-roadmap li div p { margin: 0; font-size: 11.5px; line-height: 1.7; color: var(--ink-3); }
+#acpanel .ac-story-cta {
+  margin-top: 4px; text-align: center; font-size: 12.5px; font-weight: 700;
+  color: var(--ink);
+}
+#acpanel .ac-story-question-final {
+  text-align: center; font-size: 13.5px; font-weight: 800; color: var(--ac-8, var(--leaf));
+  margin-top: 8px;
+}
+@media (max-width: 420px) {
+  #acpanel .ac-story-grid { grid-template-columns: 1fr; }
+}
