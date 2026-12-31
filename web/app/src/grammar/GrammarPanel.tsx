@@ -22,6 +22,7 @@ import {
   type GrammarBook,
 } from './store';
 import { SearchCount, SearchEmpty } from './search';
+import { recordExerciseResults } from '../intelligence/exerciseResults';
 import type { DrillItem, GrammarTopic, Pair, Stage } from './types';
 
 const LABELS: Record<string, string> = {
@@ -558,7 +559,7 @@ function DrillView({ book, topic, stage, list, onLesson, onFinish }: {
 
   if (!q) return null;
 
-  const settle = (ok: boolean, gaveUp: boolean) => {
+  const settle = (ok: boolean, gaveUp: boolean, answer: string) => {
     if (answered) return;
     setAnswered(true);
     const isFirst = !gaveUp;
@@ -568,6 +569,16 @@ function DrillView({ book, topic, stage, list, onLesson, onFinish }: {
     } else if (q.tag) {
       book.noteMiss(q.tag);
     }
+    recordExerciseResults({
+      exercise_id: 'grammar:' + topic.id,
+      question_id: topic.id + ':' + stage + ':' + i + ':' + q.kind,
+      topic: topic.title_en || topic.id,
+      skill: 'grammar',
+      submitted_answer: answer,
+      correct: ok,
+      difficulty: topic.level || '',
+      evaluation: { kind: q.kind, stage, gave_up: gaveUp, index: i },
+    });
     if (ok) {
       setFeedback({ kind: 'ok', text: '\u2705 Correct' });
     } else {
@@ -593,7 +604,7 @@ function DrillView({ book, topic, stage, list, onLesson, onFinish }: {
       return;
     }
     const ok = answerMatches(norm(value), (q.a || []).map(norm));
-    settle(ok, false);
+    settle(ok, false, value);
   };
 
   const next = () => {
@@ -668,7 +679,7 @@ function DrillView({ book, topic, stage, list, onLesson, onFinish }: {
                     onClick={() => {
                       if (answered) return;
                       setChosen(opt);
-                      settle(answerMatches(norm(opt), (q.a || []).map(norm)), false);
+                      settle(answerMatches(norm(opt), (q.a || []).map(norm)), false, opt);
                     }}
                   >
                     {opt}
@@ -718,7 +729,7 @@ function DrillView({ book, topic, stage, list, onLesson, onFinish }: {
               {!answered ? (
                 <>
                   <button type="button" className="gstart" onClick={checkTyped}>Check</button>
-                  <button type="button" className="gskip" onClick={() => settle(false, true)}>Show the answer</button>
+                  <button type="button" className="gskip" onClick={() => settle(false, true, '')}>Show the answer</button>
                 </>
               ) : (
                 <button type="button" className="gstart" onClick={next} autoFocus>

@@ -7,7 +7,7 @@ The assistant must not claim any item here is available. If the code has a limit
 - **Payments and checkout:** `POST /api/v1/me/market/order` returns `400 not_configured`; `GET /me/market` returns `{plans: [], packs: []}`; order status returns 404; token purchases have no backend. Upgrade requests only queue an audit event.
 - **Email delivery:** `/auth/password/forgot` returns `sent:false` with a note that email delivery is not configured; `/auth/password/reset` and `/auth/verify-email` throw `not_configured`.
 - **Account deletion:** no learner UI/API for deleting the account.
-- **Notifications/reminders:** Account notifications page says this version sends none and has no setting.
+- **Push and email notifications:** only in-app/API proactive delivery is implemented; push and email providers are not configured. In-app preferences, quiet hours, and timezone are editable in the Account panel.
 - **Dedicated adult Writing course/panel:** no standalone Writing panel; writing exists inside Level check, Weekly quiz, exercises, chat, and kids tools.
 - **Dedicated adult Speaking course:** no standalone Speaking panel/course; speaking exists via chat listen mode, Practice Say it/Dictation, level-check unscored practice, and kids say-the-word. Speaking is not scored.
 - **C2 assessment:** the level check tests A1–C1 only, even though the path defines C2 and AI level guidance includes C2.
@@ -17,7 +17,7 @@ The assistant must not claim any item here is available. If the code has a limit
 - **Uploads:** no user file, image, or audio upload; speech recognition is input only and recordings are not stored by the app.
 - **Custom content creation:** no user-created courses, stories, or vocabulary lists; content is static shipped JSON.
 - **Payments/free-trial billing:** subscription statuses include `trialing` in the schema, but no trial/billing flow exists in the app.
-- **Unsupported Agent operations:** the Phase 3 Agent has read tools for the authenticated user's profile, level, progress, today tasks, weekly progress, study plan, subscription, available features, and gated learning content, plus approved panel navigation and confirmed daily-goal updates. Subscription changes, password/account changes, payments, account deletion, arbitrary SQL/code execution, arbitrary URLs, writing/speaking/exercise standalone content search, adaptive/predictive personalization, proactive notifications, and autonomous background agents are implemented in Phase 4 backend (frontend integration partial).
+- **Unsupported Agent operations:** the Phase 3 Agent has read tools for the authenticated user's profile, level, progress, today tasks, weekly progress, study plan, subscription, available features, and gated learning content, plus approved panel navigation and confirmed daily-goal updates. Subscription changes, password/account changes, payments, account deletion, arbitrary SQL/code execution, arbitrary URLs, writing/speaking/exercise standalone content search, adaptive/predictive personalization, and autonomous background agents are not supported; Phase 4 backend adds weakness detection, recommendations, study-plan optimization, learner memory, and proactive events, delivered in-app/API only (push and email providers are not configured; frontend integration partial).
 - **Model fine-tuning:** not present and out of scope.
 - **Streaming chat:** not implemented; responses are non-streaming.
 - **Email/SMS/push announcements:** announcements are in-app only.
@@ -33,7 +33,7 @@ The assistant must not claim any item here is available. If the code has a limit
 
 ## Out-of-Scope for This Phase
 
-- Phase 4 personalization and adaptive learning intelligence: automatic weakness detection, historical behavioral recommendations, predictive analytics, automatic study-plan optimization, long-term behavioral memory, and proactive/background agents.
+- Proactive push and email delivery, and autonomous background agents. Phase 4 backend intelligence (weakness detection, recommendations, study-plan optimization, learner memory, and in-app/API proactive events) is implemented with partial frontend integration.
 - Replacing IranRouter or ArvanCloud, bypassing the existing AI gateway chain, or adding Python/FastAPI/PostgreSQL.
 - Any change to unrelated functionality or existing chat behavior.
 

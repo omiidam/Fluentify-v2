@@ -7,7 +7,7 @@ These limitations are verified in the current repository. Do not present them as
 - Email verification, forgot-password email delivery, and reset via email are not configured in the Node server (`not_configured` / `sent:false`).
 - Online payments, checkout, market plans/packs, order handling, token purchases, billing renewal, refunds, and cancellation are not configured. `GET /me/market` returns empty plans/packs; `POST /me/market/order` returns `not_configured`. Upgrade requests are queued as an audit event only.
 - Account deletion is not implemented in the learner UI/API.
-- Notifications/reminders: the Account notifications page says this version sends none and has no setting.
+- Notifications/reminders are in-app/API only. Push and email providers are not configured. The Account notifications page edits in-app preferences and IANA timezone; the Account general page can inspect, correct, add, and delete learner memory records.
 - Admin MFA enrolment endpoint exists, but full learner MFA is not part of the learner app.
 
 ## Access and Quotas

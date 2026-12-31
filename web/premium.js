@@ -288,17 +288,6 @@ paintChat();paintVocabLocks();paintGrammarLocks();try{const rd=window.AdultsUI&&
     root.querySelectorAll('[data-kind]').forEach(btn=>{
       btn.addEventListener('click',()=>buy(btn.dataset.kind,btn.dataset.tokens?Number(btn.dataset.tokens):0,btn,root,btn.dataset.days?Number(btn.dataset.days):0));
     });
-    const canReturn=!!(window.Auth&&window.Auth.hasStoreReturn&&window.Auth.hasStoreReturn());
-    const back=document.createElement('button');
-    back.type='button';back.className='mkt-back';
-    back.textContent=canReturn?'بازگشت':'بازگشت به بازارچه';
-    back.setAttribute('aria-label',canReturn?'بازگشت به صفحهٔ قبل':'بازگشت به بازارچه');
-    back.addEventListener('click',()=>{
-      if(canReturn&&window.Auth&&window.Auth.backFromStore&&window.Auth.backFromStore())return;
-      goStore('root');
-    });
-    root.prepend(back);
-    if(v==='root'&&!canReturn)back.hidden=true;
   }
 
   function goStore(view){

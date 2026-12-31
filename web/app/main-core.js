@@ -79,6 +79,25 @@ const authHeaders = () => {
     return tok ? { Authorization: 'Bearer ' + tok } : {};
   } catch (e) { return {}; }
 };
+/* Question-level results for Phase 4 weakness detection. Every drill that
+   checks an answer hands one record here; the batch goes to the server's
+   exercise-results route. A signed-out or offline device drops the sample
+   silently, so no drill ever waits for the network. */
+const ExerciseResults = {
+  record(input) {
+    try {
+      const items = (Array.isArray(input) ? input : [input]).filter(Boolean);
+      if (!items.length) return;
+      if (!window.Cloud || !Cloud.enabled || typeof Cloud.request !== 'function') return;
+      if (!Cloud.profile && !Cloud.accessToken) return;
+      Cloud.request('/intelligence/exercise-results', {
+        method: 'POST',
+        body: { items: items },
+      }).catch(() => {});
+    } catch (e) { /* never break a drill */ }
+  },
+};
+window.ExerciseResults = ExerciseResults;
 /* Client-side copy of the lesson policy. The server already gates each
    response, and this repeats the same rule for a verified content package or
    a stale cache, so a free account can never see a premium lesson. */

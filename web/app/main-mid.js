@@ -5849,6 +5849,15 @@ const Journey = (() => {
         b.type = 'button';
         b.onclick = () => {
           const ok = o === item.answer;
+          recordQuestionResult({
+            exercise_id: 'journey:' + st.id,
+            question_id: st.id + ':' + at + ':' + Drills.hash(String(item.q_en || '')),
+            topic: st.title_en || st.id,
+            skill: 'vocabulary_usage',
+            submitted_answer: String(o),
+            correct: ok,
+            evaluation: { stage: st.id, order: at, kind: 'choice' },
+          });
           if (ok) right += 1;
           [...opts.children].forEach((x) => {
             x.disabled = true;
@@ -11566,6 +11575,25 @@ const Drills = {
 };
 /* --- end drills --------------------------------------------------------- */
 
+/* Every checked question in the plain-script drills hands one record to the
+   shared ExerciseResults door (main-core.js), which posts it to
+   /intelligence/exercise-results for Phase 4 weakness detection. */
+function recordQuestionResult(item) {
+  try {
+    if (window.ExerciseResults && typeof window.ExerciseResults.record === 'function') {
+      window.ExerciseResults.record(item);
+    }
+  } catch (e) { /* never break a drill */ }
+}
+
+function practiceSkill(clsKey) {
+  if (clsKey === 'grammar') return 'grammar';
+  if (clsKey === 'dictation') return 'listening';
+  if (clsKey === 'speaking') return 'speaking';
+  if (clsKey === 'collocation' || clsKey === 'register') return 'vocabulary_usage';
+  return 'vocabulary_recognition';
+}
+
 /* ============================================================================
  * WEEKLY QUIZ
  * The daily set is what you meet today; this is what you met this week. It
@@ -12049,13 +12077,24 @@ const Weekly = (() => {
     const today = WeeklyQuiz.tehranKey(new Date());
     /* The ledger is the TypeScript app's (window.Mastery). */
     const M = window.Mastery;
-    if (!M) return;
-    let state = M.seedDaily(M.read(), cat, DailyStore.read().days, today);
+    let state = M ? M.seedDaily(M.read(), cat, DailyStore.read().days, today) : null;
     let log = ErrorLog.read();
     quiz.questions.forEach((q, i) => {
+      const right = answers[i] != null && Number(answers[i]) === q.answer;
+      recordQuestionResult({
+        exercise_id: 'weekly_quiz',
+        question_id: q.id || ('weekly:' + i + ':' + Drills.hash(String((q.prompt && q.prompt.en) || ''))),
+        topic: q.kind === 'word' ? 'weekly words' : 'weekly expressions',
+        skill: 'vocabulary_recognition',
+        submitted_answer: answers[i] != null && q.options[Number(answers[i])] != null
+          ? String(q.options[Number(answers[i])]) : '',
+        correct: right,
+        difficulty: '',
+        evaluation: { kind: q.kind, quiz: 'weekly' },
+      });
+      if (!M || !state) return;
       const key = M.itemKey(q.kind, q.item);
       if (!state.items[key]) return;
-      const right = answers[i] != null && Number(answers[i]) === q.answer;
       state = M.grade(state, key, right ? 2 : 0, today);
       if (!right) {
         log = ErrorLog.note(log,
@@ -12064,7 +12103,7 @@ const Weekly = (() => {
            answer: q.answer, why: q.detail, detail: q.detail}, today);
       }
     });
-    M.write(state);
+    if (M && state) M.write(state);
     ErrorLog.write(log);
     if (typeof Slip !== 'undefined') Slip.refresh();
   }
@@ -12518,12 +12557,30 @@ const Practice = (() => {
       const card = cards[Math.min(slipAt, cards.length - 1)];
       if (!card) return;
       picked = n;
+      recordQuestionResult({
+        exercise_id: 'practice:slip',
+        question_id: card.id,
+        topic: card.c || 'practice',
+        skill: practiceSkill(card.c),
+        submitted_answer: card.options && card.options[n] != null ? String(card.options[n]) : '',
+        correct: n === Number(card.answer),
+        evaluation: { kind: 'choice', drill: 'slip' },
+      });
       render();
       return;
     }
     const q = currentQuestion();
     if (!q) return;
     picked = n;
+    recordQuestionResult({
+      exercise_id: 'practice:' + tab,
+      question_id: q.id,
+      topic: q.cls.key,
+      skill: 'vocabulary_usage',
+      submitted_answer: q.options && q.options[n] != null ? String(q.options[n]) : '',
+      correct: n === q.answer,
+      evaluation: { kind: 'choice', drill: tab },
+    });
     if (n !== q.answer) {
       note(q.cls, {id: q.id, kind: 'choice', prompt: q.prompt, options: q.options,
                    answer: q.answer, why: q.why, detail: q.detail});
@@ -12540,6 +12597,15 @@ const Practice = (() => {
       const card = cards[Math.min(slipAt, cards.length - 1)];
       if (!card || card.kind !== 'type') return;
       checked = SayMatch.compare(String(card.answer), typed);
+      recordQuestionResult({
+        exercise_id: 'practice:slip',
+        question_id: card.id,
+        topic: card.c || 'practice',
+        skill: practiceSkill(card.c),
+        submitted_answer: typed,
+        correct: checked.percent >= 80,
+        evaluation: { kind: 'type', percent: checked.percent, drill: 'slip' },
+      });
       if (checked.percent < 80) {
         note(cls(card.c || 'recall', 'Recall', 'یادآوری'),
           {id: card.id, kind: 'type', prompt: card.prompt, answer: String(card.answer),
@@ -12552,6 +12618,16 @@ const Practice = (() => {
     if (!s) return;
     const heard = tab === 'dict' ? typed : said;
     checked = SayMatch.compare(s.en, heard);
+    recordQuestionResult({
+      exercise_id: 'practice:' + tab,
+      question_id: (tab === 'dict' ? 'dict:' : 'say:') + Drills.hash(s.en),
+      topic: tab === 'dict' ? 'dictation' : 'pronunciation',
+      skill: tab === 'dict' ? 'listening' : 'speaking',
+      submitted_answer: heard,
+      correct: checked.percent >= 80,
+      difficulty: s.level || '',
+      evaluation: { kind: 'type', percent: checked.percent, drill: tab },
+    });
     if (checked.percent < 80) {
       note(tab === 'dict' ? cls('dictation', 'Dictation', 'دیکته')
                           : cls('speaking', 'Speaking', 'گفتار'),

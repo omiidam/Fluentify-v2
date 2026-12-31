@@ -829,6 +829,21 @@ export function createAuth(ports: AuthPorts): AuthApi {
      that paint; it is cleared by the one after it. */
   let goalNotice = '';
 
+  /* ---- learner memory and notification preferences ---------------------
+     Both live on the server and are user-scoped. They load when their page
+     is opened, and every change sends an explicit request before the panel
+     repaints, so the UI never pretends a failed save worked. */
+  let memoryItems: any[] | null = null;
+  let memoryLoading = false;
+  let memoryError = '';
+  let memoryNotice = '';
+  let memoryNoticeOk = true;
+  let prefData: any = null;
+  let prefLoading = false;
+  let prefError = '';
+  let prefNotice = '';
+  let prefNoticeOk = true;
+
   function fmtDur(sec: any) {
     const m = Math.round((sec || 0) / 60);
     if (m < 60) return m + ' دقیقه';
@@ -1057,10 +1072,6 @@ export function createAuth(ports: AuthPorts): AuthApi {
       '<path d="M5 12h13M12 5.5 18.5 12 12 18.5"/></svg></button>' +
       '<div><b>' + title + '</b></div>' +
       '</div>' + inner + '</div>';
-  }
-
-  function acEmpty(text: string): string {
-    return '<div class="ac-block"><p class="ac-empty">' + text + '</p></div>';
   }
 
   /* The daily goal is a length of time, not a number of days: five, ten,
@@ -1535,6 +1546,260 @@ export function createAuth(ports: AuthPorts): AuthApi {
     plant.addEventListener('pointercancel', stop);
   }
 
+  function ianaTimezones(current: string): string[] {
+    let zones: string[] = [];
+    try {
+      const intlAny: any = Intl;
+      if (typeof intlAny.supportedValuesOf === 'function') zones = intlAny.supportedValuesOf('timeZone');
+    } catch (e: any) { zones = []; }
+    if (!Array.isArray(zones) || !zones.length) {
+      zones = ['Asia/Tehran', 'Asia/Dubai', 'Europe/Istanbul', 'Europe/London', 'Europe/Berlin',
+        'Europe/Paris', 'America/New_York', 'America/Chicago', 'America/Los_Angeles',
+        'Asia/Kolkata', 'Asia/Tokyo', 'Australia/Sydney'];
+    }
+    zones = zones.slice();
+    if (zones.indexOf('UTC') < 0) zones.unshift('UTC');
+    if (current && zones.indexOf(current) < 0) zones.unshift(current);
+    return zones;
+  }
+
+  function memoryDisplay(value: any): string {
+    if (typeof value === 'string') return value;
+    try { return JSON.stringify(value); } catch (e: any) { return String(value == null ? '' : value); }
+  }
+
+  function memoryParse(raw: any): any {
+    const text = String(raw == null ? '' : raw);
+    const trimmed = text.trim();
+    if (!trimmed) return '';
+    if (trimmed[0] === '{' || trimmed[0] === '[' || trimmed[0] === '"') {
+      try { return JSON.parse(trimmed); } catch (e: any) { return text; }
+    }
+    return text;
+  }
+
+  function memoryBlock(): string {
+    const head = '<div class="ac-blockh"><b>حافظهٔ یادگیرنده</b>' +
+      '<small>آنچه Fluenty دربارهٔ تو به یاد دارد</small></div>';
+    if (!online()) {
+      return '<div class="ac-block ac-mem">' + head +
+        '<p class="ac-hint">حافظهٔ یادگیرنده روی حساب سرور نگه داشته می‌شود. ' +
+        'برای دیدن و ویرایش آن، برنامه باید به سرور وصل باشد.</p></div>';
+    }
+    if (memoryLoading && memoryItems === null) {
+      return '<div class="ac-block ac-mem">' + head +
+        '<p class="ac-hint">در حال خواندن حافظه…</p></div>';
+    }
+    if (memoryError) {
+      return '<div class="ac-block ac-mem">' + head +
+        '<p class="ac-goalfb" role="alert">' + esc(memoryError) + '</p>' +
+        '<div class="ac-actions" style="margin-top:9px">' +
+        '<button type="button" class="lv-btn ghost" data-ac="mem-reload">تلاش دوباره</button></div></div>';
+    }
+    const items = Array.isArray(memoryItems) ? memoryItems : [];
+    const rows = items.length ? items.map((item: any) => {
+      const id = esc(item.id || '');
+      const cat = esc(item.category || '');
+      const key = esc(item.key || '');
+      const when = String(item.updated_at || '').replace('T', ' ').slice(0, 16);
+      return '<div class="ac-memrow" data-mem-id="' + id + '" data-mem-cat="' + cat + '" data-mem-key="' + key + '">' +
+        '<div class="ac-memmeta"><b>' + cat + ' / ' + key + '</b>' +
+        '<small>منبع: ' + esc(item.source || '—') + (when ? ' · ' + esc(when) : '') + '</small></div>' +
+        '<input class="ac-memval" type="text" value="' + esc(memoryDisplay(item.value)) + '" ' +
+        'aria-label="مقدار ' + key + '" dir="auto">' +
+        '<div class="ac-memacts">' +
+        '<button type="button" class="lv-btn" data-ac="mem-save">ذخیره</button>' +
+        '<button type="button" class="lv-btn ghost" data-ac="mem-delete">حذف</button>' +
+        '</div></div>';
+    }).join('') : '<p class="ac-hint">هنوز چیزی در حافظهٔ یادگیرنده نیست.</p>';
+    const notice = memoryNotice
+      ? '<p class="' + (memoryNoticeOk ? 'ac-ok' : 'ac-goalfb') + '" role="status">' + esc(memoryNotice) + '</p>' : '';
+    return '<div class="ac-block ac-mem">' + head +
+      '<p class="ac-hint">این یادداشت‌ها فقط برای حساب تو هستند. مقدار را درست کن و ذخیره کن، یا رکوردی را که نمی‌خواهی حذف کن.</p>' +
+      '<div class="ac-memlist">' + rows + '</div>' + notice +
+      '<div class="ac-memadd"><b>افزودن یادداشت</b>' +
+      '<div class="ac-memaddgrid">' +
+      '<label class="authfield"><span>دسته</span><input id="acmemcat" type="text" maxlength="40" placeholder="context"></label>' +
+      '<label class="authfield"><span>کلید</span><input id="acmemkey" type="text" maxlength="120" placeholder="goal"></label>' +
+      '<label class="authfield"><span>مقدار</span><input id="acmemval" type="text" placeholder="…"></label>' +
+      '</div>' +
+      '<div class="ac-actions"><button type="button" class="lv-btn" data-ac="mem-add">افزودن به حافظه</button></div>' +
+      '</div></div>';
+  }
+
+  async function loadMemory() {
+    if (!online()) { memoryLoading = false; return; }
+    memoryError = '';
+    try {
+      const data = await cloud().request('/learner-memory', {method: 'GET'});
+      memoryItems = data && Array.isArray(data.items) ? data.items : [];
+    } catch (err: any) {
+      memoryItems = null;
+      memoryError = cloudPair(err)[0] || 'درخواست انجام نشد.';
+    } finally {
+      memoryLoading = false;
+      if (acView === 'general') paintAccount();
+    }
+  }
+
+  async function saveMemory(mode: 'row' | 'add', btn?: any) {
+    if (!online()) return;
+    let category = '', key = '', raw = '';
+    if (mode === 'row') {
+      const row = btn && btn.closest ? btn.closest('.ac-memrow') : null;
+      if (!row) return;
+      const input = row.querySelector('.ac-memval');
+      category = String(row.dataset.memCat || '');
+      key = String(row.dataset.memKey || '');
+      raw = input ? input.value : '';
+    } else {
+      const catEl = $('acmemcat'), keyEl = $('acmemkey'), valEl = $('acmemval');
+      category = String(catEl && catEl.value ? catEl.value : '').trim() || 'context';
+      key = String(keyEl && keyEl.value ? keyEl.value : '').trim();
+      raw = valEl && valEl.value != null ? valEl.value : '';
+      if (!key) {
+        memoryNotice = 'کلید یادداشت را بنویس.';
+        memoryNoticeOk = false;
+        paintAccount();
+        return;
+      }
+    }
+    try {
+      const data = await cloud().request('/learner-memory', {
+        method: 'PUT',
+        body: {category, key, value: memoryParse(raw), source: 'user'},
+      });
+      const item = data && data.item ? data.item : null;
+      const current = Array.isArray(memoryItems) ? memoryItems : [];
+      if (item && current.some((it: any) => it.id === item.id)) {
+        memoryItems = current.map((it: any) => it.id === item.id ? item : it);
+      } else if (mode === 'row') {
+        memoryItems = current.map((it: any) => item && it.id === item.id ? item : it);
+      } else {
+        memoryItems = current.concat(item ? [item] : []);
+      }
+      memoryNotice = mode === 'row' ? 'یادداشت ذخیره شد.' : 'یادداشت تازه اضافه شد.';
+      memoryNoticeOk = true;
+      if (mode === 'add') {
+        const c = $('acmemcat'), k = $('acmemkey'), v = $('acmemval');
+        if (c) c.value = '';
+        if (k) k.value = '';
+        if (v) v.value = '';
+      }
+      paintAccount();
+    } catch (err: any) {
+      memoryNotice = cloudPair(err)[0] || 'درخواست انجام نشد.';
+      memoryNoticeOk = false;
+      paintAccount();
+    }
+  }
+
+  async function deleteMemory(btn: any) {
+    if (!online()) return;
+    const row = btn && btn.closest ? btn.closest('.ac-memrow') : null;
+    if (!row) return;
+    const id = String(row.dataset.memId || '');
+    if (!id) return;
+    if (typeof window.confirm === 'function' &&
+        !window.confirm('این یادداشت از حافظهٔ یادگیرنده حذف شود؟')) return;
+    try {
+      await cloud().request('/learner-memory', {method: 'DELETE', body: {id}});
+      memoryItems = (Array.isArray(memoryItems) ? memoryItems : []).filter((it: any) => it.id !== id);
+      memoryNotice = 'یادداشت حذف شد.';
+      memoryNoticeOk = true;
+      paintAccount();
+    } catch (err: any) {
+      memoryNotice = cloudPair(err)[0] || 'درخواست انجام نشد.';
+      memoryNoticeOk = false;
+      paintAccount();
+    }
+  }
+
+  function notifyPage(): string {
+    const head = '<div class="ac-blockh"><b>اعلان‌ها و یادآوری‌ها</b>' +
+      '<small>پیام‌های Fluenty دربارهٔ پیشرفت و مرور</small></div>';
+    if (!online()) {
+      return '<div class="ac-block ac-prefs">' + head +
+        '<p class="ac-hint">تنظیمات اعلان روی حساب سرور ذخیره می‌شود. ' +
+        'برای تغییر آن، برنامه باید به سرور وصل باشد.</p></div>';
+    }
+    if (prefLoading && prefData === null) {
+      return '<div class="ac-block ac-prefs">' + head +
+        '<p class="ac-hint">در حال خواندن تنظیمات…</p></div>';
+    }
+    if (prefError) {
+      return '<div class="ac-block ac-prefs">' + head +
+        '<p class="ac-goalfb" role="alert">' + esc(prefError) + '</p>' +
+        '<div class="ac-actions" style="margin-top:9px">' +
+        '<button type="button" class="lv-btn ghost" data-ac="pref-reload">تلاش دوباره</button></div></div>';
+    }
+    const p = prefData || {};
+    const tz = String(p.timezone || 'UTC');
+    const options = ianaTimezones(tz).map((zone) =>
+      '<option value="' + esc(zone) + '"' + (zone === tz ? ' selected' : '') + '>' + esc(zone) + '</option>').join('');
+    const notice = prefNotice
+      ? '<p class="' + (prefNoticeOk ? 'ac-ok' : 'ac-goalfb') + '" role="status">' + esc(prefNotice) + '</p>' : '';
+    const enabled = p.enabled !== false;
+    return '<div class="ac-block ac-prefs">' + head +
+      '<p class="ac-hint">این تنظیم‌ها فقط برای حساب تو ذخیره می‌شوند. ساعت‌های ساکت و سقف هفتگی جلوی پیام‌های بی‌موقع را می‌گیرند.</p>' +
+      '<label class="ac-check"><input id="acprefenabled" type="checkbox"' + (enabled ? ' checked' : '') +
+      '><span>اعلان‌ها روشن باشند</span></label>' +
+      '<div class="ac-prefgrid">' +
+      '<label class="authfield"><span>شروع ساعت ساکت</span><input id="acprefstart" type="time" value="' + esc(p.quiet_hours_start || '22:00') + '"></label>' +
+      '<label class="authfield"><span>پایان ساعت ساکت</span><input id="acprefend" type="time" value="' + esc(p.quiet_hours_end || '08:00') + '"></label>' +
+      '<label class="authfield"><span>حداکثر در هفته</span><input id="acprefmax" type="number" min="0" max="20" value="' + esc(p.max_per_week != null ? p.max_per_week : 2) + '"></label>' +
+      '<label class="authfield"><span>فاصلهٔ حداقل (ساعت)</span><input id="acprefcooldown" type="number" min="1" max="168" value="' + esc(p.cooldown_hours != null ? p.cooldown_hours : 24) + '"></label>' +
+      '</div>' +
+      '<label class="authfield"><span>منطقهٔ زمانی</span><select id="acpreftz">' + options + '</select></label>' +
+      '<p class="ac-hint">مرز روز و ساعت‌های ساکت با همین منطقهٔ زمانی حساب می‌شوند. پیش‌فرض UTC است.</p>' +
+      '<div class="ac-actions" style="margin-top:9px"><button type="button" class="lv-btn" data-ac="pref-save">ذخیرهٔ تنظیمات</button></div>' +
+      notice + '</div>';
+  }
+
+  async function loadPreferences() {
+    if (!online()) { prefLoading = false; return; }
+    prefError = '';
+    try {
+      const data = await cloud().request('/notification-preferences', {method: 'GET'});
+      prefData = data && data.preferences ? data.preferences : {};
+    } catch (err: any) {
+      prefData = null;
+      prefError = cloudPair(err)[0] || 'درخواست انجام نشد.';
+    } finally {
+      prefLoading = false;
+      if (acView === 'notify') paintAccount();
+    }
+  }
+
+  async function savePreferences() {
+    if (!online()) return;
+    const enabledEl = $('acprefenabled');
+    const startEl = $('acprefstart');
+    const endEl = $('acprefend');
+    const maxEl = $('acprefmax');
+    const coolEl = $('acprefcooldown');
+    const tzEl = $('acpreftz');
+    const body = {
+      enabled: !!(enabledEl && enabledEl.checked),
+      quiet_hours_start: String(startEl && startEl.value ? startEl.value : '22:00'),
+      quiet_hours_end: String(endEl && endEl.value ? endEl.value : '08:00'),
+      max_per_week: Number(maxEl && maxEl.value !== '' ? maxEl.value : 2),
+      cooldown_hours: Number(coolEl && coolEl.value !== '' ? coolEl.value : 24),
+      timezone: String(tzEl && tzEl.value ? tzEl.value : 'UTC'),
+    };
+    try {
+      const data = await cloud().request('/notification-preferences', {method: 'PUT', body});
+      prefData = data && data.preferences ? data.preferences : body;
+      prefNotice = 'تنظیمات ذخیره شد.';
+      prefNoticeOk = true;
+      paintAccount();
+    } catch (err: any) {
+      prefNotice = cloudPair(err)[0] || 'درخواست انجام نشد.';
+      prefNoticeOk = false;
+      paintAccount();
+    }
+  }
+
   function paintAccount(opts?: any) {
     const body = $('acbody');
     if (!body) return;
@@ -1581,6 +1846,10 @@ export function createAuth(ports: AuthPorts): AuthApi {
       {day: 'numeric', month: 'short', year: 'numeric'});
     const age = experience().cleanAge(account.age);
     const goal = goalMinutes();
+    const loadMemNow = acView === 'general' && online() && memoryItems === null && !memoryLoading && !memoryError;
+    const loadPrefsNow = acView === 'notify' && online() && prefData === null && !prefLoading && !prefError;
+    if (loadMemNow) memoryLoading = true;
+    if (loadPrefsNow) prefLoading = true;
 
     /* The profile summary stays at the root: it says who is signed in before
        any of the eight destinations is opened, and it is a reading, not a
@@ -1692,7 +1961,8 @@ export function createAuth(ports: AuthPorts): AuthApi {
         <div class="ac-actions" style="margin-top:10px">
           <button class="lv-btn ghost" data-ac="signout">خروج از حساب</button>
         </div>
-      </div>`;
+      </div>
+      ${memoryBlock()}`;
 
     /* ---- destination 4: appearance --------------------------------------- */
     const appearancePage =
@@ -1769,7 +2039,7 @@ export function createAuth(ports: AuthPorts): AuthApi {
       store: acSub(AC_TITLE.store, '<div id="mkt-root" data-view="' + storeView + '"></div>'),
       general: acSub(AC_TITLE.general, generalPage),
       appearance: acSub(AC_TITLE.appearance, appearancePage),
-      notify: acSub(AC_TITLE.notify, acEmpty('این نسخه هیچ اعلان یا یادآوری نمی‌فرستد و تنظیمی برای آن ندارد.')),
+      notify: acSub(AC_TITLE.notify, notifyPage()),
       invite: acSub(AC_TITLE.invite, invitePage),
       support: acSub(AC_TITLE.support, supportPage),
       about: acSub(AC_TITLE.about, aboutPage),
@@ -1779,6 +2049,19 @@ export function createAuth(ports: AuthPorts): AuthApi {
     body.innerHTML = acView === 'root'
       ? hero + versionCard + acMenu()
       : (pages[acView] || hero + versionCard + acMenu());
+
+    /* The one back arrow in the market names its real destination: back to
+       the section that opened the market, or back to the settings root. */
+    if (acView === 'store') {
+      const back = body.querySelector('.ac-back[data-ac="back"]');
+      if (back) {
+        back.setAttribute('aria-label',
+          storeBackSet ? 'بازگشت به صفحهٔ قبل' : 'بازگشت به تنظیمات');
+      }
+    }
+
+    if (loadMemNow) void loadMemory();
+    if (loadPrefsNow) void loadPreferences();
 
     /* بازارچه is the market page: the Premium module owns its contents
        (prices, packs, orders), this panel only gives it the room. */
@@ -1811,6 +2094,8 @@ export function createAuth(ports: AuthPorts): AuthApi {
     planView = 'daily';
     storeBackSet = false;
     storeBackPanel = null;
+    memoryItems = null; memoryLoading = false; memoryError = ''; memoryNotice = '';
+    prefData = null; prefLoading = false; prefError = ''; prefNotice = '';
     paintAccount();
   }
 
@@ -2078,6 +2363,12 @@ export function createAuth(ports: AuthPorts): AuthApi {
             storeBackPanel = null;
             if (acView === 'store') storeView = 'root';
             if (acView === 'goal') planView = 'daily';
+            if (acView === 'general') {
+              memoryItems = null; memoryLoading = false; memoryError = ''; memoryNotice = '';
+            }
+            if (acView === 'notify') {
+              prefData = null; prefLoading = false; prefError = ''; prefNotice = '';
+            }
             paintAccount();
           }
         }
@@ -2106,6 +2397,18 @@ export function createAuth(ports: AuthPorts): AuthApi {
             paintAccount();
           }
         }
+        else if (act === 'mem-reload') {
+          memoryError = ''; memoryItems = null; memoryLoading = false; memoryNotice = '';
+          paintAccount();
+        }
+        else if (act === 'pref-reload') {
+          prefError = ''; prefData = null; prefLoading = false; prefNotice = '';
+          paintAccount();
+        }
+        else if (act === 'mem-save') { void saveMemory('row', b); }
+        else if (act === 'mem-delete') { void deleteMemory(b); }
+        else if (act === 'mem-add') { void saveMemory('add'); }
+        else if (act === 'pref-save') { void savePreferences(); }
         else if (act === 'signout') signOut();
         else if (act === 'open') show('signup', false);
         else if (act === 'age') experience().askAge();

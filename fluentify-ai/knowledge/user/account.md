@@ -41,7 +41,7 @@ Header tile `Account` (`#actoggle`) opens `#acpanel`. When no valid session exis
 
 **Server account:** `POST /auth/login` accepts username/email (or username `keyuser` with the configured sign-in key) and password; `POST /auth/register` creates username/email/name/age/password with `age < 15` → `kids`; `POST /auth/refresh` rotates refresh tokens; `POST /auth/logout` revokes the current refresh token; `POST /auth/logout-all` revokes all sessions; `PATCH /me` edits name and age and recalculates audience; `POST /me/password` changes password with the current password. Access tokens last 1 hour; refresh sessions last 30 days. Login and registration are rate-limited in 15-minute windows (login 10 attempts, register 20).
 
-**Account panel destinations** (`AcDest`): `برنامه من` (goal/plan/progress with daily/weekly/progress tabs), `بازارچه` (market/store for subscription/tokens), `تنظیمات پایه` (general: profile/band/password/sign-out), `ظاهر` (appearance/theme; dark only allowed for adults), `اعلان‌ها` (notifications — explicitly says this version sends no notifications or reminders and has no setting), `دعوت` (invite/share), `پشتیبانی` (support), `درباره` (about). Profile edits call the server `PATCH /me` when available and keep the local record otherwise.
+**Account panel destinations** (`AcDest`): `برنامه من` (goal/plan/progress with daily/weekly/progress tabs), `بازارچه` (market/store for subscription/tokens), `تنظیمات پایه` (general: profile/band/password/sign-out and learner memory editing), `ظاهر` (appearance/theme; dark only allowed for adults), `پیام‌ها و یادآوری‌ها` (notifications: enabled toggle, quiet hours, max per week, cooldown, and IANA timezone saved via `/api/v1/notification-preferences`), `دعوت` (invite/share), `پشتیبانی` (support), `درباره` (about). Profile edits call the server `PATCH /me` when available and keep the local record otherwise. Proactive delivery is in-app/API only; push and email providers are not configured.
 
 ## 6. Available Capabilities
 
@@ -50,7 +50,8 @@ Header tile `Account` (`#actoggle`) opens `#acpanel`. When no valid session exis
 - Profile editing and age/band selection.
 - Kids/Adults band switch with page reload/paint.
 - Password change; password recovery on device-local account; server forgot/reset endpoints return not-configured for email delivery.
-- Account panel tabs: daily plan, weekly plan, progress, market, general, appearance, notifications (none), invite, support, about.
+- Account panel tabs: daily plan, weekly plan, progress, market, general (with learner memory), appearance, notifications (in-app preferences and timezone), invite, support, about.
+- Learner memory list, edit, add, and delete via `GET/PUT/DELETE /api/v1/learner-memory`.
 - Sign out (local and cloud logout); server API also supports device list/revoke and logout-all.
 - Seeded default learner/admin accounts are created by the server on first start (credentials are not included in this Knowledge Base).
 

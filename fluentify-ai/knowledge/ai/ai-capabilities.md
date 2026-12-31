@@ -54,7 +54,7 @@ These are verified capabilities in the current code. The assistant should use th
 ## Not Supported (do not promise)
 
 - Application knowledge questions use the Phase 2 RAG pipeline (multilingual embeddings, SQLite FTS5 keyword search, hybrid ranking, relevance filtering, grounded context for DeepSeek). General chat and knowledge questions without tool intent stay on that path; Agent tools are used only for user-data/action requests.
-- Agent data is limited to server-side SQLite and synced app records. Local-only progress, per-task completion/durations, predictive analytics, adaptive personalization, proactive notifications, and autonomous background agents are not implemented (Phase 4 scope).
+- Agent data is limited to server-side SQLite and synced app records. Local-only progress, per-task completion/durations, predictive analytics, adaptive personalization, and autonomous background agents are not integrated. Phase 4 proactive delivery exists on the server, but it is in-app/API only; push and email providers are not configured.
 - No subscription changes, password changes, payments, account deletion, or other account write actions by chat.
 - No image/audio uploads, file reading, web browsing, code execution, or external app control.
 - No server-stored conversation history or cross-device chat transcript.

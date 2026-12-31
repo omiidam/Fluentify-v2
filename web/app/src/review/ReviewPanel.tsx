@@ -15,6 +15,7 @@
  */
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { MAX_DOTS, ReviewDeck } from './deck';
+import { recordExerciseResults } from '../intelligence/exerciseResults';
 import { reviewIcon } from './icons';
 import type { ReviewGlyph } from './icons';
 import type { ReviewItem, ReviewMode, Verdict } from './types';
@@ -125,6 +126,16 @@ export function ReviewPanel({ deck, speak }: Props) {
   };
 
   const grade = (item: ReviewItem, verdict: Verdict) => {
+    recordExerciseResults({
+      exercise_id: 'review:cards',
+      question_id: 'review:' + item.id,
+      topic: 'saved vocabulary',
+      skill: 'vocabulary_recognition',
+      submitted_answer: ANSWERS[verdict]?.label ?? String(verdict),
+      correct: verdict >= 2,
+      difficulty: item.level || '',
+      evaluation: { verdict },
+    });
     deck.grade(item, verdict);
     setAt((n) => (n + 1 >= deck.count ? 0 : n + 1));
     setFlipped(false);
@@ -223,7 +234,19 @@ export function ReviewPanel({ deck, speak }: Props) {
                 </div>
                 <VerdictButtons
                   chosen={item?.last ?? null}
-                  onPick={(verdict) => deck.gradeWord(item?.id ?? led.en, verdict)}
+                  onPick={(verdict) => {
+                    recordExerciseResults({
+                      exercise_id: 'review:due',
+                      question_id: 'review:' + (item?.id ?? led.en),
+                      topic: 'saved vocabulary',
+                      skill: 'vocabulary_recognition',
+                      submitted_answer: ANSWERS[verdict]?.label ?? String(verdict),
+                      correct: verdict >= 2,
+                      difficulty: item?.level || led.level || '',
+                      evaluation: { verdict },
+                    });
+                    deck.gradeWord(item?.id ?? led.en, verdict);
+                  }}
                 />
               </div>
             ))}
