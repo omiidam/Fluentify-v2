@@ -1,5 +1,5 @@
 {
-  "_readme": "Speech-to-text configuration for the Fluenty section. The web app and the Android app share tinyasr, an offline WebAssembly engine with one English model.",
+  "_readme": "Speech-to-text configuration for the Fluenty section. The web app and the Android app share tinyasr, an offline WebAssembly engine with one English model (en-ru-uk.tzf.gz). English-only decoding and audio settings live under tinyasr; other languages keep the original path.",
   "tinyasr": {
     "_readme": "Offline engine: tinyasr (WebAssembly, Apache-2.0, https://github.com/dkaraush/tinyasr) with the English model in web/tinyasr/. It runs inside the page, downloads the engine and the model once (about 32 MB gzip), and then needs no network and no browser speech service. Used for Fluenty dictation and listening mode. If it cannot load, the mic shows an error and typing still works.",
     "enabled": true,
@@ -8,7 +8,23 @@
     "base": "tinyasr/",
     "model": "en-ru-uk.tzf.gz",
     "sample_rate": 16000,
-    "auto_stop_ms": 8000
+    "auto_stop_ms": 8000,
+    "lang": "en",
+    "beam": 1,
+    "low_cpu": false,
+    "partial_stability": true,
+    "dsp": {
+      "_readme": "English-only front-end. All stages can be turned off independently. noiseReduction is experimental and off by default: in the local WER test it did not improve recognition over the AGC-only chain.",
+      "enabled": true,
+      "dcBlock": true,
+      "resample": true,
+      "agc": true,
+      "agcTargetRms": 0.06,
+      "agcMaxGain": 32,
+      "noiseReduction": false,
+      "noiseFloor": 0.35,
+      "noiseScale": 1.35
+    }
   },
   "privacy": {
     "_readme": "tinyasr runs fully on the device. This project does not upload or store recordings.",

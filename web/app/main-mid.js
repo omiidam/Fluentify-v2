@@ -1858,6 +1858,17 @@ const STT = {
   tinyMute: null,
   tinyWorklet: null,
   _tinyIdle: null,
+  _tinyStopNode: null,
+  _tinyProc: null,
+  _tinyScriptPush: null,
+  _tinyFlushable: false,
+  _tinyFlushing: false,
+  _tinyFlushTimer: null,
+  _tinyStopGen: -1,
+  _tinyStopCtx: null,
+  _tinyFinishing: false,
+  _tinySinkMode: false,
+  _tinyPartial: null,
 
   /* Which engine is actually usable here, or null. */
   /* A dictation that ends in a text field is one use of this; a sentence the
@@ -1902,6 +1913,11 @@ const STT = {
     this.interim = '';
     this.final = '';
     this._written = '';
+    this._tinyPartial = null;
+    this._tinyStopCtx = null;
+    this._tinyFinishing = false;
+    this._tinyFlushing = false;
+    this._tinySinkMode = !!this.sink;
 
     this.listening = true;
     this.tinyLoading = true;
@@ -1913,15 +1929,10 @@ const STT = {
   /* tinyasr already prints punctuation and capitals. Add the names a course
      uses and fill any missing sentence capital, without rewriting words. */
   _tinyPolish(text) {
-    let out = String(text || '').replace(/\s+/g, ' ').trim();
-    if (!out) return '';
-    const names = {
-      i: 'I', "i'm": "I'm", "i've": "I've", "i'll": "I'll", "i'd": "I'd",
-      fluenty: 'Fluenty', english: 'English',
-    };
-    out = out.replace(/\b[a-z]+(?:'[a-z]+)?\b/g, (word) => names[word] || word);
-    out = out.replace(/(^|[.!?]\s+)([a-z])/g, (m, lead, ch) => lead + ch.toUpperCase());
-    return out;
+    if (window.TinyASR && window.TinyASR.text && window.TinyASR.text.polish) {
+      return window.TinyASR.text.polish(text);
+    }
+    return String(text || '').replace(/\s+/g, ' ').trim();
   },
 
   /* tinyasr words, joined the way the demo joins them. */
@@ -1938,6 +1949,74 @@ const STT = {
     return out.trim();
   },
 
+  _tinyEnglish() {
+    const v = this.cfg.tinyasr || {};
+    return String(v.lang || 'en').toLowerCase().indexOf('en') === 0;
+  },
+
+  _tinyDspOptions() {
+    const v = this.cfg.tinyasr || {};
+    const d = v.dsp || {};
+    const out = Object.assign({}, d);
+    delete out.enabled;
+    return out;
+  },
+
+  _tinyCommitAllowed() {
+    if (!this._tinyFinishing || !this._tinyStopCtx) return true;
+    if (this._tinyStopCtx.discard) return false;
+    if (this._tinyStopCtx.sinkMode && !this.sink) return false;
+    return true;
+  },
+
+  /* Apply one engine event batch. Commits are authoritative; partials are
+     only display text and are stabilized without rewriting words. */
+  _tinyOnEvents(evs, gen) {
+    if (gen !== this._tinyGen) return;
+    const api = window.TinyASR && window.TinyASR.text;
+    const stability = (this.cfg.tinyasr || {}).partial_stability !== false;
+    let changed = false;
+    for (const e of (evs || [])) {
+      if (!e) continue;
+      if (e.type === 'commit') {
+        const text = this._tinyPolish(this._tinyWords(e.words));
+        if (!text) continue;
+        this.final = (this.final + ' ' + text).trim();
+        this.interim = '';
+        this._tinyPartial = null;
+        this.render();
+        if (this._tinyCommitAllowed()) this.commit();
+        else if (this._tinyStopCtx && this._tinyStopCtx.discard) {
+          this.final = '';
+          this.interim = '';
+        }
+        this._tinyArmStop();
+        changed = false;
+      } else if (e.type === 'partial') {
+        const raw = [this._tinyWords(e.open), this._tinyWords(e.tail)]
+          .filter(Boolean).join(' ');
+        let shown = this._tinyPolish(raw);
+        if (stability && api && api.reconcilePartial) {
+          const res = api.reconcilePartial(this._tinyPartial, shown, Date.now());
+          this._tinyPartial = res.state;
+          shown = res.text;
+        } else {
+          this._tinyPartial = null;
+        }
+        if (shown !== this.interim) { this.interim = shown; changed = true; }
+      } else if (e.type === 'replace') {
+        const text = this._tinyPolish(this._tinyWords(e.words));
+        if (text) {
+          this.final = text;
+          this.interim = '';
+          this._tinyPartial = null;
+          changed = true;
+        }
+      }
+    }
+    if (changed) this.render();
+  },
+
   /* Dictation without listening mode ends when the learner stops talking.
      A phrase that has already been committed stays; this only closes the mic
      and clears the panel, so a forgotten tap is not a live microphone. */
@@ -1952,25 +2031,45 @@ const STT = {
     this._tinyIdle = setTimeout(() => {
       this._tinyIdle = null;
       if (!this.listening || !this._tinyActive) return;
-      this.commit();
       this.stop();
     }, ms);
   },
 
-  /* Load the tinyasr script and the English model once. The model is kept,
-     so later utterances reuse it. A failure clears the promise so the next
-     tap can try again. */
+  _loadScript(url) {
+    return new Promise((resolve, reject) => {
+      const s = document.createElement('script');
+      s.src = url;
+      s.async = true;
+      s.onload = () => resolve();
+      s.onerror = () => reject(new Error(url + ' did not load'));
+      document.head.appendChild(s);
+    });
+  },
+
+  /* Load the shared DSP (English only), then the tinyasr script and model
+     once. The model is kept, so later utterances reuse it. A failure clears
+     the promise so the next tap can try again. */
   _loadTiny() {
     if (this._tinyPromise) return this._tinyPromise;
     const cfg = this.cfg.tinyasr || {};
     const src = cfg.script || 'app/tinyasr.js';
     const base = cfg.base || 'tinyasr/';
     const model = cfg.model || 'en-ru-uk.tzf.gz';
+    const dspSrc = cfg.dsp_script || (base.replace(/\/?$/, '/') + 'tinyasr-dsp.js');
     this._tinyPromise = new Promise((resolve, reject) => {
       const boot = async () => {
         try {
+          if (this._tinyEnglish() && !window.TinyASRDSP) {
+            await this._loadScript(dspSrc);
+          }
+          if (!window.TinyASR) await this._loadScript(src);
           if (!window.TinyASR) { reject(new Error('tinyasr script loaded without TinyASR')); return; }
-          window.TinyASR.configure({ base, model });
+          window.TinyASR.configure({
+            base, model,
+            lang: cfg.lang || 'en',
+            beam: cfg.beam != null ? cfg.beam : 1,
+            lowCpu: cfg.low_cpu != null ? cfg.low_cpu : !!cfg.lowCpu,
+          });
           await window.TinyASR.loadModel((p) => {
             if (!this.listening) return;
             const pct = Math.round(Math.max(0, Math.min(1, Number(p) || 0)) * 100);
@@ -1979,51 +2078,85 @@ const STT = {
           resolve(window.TinyASR);
         } catch (err) { reject(err); }
       };
-      if (window.TinyASR) { boot(); return; }
-      const s = document.createElement('script');
-      s.src = src;
-      s.async = true;
-      s.onload = boot;
-      s.onerror = () => reject(new Error('tinyasr script did not load'));
-      document.head.appendChild(s);
+      boot();
     });
     this._tinyPromise.catch(() => { this._tinyPromise = null; });
     return this._tinyPromise;
   },
 
-  _tinyTeardown() {
-    clearTimeout(this._tinyIdle);
-    this._tinyIdle = null;
-    this._tinyGen += 1;
-    this._tinyActive = false;
-    if (window.TinyASR) { try { window.TinyASR.stop(); } catch (e) { /* already stopped */ } }
-    if (this.tinyNode) { try { this.tinyNode.disconnect(); } catch (e) { /* fine */ } }
+  _tinyCleanupStopNode() {
+    clearTimeout(this._tinyFlushTimer);
+    this._tinyFlushTimer = null;
+    const node = this._tinyStopNode;
+    this._tinyStopNode = null;
+    if (node) {
+      try { if (node.port) node.port.onmessage = null; } catch (e) { /* fine */ }
+      try { node.disconnect(); } catch (e) { /* fine */ }
+    }
+    if (this.tinyWorklet) {
+      try { URL.revokeObjectURL(this.tinyWorklet); } catch (e) { /* fine */ }
+      this.tinyWorklet = null;
+    }
+    this._tinyProc = null;
+    this._tinyScriptPush = null;
+    this._tinyFlushable = false;
+    this._tinyFlushing = false;
+  },
+
+  /* Disconnect the microphone and audio graph. Does not stop the worker: the
+     caller flushes the DSP tail and then finishes the engine session. */
+  _stopCaptureGraph() {
     if (this.tinySource) { try { this.tinySource.disconnect(); } catch (e) { /* fine */ } }
+    if (this.tinyNode) {
+      try { this.tinyNode.disconnect(); } catch (e) { /* fine */ }
+      this._tinyStopNode = this.tinyNode;
+    }
     if (this.tinyMute) { try { this.tinyMute.disconnect(); } catch (e) { /* fine */ } }
-    if (this.tinyWorklet) { try { URL.revokeObjectURL(this.tinyWorklet); } catch (e) { /* fine */ } }
     if (this.tinyStream) {
       try { this.tinyStream.getTracks().forEach((t) => t.stop()); } catch (e) { /* fine */ }
     }
     if (this.tinyCtx) { try { this.tinyCtx.close(); } catch (e) { /* fine */ } }
-    this.tinyNode = null;
     this.tinySource = null;
     this.tinyMute = null;
-    this.tinyWorklet = null;
     this.tinyStream = null;
     this.tinyCtx = null;
+    this.tinyNode = null;
   },
 
-  /* Start a tinyasr utterance. Audio is resampled to 16 kHz, streamed to the
-     worker, and each finished phrase is committed as a result. */
+  _tinyTeardown() {
+    clearTimeout(this._tinyIdle);
+    this._tinyIdle = null;
+    clearTimeout(this._tinyFlushTimer);
+    this._tinyFlushTimer = null;
+    this._tinyGen += 1;
+    this._tinyActive = false;
+    this._tinyStarting = false;
+    this._tinyFinishing = false;
+    this._tinyFlushing = false;
+    this._tinyStopCtx = null;
+    this._tinyPartial = null;
+    if (window.TinyASR) {
+      try {
+        window.TinyASR.stop({ onEvents: () => {}, onStopped: () => {}, onError: () => {} });
+      } catch (e) { /* already stopped */ }
+    }
+    this._stopCaptureGraph();
+    this._tinyCleanupStopNode();
+    if (this.tinyWorklet) {
+      try { URL.revokeObjectURL(this.tinyWorklet); } catch (e) { /* fine */ }
+      this.tinyWorklet = null;
+    }
+  },
+
+  /* Start a tinyasr utterance. English audio goes through the shared DSP;
+     other languages keep the original resampler path. */
   async _tinyStart() {
     if (this._tinyStarting) return;
     this._tinyStarting = true;
+    this._tinySinkMode = !!this.sink;
+    this._tinyPartial = null;
     let stream = null;
     try {
-      /* Ask for the microphone first, right inside the tap. Loading the model
-         can take seconds on a slow network; asking afterwards lost the user
-         gesture on some browsers and turned a working mic into a denied one.
-         It also fails early and plainly when permission is off. */
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
         throw Object.assign(new Error('Microphone API is unavailable'), {name: 'NotSupportedError'});
       }
@@ -2064,35 +2197,7 @@ const STT = {
       }
       const gen = ++this._tinyGen;
       await engine.start({
-        onEvents: (evs) => {
-          if (gen !== this._tinyGen) return;
-          let changed = false;
-          for (const e of (evs || [])) {
-            if (!e) continue;
-            if (e.type === 'commit') {
-              const text = this._tinyPolish(this._tinyWords(e.words));
-              if (!text) continue;
-              this.final = (this.final + ' ' + text).trim();
-              this.interim = '';
-              this.render();
-              this.commit();
-              this._tinyArmStop();
-              /* A finished phrase is delivered once. Late events in the same
-                 batch belong to the next audio, not this phrase. */
-              return;
-            } else if (e.type === 'partial') {
-              const text = [this._tinyWords(e.open), this._tinyWords(e.tail)]
-                .filter(Boolean).join(' ');
-              this.interim = this._tinyPolish(text);
-              changed = true;
-            } else if (e.type === 'replace') {
-              this.final = this._tinyPolish(this._tinyWords(e.words));
-              this.interim = '';
-              changed = true;
-            }
-          }
-          if (changed) this.render();
-        },
+        onEvents: (evs) => this._tinyOnEvents(evs, gen),
         onError: (err) => {
           if (gen !== this._tinyGen) return;
           console.error('[tinyasr]', err && err.message ? err.message : err);
@@ -2124,37 +2229,120 @@ const STT = {
       }
       const source = ctx.createMediaStreamSource(stream);
       this.tinySource = source;
-      const accept = (samples) => {
-        if (!this.listening || gen !== this._tinyGen) return;
-        engine.accept(samples);
+      const english = this._tinyEnglish();
+      const dspCfg = this.cfg.tinyasr && this.cfg.tinyasr.dsp || {};
+      const useDsp = english && dspCfg.enabled !== false && !!window.TinyASRDSP;
+      const accept = (samples, own) => {
+        if (!samples || !samples.length) return;
+        const live = this.listening && gen === this._tinyGen;
+        const flushing = this._tinyFinishing && this._tinyFlushing && this._tinyStopGen === gen;
+        if (!live && !flushing) return;
+        engine.accept(samples, !!own);
       };
       if (ctx.audioWorklet && window.AudioWorkletNode) {
-        /* The microphone stays at the device rate and the worklet resamples
-           it to 16 kHz in 40 ms pieces. */
-        const proc = 'class TinyResampler extends AudioWorkletProcessor{' +
-          'constructor(){super();this.r=sampleRate/16000;this.t=0;this.p=0;this.q=0;this.o=[]}' +
-          'process(i){const c=i[0][0];if(!c)return true;const r=this.r,n=c.length,x=new Float32Array(n);' +
-          'for(let j=0;j<n;j++){const a=j>0?c[j-1]:this.p,b=c[j],d=j+1<n?c[j+1]:c[j];x[j]=r>=2?(a+b+d)/3:b}' +
-          'let t=this.t;while(t<n-1){const k=Math.floor(t),f=t-k,a=k<0?this.q:x[k];this.o.push(a+(x[k+1]-a)*f);t+=r}' +
-          'this.t=t-n;this.p=c[n-1];this.q=x[n-1];' +
-          'if(this.o.length>=640){const o=Float32Array.from(this.o);this.o=[];this.port.postMessage(o,[o.buffer])}return true}}' +
-          'registerProcessor("tinyasr-resampler", TinyResampler);';
-        const url = URL.createObjectURL(new Blob([proc], { type: 'text/javascript' }));
-        this.tinyWorklet = url;
-        await ctx.audioWorklet.addModule(url);
-        if (!this.listening || gen !== this._tinyGen) {
-          this._tinyTeardown();
-          this._tinyStarting = false;
-          this.tinyLoading = false;
-          this.render();
-          return;
+        if (useDsp) {
+          const src = window.TinyASRDSP.workletSource();
+          const url = URL.createObjectURL(new Blob([src], { type: 'text/javascript' }));
+          this.tinyWorklet = url;
+          await ctx.audioWorklet.addModule(url);
+          if (!this.listening || gen !== this._tinyGen) {
+            this._tinyTeardown();
+            this._tinyStarting = false;
+            this.tinyLoading = false;
+            this.render();
+            return;
+          }
+          const node = new AudioWorkletNode(ctx, 'tinyasr-en-processor', {
+            processorOptions: this._tinyDspOptions(),
+          });
+          node.port.onmessage = (ev) => {
+            const d = ev.data;
+            if (d && d.type === 'flushed') {
+              if (this._tinyFinishing && this._tinyFlushing && this._tinyStopGen === gen) this._tinyFinishWorker();
+              return;
+            }
+            if (d instanceof Float32Array) accept(d, true);
+            else if (d && d.buffer instanceof ArrayBuffer) accept(new Float32Array(d), true);
+          };
+          source.connect(node);
+          this.tinyNode = node;
+          this._tinyFlushable = true;
+        } else {
+          /* Legacy path for non-English or disabled DSP. */
+          const proc = 'class TinyResampler extends AudioWorkletProcessor{' +
+            'constructor(){super();this.r=sampleRate/16000;this.t=0;this.p=0;this.q=0;this.o=[]}' +
+            'process(i){const c=i[0][0];if(!c)return true;const r=this.r,n=c.length,x=new Float32Array(n);' +
+            'for(let j=0;j<n;j++){const a=j>0?c[j-1]:this.p,b=c[j],d=j+1<n?c[j+1]:c[j];x[j]=r>=2?(a+b+d)/3:b}' +
+            'let t=this.t;while(t<n-1){const k=Math.floor(t),f=t-k,a=k<0?this.q:x[k];this.o.push(a+(x[k+1]-a)*f);t+=r}' +
+            'this.t=t-n;this.p=c[n-1];this.q=x[n-1];' +
+            'if(this.o.length>=640){const o=Float32Array.from(this.o);this.o=[];this.port.postMessage(o,[o.buffer])}return true}}' +
+            'registerProcessor("tinyasr-resampler", TinyResampler);';
+          const url = URL.createObjectURL(new Blob([proc], { type: 'text/javascript' }));
+          this.tinyWorklet = url;
+          await ctx.audioWorklet.addModule(url);
+          if (!this.listening || gen !== this._tinyGen) {
+            this._tinyTeardown();
+            this._tinyStarting = false;
+            this.tinyLoading = false;
+            this.render();
+            return;
+          }
+          const node = new AudioWorkletNode(ctx, 'tinyasr-resampler');
+          node.port.onmessage = (ev) => accept(ev.data, false);
+          source.connect(node);
+          this.tinyNode = node;
+          this._tinyFlushable = false;
         }
-        const node = new AudioWorkletNode(ctx, 'tinyasr-resampler');
-        node.port.onmessage = (ev) => accept(ev.data);
+      } else if (useDsp) {
+        /* Older WebView fallback: shared DSP in a ScriptProcessor. */
+        const node = ctx.createScriptProcessor(4096, 2, 1);
+        const proc = window.TinyASRDSP.createStreamProcessor(this._tinyDspOptions());
+        this._tinyProc = proc;
+        const pushOut = (() => {
+          let buf = new Float32Array(640);
+          let len = 0;
+          const push = (samples, flush) => {
+            let i = 0;
+            while (i < samples.length) {
+              const take = Math.min(640 - len, samples.length - i);
+              buf.set(samples.subarray(i, i + take), len);
+              len += take;
+              i += take;
+              if (len >= 640) {
+                const chunk = buf;
+                buf = new Float32Array(640);
+                len = 0;
+                accept(chunk, true);
+              }
+            }
+            if (flush && len > 0) {
+              const chunk = buf.slice(0, len);
+              buf = new Float32Array(640);
+              len = 0;
+              accept(chunk, true);
+            }
+          };
+          return { push };
+        })();
+        this._tinyScriptPush = pushOut;
+        node.onaudioprocess = (event) => {
+          if (!this.listening || gen !== this._tinyGen) return;
+          const ib = event.inputBuffer;
+          const chans = [];
+          for (let c = 0; c < ib.numberOfChannels; c++) chans.push(ib.getChannelData(c));
+          const y = proc.process(chans, ctx.sampleRate || 16000);
+          if (y && y.length) pushOut.push(y, false);
+        };
+        const mute = ctx.createGain();
+        mute.gain.value = 0;
         source.connect(node);
+        node.connect(mute);
+        mute.connect(ctx.destination);
         this.tinyNode = node;
+        this.tinyMute = mute;
+        this._tinyFlushable = false;
       } else {
-        /* Older WebView fallback: ScriptProcessor with a small resampler. */
+        /* Legacy ScriptProcessor fallback. */
         const node = ctx.createScriptProcessor(4096, 1, 1);
         const ratio = (ctx.sampleRate || 16000) / 16000;
         let buf = new Float32Array(0);
@@ -2162,7 +2350,7 @@ const STT = {
         node.onaudioprocess = (event) => {
           if (!this.listening || gen !== this._tinyGen) return;
           const input = event.inputBuffer.getChannelData(0);
-          if (ratio === 1) { accept(new Float32Array(input)); return; }
+          if (ratio === 1) { accept(new Float32Array(input), false); return; }
           const x = new Float32Array(buf.length + input.length);
           x.set(buf); x.set(input, buf.length);
           const out = [];
@@ -2174,7 +2362,7 @@ const STT = {
           const cut = Math.floor(pos);
           buf = x.slice(cut);
           pos -= cut;
-          if (out.length) accept(Float32Array.from(out));
+          if (out.length) accept(Float32Array.from(out), false);
         };
         const mute = ctx.createGain();
         mute.gain.value = 0;
@@ -2183,6 +2371,7 @@ const STT = {
         mute.connect(ctx.destination);
         this.tinyNode = node;
         this.tinyMute = mute;
+        this._tinyFlushable = false;
       }
       this._tinyStarting = false;
       this.tinyLoading = false;
@@ -2194,8 +2383,6 @@ const STT = {
       if (!this.listening) { this.render(); return; }
       this.listening = false;
       this.render();
-      /* A microphone permission error is reported as itself, with the way
-         to fix it. Other failures mean tinyasr could not start. */
       const name = (err && err.name) || '';
       if (name === 'NotAllowedError' || name === 'SecurityError') {
         this.onError('not-allowed');
@@ -2206,16 +2393,95 @@ const STT = {
     }
   },
 
-  stop() {
-    if (!this.listening) return;
+  _tinyFinishWorker() {
+    if (!this._tinyFinishing) return;
+    clearTimeout(this._tinyFlushTimer);
+    this._tinyFlushTimer = null;
+    this._tinyFlushing = false;
+    const ctx = this._tinyStopCtx || { gen: this._tinyGen, discard: false, sinkMode: this._tinySinkMode };
+    const gen = ctx.gen;
+    const finish = () => this._tinyStopped(gen, ctx);
+    if (window.TinyASR && this._tinyActive) {
+      try {
+        window.TinyASR.stop({
+          onEvents: (evs) => this._tinyOnEvents(evs, gen),
+          onError: (err) => {
+            if (gen === this._tinyGen) console.error('[tinyasr]', err && err.message ? err.message : err);
+          },
+          onStopped: finish,
+        });
+      } catch (e) { finish(); }
+    } else {
+      Promise.resolve().then(finish);
+    }
+  },
+
+  _tinyStopped(gen, ctx) {
+    if (gen !== this._tinyStopGen && gen !== this._tinyGen) return;
+    this._tinyFinishing = false;
+    this._tinyFlushing = false;
+    this._tinyCleanupStopNode();
+    if (gen !== this._tinyGen) { this.render(); return; }
+    this._tinyActive = false;
+    this._tinyStopCtx = null;
+    this._tinyStopGen = -1;
+    if (ctx.discard) {
+      this.final = '';
+      this.interim = '';
+    } else if (ctx.sinkMode && !this.sink) {
+      this.final = '';
+      this.interim = '';
+    } else {
+      this.commit();
+    }
+    this._tinyPartial = null;
+    this._tinyGen += 1;
+    this.render();
+  },
+
+  /* Stop one utterance. The microphone and audio graph close at once; the
+     DSP tail and the worker's final decode are flushed before the last
+     words are committed. opts.discard drops that final text. */
+  stop(opts) {
+    const o = opts || {};
+    if (!this.listening && !this._tinyStarting && !this._tinyFinishing) return;
+    const gen = this._tinyGen;
+    const discard = !!o.discard;
+    const sinkMode = this._tinySinkMode;
     clearTimeout(this._idle);
     clearTimeout(this._tinyIdle);
     this._tinyIdle = null;
-    this._tinyTeardown();
-    this.tinyLoading = false;
-    this._tinyStarting = false;
     this.listening = false;
+    this._tinyStarting = false;
+    this.tinyLoading = false;
+    this._stopCaptureGraph();
     this.render();
+    if (!this._tinyActive) {
+      this._tinyTeardown();
+      return;
+    }
+    this._tinyFinishing = true;
+    this._tinyFlushing = true;
+    this._tinyStopGen = gen;
+    this._tinyStopCtx = { gen: gen, discard: discard, sinkMode: sinkMode };
+    if (this._tinyProc) {
+      try {
+        const tail = this._tinyProc.flush();
+        if (tail && tail.length && this._tinyScriptPush) this._tinyScriptPush.push(tail, true);
+      } catch (e) { /* no tail */ }
+      this._tinyFinishWorker();
+      return;
+    }
+    if (this._tinyFlushable && this._tinyStopNode && this._tinyStopNode.port) {
+      try {
+        this._tinyStopNode.port.postMessage({ type: 'flush' });
+      } catch (e) { this._tinyFinishWorker(); return; }
+      this._tinyFlushTimer = setTimeout(() => {
+        if (this._tinyFlushing && this._tinyStopGen === gen) this._tinyFinishWorker();
+      }, 300);
+      return;
+    }
+    this._tinyFinishWorker();
   },
 
   commit() {
@@ -2223,10 +2489,16 @@ const STT = {
     this.final = '';
     this.interim = '';
     if (!text) return false;
-    /* Only what has not been written yet. A late partial from the same
-       utterance cannot repeat words that were already committed. */
-    if (this._written && text.startsWith(this._written))
-      text = text.slice(this._written.length).trim();
+    /* Only what has not been written yet. A late partial or a finish
+       replace cannot repeat words that were already committed, even when
+       punctuation or capitalization changed. */
+    if (this._written) {
+      if (window.TinyASR && window.TinyASR.text && window.TinyASR.text.stripWrittenPrefix) {
+        text = window.TinyASR.text.stripWrittenPrefix(this._written, text);
+      } else if (text.startsWith(this._written)) {
+        text = text.slice(this._written.length).trim();
+      }
+    }
     if (!text) { this.render(); return false; }
     this._written = this._written ? this._written + ' ' + text : text;
     if (this.sink) {

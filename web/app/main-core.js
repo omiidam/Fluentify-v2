@@ -1852,7 +1852,7 @@ function startChatListen() {
 function stopChatListen() {
   if (typeof STT === 'undefined') return;
   STT.sink = null;
-  try { STT.stop(); } catch (e) { /* already stopped */ }
+  try { STT.stop({discard: true}); } catch (e) { /* already stopped */ }
   /* A stopped dictation must not drop its half-heard words into the box when
      the learner already sent by voice. */
   STT.final = '';
@@ -3071,7 +3071,7 @@ function repeatAfter(text, wrap) {
     fb.className = 'meta pronfb';
     wrap.appendChild(fb);
   }
-  if (STT.listening) { try { STT.stop(); } catch (e) { /* already stopped */ } }
+  if (STT.listening) { try { STT.stop({discard: true}); } catch (e) { /* already stopped */ } }
   const wasListen = typeof chatListenMode !== 'undefined' && chatListenMode;
   if (wasListen) stopChatListen();
   fb.textContent = 'Listening… say: ' + line;
