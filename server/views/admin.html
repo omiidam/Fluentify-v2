@@ -231,7 +231,6 @@
   #app nav button[data-tab="dashboard"]::before{color:#2563eb;background:rgba(37,99,235,.12)}
   #app nav button[data-tab="users"]::before{color:#0d9488;background:rgba(13,148,136,.12)}
   #app nav button[data-tab="assessments"]::before{color:#7c3aed;background:rgba(124,58,237,.12)}
-  #app nav button[data-tab="config"]::before{color:#0891b2;background:rgba(8,145,178,.12)}
   #app nav button[data-tab="flags"]::before{color:#d97706;background:rgba(217,119,6,.13)}
   #app nav button[data-tab="announce"]::before{color:#e11d48;background:rgba(225,29,72,.11)}
   #app nav button[data-tab="releases"]::before{color:#16a34a;background:rgba(22,163,74,.12)}
@@ -505,7 +504,6 @@
       <button data-tab="users" data-ico="AC">حساب‌ها</button>
       <button data-tab="assessments" data-ico="AS">سنجش‌های سطح</button>
       <span class="navlabel">همگام‌سازی برنامه</span>
-      <button data-tab="config" data-ico="CF">پیکربندی</button>
       <button data-tab="flags" data-ico="FL">ویژگی‌ها</button>
       <button data-tab="announce" data-ico="AN">اطلاعیه‌ها</button>
       <button data-tab="releases" data-ico="RL">نسخه‌ها</button>
@@ -529,7 +527,6 @@
         <div class="quickbar" id="quickbar">
           <button class="act" type="button" data-goto="users">مدیریت کاربران</button>
           <button class="act ghost" type="button" data-goto="announce">اطلاعیهٔ تازه</button>
-          <button class="act ghost" type="button" data-goto="config">پیکربندی</button>
           <button class="act ghost" type="button" data-goto="flags">ویژگی‌ها</button>
           <button class="act ghost" type="button" data-goto="content">انتشار محتوا</button>
           <button class="act ghost" type="button" data-goto="releases">نسخه‌ها</button>
@@ -595,18 +592,6 @@
         <div id="assesscounts" class="cards"></div>
         <div id="assessments"></div>
         <div id="assessmentdetail"></div>
-      </section>
-
-      <section id="tab-config" aria-busy="false">
-        <p class="muted">سندهای منتشرشده بررسی ساختاری می‌شوند. فقط فیلدهای زیر مجازند؛ HTML، اسکریپت و کلیدهای ناشناخته رد می‌شوند.</p>
-        <p>نسخهٔ فعال: <b id="cfgver">—</b></p>
-        <textarea id="cfgdoc" spellcheck="false" aria-label="JSON پیکربندی"></textarea>
-        <div class="btnrow" style="margin-top:10px">
-          <button class="act" id="cfgsave">انتشار نسخهٔ جدید</button>
-          <button class="act ghost" id="cfgcheck" type="button">بررسی اعتبار JSON</button>
-        </div>
-        <h3>تاریخچه</h3>
-        <div id="cfghistory"></div>
       </section>
 
       <section id="tab-flags" aria-busy="false">
@@ -833,7 +818,6 @@
     dashboard: ["داشبورد", "وضعیت زندهٔ برنامه، شاخص‌ها و آخرین تغییرات مدیر.", "◈"],
     users: ["حساب‌ها", "جست‌وجوی زبان‌آموزان، بررسی نشست‌ها، اشتراک و وضعیت حساب.", "◉"],
     assessments: ["سنجش‌های سطح", "نتیجهٔ سنجش، وضعیت ارزیابی هوش مصنوعی و برنامهٔ مطالعهٔ هر زبان‌آموز.", "◎"],
-    config: ["پیکربندی از راه دور", "انتشار تنظیمات و سند ویژگی‌هایی که برنامه در همگام‌سازی می‌خواند.", "⚙"],
     flags: ["ویژگی‌ها", "ویژگی‌ها را روشن یا خاموش کن و دسترسی آن‌ها را کنترل کن.", "⚑"],
     announce: ["اطلاعیه‌ها", "پیام‌هایی که برنامه در بازخوانی بعدی به زبان‌آموزان نشان می‌دهد.", "✦"],
     releases: ["نسخه‌های برنامه", "سیاست نسخه و پیوند دانلود برنامه.", "⇪"],
@@ -1062,7 +1046,7 @@
 
   function firstPaint(tab) {
     const map = {
-      dashboard: "stats", users: "users", assessments: "assessments", config: "cfghistory", flags: "flags",
+      dashboard: "stats", users: "users", assessments: "assessments", flags: "flags",
       announce: "annlist", releases: "releases", content: "packages",
       lessons: "lesson_sections", audit: "audit", ai: "aiinfo", feedback: "feedback",
     };
@@ -1163,7 +1147,6 @@
           '<p>تغییرات مدیر در همگام‌سازی بعدی به برنامه می‌رسد.</p>' +
           '<div class="syncstate"><i></i> زنده · برنامه هر ' + esc(s.poll_seconds || 20) + ' ثانیه بررسی می‌کند</div>' +
           '<div class="syncmeta">' +
-            metric("نسخهٔ پیکربندی", "v" + esc(s.config_version || d.config_version || 1)) +
             metric("نسخهٔ محتوا", "v" + esc(s.content_version ?? d.content_version ?? 0)) +
             metric("بسته‌های منتشرشده", esc(s.packages || 0)) +
             metric("حساب‌های همگام‌شده", esc(s.synced_accounts || 0)) +
@@ -1172,7 +1155,6 @@
           '</div>' +
           '<div class="quickactions">' +
             '<button class="act ghost sm" type="button" data-goto="content">انتشار محتوا</button>' +
-            '<button class="act ghost sm" type="button" data-goto="config">بازکردن پیکربندی</button>' +
             '<button class="act ghost sm" type="button" data-goto="announce">اطلاعیهٔ تازه</button>' +
           '</div>' +
         '</div>' +
@@ -1241,7 +1223,6 @@
         ["پایگاه داده", health.database === "ok" ? "سالم" : (health.database || "—"), health.database === "ok"],
         ["ساختار پایگاه داده", "نسخهٔ " + (health.schema ?? "—"), true],
         ["همگام‌سازی", s.last_record_at ? "آخرین رکورد: " + fmtTime(s.last_record_at) : "هنوز رکوردی ثبت نشده", !!s.last_record_at],
-        ["پیکربندی", "نسخهٔ " + (d.config_version || 1), true],
         ["محتوا", "نسخهٔ " + (d.content_version ?? 0), true],
         ["آخرین نسخهٔ منتشرشده", rel.latest
           ? (rel.latest.platform || "app") + " · v" + (rel.latest.version_name || "—")
@@ -1501,46 +1482,6 @@
       clearTimeout(userTimer);
       loadUsers(true).catch((err) => msg(err.message));
     }
-  });
-
-  async function loadConfig(force) {
-    const d = await api("/app/config", {force: !!force});
-    $("cfgver").textContent = d.version;
-    $("cfgdoc").value = JSON.stringify(d.document, null, 2);
-    $("cfghistory").innerHTML = table(["نسخه", "وضعیت", "زمان انتشار", "یادداشت", ""],
-      d.history.map((c) => [esc(c.version), esc(c.status), esc(fmtTime(c.published_at)),
-        esc(c.notes || "—"), c.active ? "<b>فعال</b>" :
-        '<button class="act ghost sm" data-rollback="' + esc(c.version) + '">بازگردانی</button>']));
-    document.querySelectorAll("[data-rollback]").forEach((b) =>
-      b.addEventListener("click", async () => {
-        busyButton(b, true, "در حال بازگردانی…");
-        try { await api("/app/config/rollback", {method: "POST",
-          body: {version: Number(b.dataset.rollback)}});
-          msg("پیکربندی بازگردانی شد. برنامه در همگام‌سازی بعدی آن را می‌گیرد.", true);
-          await loadConfig(true); } catch (e) { msg(e.message); busyButton(b, false); }
-      }));
-  }
-  LOADERS.config = loadConfig;
-
-  $("cfgsave").addEventListener("click", async () => {
-    let document;
-    try { document = JSON.parse($("cfgdoc").value); }
-    catch (e) { msg("JSON معتبر نیست: " + e.message); return; }
-    const btn = $("cfgsave");
-    busyButton(btn, true, "در حال انتشار…");
-    try {
-      await api("/app/config", {method: "PUT", body: {document,
-        notes: "انتشار از پنل مدیریت"}});
-      msg("پیکربندی منتشر شد. برنامه در همگام‌سازی بعدی آن را می‌گیرد.", true);
-      await loadConfig(true);
-    } catch (e) { msg(e.message); }
-    finally { busyButton(btn, false); }
-  });
-  $("cfgcheck").addEventListener("click", () => {
-    try {
-      JSON.parse($("cfgdoc").value);
-      msg("JSON معتبر است و آمادهٔ انتشار است.", true);
-    } catch (e) { msg("JSON معتبر نیست: " + e.message); }
   });
 
   async function loadFlags(force) {

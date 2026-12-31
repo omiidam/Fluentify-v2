@@ -810,43 +810,252 @@ export function createHome(ports: HomePorts, studyPlan: StudyPlanApi, masteryApi
       '<div id="hslip">' + ports.slip().html() + '</div></section>';
   }
 
+  /* ---- هوش یادگیری: the same card family as every other Home block ----
+     The panel is read by a learner, not by the API: labels, reasons and
+     numbers are Persian, long trends are de-duplicated per metric, and
+     memory/preferences are a compact status line instead of raw records. */
+  const faInt = (v: unknown): string => {
+    const n = Number(v);
+    return Number.isFinite(n) ? n.toLocaleString('fa-IR') : '—';
+  };
+  const faClock = (v: unknown): string => {
+    const raw = String(v == null ? '' : v);
+    return raw.replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[+d] || d);
+  };
+  const P4_SKILL_FA: Record<string, string> = {
+    grammar: 'گرامر', vocabulary: 'واژگان', vocab: 'واژگان', reading: 'خواندن',
+    listening: 'شنیداری', speaking: 'گفتاری', writing: 'نوشتن', pronunciation: 'تلفظ',
+    vocabulary_recognition: 'تشخیص واژه', vocabulary_usage: 'کاربرد واژه',
+    study_routine: 'روتین مطالعه', study_plan: 'برنامهٔ مطالعه',
+  };
+  const P4_TOPIC_FA: Record<string, string> = {
+    'contextual usage': 'کاربرد در جمله',
+    'review retention': 'مرور واژه‌ها',
+    'consistent study days': 'پیوستگی مطالعه',
+    'workload completion': 'انجام برنامه',
+  };
+  const P4_CONF: Record<string, [string, string]> = {
+    high: ['شاهد قوی', 'high'], medium: ['شاهد متوسط', 'med'], low: ['شاهد کم', 'low'],
+  };
+  const P4_EVENT_FA: Record<string, string> = {
+    inactivity: 'مدت زیادی مطالعه نکردی', weakness: 'ضعف تازه‌ای پیدا شد',
+    vocabulary_review: 'واژه‌های ذخیره‌شده آمادهٔ مرورند', plan_inconsistency: 'برنامهٔ مطالعه سنگین است',
+    milestone: 'به یک نقطهٔ عطف رسیدی', decline: 'زمان مطالعه‌ات کم شده است',
+  };
+  const P4_EVENT_HINT: Record<string, string> = {
+    'Resume your routine with a short session.': 'با یک جلسهٔ کوتاه دوباره شروع کن.',
+    'Review your saved vocabulary.': 'واژه‌های ذخیره‌شده‌ات را مرور کن.',
+    'Your study plan may be too heavy for your current schedule.': 'برنامهٔ مطالعه برای زمان فعلی‌ات سنگین است.',
+    'Great progress! Consider the next level.': 'پیشرفت خوبی داشتی؛ سطح بعدی را امتحان کن.',
+    'Your study time declined recently. A smaller schedule may help.': 'زمان مطالعه‌ات کم شده؛ برنامهٔ سبک‌تر کمک می‌کند.',
+  };
+  function p4SkillFa(raw: unknown): string {
+    const text = String(raw == null ? '' : raw).trim();
+    const key = text.toLowerCase();
+    if (P4_SKILL_FA[key]) return P4_SKILL_FA[key];
+    const first = key.split(/[:\s]+/)[0] || '';
+    return P4_SKILL_FA[first] || text || 'مهارت';
+  }
+  function p4TopicFa(raw: unknown): string {
+    const text = String(raw == null ? '' : raw).trim();
+    return P4_TOPIC_FA[text.toLowerCase()] || text;
+  }
+  function p4WeaknessTitle(w: any): string {
+    const skillRaw = String((w && w.skill) || '');
+    const base = p4SkillFa((w && w.area) || skillRaw.split(':')[0]);
+    const decline = /declining performance/i.test(skillRaw);
+    let suffix = '';
+    if (w && w.topic) suffix = p4TopicFa(w.topic);
+    else if (/below overall level/i.test(skillRaw)) suffix = 'پایین‌تر از سطح کلی';
+    else if (/consistent study days/i.test(skillRaw)) suffix = 'پیوستگی مطالعه';
+    else if (/workload completion/i.test(skillRaw)) suffix = 'میزان انجام';
+    else if (/review retention/i.test(skillRaw)) suffix = 'مرور واژه‌ها';
+    else if (/contextual usage/i.test(skillRaw)) suffix = 'کاربرد در جمله';
+    return (decline ? 'افت عملکرد · ' : '') + base + (suffix ? ' · ' + suffix : '');
+  }
+  function p4ReasonFa(w: any): string {
+    const reason = String((w && w.reason) || '');
+    if (!reason) return '';
+    let m = reason.match(/^(.+) band (\w+) is below overall level (\w+)\.$/i);
+    if (m) return p4SkillFa(m[1]) + ' در سطح ' + faClock(m[2]) + ' است، پایین‌تر از سطح کلی ' + faClock(m[3]) + '.';
+    m = reason.match(/^Only (\d+) active study day\(s\) in (\d+) tracked day\(s\)\.$/i);
+    if (m) return 'فقط ' + faInt(m[1]) + ' روز مطالعهٔ فعال در ' + faInt(m[2]) + ' روز ثبت‌شده داری.';
+    m = reason.match(/^Tracked (\d+) of (\d+) planned weekly minutes \((\d+)%\)\.$/i);
+    if (m) return faInt(m[1]) + ' دقیقه از ' + faInt(m[2]) + ' دقیقهٔ برنامهٔ هفتگی ثبت شده است (' + faInt(m[3]) + '٪).';
+    m = reason.match(/^(\d+) saved review item\(s\) are due for revision\.$/i);
+    if (m) return faInt(m[1]) + ' مورد ذخیره‌شده برای مرور آماده است.';
+    m = reason.match(/^(\d+) saved review item\(s\) available\.$/i);
+    if (m) return faInt(m[1]) + ' مورد ذخیره‌شده برای مرور داری.';
+    m = reason.match(/^Vocabulary recognition accuracy is (\d+)% but contextual usage accuracy is (\d+)%\.$/i);
+    if (m) return 'دقت تشخیص واژه ' + faInt(m[1]) + '٪ است، اما دقت کاربرد آن در جمله ' + faInt(m[2]) + '٪ است.';
+    m = reason.match(/^(\d+) of (\d+) recent (.+?) answers were incorrect(?: \((.+)\))?\.$/i);
+    if (m) {
+      const topic = p4TopicFa(m[4] || '');
+      const label = topic || p4SkillFa(m[3]);
+      return faInt(m[1]) + ' از ' + faInt(m[2]) + ' پاسخ اخیر در «' + label + '» نادرست بود.';
+    }
+    m = reason.match(/^Accuracy for (.+) fell from (\d+)% to (\d+)%\.$/i);
+    if (m) return 'دقت «' + p4TopicFa(m[1]) + '» از ' + faInt(m[2]) + '٪ به ' + faInt(m[3]) + '٪ پایین آمده است.';
+    if (/^No active study day recorded in the last 7 days\.$/i.test(reason)) return 'در ۷ روز گذشته روز مطالعهٔ فعالی ثبت نشده است.';
+    if (/^No study time recorded this week\.$/i.test(reason)) return 'این هفته زمان مطالعه‌ای ثبت نشده است.';
+    if (/^Tracked study time is far below the planned workload\.$/i.test(reason)) return 'زمان مطالعهٔ ثبت‌شده بسیار کمتر از برنامه است.';
+    if (/^Persistent weaknesses need more practice time\.$/i.test(reason)) return 'ضعف‌های پایدار به تمرین بیشتری نیاز دارند.';
+    if (/^No persistent weaknesses detected/i.test(reason)) return 'ضعف پایداری دیده نشد؛ می‌توانی چالش بیشتری امتحان کنی.';
+    return reason;
+  }
+  function p4RecTitle(r: any): string {
+    const type = String((r && r.type) || '');
+    if (type === 'practice_skill') return 'تمرین ' + p4SkillFa(r && (r.skill || r.area));
+    const map: Record<string, string> = {
+      adjust_schedule: 'برنامهٔ مطالعه را واقع‌بینانه‌تر کن',
+      reduce_workload: 'حجم مطالعهٔ روزانه را کم کن',
+      review_vocabulary: 'واژه‌های ذخیره‌شده را مرور کن',
+      resume_study: 'مطالعه را دوباره شروع کن',
+    };
+    return map[type] || String((r && r.title) || 'پیشنهاد');
+  }
+  function phase4Head(loading?: boolean): string {
+    return '<div class="hhead"><span class="hicon" aria-hidden="true">' + ICON.spark + '</span>' +
+      '<div class="hhead-txt"><h3 lang="fa">هوش یادگیری</h3>' +
+      '<p>تحلیل پاسخ‌ها، روند و پیشنهاد برنامهٔ مطالعه</p></div>' +
+      '<span class="hspacer"></span>' +
+      '<button type="button" class="hbtn ghost hp4-refresh" data-phase4="analyze"' +
+      (loading ? ' disabled' : '') + '>' + (loading ? 'در حال تحلیل…' : 'تحلیل دوباره') + '</button></div>';
+  }
   function phase4Placeholder(): string {
-    return '<section class="hcard" id="hphase4"><div class="hhead"><div class="hhead-txt"><h3 lang="fa">هوش یادگیری</h3></div></div>' +
-      '<div class="hphase4-body"><div class="hskel"></div></div></section>';
+    return '<section class="hcard hphase4" id="hphase4">' + phase4Head(true) +
+      '<div class="hp4-body"><div class="hskel"></div></div></section>';
   }
 
   function phase4Card(d: any): string {
     const s = d && d.summary ? d.summary : {};
-    const weaknesses = Array.isArray(d && d.weaknesses) ? d.weaknesses : (Array.isArray(s.weaknesses) ? s.weaknesses : []);
+    const weaknesses = (Array.isArray(d && d.weaknesses) ? d.weaknesses : (Array.isArray(s.weaknesses) ? s.weaknesses : []))
+      .filter((w: any) => w && w.status !== 'resolved');
     const trends = Array.isArray(d && d.trends) ? d.trends : (Array.isArray(s.trends) ? s.trends : []);
     const recs = Array.isArray(d && d.recommendations) ? d.recommendations : (Array.isArray(s.recommendations) ? s.recommendations : []);
     const events = Array.isArray(d && d.events) ? d.events : [];
     const opt = d && d.optimization ? d.optimization : (s.optimization || null);
     const prefs = d && d.prefs ? d.prefs : {};
     const memory = Array.isArray(d && d.memory) ? d.memory : [];
-    let html = '<div class="hphase4-body">';
-    html += '<p class="hnote">سطح: ' + esc(s.level || '—') + ' · روزهای فعال: ' + esc(s.active_days || 0) + '</p>';
-    html += '<div class="hphase4-cols">';
-    html += '<div><b>نقاط ضعف</b><ul>' + (weaknesses.length ? weaknesses.map((w: any) => '<li>' + esc(w.skill || w.area) + ' — ' + esc(w.reason) + '</li>').join('') : '<li>دادهٔ کافی نیست.</li>') + '</ul></div>';
-    html += '<div><b>پیشنهادها</b><ul>' + (recs.length ? recs.map((r: any) => '<li>' + esc(r.title) + ' — ' + esc(r.reason) + '</li>').join('') : '<li>پیشنهادی نیست.</li>') + '</ul></div>';
+
+    let html = phase4Head() + '<div class="hp4-body">';
+    html += '<div class="hp4-stats">' +
+      '<div class="hp4-stat"><span>سطح فعلی</span><b>' + esc(s.level || '—') + '</b></div>' +
+      '<div class="hp4-stat"><span>روزهای فعال</span><b>' + faInt(s.active_days || 0) + '</b></div>' +
+      '<div class="hp4-stat"><span>دقیقهٔ هفتگی</span><b>' + (s.weekly_minutes != null ? faInt(s.weekly_minutes) : '—') + '</b></div>' +
+      '</div>';
+
+    const weaknessItems = weaknesses.slice(0, 6).map((w: any) => {
+      const conf = P4_CONF[String(w.confidence || '').toLowerCase()] || ['', ''];
+      const reason = p4ReasonFa(w);
+      return '<li class="hp4-item"><div class="hp4-itop"><b>' + esc(p4WeaknessTitle(w)) + '</b>' +
+        (conf[0] ? '<span class="hp4-tag ' + conf[1] + '">' + conf[0] + '</span>' : '') +
+        '</div>' + (reason ? '<p>' + esc(reason) + '</p>' : '') + '</li>';
+    }).join('');
+
+    const seenRec: Record<string, boolean> = {};
+    const uniqueRecs = recs.filter((r: any) => r && r.status !== 'rejected')
+      .filter((r: any) => {
+        const key = String(r.type || '') + '|' + p4RecTitle(r);
+        if (seenRec[key]) return false;
+        seenRec[key] = true;
+        return true;
+      }).slice(0, 4);
+    const recItems = uniqueRecs.map((r: any) => {
+      const reason = p4ReasonFa(r);
+      return '<li class="hp4-item"><div class="hp4-itop"><b>' + esc(p4RecTitle(r)) + '</b></div>' +
+        (reason ? '<p>' + esc(reason) + '</p>' : '') + '</li>';
+    }).join('');
+
+    html += '<div class="hp4-grid">';
+    html += '<section class="hp4-section"><div class="hp4-sh"><b>نقاط ضعف</b>' +
+      (weaknesses.length ? '<small>' + faInt(weaknesses.length) + ' مورد</small>' : '') + '</div>' +
+      (weaknessItems ? '<ul class="hp4-list">' + weaknessItems + '</ul>' : '<p class="hp4-empty">دادهٔ کافی برای تشخیص ضعف نیست.</p>') +
+      '</section>';
+    html += '<section class="hp4-section"><div class="hp4-sh"><b>پیشنهادها</b>' +
+      (recItems ? '<small>' + faInt(uniqueRecs.length) + ' مورد</small>' : '') + '</div>' +
+      (recItems ? '<ul class="hp4-list">' + recItems + '</ul>' : '<p class="hp4-empty">پیشنهاد تازه‌ای نیست.</p>') +
+      '</section>';
     html += '</div>';
-    if (trends.length) {
-      html += '<div><b>روند</b><ul>' + trends.map((t: any) => '<li>' + esc(t.metric) + ': ' + esc(t.direction) + ' (' + esc(t.delta) + ')</li>').join('') + '</ul></div>';
-    }
-    if (events.length) {
-      html += '<div><b>اعلان‌ها</b><ul>' + events.map((e: any) => '<li>' + esc(e.event_type) + ' — ' + esc((e.payload && e.payload.suggestion) || '') + '</li>').join('') + '</ul></div>';
-    }
+
     if (opt && Array.isArray(opt.changes) && opt.changes.length) {
-      html += '<div class="hplanopt"><b>پیشنهاد تغییر برنامه</b><ul>' + opt.changes.map((c: any) => '<li>' + esc(c.field) + ': ' + esc(c.reason) + '</li>').join('') + '</ul>';
-      if (opt.id) {
-        html += '<button type="button" class="hbtn primary" data-phase4="apply-plan" data-version="' + esc(opt.id) + '">اعمال</button> ';
-        html += '<button type="button" class="hbtn ghost" data-phase4="reject-plan" data-version="' + esc(opt.id) + '">رد</button>';
+      const changeItems = opt.changes.map((c: any) => {
+        const field = String((c && c.field) || '');
+        let title = field.replace(/_/g, ' ');
+        if (field === 'daily_minutes') title = 'زمان مطالعهٔ روزانه: از ' + faInt(c.from) + ' به ' + faInt(c.to) + ' دقیقه';
+        else if (field === 'focus') title = 'تمرکز بیشتر روی ' + (Array.isArray(c.to) ? c.to.map(p4SkillFa).join('، ') : p4SkillFa(c.to));
+        else if (field === 'difficulty') title = c.to === 'decrease' ? 'کاهش سطح دشواری' : 'افزایش سطح دشواری';
+        const reason = p4ReasonFa(c);
+        return '<li class="hp4-item"><div class="hp4-itop"><b>' + esc(title) + '</b></div>' +
+          (reason ? '<p>' + esc(reason) + '</p>' : '') + '</li>';
+      }).join('');
+      html += '<section class="hp4-opt"><div class="hp4-sh"><b>پیشنهاد تغییر برنامه</b>' +
+        (opt.status === 'applied' ? '<span class="hp4-tag up">اعمال شد</span>' : '') + '</div>' +
+        '<ul class="hp4-list">' + changeItems + '</ul>';
+      if (opt.id && opt.status !== 'applied' && opt.status !== 'rejected') {
+        html += '<div class="hp4-actions">' +
+          '<button type="button" class="hbtn primary" data-phase4="apply-plan" data-version="' + esc(opt.id) + '">اعمال</button>' +
+          '<button type="button" class="hbtn ghost" data-phase4="reject-plan" data-version="' + esc(opt.id) + '">رد</button>' +
+          '</div>';
       }
-      html += '</div>';
+      html += '</section>';
     }
-    html += '<div><b>حافظهٔ یادگیرنده</b><ul>' + (memory.length ? memory.map((m: any) => '<li>' + esc(m.category) + '/' + esc(m.key) + ' = ' + esc(JSON.stringify(m.value)) + '</li>').join('') : '<li>رکوردی نیست.</li>') + '</ul></div>';
-    html += '<div><b>تنظیمات اعلان</b><p>منطقهٔ زمانی: ' + esc(prefs.timezone || 'UTC') + ' · کمترین/بیشترین: ' + esc(prefs.quiet_hours_start) + '-' + esc(prefs.quiet_hours_end) + '</p></div>';
-    html += '<button type="button" class="hbtn ghost" data-phase4="analyze">تحلیل دوباره</button>';
+
+    const seenTrend: Record<string, boolean> = {};
+    const trendRows = trends.filter((t: any) => {
+      const key = String((t && t.metric) || '') + '|' + String((t && t.period) || '');
+      if (seenTrend[key]) return false;
+      seenTrend[key] = true;
+      return true;
+    }).slice(0, 4).map((t: any) => {
+      const metric = String((t && t.metric) || '');
+      let label = metric.replace(/_/g, ' ');
+      let value = faInt(t && t.value);
+      if (metric === 'study_minutes') { label = 'زمان مطالعه'; value = faInt(t.value) + ' دقیقه'; }
+      else if (metric === 'topic_accuracy') { label = 'دقت «' + p4TopicFa(t.period) + '»'; value = faInt(t.value) + '٪'; }
+      else if (metric === 'cefr_level') { label = 'سطح کلی'; value = ['Pre-A1', 'A1', 'A2', 'B1', 'B2', 'C1', 'C2'][Number(t.value)] || faInt(t.value); }
+      const dir = String((t && t.direction) || 'flat');
+      const dirMap: Record<string, [string, string, string]> = {
+        up: ['↑', 'بیشتر', 'up'], down: ['↓', 'کمتر', 'down'], flat: ['→', 'بی‌تغییر', 'flat'],
+      };
+      const dm: [string, string, string] = dirMap[dir] || dirMap.flat || ['→', 'بی‌تغییر', 'flat'];
+      return '<li class="hp4-trend"><span class="hp4-trend-k">' + esc(label) + '</span>' +
+        '<span class="hp4-trend-v">' + esc(value) + '</span>' +
+        '<span class="hp4-tag ' + dm[2] + '">' + dm[0] + ' ' + dm[1] + '</span></li>';
+    }).join('');
+    if (trendRows) {
+      html += '<section class="hp4-section"><div class="hp4-sh"><b>روند</b></div>' +
+        '<ul class="hp4-trends">' + trendRows + '</ul></section>';
+    }
+
+    if (events.length) {
+      const eventRows = events.slice(0, 3).map((e: any) => {
+        const type = String((e && e.event_type) || '');
+        const payload = (e && e.payload) || {};
+        let hint = P4_EVENT_HINT[String(payload.suggestion || '')] || '';
+        if (!hint) {
+          const m = String(payload.suggestion || '').match(/^Add focused practice for (.+)\.$/i);
+          if (m) hint = 'تمرین متمرکز روی ' + p4SkillFa(m[1]) + ' را اضافه کن.';
+        }
+        if (!hint && payload.reason) hint = p4ReasonFa({reason: payload.reason});
+        return '<li class="hp4-item"><div class="hp4-itop"><b>' + esc(P4_EVENT_FA[type] || 'یادآوری') + '</b></div>' +
+          (hint ? '<p>' + esc(hint) + '</p>' : '') + '</li>';
+      }).join('');
+      html += '<section class="hp4-section"><div class="hp4-sh"><b>یادآوری‌ها</b></div>' +
+        '<ul class="hp4-list">' + eventRows + '</ul></section>';
+    }
+
+    const tz = String(prefs.timezone || 'UTC');
+    const quietStart = faClock(prefs.quiet_hours_start || '');
+    const quietEnd = faClock(prefs.quiet_hours_end || '');
+    const quiet = quietStart && quietEnd ? quietStart + ' تا ' + quietEnd : '';
+    const notify = (prefs.enabled === false ? 'خاموش' : 'روشن') + (quiet ? ' · سکوت ' + quiet : '');
+    const memText = memory.length ? faInt(memory.length) + ' یادداشت ثبت شده' : 'رکوردی نیست';
+    html += '<div class="hp4-meta">' +
+      '<div class="hp4-meta-item"><span>حافظهٔ یادگیرنده</span><b>' + memText + '</b></div>' +
+      '<div class="hp4-meta-item"><span>اعلان‌ها</span><b>' + esc(notify) + '</b>' +
+      '<small>منطقهٔ زمانی: <bdi dir="ltr">' + esc(tz) + '</bdi></small></div>' +
+      '</div>';
     html += '</div>';
     return html;
   }
@@ -892,13 +1101,18 @@ export function createHome(ports: HomePorts, studyPlan: StudyPlanApi, masteryApi
       }
     } catch (e) {
       const el = document.getElementById('hphase4');
-      if (el) el.innerHTML = '<div class="hempty">اطلاعات هوش یادگیری در دسترس نیست.</div>';
+      if (el) {
+        el.innerHTML = phase4Head(false) + '<div class="hp4-body"><div class="hempty">اطلاعات هوش یادگیری در دسترس نیست.</div></div>';
+        bindPhase4(el);
+      }
     } finally {
       phase4Loading = false;
     }
   }
 
   function bindPhase4(root: HTMLElement): void {
+    if (root.dataset.phase4Bound) return;
+    root.dataset.phase4Bound = '1';
     root.addEventListener('click', (ev) => {
       const el = (ev.target as Element | null)?.closest('[data-phase4]') as HTMLElement | null;
       if (!el || !root.contains(el)) return;
@@ -906,18 +1120,22 @@ export function createHome(ports: HomePorts, studyPlan: StudyPlanApi, masteryApi
       const version = el.dataset.version;
       const token = (window as any).Cloud?.accessToken;
       const headers: Record<string, string> = token ? { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' } : { 'Content-Type': 'application/json' };
+      const reset = () => { el.removeAttribute('disabled'); el.textContent = what === 'analyze' ? 'تحلیل دوباره' : what === 'apply-plan' ? 'اعمال' : 'رد'; };
       if (what === 'apply-plan' && version) {
         const opt = phase4Data && phase4Data.optimization ? phase4Data.optimization : {};
+        el.setAttribute('disabled', 'disabled'); el.textContent = 'در حال اعمال…';
         fetch('/api/v1/intelligence/study-plan/apply', { method: 'POST', headers, body: JSON.stringify({ version_id: version, plan: opt.proposed || opt }) })
-          .then(() => { void loadPhase4(); });
+          .then(() => { void loadPhase4(); }).catch(reset);
       }
       if (what === 'reject-plan' && version) {
+        el.setAttribute('disabled', 'disabled'); el.textContent = 'در حال رد…';
         fetch('/api/v1/intelligence/study-plan/reject', { method: 'POST', headers, body: JSON.stringify({ version_id: version }) })
-          .then(() => { void loadPhase4(); });
+          .then(() => { void loadPhase4(); }).catch(reset);
       }
       if (what === 'analyze') {
+        el.setAttribute('disabled', 'disabled'); el.textContent = 'در حال تحلیل…';
         fetch('/api/v1/intelligence/analyze', { method: 'POST', headers })
-          .then(() => { void loadPhase4(); });
+          .then(() => { void loadPhase4(); }).catch(reset);
       }
     });
   }
