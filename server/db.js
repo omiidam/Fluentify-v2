@@ -347,11 +347,149 @@ const DEFAULT_FLAGS = [
   ['subscriptions', 'Paid entitlement surfaces', 1, '["web","android"]', '["adult"]', 1],
 ];
 
+const PHASE4_SCHEMA = `
+CREATE TABLE IF NOT EXISTS learner_intelligence_summaries (
+  user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+  level TEXT,
+  summary_json TEXT NOT NULL DEFAULT '{}',
+  computed_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+  updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+);
+CREATE TABLE IF NOT EXISTS learning_weaknesses (
+  id TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  area TEXT NOT NULL,
+  skill TEXT NOT NULL DEFAULT '',
+  evidence_count INTEGER NOT NULL DEFAULT 0,
+  distinct_days INTEGER NOT NULL DEFAULT 0,
+  confidence TEXT NOT NULL DEFAULT 'low',
+  status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active','resolved','dismissed')),
+  reason TEXT NOT NULL DEFAULT '',
+  evidence_json TEXT NOT NULL DEFAULT '[]',
+  first_seen_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+  last_seen_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+  updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+);
+CREATE INDEX IF NOT EXISTS idx_learning_weaknesses_user ON learning_weaknesses(user_id, status);
+CREATE TABLE IF NOT EXISTS performance_trends (
+  id TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  metric TEXT NOT NULL,
+  period TEXT NOT NULL,
+  value REAL NOT NULL DEFAULT 0,
+  delta REAL,
+  direction TEXT NOT NULL DEFAULT 'flat',
+  computed_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+);
+CREATE INDEX IF NOT EXISTS idx_performance_trends_user ON performance_trends(user_id, metric, period);
+CREATE TABLE IF NOT EXISTS learning_recommendations (
+  id TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  recommendation_type TEXT NOT NULL,
+  content_json TEXT NOT NULL DEFAULT '{}',
+  reason TEXT NOT NULL DEFAULT '',
+  status TEXT NOT NULL DEFAULT 'proposed' CHECK (status IN ('proposed','accepted','rejected','applied')),
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+  updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+);
+CREATE INDEX IF NOT EXISTS idx_learning_recommendations_user ON learning_recommendations(user_id, status, created_at);
+CREATE TABLE IF NOT EXISTS study_plan_versions (
+  id TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  plan_json TEXT NOT NULL DEFAULT '{}',
+  reason TEXT NOT NULL DEFAULT '',
+  status TEXT NOT NULL DEFAULT 'proposed' CHECK (status IN ('current','proposed','superseded','applied','rejected')),
+  parent_id TEXT,
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+);
+CREATE INDEX IF NOT EXISTS idx_study_plan_versions_user ON study_plan_versions(user_id, status, created_at);
+CREATE TABLE IF NOT EXISTS learner_memory (
+  id TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  category TEXT NOT NULL,
+  key TEXT NOT NULL,
+  value_json TEXT NOT NULL DEFAULT 'null',
+  source TEXT NOT NULL DEFAULT 'user',
+  confidence REAL NOT NULL DEFAULT 1,
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+  updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+  UNIQUE (user_id, category, key)
+);
+CREATE INDEX IF NOT EXISTS idx_learner_memory_user ON learner_memory(user_id, category);
+CREATE TABLE IF NOT EXISTS notification_preferences (
+  user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+  enabled INTEGER NOT NULL DEFAULT 1,
+  quiet_hours_start TEXT NOT NULL DEFAULT '22:00',
+  quiet_hours_end TEXT NOT NULL DEFAULT '08:00',
+  max_per_week INTEGER NOT NULL DEFAULT 2,
+  cooldown_hours INTEGER NOT NULL DEFAULT 24,
+  updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+);
+CREATE TABLE IF NOT EXISTS proactive_events (
+  id TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  event_type TEXT NOT NULL,
+  dedupe_key TEXT NOT NULL,
+  payload_json TEXT NOT NULL DEFAULT '{}',
+  status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending','delivered','dismissed','expired')),
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+  delivered_at TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_proactive_events_user ON proactive_events(user_id, status, created_at);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_proactive_events_dedupe ON proactive_events(user_id, dedupe_key);
+CREATE TABLE IF NOT EXISTS analysis_runs (
+  id TEXT PRIMARY KEY,
+  user_id TEXT REFERENCES users(id) ON DELETE CASCADE,
+  run_type TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'running' CHECK (status IN ('running','completed','failed')),
+  started_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+  completed_at TEXT,
+  duration_ms INTEGER,
+  error TEXT NOT NULL DEFAULT ''
+);
+CREATE INDEX IF NOT EXISTS idx_analysis_runs_user ON analysis_runs(user_id, started_at);
+`;
+
+const PHASE4_1_SCHEMA = `
+CREATE TABLE IF NOT EXISTS exercise_question_results (
+  id TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  exercise_id TEXT NOT NULL DEFAULT '',
+  question_id TEXT NOT NULL DEFAULT '',
+  topic TEXT NOT NULL DEFAULT '',
+  skill TEXT NOT NULL DEFAULT '',
+  submitted_answer TEXT NOT NULL DEFAULT '',
+  correct INTEGER NOT NULL DEFAULT 0,
+  difficulty TEXT NOT NULL DEFAULT '',
+  evaluation_json TEXT NOT NULL DEFAULT '{}',
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+);
+CREATE INDEX IF NOT EXISTS idx_exercise_results_user ON exercise_question_results(user_id, created_at);
+CREATE INDEX IF NOT EXISTS idx_exercise_results_skill ON exercise_question_results(user_id, skill, topic);
+CREATE INDEX IF NOT EXISTS idx_exercise_results_question ON exercise_question_results(user_id, exercise_id, question_id);
+`;
+
 function migrate() {
   db.exec(SCHEMA);
+  try { db.exec(PHASE4_SCHEMA); } catch (e) { console.error('[migrate phase4]', e.message); }
+  try { db.exec(PHASE4_1_SCHEMA); } catch (e) { console.error('[migrate phase4.1]', e.message); }
+  // Additive column migrations for databases created before Phase 4.1.
+  try {
+    const cols = db.prepare('PRAGMA table_info(notification_preferences)').all().map((c) => c.name);
+    if (!cols.includes('timezone')) db.exec("ALTER TABLE notification_preferences ADD COLUMN timezone TEXT NOT NULL DEFAULT 'UTC'");
+  } catch (e) { console.error('[migrate phase4.1 tz]', e.message); }
+  try {
+    const cols = db.prepare('PRAGMA table_info(proactive_events)').all().map((c) => c.name);
+    if (!cols.includes('delivery_attempts')) db.exec('ALTER TABLE proactive_events ADD COLUMN delivery_attempts INTEGER NOT NULL DEFAULT 0');
+    if (!cols.includes('last_attempt_at')) db.exec('ALTER TABLE proactive_events ADD COLUMN last_attempt_at TEXT');
+    if (!cols.includes('last_error')) db.exec('ALTER TABLE proactive_events ADD COLUMN last_error TEXT NOT NULL DEFAULT \'\'');
+    if (!cols.includes('next_retry_at')) db.exec('ALTER TABLE proactive_events ADD COLUMN next_retry_at TEXT');
+  } catch (e) { console.error('[migrate phase4.1 retry]', e.message); }
   db.prepare('INSERT OR IGNORE INTO schema_migrations(version) VALUES (1)').run();
   db.prepare('INSERT OR IGNORE INTO schema_migrations(version) VALUES (2)').run();
   db.prepare('INSERT OR IGNORE INTO schema_migrations(version) VALUES (3)').run();
+  db.prepare('INSERT OR IGNORE INTO schema_migrations(version) VALUES (4)').run();
+  db.prepare('INSERT OR IGNORE INTO schema_migrations(version) VALUES (5)').run();
   /* Additive migration for older databases: add the input-token budget and
      move the old 512-token output default to the new 2000-token setting. */
   try {

@@ -7,6 +7,7 @@
 const data = require('./data');
 const navigation = require('./navigation');
 const content = require('../../content');
+const intelligence = require('./intelligence');
 
 function summarizeGoal(args) {
   return `Change your daily learning goal to ${args.minutes} minutes. / تغییر هدف روزانه به ${args.minutes} دقیقه`;
@@ -128,6 +129,132 @@ const TOOLS = [
     category: 'subscription', access: 'read', requiresAuth: true, audience: ['adult', 'kids'],
     parameters: { type: 'object', properties: {}, required: [], additionalProperties: false },
     handler: (args, ctx) => data.getSubscriptionStatus(ctx.user),
+  },
+  {
+    name: 'get_learning_weaknesses',
+    description: 'Get the signed-in user\'s evidence-based learning weaknesses with confidence and supporting records. Use for questions about weaknesses, repeated mistakes, or what to improve.',
+    category: 'intelligence', access: 'read', requiresAuth: true, audience: ['adult', 'kids'],
+    parameters: { type: 'object', properties: {}, required: [], additionalProperties: false },
+    handler: (args, ctx) => intelligence.getLearningWeaknesses(args, ctx),
+  },
+  {
+    name: 'get_learning_trends',
+    description: 'Get the signed-in user\'s deterministic learning trends (study time, level changes) over recent periods.',
+    category: 'intelligence', access: 'read', requiresAuth: true, audience: ['adult', 'kids'],
+    parameters: { type: 'object', properties: { limit: { type: 'integer', minimum: 1, maximum: 100 } }, required: [], additionalProperties: false },
+    handler: (args, ctx) => intelligence.getLearningTrends(args, ctx),
+  },
+  {
+    name: 'get_learning_recommendations',
+    description: 'Get personalized, evidence-based learning recommendations for the signed-in user.',
+    category: 'intelligence', access: 'read', requiresAuth: true, audience: ['adult', 'kids'],
+    parameters: { type: 'object', properties: { status: { type: 'string', maxLength: 20 } }, required: [], additionalProperties: false },
+    handler: (args, ctx) => intelligence.getLearningRecommendations(args, ctx),
+  },
+  {
+    name: 'get_learner_memory',
+    description: 'Get structured learner memory records for the signed-in user. Can filter by category and key. Memory is user-controlled.',
+    category: 'intelligence', access: 'read', requiresAuth: true, audience: ['adult', 'kids'],
+    parameters: { type: 'object', properties: { category: { type: 'string', maxLength: 40 }, key: { type: 'string', maxLength: 120 } }, required: [], additionalProperties: false },
+    handler: (args, ctx) => intelligence.getLearnerMemory(args, ctx),
+  },
+  {
+    name: 'update_learner_memory',
+    description: 'Store or correct a structured learner memory record for the signed-in user. Requires explicit user confirmation before execution.',
+    category: 'intelligence', access: 'write', requiresAuth: true, requiresConfirmation: true, audience: ['adult', 'kids'],
+    parameters: {
+      type: 'object',
+      properties: {
+        category: { type: 'string', minLength: 1, maxLength: 40 },
+        key: { type: 'string', minLength: 1, maxLength: 120 },
+        value: { type: 'string', maxLength: 500 },
+        source: { type: 'string', maxLength: 40 },
+      },
+      required: ['category', 'key', 'value'],
+      additionalProperties: false,
+    },
+    summary: (args) => `Save learner memory "${args.category}/${args.key}". / ذخیره حافظه یادگیری`,
+    handler: (args, ctx) => intelligence.executeUpdateLearnerMemory(args, ctx),
+  },
+  {
+    name: 'delete_learner_memory',
+    description: 'Delete a structured learner memory record for the signed-in user. Requires explicit user confirmation before execution.',
+    category: 'intelligence', access: 'write', requiresAuth: true, requiresConfirmation: true, audience: ['adult', 'kids'],
+    parameters: {
+      type: 'object',
+      properties: {
+        category: { type: 'string', maxLength: 40 },
+        key: { type: 'string', maxLength: 120 },
+        id: { type: 'string', maxLength: 80 },
+      },
+      required: [],
+      additionalProperties: false,
+    },
+    summary: (args) => `Delete learner memory ${args.category || ''}/${args.key || args.id || ''}. / حذف حافظه یادگیری`,
+    handler: (args, ctx) => intelligence.executeDeleteLearnerMemory(args, ctx),
+  },
+  {
+    name: 'get_study_plan_optimization',
+    description: 'Get a proposed study-plan optimization with reasons and changes. Does not apply changes.',
+    category: 'intelligence', access: 'read', requiresAuth: true, audience: ['adult', 'kids'],
+    parameters: { type: 'object', properties: {}, required: [], additionalProperties: false },
+    handler: (args, ctx) => intelligence.getStudyPlanOptimization(args, ctx),
+  },
+  {
+    name: 'apply_study_plan_optimization',
+    description: 'Apply a previously proposed study-plan optimization. Requires explicit user confirmation before execution. Preserves history and only applies after confirmation.',
+    category: 'intelligence', access: 'write', requiresAuth: true, requiresConfirmation: true, audience: ['adult', 'kids'],
+    parameters: {
+      type: 'object',
+      properties: {
+        version_id: { type: 'string', maxLength: 80 },
+        plan: { type: 'object' },
+      },
+      required: [],
+      additionalProperties: false,
+    },
+    summary: () => 'Apply the proposed study plan optimization. / اعمال بهینه‌سازی برنامه مطالعاتی',
+    handler: (args, ctx) => intelligence.executeApplyStudyPlanOptimization(args, ctx),
+  },
+  {
+    name: 'get_proactive_suggestions',
+    description: 'Get proactive learning suggestions and reminders generated for the signed-in user.',
+    category: 'intelligence', access: 'read', requiresAuth: true, audience: ['adult', 'kids'],
+    parameters: { type: 'object', properties: { status: { type: 'string', maxLength: 20 } }, required: [], additionalProperties: false },
+    handler: (args, ctx) => intelligence.getProactiveSuggestions(args, ctx),
+  },
+  {
+    name: 'get_notification_preferences',
+    description: 'Get the signed-in user\'s proactive notification preferences.',
+    category: 'intelligence', access: 'read', requiresAuth: true, audience: ['adult', 'kids'],
+    parameters: { type: 'object', properties: {}, required: [], additionalProperties: false },
+    handler: (args, ctx) => intelligence.getNotificationPreferences(args, ctx),
+  },
+  {
+    name: 'update_notification_preferences',
+    description: 'Update the signed-in user\'s proactive notification preferences. Requires explicit user confirmation before execution.',
+    category: 'intelligence', access: 'write', requiresAuth: true, requiresConfirmation: true, audience: ['adult', 'kids'],
+    parameters: {
+      type: 'object',
+      properties: {
+        enabled: { type: 'boolean' },
+        quiet_hours_start: { type: 'string', maxLength: 5 },
+        quiet_hours_end: { type: 'string', maxLength: 5 },
+        max_per_week: { type: 'integer', minimum: 0, maximum: 20 },
+        cooldown_hours: { type: 'integer', minimum: 1, maximum: 168 },
+      },
+      required: [],
+      additionalProperties: false,
+    },
+    summary: () => 'Update proactive notification preferences. / تغییر تنظیمات اعلان‌های هوشمند',
+    handler: (args, ctx) => intelligence.executeUpdateNotificationPreferences(args, ctx),
+  },
+  {
+    name: 'run_learning_analysis',
+    description: 'Run deterministic learner intelligence analysis now for the signed-in user and refresh weaknesses, trends, and recommendations.',
+    category: 'intelligence', access: 'read', requiresAuth: true, audience: ['adult', 'kids'],
+    parameters: { type: 'object', properties: {}, required: [], additionalProperties: false },
+    handler: (args, ctx) => intelligence.runLearningAnalysis(args, ctx),
   },
 ];
 

@@ -83,6 +83,10 @@ function detectIntent(message) {
     || /(باز کن|برو به|برو صفحه|ببر)[^.!?]{0,50}(صفحه|بخش|واژگان|گرامر|داستان|کتاب|حساب|تنظیمات|سطح|مسیر|امروز|خانه|تمرین)/i.test(text);
   if (navigate) add('navigation');
 
+  const intelligencePatterns = /\b(weakness|weaknesses|improv(e|ing)|trend|recommend|focus this week|study consistently|progress this month|ready to move|next level|revise today|repeatedly struggle)\b/i.test(text)
+    || /(weakness|weaknesses|بهبود|پیشرفت|تمرکز|ثبات|مرور|تکرار)/i.test(text);
+  if (intelligencePatterns) add('intelligence');
+
   const useAgent = kinds.length > 0;
   /* Tool-backed answers use live data; Knowledge Base retrieval is reserved
      for the existing RAG path for application questions that need no tool. */

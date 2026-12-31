@@ -384,6 +384,7 @@ paintChat();paintVocabLocks();paintGrammarLocks();try{const rd=window.AdultsUI&&
     paintPlus();paintVocabLocks();paintGrammarLocks();
     const reloadPanels=()=>{try{if(typeof clearLessonCaches==='function')clearLessonCaches()}catch(e){}try{if(window.Grammar&&Grammar.load)Grammar.load()}catch(e){}try{if(window.AdultsUI&&AdultsUI.vocab&&AdultsUI.vocab.reload)AdultsUI.vocab.reload()}catch(e){}};
     document.addEventListener('fluentify:cloud-signed-in',()=>{load();reloadPanels()});
+    document.addEventListener('fluentify:cloud-ready',()=>{load();reloadPanels()});
     document.addEventListener('fluentify:cloud-signed-out',()=>{reloadPanels()});
     document.addEventListener('fluentify:cloud-signed-out',()=>{apply(freeShape(),false);paintVocabLocks();paintGrammarLocks()});
     window.addEventListener('online',()=>{load()});

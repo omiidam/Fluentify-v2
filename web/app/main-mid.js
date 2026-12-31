@@ -2401,6 +2401,10 @@ function mountMic() {
 
     btn.addEventListener('pointerdown', (ev) => {
       ev.preventDefault();                    // no callout, no text selection
+      if (btn.disabled || (typeof Seed !== 'undefined' && Seed.spent && Seed.spent())) {
+        if (typeof Seed !== 'undefined' && Seed.paint) Seed.paint();
+        return;
+      }
       pressAt = Date.now();
       // A press that begins while dictation is already running is a request
       // to stop, however brief. The previous version tracked a `held` flag

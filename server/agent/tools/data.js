@@ -514,4 +514,5 @@ module.exports = {
   getGoalInfo, getLevelInfo, getPlanInfo, getTimeInfo, getPathInfo,
   getProfile, getUserLevel, getLearningProgress, getTodayTasks, getWeeklyProgress,
   getStudyPlan, executeUpdateStudyGoal, getSubscriptionStatus, getAvailableFeatures,
+  getReviewInfo,
 };

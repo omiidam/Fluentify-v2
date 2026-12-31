@@ -7455,44 +7455,77 @@
     #prpanel h3, #acpanel h3, #dpanel h3, #npanel h3 { font-size: 16.5px; }
   }
 
-  /* ---- the token warning: one glass card in the middle of the chat ----
-     It used to be a rail under the composer, which read as part of the page
-     rather than as news. It is a card now, laid over the middle of the
-     transcript: frosted, a warm-to-deep gradient, a soft rim, and one way
-     out (the market). It stays out of the way until the last messages, and
-     it leaves the moment there is nothing to say. */
+  /* ---- daily limit card: shown only after the allowance is spent ----
+     It sits over the transcript as a focused notice: icon, clear title, the
+     exact used count, a full progress bar, the reset clock and one way out
+     (buy tokens). Before the limit it stays hidden. */
   .tokcard {
     position: absolute; inset-block-start: 50%; inset-inline-start: 50%;
     transform: translate(-50%, -50%);
-    z-index: 5; width: min(320px, calc(100% - 40px));
-    padding: 16px 18px 15px; border-radius: 18px;
-    text-align: center; font-size: 12.5px; line-height: var(--line-spacing); color: var(--ink);
-    border: 1px solid color-mix(in srgb, var(--gold2) 44%, transparent);
+    z-index: 5; width: min(340px, calc(100% - 32px));
+    padding: 20px 20px 18px; border-radius: 20px;
+    text-align: center; font-size: 12px; line-height: var(--line-spacing); color: var(--ink);
+    border: 1px solid color-mix(in srgb, var(--rose) 34%, var(--line));
     background:
-      radial-gradient(120% 120% at 12% 0%,
-        color-mix(in srgb, var(--surf-1) 78%, transparent) 0%, transparent 58%),
-      linear-gradient(150deg,
-        color-mix(in srgb, var(--surf-1) 94%, transparent) 0%,
-        color-mix(in srgb, var(--gold-soft) 88%, transparent) 54%,
-        color-mix(in srgb, var(--gold2) 34%, transparent) 100%);
+      radial-gradient(130% 120% at 8% 0%,
+        color-mix(in srgb, var(--surf-1) 92%, transparent) 0%, transparent 60%),
+      linear-gradient(155deg,
+        color-mix(in srgb, var(--surf-1) 96%, transparent) 0%,
+        color-mix(in srgb, var(--surf-2) 92%, transparent) 58%,
+        color-mix(in srgb, var(--wash-rose) 88%, transparent) 100%);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
-    box-shadow:none;
+    box-shadow: 0 18px 40px -22px color-mix(in srgb, var(--ink-1) 55%, transparent);
     animation: tokcard-in .22s ease both;
+    display: grid; justify-items: center; gap: 7px;
   }
   .tokcard[hidden] { display: none; }
   .tokcard[data-tone="full"] {
-    background:
-      radial-gradient(120% 120% at 12% 0%,
-        color-mix(in srgb, var(--surf-1) 76%, transparent) 0%, transparent 58%),
-      linear-gradient(150deg,
-        color-mix(in srgb, var(--surf-1) 94%, transparent) 0%,
-        color-mix(in srgb, var(--wash-rose) 86%, transparent) 54%,
-        color-mix(in srgb, var(--rose) 46%, transparent) 100%);
     border-color: color-mix(in srgb, var(--rose) 48%, transparent);
   }
-  .tokcard b { color: var(--ink); }
-  .tokcard .prem-open { display: block; margin: 10px auto 0; }
+  .tok-ico {
+    width: 42px; height: 42px; display: grid; place-items: center;
+    border-radius: 50%; color: var(--ink);
+    background: color-mix(in srgb, var(--wash-rose) 88%, var(--surf-1));
+    border: 1px solid color-mix(in srgb, var(--rose) 30%, transparent);
+  }
+  .tok-ico svg { width: 21px; height: 21px; display: block; }
+  .tok-kicker {
+    font-size: 9.5px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase;
+    color: var(--ink-3);
+  }
+  .tok-title { font-size: 17px; line-height: 1.2; color: var(--ink); letter-spacing: -.01em; }
+  .tok-count {
+    display: inline-flex; align-items: baseline; gap: 5px;
+    padding: 5px 11px; border-radius: 999px;
+    background: color-mix(in srgb, var(--surf-1) 82%, transparent);
+    border: 1px solid color-mix(in srgb, var(--rose) 26%, transparent);
+    color: var(--ink-3); font-size: 11px;
+  }
+  .tok-count b { font-size: 14px; color: var(--ink); }
+  .tok-progress {
+    width: 100%; height: 5px; border-radius: 999px; overflow: hidden;
+    background: color-mix(in srgb, var(--line) 70%, transparent);
+  }
+  .tok-progress i {
+    display: block; width: 100%; height: 100%; border-radius: inherit;
+    background: linear-gradient(90deg,
+      color-mix(in srgb, var(--rose) 65%, var(--gold2)), var(--rose));
+  }
+  .tok-note { margin: 0; font-size: 11.5px; line-height: 1.55; color: var(--ink-3); }
+  .tok-note b { color: var(--ink); }
+  .tokcard .tok-cta, .tokcard .prem-open {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-height: 38px; margin: 6px auto 0; padding: 0 18px;
+    border-radius: 12px; border: 1px solid transparent;
+    font: 700 12px/1 var(--font-display);
+    color: var(--on-fill); cursor: pointer;
+    background: linear-gradient(135deg, var(--fill-navy), var(--fill-slate));
+    transition: transform .15s var(--motion-ease), opacity .15s;
+  }
+  .tokcard .tok-cta:hover { transform: translateY(-1px); }
+  .tokcard .tok-cta:active { transform: scale(.98); }
+  .tokcard .tok-cta:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
   @keyframes tokcard-in {
     from { opacity: 0; transform: translate(-50%, calc(-50% + 8px)) scale(.97); }
     to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
@@ -7503,7 +7536,12 @@
   }
   form.locked .send {
     opacity: .4; cursor: not-allowed; filter: grayscale(.5); transform: none;
-
+  }
+  form.locked .mic, body.chat-locked .mic {
+    opacity: .4; cursor: not-allowed; filter: grayscale(.6); pointer-events: none;
+  }
+  .chathead [data-chat-mode]:disabled {
+    opacity: .4; cursor: not-allowed;
   }
   /* every control that would send a message is visibly retired */
   .ftopic.locked, .vbtn.locked, .gmain.locked, .go.locked {

@@ -16,6 +16,7 @@ const content = require('./content');
 const { router } = require('./api');
 const releases = require('./release');
 const rag = require('./rag');
+const intelligence = require('./intelligence');
 
 /* Publish the release metadata that came with the latest pull before the
    server accepts requests, so check and bootstrap return the new APK link. */
@@ -303,6 +304,9 @@ const server = app.listen(config.PORT, config.HOST, () => {
      blocks normal app requests. Set RAG_AUTO_INGEST=0 to turn this off. */
   if (process.env.RAG_AUTO_INGEST !== '0' && process.env.RAG_ENABLED !== '0') {
     setTimeout(() => { rag.autoSync().catch(() => {}); }, 50);
+  }
+  if (process.env.PHASE4_SCHEDULER !== '0') {
+    try { intelligence.scheduler.start(); } catch (e) { console.error('[phase4]', e && e.message); }
   }
 });
 

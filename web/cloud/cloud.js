@@ -1374,6 +1374,7 @@ const Cloud = (() => {
     if (started) return;
     started = true;
     try { await init(); } catch (e) { setState('offline', String(e && e.message || e)); }
+    finally { document.dispatchEvent(new CustomEvent('fluentify:cloud-ready')); }
   }
 
   async function init() {
@@ -1422,12 +1423,6 @@ const Cloud = (() => {
     restore, syncNow, manualSync, refreshRemote,
     content: {check: contentCheck, cached: contentCached},
     get meta() { return Object.assign({}, meta); },
-    get state() { return Object.assign({}, state); },
-    get profile() { return profile; },
-    get accessToken() { return access; },
-    request, refresh, login, register, logout, me, signedIn,
-    bootstrap, cached: cachedBootstrap, validOffline, feature, applyFeatures,
-    update, renderChrome, dueAnnouncements, dismiss, isOnline,
     API: {login, register, refresh, logout, me, request},
     useServer,
     start,

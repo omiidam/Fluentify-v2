@@ -19,6 +19,7 @@ const siteData = require('./site-data');
 const chatQuota = require('./chat-quota');
 const rag = require('./rag');
 const agent = require('./agent');
+const intelligence = require('./intelligence');
 
 const router = express.Router();
 router.use(express.json({ limit: '8mb' }));
@@ -634,6 +635,176 @@ router.post('/study-plan', (req, res) => {
     at: String(result.at || ''),
   }));
 });
+
+/* ---------------------------------------------------------------- Phase 4 intelligence */
+router.get('/intelligence/summary', (req, res) => {
+  const user = requireUser(req);
+  let summary = intelligence.engine.latestSummary(user.id);
+  if (!summary) {
+    try { summary = intelligence.engine.runAnalysis(user.id); } catch (e) { summary = null; }
+  }
+  return ok(res, { summary });
+});
+
+router.post('/intelligence/analyze', wrap(async (req, res) => {
+  const user = requireUser(req);
+  const summary = intelligence.engine.runAnalysis(user.id);
+  intelligence.proactive.generateEvents(user.id, summary);
+  intelligence.proactive.deliverPending(user.id, new Date());
+  return ok(res, { summary });
+}));
+
+/* Question-level exercise history: records individual answers and returns
+   the learner's own rows. Each row is tied to the authenticated user. */
+router.post('/intelligence/exercise-results', (req, res) => {
+  const user = requireUser(req);
+  const body = req.body || {};
+  const items = Array.isArray(body.items) ? body.items : [body];
+  const out = intelligence.exercise.recordMany(user.id, items.slice(0, 200));
+  return ok(res, out, 201);
+});
+
+router.get('/intelligence/exercise-results', (req, res) => {
+  const user = requireUser(req);
+  const items = intelligence.exercise.list(user.id, {
+    skill: req.query.skill ? String(req.query.skill) : undefined,
+    topic: req.query.topic ? String(req.query.topic) : undefined,
+    correct: req.query.correct === undefined ? undefined : (req.query.correct === '1' || req.query.correct === 'true'),
+    limit: Number(req.query.limit) || 200,
+  });
+  return ok(res, { items });
+});
+
+router.get('/intelligence/weaknesses', (req, res) => {
+  const user = requireUser(req);
+  const status = req.query.status ? String(req.query.status) : null;
+  return ok(res, { weaknesses: intelligence.engine.getWeaknesses(user.id, status) });
+});
+
+router.get('/intelligence/trends', (req, res) => {
+  const user = requireUser(req);
+  const limit = Number(req.query.limit) || 20;
+  return ok(res, { trends: intelligence.engine.getTrends(user.id, limit) });
+});
+
+router.get('/intelligence/recommendations', (req, res) => {
+  const user = requireUser(req);
+  const status = req.query.status ? String(req.query.status) : null;
+  return ok(res, { recommendations: intelligence.engine.getRecommendations(user.id, status) });
+});
+
+router.post('/intelligence/recommendations/:id/status', (req, res) => {
+  const user = requireUser(req);
+  const status = String((req.body || {}).status || '');
+  if (!['accepted', 'rejected', 'applied', 'proposed'].includes(status)) throw new ApiError(400, 'invalid_status', 'Unknown recommendation status.');
+  const info = db.prepare('UPDATE learning_recommendations SET status = ?, updated_at = ? WHERE id = ? AND user_id = ?')
+    .run(status, auth.iso(), req.params.id, user.id);
+  return ok(res, { updated: info.changes > 0 });
+});
+
+router.get('/intelligence/study-plan/versions', (req, res) => {
+  const user = requireUser(req);
+  const rows = db.prepare('SELECT * FROM study_plan_versions WHERE user_id = ? ORDER BY created_at DESC LIMIT 20').all(user.id);
+  return ok(res, { versions: rows.map((r) => Object.assign({ id: r.id, status: r.status, created_at: r.created_at, reason: r.reason }, intelligence.util.safeJson(r.plan_json, {}))) });
+});
+
+router.post('/intelligence/study-plan/reject', (req, res) => {
+  const user = requireUser(req);
+  const versionId = String((req.body || {}).version_id || '');
+  if (!versionId) throw new ApiError(400, 'invalid_request', 'version_id is required.');
+  const info = db.prepare("UPDATE study_plan_versions SET status = 'rejected' WHERE id = ? AND user_id = ?").run(versionId, user.id);
+  return ok(res, { rejected: info.changes > 0 });
+});
+
+router.get('/intelligence/study-plan/optimization', (req, res) => {
+  const user = requireUser(req);
+  const opt = intelligence.engine.getOptimization(user.id);
+  if (!opt) {
+    try {
+      const summary = intelligence.engine.runAnalysis(user.id);
+      return ok(res, { optimization: summary.optimization });
+    } catch (e) { /* fall through */ }
+  }
+  return ok(res, { optimization: opt });
+});
+
+router.post('/intelligence/study-plan/apply', wrap(async (req, res) => {
+  const user = requireUser(req);
+  const body = req.body || {};
+  const result = intelligence.engine.applyOptimization(user.id, body.version_id, body.plan);
+  return ok(res, result);
+}));
+
+/* learner memory */
+router.get('/learner-memory', (req, res) => {
+  const user = requireUser(req);
+  const category = req.query.category ? String(req.query.category) : null;
+  return ok(res, { items: intelligence.memory.list(user.id, category) });
+});
+
+router.get('/learner-memory/:category/:key', (req, res) => {
+  const user = requireUser(req);
+  const item = intelligence.memory.get(user.id, req.params.category, req.params.key);
+  if (!item) throw new ApiError(404, 'not_found', 'No such memory record.');
+  return ok(res, { item });
+});
+
+router.put('/learner-memory', wrap(async (req, res) => {
+  const user = requireUser(req);
+  const body = req.body || {};
+  const category = String(body.category || 'context');
+  const key = String(body.key || '');
+  if (!key) throw new ApiError(400, 'invalid_key', 'key is required.');
+  const item = intelligence.memory.set(user.id, category, key, body.value, body.source || 'user', body.confidence);
+  return ok(res, { item });
+}));
+
+router.delete('/learner-memory', (req, res) => {
+  const user = requireUser(req);
+  const body = req.body || {};
+  if (body.id) {
+    const out = intelligence.memory.removeById(user.id, body.id);
+    return ok(res, out);
+  }
+  const category = String(body.category || '');
+  const key = String(body.key || '');
+  if (!category || !key) throw new ApiError(400, 'invalid_request', 'category and key, or id, are required.');
+  const out = intelligence.memory.remove(user.id, category, key);
+  return ok(res, out);
+});
+
+/* notification preferences */
+router.get('/notification-preferences', (req, res) => {
+  const user = requireUser(req);
+  return ok(res, { preferences: intelligence.proactive.getPreferences(user.id) });
+});
+
+router.put('/notification-preferences', (req, res) => {
+  const user = requireUser(req);
+  const prefs = intelligence.proactive.setPreferences(user.id, req.body || {});
+  return ok(res, { preferences: prefs });
+});
+
+/* proactive events */
+router.get('/proactive/events', (req, res) => {
+  const user = requireUser(req);
+  const status = req.query.status ? String(req.query.status) : null;
+  return ok(res, { events: intelligence.proactive.listEvents(user.id, status) });
+});
+
+router.post('/proactive/events/:id/dismiss', (req, res) => {
+  const user = requireUser(req);
+  return ok(res, intelligence.proactive.dismiss(user.id, req.params.id));
+});
+
+router.post('/proactive/generate', wrap(async (req, res) => {
+  const user = requireUser(req);
+  let summary = intelligence.engine.latestSummary(user.id);
+  if (!summary) summary = intelligence.engine.runAnalysis(user.id);
+  const events = intelligence.proactive.generateEvents(user.id, summary);
+  const delivered = intelligence.proactive.deliverPending(user.id, new Date());
+  return ok(res, { generated: events.length, delivered });
+}));
 
 /* ---------------------------------------------------------------- market */
 router.get('/me/market', (req, res) => ok(res, { entitlement: entitlementFor(userFrom(req), req), market: { plans: [], packs: [] } }));

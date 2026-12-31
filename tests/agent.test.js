@@ -334,7 +334,7 @@ test('B1: intent detection routes user data to tools and keeps general/app quest
 });
 
 test('B2: tool schemas enforce validation, authorization, and write classification', async () => {
-  assert.equal(registry.TOOLS.length, 12);
+  assert.equal(registry.TOOLS.length, 24);
   const writeTool = registry.getTool('update_study_goal');
   assert.equal(writeTool.access, 'write');
   assert.equal(writeTool.requiresConfirmation, true);
@@ -617,7 +617,7 @@ test('D1: orchestrator calls progress tool, keeps tool message format, and retur
     const tools = toolMessages(body.messages);
     if (!tools.length) {
       assert.equal(lastUserMessage(body.messages), 'How many lessons have I completed?');
-      assert.ok(Array.isArray(body.tools) && body.tools.length === 12);
+      assert.ok(Array.isArray(body.tools) && body.tools.length === 24);
       return toolCallsReply([{ id: 'call_prog_1', name: 'get_learning_progress', arguments: {} }]);
     }
     sawSecondRequest = true;

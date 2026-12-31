@@ -124,6 +124,8 @@ export function createHome(ports: HomePorts, studyPlan: StudyPlanApi, masteryApi
   let busy: Promise<HomeData | null> | null = null;
   let editingGoal = false;
   let lastData: HomeData | null = null;
+  let phase4Data: any = null;
+  let phase4Loading = false;
   /* The fingerprint of the plan this session has already put on screen. A
      retake that changes the plan is worth opening again; a repaint of the same
      one is not. */
@@ -806,6 +808,118 @@ export function createHome(ports: HomePorts, studyPlan: StudyPlanApi, masteryApi
       '<path d="M5.6 20.4V3.6"/><path d="M5.6 4.6h11l-2.4 4 2.4 4h-11"/></svg></span>' +
       '<div class="hhead-txt"><h3 lang="fa">اشتباه‌های تکرارشده</h3></div></div>' +
       '<div id="hslip">' + ports.slip().html() + '</div></section>';
+  }
+
+  function phase4Placeholder(): string {
+    return '<section class="hcard" id="hphase4"><div class="hhead"><div class="hhead-txt"><h3 lang="fa">هوش یادگیری</h3></div></div>' +
+      '<div class="hphase4-body"><div class="hskel"></div></div></section>';
+  }
+
+  function phase4Card(d: any): string {
+    const s = d && d.summary ? d.summary : {};
+    const weaknesses = Array.isArray(d && d.weaknesses) ? d.weaknesses : (Array.isArray(s.weaknesses) ? s.weaknesses : []);
+    const trends = Array.isArray(d && d.trends) ? d.trends : (Array.isArray(s.trends) ? s.trends : []);
+    const recs = Array.isArray(d && d.recommendations) ? d.recommendations : (Array.isArray(s.recommendations) ? s.recommendations : []);
+    const events = Array.isArray(d && d.events) ? d.events : [];
+    const opt = d && d.optimization ? d.optimization : (s.optimization || null);
+    const prefs = d && d.prefs ? d.prefs : {};
+    const memory = Array.isArray(d && d.memory) ? d.memory : [];
+    let html = '<div class="hphase4-body">';
+    html += '<p class="hnote">سطح: ' + esc(s.level || '—') + ' · روزهای فعال: ' + esc(s.active_days || 0) + '</p>';
+    html += '<div class="hphase4-cols">';
+    html += '<div><b>نقاط ضعف</b><ul>' + (weaknesses.length ? weaknesses.map((w: any) => '<li>' + esc(w.skill || w.area) + ' — ' + esc(w.reason) + '</li>').join('') : '<li>دادهٔ کافی نیست.</li>') + '</ul></div>';
+    html += '<div><b>پیشنهادها</b><ul>' + (recs.length ? recs.map((r: any) => '<li>' + esc(r.title) + ' — ' + esc(r.reason) + '</li>').join('') : '<li>پیشنهادی نیست.</li>') + '</ul></div>';
+    html += '</div>';
+    if (trends.length) {
+      html += '<div><b>روند</b><ul>' + trends.map((t: any) => '<li>' + esc(t.metric) + ': ' + esc(t.direction) + ' (' + esc(t.delta) + ')</li>').join('') + '</ul></div>';
+    }
+    if (events.length) {
+      html += '<div><b>اعلان‌ها</b><ul>' + events.map((e: any) => '<li>' + esc(e.event_type) + ' — ' + esc((e.payload && e.payload.suggestion) || '') + '</li>').join('') + '</ul></div>';
+    }
+    if (opt && Array.isArray(opt.changes) && opt.changes.length) {
+      html += '<div class="hplanopt"><b>پیشنهاد تغییر برنامه</b><ul>' + opt.changes.map((c: any) => '<li>' + esc(c.field) + ': ' + esc(c.reason) + '</li>').join('') + '</ul>';
+      if (opt.id) {
+        html += '<button type="button" class="hbtn primary" data-phase4="apply-plan" data-version="' + esc(opt.id) + '">اعمال</button> ';
+        html += '<button type="button" class="hbtn ghost" data-phase4="reject-plan" data-version="' + esc(opt.id) + '">رد</button>';
+      }
+      html += '</div>';
+    }
+    html += '<div><b>حافظهٔ یادگیرنده</b><ul>' + (memory.length ? memory.map((m: any) => '<li>' + esc(m.category) + '/' + esc(m.key) + ' = ' + esc(JSON.stringify(m.value)) + '</li>').join('') : '<li>رکوردی نیست.</li>') + '</ul></div>';
+    html += '<div><b>تنظیمات اعلان</b><p>منطقهٔ زمانی: ' + esc(prefs.timezone || 'UTC') + ' · کمترین/بیشترین: ' + esc(prefs.quiet_hours_start) + '-' + esc(prefs.quiet_hours_end) + '</p></div>';
+    html += '<button type="button" class="hbtn ghost" data-phase4="analyze">تحلیل دوباره</button>';
+    html += '</div>';
+    return html;
+  }
+
+  async function loadPhase4(): Promise<void> {
+    if (phase4Loading) return;
+    phase4Loading = true;
+    const cloud = (window as any).Cloud;
+    const token = cloud && cloud.accessToken ? cloud.accessToken : null;
+    const headers: Record<string, string> = token ? { Authorization: 'Bearer ' + token } : {};
+    const base = '/api/v1';
+    const get = async (path: string) => {
+      const res = await fetch(base + path, { headers });
+      if (!res.ok) throw new Error('request_failed');
+      const json = await res.json();
+      return json && json.data ? json.data : json;
+    };
+    try {
+      const [summaryData, weaknessesData, trendsData, recsData, optData, eventsData, prefsData, memoryData] = await Promise.all([
+        get('/intelligence/summary'),
+        get('/intelligence/weaknesses'),
+        get('/intelligence/trends'),
+        get('/intelligence/recommendations'),
+        get('/intelligence/study-plan/optimization'),
+        get('/proactive/events'),
+        get('/notification-preferences'),
+        get('/learner-memory'),
+      ]);
+      phase4Data = {
+        summary: summaryData && summaryData.summary ? summaryData.summary : summaryData,
+        weaknesses: weaknessesData ? weaknessesData.weaknesses : [],
+        trends: trendsData ? trendsData.trends : [],
+        recommendations: recsData ? recsData.recommendations : [],
+        optimization: optData ? optData.optimization : null,
+        events: eventsData ? eventsData.events : [],
+        prefs: prefsData ? prefsData.preferences : {},
+        memory: memoryData ? memoryData.items : [],
+      };
+      const el = document.getElementById('hphase4');
+      if (el) {
+        el.innerHTML = phase4Card(phase4Data);
+        bindPhase4(el);
+      }
+    } catch (e) {
+      const el = document.getElementById('hphase4');
+      if (el) el.innerHTML = '<div class="hempty">اطلاعات هوش یادگیری در دسترس نیست.</div>';
+    } finally {
+      phase4Loading = false;
+    }
+  }
+
+  function bindPhase4(root: HTMLElement): void {
+    root.addEventListener('click', (ev) => {
+      const el = (ev.target as Element | null)?.closest('[data-phase4]') as HTMLElement | null;
+      if (!el || !root.contains(el)) return;
+      const what = el.dataset.phase4;
+      const version = el.dataset.version;
+      const token = (window as any).Cloud?.accessToken;
+      const headers: Record<string, string> = token ? { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' } : { 'Content-Type': 'application/json' };
+      if (what === 'apply-plan' && version) {
+        const opt = phase4Data && phase4Data.optimization ? phase4Data.optimization : {};
+        fetch('/api/v1/intelligence/study-plan/apply', { method: 'POST', headers, body: JSON.stringify({ version_id: version, plan: opt.proposed || opt }) })
+          .then(() => { void loadPhase4(); });
+      }
+      if (what === 'reject-plan' && version) {
+        fetch('/api/v1/intelligence/study-plan/reject', { method: 'POST', headers, body: JSON.stringify({ version_id: version }) })
+          .then(() => { void loadPhase4(); });
+      }
+      if (what === 'analyze') {
+        fetch('/api/v1/intelligence/analyze', { method: 'POST', headers })
+          .then(() => { void loadPhase4(); });
+      }
+    });
   }
 
   function achievements(s: HomeData): string {
@@ -1499,9 +1613,10 @@ export function createHome(ports: HomePorts, studyPlan: StudyPlanApi, masteryApi
             '<div class="hsec-t"><b>پیشرفت شما</b><span>قدم‌های کوچک، پیشرفت واقعی</span></div></div>' +
             weekCard(data) + '</section>' +
         '</div>' +
-        slipCard() + achievements(data) + '</div>';
+        slipCard() + achievements(data) + phase4Placeholder() + '</div>';
       box.innerHTML = html;
       bind(box);
+      void loadPhase4();
       lastRender = Date.now();
       busy = null;
       /* The plan follows the result, whether or not the card is on screen: a

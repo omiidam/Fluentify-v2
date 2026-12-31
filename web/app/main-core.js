@@ -1815,6 +1815,10 @@ function paintChatMode() {
 
 function startChatListen() {
   if (!chatListenMode || busy) return;
+  if (typeof Seed !== 'undefined' && Seed.spent && Seed.spent()) {
+    if (typeof Seed.paint === 'function') Seed.paint();
+    return;
+  }
   if (typeof STT === 'undefined' || !STT.supported()) {
     toast('This device has no speech recognition — type instead. / این دستگاه تشخیص گفتار ندارد.', 3800);
     return;
@@ -1850,6 +1854,10 @@ function chatAfterReply(text) {
 
 function setChatMode(mode) {
   const next = mode === 'listen';
+  if (next && typeof Seed !== 'undefined' && Seed.spent && Seed.spent()) {
+    if (typeof Seed.paint === 'function') Seed.paint();
+    return;
+  }
   if (next && (typeof STT === 'undefined' || !STT.supported())) {
     toast('This device has no speech recognition — type instead. / این دستگاه تشخیص گفتار ندارد.', 3800);
     return;
@@ -3405,6 +3413,11 @@ async function send(text) {
   if (starters) starters.remove();
   text = (text || '').trim();
   if (!text) return;
+  if (typeof Seed !== 'undefined' && Seed.spent && Seed.spent()) {
+    Seed.paint();
+    Seed.block();
+    return;
+  }
   if (chatListenMode) stopChatListen();
   if (chatRoleplay && /^(stop|end|exit)\s+role[\s-]?play|پایان نقش\s?بازی|توقف نقش\s?بازی/i.test(text)) {
     input.value = '';
@@ -3505,9 +3518,7 @@ async function send(text) {
               'پریمیوم روزی ۲۵ پیام می‌دهد.', 'bot');
           if (typeof Premium !== 'undefined') Premium.open('chat');
           busy = false;
-          sendbtn.disabled = false;
-          if (!String(input.value || '').trim()) input.value = text;
-          input.focus();
+          Seed.paint();
           return;
         }
         /* A broken or non-JSON server error still has a local answer; a clean
@@ -3557,8 +3568,10 @@ async function send(text) {
     chatAfterReply(local);
   }
   busy = false;
-  sendbtn.disabled = false;
-  input.focus();
+  if (!(typeof Seed !== 'undefined' && Seed.spent && Seed.spent())) {
+    sendbtn.disabled = false;
+    input.focus();
+  }
 }
 
 document.getElementById('composer').addEventListener('submit', e => {
@@ -4116,9 +4129,20 @@ const Seed = {
     // phone that was asleep at midnight must not wake up to yesterday's lock.
     clearInterval(Seed.timer);
     Seed.timer = setInterval(() => Seed.tick(), 30000);
+    const refetch = () => { Seed.refresh(); };
+    document.addEventListener('fluentify:cloud-ready', refetch);
+    document.addEventListener('fluentify:cloud-signed-in', refetch);
+    document.addEventListener('fluentify:cloud-signed-out', refetch);
+    window.addEventListener('online', refetch);
     document.addEventListener('visibilitychange', () => {
-      if (!document.hidden) Seed.tick();
+      if (!document.hidden) { Seed.tick(); Seed.refresh(); }
     });
+    // The server is the source of truth. Wait for the cloud session when one
+    // is present, so a restored sign-in never gets replaced by a guest count.
+    const cloudOn = !!(window.Cloud && Cloud.enabled);
+    if (!cloudOn || (window.Cloud && (Cloud.accessToken || (Cloud.signedIn && Cloud.signedIn())))) {
+      Seed.refresh();
+    }
   },
   save() {
     try { localStorage.setItem('fluentify.seed', JSON.stringify(this.state)); } catch (e) {}
@@ -4138,7 +4162,6 @@ const Seed = {
     this.save();
     return true;
   },
-  left() { return Math.max(0, SEED_GOAL - this.state.count); },
   /* The offline build has no server to count for it, so there the page is the
      gate: refused here, explained once, and the day rolls on the clock below.
      Online this is never the gate - /api/chat counts and refuses. */
@@ -4175,6 +4198,22 @@ const Seed = {
     }
     this.save();
     this.paint();
+  },
+  /* Read the real used count from the server on load, on sign-in, when the
+     app comes back, and when the network returns. The local copy paints first
+     so the header never flashes an empty state while the request is in flight. */
+  async refresh() {
+    if (!navigator.onLine || typeof fetch !== 'function') return;
+    try {
+      const res = await fetch('/api/v1/chat/quota', {
+        credentials: 'include',
+        headers: Object.assign({}, deviceHeaders(), authHeaders()),
+      });
+      if (!res.ok) return;
+      const payload = await res.json();
+      const chat = payload && payload.data ? payload.data.chat : (payload && payload.chat);
+      if (chat) this.sync(chat);
+    } catch (e) { /* keep the local count; the next online or focus retries */ }
   },
   add(n = 1) {
     const before = this.state.count;
@@ -4217,7 +4256,8 @@ const Seed = {
       const bar = document.createElement('i');
       bar.style.width = pct + '%';
       const t = document.createElement('span');
-      t.textContent = full ? '🌸 ' + this.state.streak + 'd' : this.state.count + '/' + SEED_GOAL;
+      const shown = Math.min(this.state.count, SEED_GOAL);
+      t.textContent = shown + '/' + SEED_GOAL;
       meter.append(bar, t);
       // the tooltip is written by noteText, with the countdown it reports
     }
@@ -4231,76 +4271,95 @@ const Seed = {
     const card = document.getElementById('tokcard');
     if (!card) return;
     const used = Math.min(this.state.count, SEED_GOAL);
-    const left = SEED_GOAL - used;
     const at = this.msText();
-    /* Warn over the last fifth, where a learner can still do something about
-       it, and say nothing at all before that. A card that announces itself on
-       every message is a card people stop reading. "1 messages left" is the
-       sort of thing that makes a learner stop trusting the rest of the copy.
-       A child reads this too: their sentence says all done, and when more
-       come. Still English only - it is chrome about the app's own clock. */
     const kid = typeof Kids !== 'undefined' && Kids.on();
-    const lowLeft = left <= 2 && left > 0 && !kid;
-    let tone = '';
-    let html = '';
-    if (used >= SEED_GOAL) {
-      tone = 'full';
-      html = kid
-        ? `All <b>${SEED_GOAL}</b> messages used today. ` +
-          `New ones come in <b>${at}</b> (00:00).`
-        : `Daily limit reached — <b>${SEED_GOAL}/${SEED_GOAL}</b> messages used. ` +
-          `The next ${SEED_GOAL} arrive in <b>${at}</b> (00:00 GMT+3:30).`;
-    } else if (lowLeft) {
-      tone = 'warn';
-      html = `<b>${left}</b> ${left === 1 ? 'message' : 'messages'} left today — ` +
-        `the next ${SEED_GOAL} arrive at midnight (00:00 GMT+3:30).` +
-        `<button type="button" class="prem-open" id="prem-open-low">+ Open market</button>`;
-    } else if (left <= SEED_GOAL * 0.2) {
-      tone = 'warn';
-      html = `<b>${left}</b> ${left === 1 ? 'message' : 'messages'} left today — ` +
-        `the next ${SEED_GOAL} arrive in <b>${at}</b> (00:00 GMT+3:30).`;
-    }
-    if (!html) {
+    /* The card is a limit notice, not a warning rail: it appears only when
+       the allowance is actually spent, and stays hidden before that. */
+    if (used < SEED_GOAL) {
       card.hidden = true;
       card._html = '';
+      card.removeAttribute('data-tone');
       return;
     }
-    card.dataset.tone = tone;
+    const cta = kid ? '' :
+      '<button type="button" class="prem-open tok-cta" id="prem-open-full">' +
+      'Get more tokens</button>';
+    const html =
+      '<span class="tok-ico" aria-hidden="true">' +
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" ' +
+        'stroke-linecap="round" stroke-linejoin="round">' +
+        '<circle cx="12" cy="12" r="8.2"/><path d="M12 7.4v4.9l3.1 1.9"/></svg>' +
+      '</span>' +
+      '<span class="tok-kicker">Fluenty · Daily limit</span>' +
+      '<strong class="tok-title">' + (kid ? 'All done for today' : 'Daily limit reached') + '</strong>' +
+      '<span class="tok-count"><b>' + used + '</b><span>/ ' + SEED_GOAL + ' messages used</span></span>' +
+      '<span class="tok-progress" aria-hidden="true"><i></i></span>' +
+      '<p class="tok-note">' +
+        (kid
+          ? 'New messages arrive at 00:00 in <b>' + at + '</b>.'
+          : 'Your next ' + SEED_GOAL + ' messages arrive at 00:00 Tehran time in <b>' + at + '</b>.') +
+      '</p>' + cta;
+    card.dataset.tone = 'full';
     card.hidden = false;
     if (card._html !== html) {
       card._html = html;
       card.innerHTML = html;
-      const lowBtn = card.querySelector('#prem-open-low');
-      if (lowBtn) lowBtn.addEventListener('click', () => {
-        if (typeof Premium !== 'undefined') Premium.openMarket('lowtoken', 'tokens');
+      const fullBtn = card.querySelector('#prem-open-full');
+      if (fullBtn) fullBtn.addEventListener('click', () => {
+        if (typeof Premium !== 'undefined') Premium.openMarket('chatquota', 'tokens');
       });
     }
     // The tooltip carries the same clock, so it is refreshed with it.
     const meter = document.getElementById('seedmeter');
     if (meter) {
-      meter.title = `Seed ${Math.round((used / SEED_GOAL) * 100)}% · streak ` +
-        `${this.state.streak} session(s) · ${this.state.count}/${SEED_GOAL} ` +
-        `messages · resets in ${at} (00:00 GMT+3:30)`;
+      meter.title = `Seed 100% · streak ${this.state.streak} session(s) · ` +
+        `${used}/${SEED_GOAL} messages · resets in ${at} (00:00 GMT+3:30)`;
     }
   },
-  /* Grey out the composer so the block is visible, not just enforced */
+  /* Grey out the composer so the block is visible, not just enforced. Both
+     writing and listening forms are retired together: the text box and send
+     button, the mic, and the mode switch. Any active recognition is stopped. */
   lockUI(full) {
     const box = document.getElementById('composer');
     if (!box) return;
     box.classList.toggle('locked', full);
-    this.noteText();
+    document.body.classList.toggle('chat-locked', full);
+    const inputEl = document.getElementById('input');
+    const sendEl = document.getElementById('sendbtn');
+    const micEl = document.getElementById('mic');
+    const modeBtns = document.querySelectorAll('[data-chat-mode]');
     if (full) {
-      input.disabled = true;
-      sendbtn.disabled = true;
+      if (inputEl) inputEl.disabled = true;
+      if (sendEl) sendEl.disabled = true;
+      if (micEl) {
+        micEl.disabled = true;
+        micEl.setAttribute('aria-disabled', 'true');
+      }
+      modeBtns.forEach((b) => {
+        b.disabled = true;
+        b.setAttribute('aria-disabled', 'true');
+      });
+      if (typeof stopChatListen === 'function') stopChatListen();
+      try { if (typeof Speech !== 'undefined' && Speech.stop) Speech.stop(); } catch (e) { /* no voice */ }
       document.querySelectorAll('.ftopic, .vbtn, .gmain, .go').forEach((n) => {
         n.classList.add('locked');
       });
     } else {
-      input.disabled = false;
-      sendbtn.disabled = false;
+      if (inputEl) inputEl.disabled = false;
+      if (sendEl) sendEl.disabled = !!busy;
+      if (micEl) {
+        micEl.disabled = false;
+        if (typeof STT !== 'undefined' && STT.supported && STT.supported()) micEl.removeAttribute('aria-disabled');
+        else micEl.setAttribute('aria-disabled', 'true');
+      }
+      modeBtns.forEach((b) => {
+        b.disabled = false;
+        b.removeAttribute('aria-disabled');
+      });
       document.querySelectorAll('.ftopic.locked, .vbtn.locked, .gmain.locked, .go.locked')
         .forEach((n) => n.classList.remove('locked'));
     }
+    this.noteText();
   },
 };
 
