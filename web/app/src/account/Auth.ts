@@ -969,9 +969,9 @@ export function createAuth(ports: AuthPorts): AuthApi {
     const age = experience().cleanAge(account.age);
     if (age == null) {
       return '<button class="lv-btn" data-ac="age" type="button" ' +
-        'style="margin-top:6px">سنت را بنویس</button>';
+        'dir="rtl" lang="fa">سنت را بنویس</button>';
     }
-    return '<span class="ac-mail">' + faNum(age) + ' ساله</span>';
+    return '<span class="ac-age" dir="rtl" lang="fa">' + faNum(age) + ' ساله</span>';
   }
 
   /* Which face of the account panel is showing. Adults only have one; a child
@@ -1844,6 +1844,15 @@ export function createAuth(ports: AuthPorts): AuthApi {
       `aria-pressed="${id === face}">${faces().svg(id)}<b lang="fa" dir="rtl">${faceList[id]?.fa ?? faceList[id]?.en ?? ''}</b></button>`).join('');
     const joined = new Date(account.at).toLocaleDateString('fa-IR',
       {day: 'numeric', month: 'short', year: 'numeric'});
+    const bandText = band || 'سطح هنوز مشخص نیست';
+    const heroEmail = account.email
+      ? `<p class="ac-contact" dir="ltr" lang="en">` +
+        `<svg class="ac-mailico" viewBox="0 0 24 24" aria-hidden="true" focusable="false">` +
+        `<rect x="3" y="5" width="18" height="14" rx="3"></rect>` +
+        `<path d="m4 8 8 5.5L20 8"></path></svg>` +
+        `<span class="ac-mail">${esc(account.email)}</span></p>`
+      : `<p class="ac-contact ac-contact-empty" dir="rtl" lang="fa">` +
+        `<span class="ac-mail">ایمیلی روی این حساب نیست</span></p>`;
     const age = experience().cleanAge(account.age);
     const goal = goalMinutes();
     const loadMemNow = acView === 'general' && online() && memoryItems === null && !memoryLoading && !memoryError;
@@ -1855,19 +1864,23 @@ export function createAuth(ports: AuthPorts): AuthApi {
        any of the eight destinations is opened, and it is a reading, not a
        control. */
     const hero = `
-      <section class="ac-hero">
+      <section class="ac-hero" aria-label="پروفایل حساب">
         <div class="ac-face" data-ac="avatar-focus" role="img" aria-label="${faceList[face]?.fa ?? faceList[face]?.en ?? ''}">
           ${faces().svg(face)}</div>
         <div class="ac-heroid">
-          <p class="ac-name">${esc(account.name)}</p>
-          <p class="ac-user">@${esc(account.user)}</p>
-          <span class="ac-mail">${esc(account.email || 'ایمیلی روی این حساب نیست')}</span>
-          <div class="ac-tags">
-            <span class="ac-tag">${esc(band || 'سطح هنوز مشخص نیست')}</span>
-            <span class="ac-tag plain">${experience().kids() ? 'نسخهٔ کودکان' : 'دورهٔ بزرگسالان'}</span>
-            <span class="ac-tag plain">عضو از ${joined}</span>
+          <div class="ac-herohead">
+            <p class="ac-name" dir="auto">${esc(account.name)}</p>
+            <span class="ac-level" dir="auto" lang="${band ? 'en' : 'fa'}">${esc(bandText)}</span>
           </div>
-          ${ageRow(account)}
+          <p class="ac-user" dir="ltr" lang="en">@${esc(account.user)}</p>
+          ${heroEmail}
+          <div class="ac-herofoot">
+            <div class="ac-tags" dir="rtl" lang="fa">
+              <span class="ac-tag plain">${experience().kids() ? 'نسخهٔ کودکان' : 'دورهٔ بزرگسالان'}</span>
+              <span class="ac-tag plain">عضو از ${joined}</span>
+            </div>
+            ${ageRow(account)}
+          </div>
         </div>
       </section>`;
 
