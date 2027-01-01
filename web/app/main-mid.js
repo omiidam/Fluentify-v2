@@ -2736,7 +2736,12 @@ function mountMic() {
     window.addEventListener('blur', bail);
   }
 
-  box.parentNode.insertBefore(btn, box.nextSibling);
+  /* Keep the mic in the composer row with Send and the sticker button,
+     not inside the text field: all controls share one baseline and size. */
+  const row = box.closest('.messageBox');
+  const send = document.getElementById('sendbtn');
+  if (row && send && send.parentNode === row) row.insertBefore(btn, send);
+  else box.parentNode.insertBefore(btn, box.nextSibling);
   STT.render();
 
   // one short hint the first time, so the control is found rather than

@@ -143,13 +143,17 @@
      stays stoppable - when a list opens on top of it. Sections only launch
      playback; transport, speed, line navigation and progress live here. */
   .player {
-    display: flex; align-items: center; gap: 12px;
-    margin: 10px 16px 0; padding: 9px 12px 9px 10px;
-    border-radius: 18px;
-    background: linear-gradient(135deg,
-      color-mix(in srgb, var(--surf-1) 92%, var(--leaf-soft)) 0%,
-      var(--surf-2) 100%);
-    border: 1px solid color-mix(in srgb, var(--leaf) 24%, var(--line));
+    display: flex; align-items: center; gap: 8px;
+    margin: 6px 14px 0; padding: 5px 8px 5px 6px;
+    border-radius: 14px;
+    background:
+      radial-gradient(120% 160% at 0% 0%,
+        color-mix(in srgb, var(--leaf-soft) 62%, transparent) 0%, transparent 55%),
+      linear-gradient(135deg,
+        color-mix(in srgb, var(--surf-1) 92%, var(--leaf-soft)) 0%,
+        var(--surf-1) 58%,
+        color-mix(in srgb, var(--surf-2) 88%, var(--gold-soft, var(--line))) 100%);
+    border: 1px solid color-mix(in srgb, var(--leaf) 26%, var(--line));
     box-shadow: 0 12px 28px -22px rgba(20, 30, 40, .55);
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
@@ -172,13 +176,14 @@
   .plbtn:active { transform: scale(.93); }
   .plbtn svg { width: 18px; height: 18px; fill: currentColor; }
   .plbtn:focus-visible, .plrate:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-  .plbtn.ghost { width: 32px; height: 32px; color: var(--muted); background: transparent; }
+  .plbtn.ghost { width: 26px; height: 26px; color: var(--muted); background: transparent; }
   .plbtn.ghost:hover { background: var(--line); color: var(--ink); }
-  .plbtn.ghost svg { width: 14px; height: 14px; }
+  .plbtn.ghost svg { width: 12px; height: 12px; }
   .plbtn.plmain {
-    width: 44px; height: 44px;
-    background: var(--leaf); color: var(--on-fill); border-color: transparent;
-    box-shadow: 0 8px 16px -9px color-mix(in srgb, var(--leaf) 65%, transparent);
+    width: 34px; height: 34px;
+    background: linear-gradient(135deg, var(--leaf), color-mix(in srgb, var(--leaf) 76%, black));
+    color: var(--on-fill); border-color: transparent;
+    box-shadow: 0 8px 16px -10px color-mix(in srgb, var(--leaf) 65%, transparent);
   }
   .plbtn.plmain:hover { background: var(--leaf); color: var(--on-fill); filter: brightness(1.05); }
   .player.speech .plbtn.plmain {
@@ -202,11 +207,11 @@
   .player.paused .ico-pause { display: none; }
   .player:not(.paused) .ico-play { display: none; }
   .plbody { flex: 1 1 auto; min-width: 0; }
-  .plhead { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .plhead { display: flex; align-items: center; gap: 6px; min-width: 0; }
   .plkind {
-    flex: 0 1 auto; max-width: 48%; padding: 2px 8px; border-radius: 999px;
+    flex: 0 0 auto; max-width: 42%; padding: 1px 6px; border-radius: 999px;
     background: color-mix(in srgb, var(--leaf-soft) 82%, transparent);
-    color: var(--leaf); font-size: 9.5px; letter-spacing: .06em;
+    color: var(--leaf); font-size: 8.5px; letter-spacing: .05em;
     text-transform: uppercase; font-weight: 800; white-space: nowrap;
     overflow: hidden; text-overflow: ellipsis;
   }
@@ -215,11 +220,11 @@
     color: var(--gold-ink);
   }
   .pltitle {
-    flex: 1 1 auto; font-size: 13.5px; font-weight: 650; color: var(--ink);
+    flex: 1 1 auto; font-size: 12.5px; font-weight: 650; color: var(--ink);
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0;
   }
   .pltrack {
-    position: relative; height: 6px; margin-top: 7px; border-radius: 99px;
+    position: relative; height: 4px; margin-top: 4px; border-radius: 99px;
     background: color-mix(in srgb, var(--line) 86%, transparent);
     cursor: pointer; touch-action: none; overflow: hidden;
   }
@@ -236,15 +241,15 @@
   }
   .player.paused .pltrack i { opacity: .55; }
   .pltime {
-    flex: 0 0 auto; font-size: 11.5px; font-weight: 600; color: var(--muted);
-    font-variant-numeric: tabular-nums; min-width: 42px; text-align: right;
+    flex: 0 0 auto; font-size: 10.5px; font-weight: 600; color: var(--muted);
+    font-variant-numeric: tabular-nums; min-width: 34px; text-align: right;
   }
-  .placts { display: flex; align-items: center; gap: 5px; flex: 0 0 auto; }
+  .placts { display: flex; align-items: center; gap: 3px; flex: 0 0 auto; }
   .plnav[hidden] { display: none; }
   .plrate {
-    height: 30px; min-width: 44px; padding: 0 9px; border-radius: 999px;
+    height: 24px; min-width: 34px; padding: 0 6px; border-radius: 999px;
     border: 1px solid var(--line); background: var(--surf-1);
-    color: var(--ink-2); font-family: inherit; font-size: 11px; font-weight: 700;
+    color: var(--ink-2); font-family: inherit; font-size: 10.5px; font-weight: 700;
     cursor: pointer; transition: background .16s, color .16s, border-color .16s;
   }
   .plrate:hover { border-color: var(--focus); color: var(--ink); background: var(--surf-2); }
@@ -252,13 +257,23 @@
     .stlaunch { padding: 9px 10px; gap: 9px; }
     .stplaybig { flex: 1 1 100%; min-height: 40px; }
     .lc-hint { flex-basis: 100%; }
-    .player { flex-wrap: wrap; row-gap: 8px; margin: 8px 10px 0; gap: 8px; padding: 8px 10px; }
-    .plbtn.plmain { width: 40px; height: 40px; }
-    .plbody { flex: 1 1 calc(100% - 56px); }
-    .pltime { order: 4; margin-inline-start: auto; font-size: 11px; }
-    .placts { order: 5; margin-inline-start: auto; }
-    .pltitle { font-size: 12.5px; }
-    .plkind { max-width: 42%; }
+    .player {
+      gap: 6px;
+      margin: 5px 10px 0;
+      padding: 5px 7px 5px 6px;
+      border-radius: 13px;
+    }
+    .plbtn.plmain { width: 32px; height: 32px; }
+    .plbtn.plmain svg { width: 15px; height: 15px; }
+    .plhead { gap: 5px; }
+    .plkind { max-width: 38%; padding: 1px 5px; font-size: 8px; }
+    .pltitle { font-size: 12px; }
+    .pltrack { height: 4px; margin-top: 3px; }
+    .pltime { min-width: 0; font-size: 10px; }
+    .placts { gap: 2px; }
+    .placts .plbtn.ghost { width: 24px; height: 24px; }
+    .placts .plbtn.ghost svg { width: 11px; height: 11px; }
+    .plrate { height: 23px; min-width: 31px; padding: 0 5px; font-size: 10px; }
   }
   @media (prefers-reduced-motion: reduce) {
     .player { animation: none; }
@@ -4452,36 +4467,41 @@
      quick messages, so the first tap looks like a choice, not scattered pills. */
   .starters.adult {
     margin: 0 2px 2px 43px;
-    padding: 13px 14px 14px;
-    gap: 10px;
-    border: 1px solid var(--line);
+    padding: 10px 11px 11px;
+    gap: 8px;
+    border: 1px solid color-mix(in srgb, var(--leaf, #2f7d5b) 22%, var(--line));
     border-radius: 18px;
-    background: linear-gradient(180deg, var(--surf-1) 0%, var(--surf-2) 100%);
+    background:
+      radial-gradient(120% 90% at 100% 0%,
+        color-mix(in srgb, var(--leaf, #2f7d5b) 13%, transparent) 0%, transparent 62%),
+      linear-gradient(180deg, var(--surf-1) 0%, var(--surf-2) 100%);
     max-width: min(760px, calc(100% - 43px));
-    box-shadow: 0 10px 26px -18px rgba(20, 30, 40, .25);
+    box-shadow: 0 12px 28px -20px rgba(20, 30, 40, .3);
   }
-  .starters.adult .rptitle,
-  .starters.adult .stitle {
-    display: flex; align-items: center; gap: 6px; margin: 0;
-    font-family: var(--font-fa); font-size: 12px; font-weight: 700;
-    line-height: 1.5; color: var(--ink-3, #5a6475);
+  .starters.adult .rptitle {
+    align-self: flex-end;
+    display: inline-flex; align-items: center; gap: 5px; margin: 0;
+    padding: 4px 9px; border-radius: 999px;
+    background: color-mix(in srgb, var(--leaf, #2f7d5b) 10%, var(--surf-2));
+    border: 1px solid color-mix(in srgb, var(--leaf, #2f7d5b) 20%, var(--line));
+    font-family: var(--font-fa); font-size: 11.5px; font-weight: 800;
+    line-height: 1.45; color: var(--ink, #243049);
     direction: rtl; text-align: right;
   }
-  .starters.adult .stitle {
-    margin-top: 2px; padding-top: 10px; border-top: 1px dashed var(--line);
-  }
   .starters.adult .rptico { display: inline-grid; place-items: center; color: var(--gold-ink, #8a6416); }
-  .starters.adult .rptico svg { width: 14px; height: 14px; display: block; }
+  .starters.adult .rptico svg { width: 13px; height: 13px; display: block; }
   .starters.adult .rpchips {
-    display: grid; grid-template-columns: repeat(auto-fill, minmax(148px, 1fr));
-    gap: 8px; direction: rtl;
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
+    gap: 6px; direction: rtl;
   }
   .starters.adult .rpchip {
-    display: flex; flex-direction: column; align-items: flex-start; gap: 2px;
-    min-height: 52px; padding: 9px 12px; border-radius: 12px;
-    background: var(--surf-1); border: 1px solid var(--line);
-    color: var(--ink, #243049); font-size: 13.5px; font-weight: 700;
-    line-height: 1.45; text-align: right; white-space: normal;
+    display: flex; flex-direction: column; align-items: flex-start; gap: 0;
+    min-height: 40px; padding: 6px 9px; border-radius: 11px;
+    background: linear-gradient(180deg,
+      var(--surf-1) 0%, color-mix(in srgb, var(--ice, #e6eef6) 26%, var(--surf-1)) 100%);
+    border: 1px solid var(--line);
+    color: var(--ink, #243049); font-size: 12.5px; font-weight: 700;
+    line-height: 1.35; text-align: right; white-space: normal;
     transition: border-color .15s, transform .15s, background .15s, box-shadow .15s;
   }
   .starters.adult .rpchip:hover {
@@ -4492,12 +4512,13 @@
   }
   .starters.adult .rpfa { font-family: var(--font-fa); }
   .starters.adult .rpen {
-    font-family: var(--font-body); font-size: 10.5px; font-weight: 500;
+    font-family: var(--font-body); font-size: 9.5px; font-weight: 500;
     color: var(--ink-3, #5a6475); direction: ltr; text-align: left;
+    line-height: 1.2; opacity: .88;
   }
-  .starters.adult .schips:not(.rpchips) { gap: 7px; direction: rtl; justify-content: flex-start; }
+  .starters.adult .schips:not(.rpchips) { gap: 6px; direction: rtl; justify-content: flex-start; }
   .starters.adult .schip {
-    padding: 7px 13px; font-size: 13.5px; border-radius: 999px;
+    padding: 6px 11px; font-size: 12.5px; line-height: 1.35; border-radius: 999px;
     background: var(--ice, #e6eef6); color: var(--ice-ink, #274b6d);
     border: 1px solid color-mix(in srgb, var(--ice-ink, #274b6d) 22%, var(--line));
     transition: background .15s, transform .15s, box-shadow .15s;
@@ -4841,16 +4862,17 @@
      as the rest of the page lighting up.
   */
   .messageBox {
-    display: flex; align-items: center; gap: 4px;
-    padding: 3px 4px 3px 6px; border-radius: 999px;
+    display: flex; align-items: center; gap: 5px;
+    padding: 4px 5px 4px 6px; border-radius: 999px;
     background: linear-gradient(180deg, var(--surf-1) 0%, var(--surf-2) 100%);
-    border: 1px solid rgba(205,159,60,.34);
-    box-shadow: none;
+    border: 1px solid color-mix(in srgb, var(--gold-ink, #8a6416) 30%, var(--line));
+    box-shadow: 0 8px 20px -18px color-mix(in srgb, var(--gold-ink, #8a6416) 55%, transparent);
 
-    transition: border-color .18s;
+    transition: border-color .18s, box-shadow .18s;
   }
   .messageBox:focus-within {
-    border-color: rgba(60,64,91,.45);
+    border-color: color-mix(in srgb, var(--leaf, #2f7d5b) 52%, var(--line));
+    box-shadow: 0 10px 24px -18px color-mix(in srgb, var(--leaf, #2f7d5b) 55%, transparent);
 
   }
   /* ---------- the fox in the send box -----------------------------------
@@ -5181,6 +5203,7 @@
   .ico:hover { background: var(--line); color: var(--ink); }
   .ico:active { transform: scale(.9); }
   .ico:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  #stickerbtn { width: 38px; height: 38px; border-radius: 12px; }
   #stickerbtn[aria-expanded="true"] { background: var(--ice); color: var(--ice-ink); }
   /* Round, because it sits inside a pill. A 12px rectangle in a 999px
      capsule looked like a button that had been dropped in. */
@@ -7562,10 +7585,11 @@
     touch-action: none;
     -webkit-touch-callout: none;
     user-select: none; -webkit-user-select: none;
-    width: 36px; height: 36px; flex: 0 0 36px; border-radius: 50%;
+    width: 38px; height: 38px; flex: 0 0 38px; border-radius: 50%;
     display: grid; place-items: center; cursor: pointer;
     color: var(--on-fill); background: var(--fill-slate);
-    border: 0;
+    border: 1px solid color-mix(in srgb, var(--fill-slate) 72%, black);
+    box-shadow: 0 6px 14px -12px color-mix(in srgb, var(--fill-slate) 65%, transparent);
 
     transition: background .18s, color .18s, transform .1s;
   }
@@ -7669,13 +7693,13 @@
     .msg { padding: 10px 13px; font-size: 15px; border-radius: 16px; }
     .rolebar { margin: 0 10px 4px; padding: 7px 10px; font-size: 12px; }
     .starters.adult {
-      margin: 0 0 2px 37px; padding: 11px; gap: 9px;
-      max-width: calc(100% - 37px); border-radius: 16px;
+      margin: 0 0 2px 37px; padding: 10px 10px 11px; gap: 8px;
+      max-width: calc(100% - 37px); border-radius: 18px;
     }
-    .starters.adult .rpchips { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
-    .starters.adult .rpchip { min-height: 50px; padding: 8px 10px; font-size: 12.5px; }
-    .starters.adult .rpen { font-size: 10px; }
-    .starters.adult .schip { font-size: 12.5px; padding: 6px 11px; }
+    .starters.adult .rpchips { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+    .starters.adult .rpchip { min-height: 40px; padding: 5px 8px; font-size: 12px; }
+    .starters.adult .rpen { font-size: 9px; }
+    .starters.adult .schip { font-size: 12px; padding: 5px 10px; }
     .stt-panel { margin: 0 10px 6px; }
   }
 
@@ -8046,7 +8070,7 @@
   .bbc-empty { font-size: 12px; color: var(--ink-3); padding: 4px 2px; }
   /* 40, not 46: this min-height was the floor for the whole composer row,
      input and mic included, so the button set the height of the form. */
-  .send { width: 36px; height: 36px; border-radius: 50%; }
+  .send { width: 38px; height: 38px; border-radius: 50%; }
 
   /* ---------- tablets: two comfortable columns ---------- */
   @media (min-width: 600px) {
@@ -8074,7 +8098,7 @@
     .domains { max-height: none; }
     form { padding: 14px 20px 18px; --fgap: 8px; gap: var(--fgap); }
     #input { padding: 10px 14px; font-size: 15.5px; }
-    .send { width: 36px; height: 36px; padding: 0; }
+    .send { width: 38px; height: 38px; padding: 0; }
   }
 
   /* ---------- desktop: full-size meter + the status pill ---------- */
@@ -11882,6 +11906,9 @@
     background: color-mix(in srgb, var(--desk) 84%, black);
   }
   body:not(.kids) .prfab svg { width: 22px; height: 22px; }
+  /* The opening scene deck owns the first screen; keep the floating Practice
+     control out of its way until a conversation is open. */
+  .chatwrap.has-starters .prfab { display: none; }
 
   /* the list: a panel card whose rows are tiles */
   body:not(.kids) .prdrawer {

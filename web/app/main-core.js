@@ -2508,16 +2508,18 @@ function renderStarters() {
       enEl.textContent = en;
       b.append(faEl, enEl);
       b.title = en;
+      b.setAttribute('aria-label', fa + ' — ' + en);
       b.onclick = () => startRoleplay(id);
       rpRow.appendChild(b);
     });
     wrap.append(rpTitle, rpRow);
-    const quickTitle = document.createElement('div');
-    quickTitle.className = 'stitle';
-    quickTitle.setAttribute('dir', 'rtl');
-    quickTitle.setAttribute('lang', 'fa');
-    quickTitle.textContent = 'یا یک پیام سریع بفرست';
-    wrap.append(quickTitle);
+    /* Adults get the role-play deck only; the quick-message row is gone so
+       the first screen stays calm and the scene cards fit in one view. */
+    chat.appendChild(wrap);
+    const host = chat.closest('.chatwrap');
+    if (host) host.classList.add('has-starters');
+    scheduleStarterRollover();
+    return;
   }
 
   const row = document.createElement('div');
@@ -2582,6 +2584,8 @@ function renderStarters() {
 
   wrap.append(row);
   chat.appendChild(wrap);
+  const host = chat.closest('.chatwrap');
+  if (host) host.classList.add('has-starters');
   scheduleStarterRollover();
 }
 
@@ -3429,7 +3433,11 @@ async function submitAgentConfirmation(id, decision, card, bubble) {
 async function send(text) {
   // the opening prompt has done its job once the learner says anything
   const starters = document.getElementById('starters');
-  if (starters) starters.remove();
+  if (starters) {
+    starters.remove();
+    const host = chat.closest('.chatwrap');
+    if (host) host.classList.remove('has-starters');
+  }
   text = (text || '').trim();
   if (!text) return;
   if (typeof Seed !== 'undefined' && Seed.spent && Seed.spent()) {
