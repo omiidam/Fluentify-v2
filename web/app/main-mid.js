@@ -341,7 +341,11 @@ const Player = (() => {
       onend: () => {
         if (h !== sound) return;
         stopTick();
-        if (clip && clip.owner) clip.owner(false);
+        const ended = clip;
+        if (ended && ended.owner) ended.owner(false);
+        if (ended && typeof ended.onEnd === 'function') {
+          try { ended.onEnd(); } catch (e) { /* the card has gone */ }
+        }
         sound = null;
         clip = null;
         mode = null;
@@ -371,12 +375,14 @@ const Player = (() => {
     if (clip && clip.src !== src && clip.owner) clip.owner(false);
     const same = !!(clip && clip.src === src && sound);
     const kind = (meta && meta.kind) || 'Listening';
+    const onEnd = (meta && typeof meta.onEnd === 'function') ? meta.onEnd : null;
     if (!same) {
-      clip = { src, title: title || '', owner: owner || null, kind };
+      clip = { src, title: title || '', owner: owner || null, kind, onEnd };
       if (!createSound(src)) { clipError('No audio support.'); return; }
     } else {
       clip.title = title || clip.title;
       clip.kind = kind;
+      clip.onEnd = onEnd;
       if (owner) clip.owner = owner;
     }
     mode = 'clip';
@@ -928,7 +934,7 @@ const Motion = (() => {
   function watchSpeaking() {
     const set = () => {
       document.body.classList.toggle('speaking',
-        !!document.querySelector('.bbc-play.on'));
+        !!document.querySelector('.bbc-play.on, .ee-play.on'));
     };
     new MutationObserver(set).observe(document.body,
       {subtree: true, attributes: true, attributeFilter: ['class']});
@@ -3117,6 +3123,17 @@ const Listen = (() => {
       bbc.onclick = () => { stop(); loadBBC(); };
     }
     alts.appendChild(bbc);
+
+    const ee = el('button', 'lc-alt lc-alt-ee');
+    ee.type = 'button';
+    const eeCopy = el('span', 'lc-alt-copy');
+    eeCopy.append(
+      el('b', '', 'Effortless English'),
+      el('span', '', 'Dr. A.J. Hoge · 7 Rules for Excellent English — audio lessons and PDF guides.'),
+    );
+    ee.append(el('span', 'lc-alt-icon', '🎓'), eeCopy, el('span', 'lc-alt-go', '→'));
+    ee.onclick = () => { stop(); loadEffortless(); };
+    alts.appendChild(ee);
     root.appendChild(alts);
 
     box.appendChild(root);
@@ -3526,6 +3543,316 @@ Panels.onClose('lpanel', () => Listen.closed());
 
 async function loadListening() {
   await Listen.open();
+}
+
+/* ---------- Effortless English · Dr. A.J. Hoge ----------------------------
+   The seven rules from the Effortless English folder on the media bucket.
+   Each card carries the original lesson audio and PDF plus a short guide in
+   English and Persian, inside the same panel chrome as Conversations and BBC.
+   Audio plays through the shared Player, so one bar controls everything. */
+const EE_BASE = 'https://s3.ir-central1.arvanstorage.ir/fluentify-bbc/Effortless%20English/';
+const EE_KEY = 'fluentify.effortless.v1';
+const EE_FILES = (n) => n === 7
+  ? 'Rule%207%20To%20Learn%20English%20Fast'
+  : 'Rule%20' + n;
+const EE_RULES = [
+  {
+    n: 1,
+    title: 'Always study and review phrases',
+    fa: 'همیشه عبارت‌ها را یاد بگیر و مرور کن',
+    summary: 'Learn whole phrases, not single words. A phrase carries the meaning, the grammar and the sound together.',
+    summaryFa: 'عبارت کامل را یاد بگیر، نه کلمهٔ تنها. عبارت، معنا، گرامر و صدا را با هم به تو می‌دهد.',
+    points: [
+      {en: 'When you find a new word, write the whole sentence or phrase around it.', fa: 'وقتی کلمهٔ تازه‌ای پیدا کردی، جمله یا عبارتِ کاملِ دور آن را بنویس.'},
+      {en: 'Review the phrases out loud. Your brain keeps the chunk, not the word.', fa: 'عبارت‌ها را با صدای بلند مرور کن. مغزت دستهٔ معنا را نگه می‌دارد، نه کلمه را.'},
+      {en: 'Phrases give you grammar for free.', fa: 'عبارت‌ها گرامر را رایگان به تو می‌دهند.'},
+    ],
+    practice: 'Next time you meet a new word, write it in a phrase: “heavy rain”, not “heavy”.',
+    practiceFa: 'دفعهٔ بعد که کلمهٔ تازه‌ای دیدی، آن را در یک عبارت بنویس: «heavy rain»، نه فقط «heavy».',
+  },
+  {
+    n: 2,
+    title: 'Never study grammar rules',
+    fa: 'قوانین گرامر را مطالعه نکن',
+    summary: 'Stop memorizing rules. Listen to correct English and let your brain find the pattern.',
+    summaryFa: 'حفظ کردن قانون‌ها را کنار بگذار. به انگلیسیِ درست گوش کن تا مغزت الگو را پیدا کند.',
+    points: [
+      {en: 'Grammar rules make you think about English while you speak.', fa: 'قوانین گرامر باعث می‌شوند هنگام حرف زدن به انگلیسی فکر کنی.'},
+      {en: 'You learn grammar naturally by hearing many correct sentences.', fa: 'گرامر را با شنیدن جمله‌های درستِ زیاد، طبیعی یاد می‌گیری.'},
+      {en: 'The goal is to speak automatically, without translating.', fa: 'هدف این است که خودکار حرف بزنی، بدون ترجمه کردن.'},
+    ],
+    practice: 'Instead of solving a tense exercise, listen to one short story and repeat its sentences.',
+    practiceFa: 'به جای حل تمرین زمان‌ها، یک داستان کوتاه گوش کن و جمله‌هایش را تکرار کن.',
+  },
+  {
+    n: 3,
+    title: 'Learn with your ears, not your eyes',
+    fa: 'با گوش یاد بگیر، نه با چشم',
+    summary: 'The most important rule. Listen to understandable English every day, even when you understand only a little.',
+    summaryFa: 'مهم‌ترین قانون. هر روز به انگلیسیِ قابل‌فهم گوش کن، حتی اگر فقط کمی می‌فهمی.',
+    points: [
+      {en: 'Listening builds speaking. Reading textbooks does not.', fa: 'شنیدن، مهارت حرف زدن را می‌سازد. خواندن کتاب درسی این کار را نمی‌کند.'},
+      {en: 'Use audio, stories and real voices as your main teacher.', fa: 'صدا، داستان و صدای واقعی را معلم اصلی خودت قرار بده.'},
+      {en: 'A little every day beats a lot once a week.', fa: 'کمی هر روز، از زیادِ یک بار در هفته بهتر است.'},
+    ],
+    practice: 'Listen for 20–30 minutes today. Replay one lesson until it feels easy.',
+    practiceFa: 'امروز ۲۰ تا ۳۰ دقیقه گوش کن. یک درس را آن‌قدر تکرار کن تا آسان به نظر برسد.',
+  },
+  {
+    n: 4,
+    title: 'Learn deeply',
+    fa: 'عمیق یاد بگیر',
+    summary: 'Repetition, not speed, makes English automatic. Stay with one lesson until it lives in you.',
+    summaryFa: 'تکرار، نه سرعت، انگلیسی را خودکار می‌کند. با یک درس بمان تا در وجودت جا بیفتد.',
+    points: [
+      {en: 'Listen to the same lesson many times over many days.', fa: 'یک درس را در روزهای زیاد، بارها و بارها گوش کن.'},
+      {en: 'Do not rush to new material. Depth beats variety.', fa: 'برای محتوای تازه عجله نکن. عمق از تنوع مهم‌تر است.'},
+      {en: 'Deep learning moves English from memory to reflex.', fa: 'یادگیری عمیق، انگلیسی را از حافظه به واکنش خودکار می‌رساند.'},
+    ],
+    practice: 'Choose one rule audio and listen to it for a week before you move on.',
+    practiceFa: 'یک فایل صوتی از قانون‌ها را انتخاب کن و یک هفته گوش بده، بعد سراغ بعدی برو.',
+  },
+  {
+    n: 5,
+    title: 'Use point of view stories',
+    fa: 'از داستان‌های «دیدگاه» استفاده کن',
+    summary: 'Hear the same story in different tenses. You learn grammar from meaning, not from rules.',
+    summaryFa: 'یک داستان را در زمان‌های مختلف بشنو. گرامر را از معنا یاد می‌گیری، نه از قانون.',
+    points: [
+      {en: 'The same story is told in the present, the past and the future.', fa: 'همان داستان در زمان حال، گذشته و آینده تعریف می‌شود.'},
+      {en: 'Notice how the meaning changes when the grammar changes.', fa: 'ببین وقتی گرامر عوض می‌شود، معنا چطور تغییر می‌کند.'},
+      {en: 'Your ear learns the pattern before your brain names it.', fa: 'گوشت الگو را قبل از اینکه مغزت اسمش را بگذارد یاد می‌گیرد.'},
+    ],
+    practice: 'Tell a small story about today. Then tell the same story about yesterday.',
+    practiceFa: 'یک داستان کوچک دربارهٔ امروز تعریف کن. بعد همان داستان را دربارهٔ دیروز بگو.',
+  },
+  {
+    n: 6,
+    title: 'Use only real English materials',
+    fa: 'فقط از انگلیسیِ واقعی استفاده کن',
+    summary: 'Use English made for native speakers: podcasts, audiobooks, movies, articles and real conversations.',
+    summaryFa: 'از انگلیسی‌ای استفاده کن که برای خودِ انگلیسی‌زبان‌ها ساخته شده: پادکست، کتاب صوتی، فیلم، مقاله و گفت‌وگوی واقعی.',
+    points: [
+      {en: 'Put away textbooks and artificial classroom dialogues.', fa: 'کتاب‌های درسی و دیالوگ‌های مصنوعی کلاس را کنار بگذار.'},
+      {en: 'Choose material you actually enjoy.', fa: 'محتوایی را انتخاب کن که واقعاً از آن لذت می‌بری.'},
+      {en: 'Start with real audio you can mostly follow.', fa: 'با صدای واقعی‌ای شروع کن که بیشترش را می‌فهمی.'},
+    ],
+    practice: 'Pick a podcast or short video you like. Listen to one short part again and again.',
+    practiceFa: 'یک پادکست یا ویدئوی کوتاه که دوست داری انتخاب کن. یک بخش کوتاه از آن را چند بار گوش کن.',
+  },
+  {
+    n: 7,
+    title: 'Use listen-and-answer mini-stories',
+    fa: 'از داستان‌های کوتاهِ «بشنو و پاسخ بده» استفاده کن',
+    summary: 'Answer questions while you listen. Fast answers teach your mouth to speak without thinking.',
+    summaryFa: 'هنگام گوش دادن به سؤال‌ها پاسخ بده. پاسخ سریع به دهانت یاد می‌دهد بدون فکر حرف بزند.',
+    points: [
+      {en: 'Mini-stories are told as questions, not as a lecture.', fa: 'داستان‌های کوتاه به شکل سؤال گفته می‌شوند، نه سخنرانی.'},
+      {en: 'Answer out loud, quickly, even with one word.', fa: 'با صدای بلند و سریع جواب بده، حتی با یک کلمه.'},
+      {en: 'Repeat until the answers come out automatically.', fa: 'آن‌قدر تکرار کن تا پاسخ‌ها خودکار بیرون بیایند.'},
+    ],
+    practice: 'Ask yourself questions about a short story and answer in one or two words, out loud.',
+    practiceFa: 'از خودت دربارهٔ یک داستان کوتاه سؤال بپرس و با صدای بلند در یک یا دو کلمه جواب بده.',
+  },
+];
+EE_RULES.forEach((rule) => {
+  rule.audio = EE_BASE + EE_FILES(rule.n) + '.mp3';
+  rule.pdf = EE_BASE + EE_FILES(rule.n) + '.pdf';
+});
+let eeDone = new Set();
+try {
+  const saved = JSON.parse(localStorage.getItem(EE_KEY) || '[]');
+  if (Array.isArray(saved)) saved.forEach((n) => {
+    n = Number(n);
+    if (n >= 1 && n <= EE_RULES.length) eeDone.add(n);
+  });
+} catch (e) { /* private mode: progress still works for this visit */ }
+const eeRemember = () => {
+  try { localStorage.setItem(EE_KEY, JSON.stringify([...eeDone].sort((a, b) => a - b))); } catch (e) { /* private mode */ }
+};
+
+function loadEffortless() {
+  const box = document.getElementById('llevels');
+  if (!box) return;
+  const el2 = (tag, cls, text) => {
+    const n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  };
+  const fa2 = (text, cls) => {
+    const n = el2('span', cls, text);
+    n.lang = 'fa';
+    n.dir = 'rtl';
+    return n;
+  };
+  const en2 = (tag, cls, text) => {
+    const n = el2(tag, cls, text);
+    n.lang = 'en';
+    n.dir = 'ltr';
+    return n;
+  };
+
+  box.innerHTML = '';
+  const wrap = el2('div', 'ee');
+
+  const backBtn = el2('button', 'lc-back', '\u2190 Conversations');
+  backBtn.type = 'button';
+  backBtn.onclick = () => {
+    if (typeof Player !== 'undefined' && Player.playing) Player.stop();
+    loadListening();
+  };
+  wrap.appendChild(backBtn);
+
+  const hero = el2('section', 'ee-hero');
+  const heroTop = el2('div', 'ee-hero-top');
+  heroTop.append(el2('span', 'ee-chip', '7 Rules'), el2('span', 'ee-kicker', 'Dr. A.J. Hoge · Effortless English'));
+  hero.appendChild(heroTop);
+  hero.appendChild(en2('h2', 'ee-hero-title', '7 Rules for Excellent English'));
+  hero.appendChild(fa2('۷ قانون برای انگلیسیِ بی‌دردسر', 'ee-hero-fa'));
+  hero.appendChild(en2('p', 'ee-hero-lead', 'Listen first. Read after. Repeat every day — the Effortless English system in seven short lessons.'));
+  const stats = el2('div', 'ee-stats');
+  [['7', 'audio lessons'], ['7', 'PDF guides'], ['7', 'simple rules']].forEach(([n, label]) => {
+    const s = el2('span', 'ee-stat');
+    s.append(el2('b', '', n), el2('span', '', label));
+    stats.appendChild(s);
+  });
+  hero.appendChild(stats);
+
+  const prog = el2('div', 'ee-progress');
+  const progTop = el2('div', 'ee-progress-top');
+  progTop.append(el2('span', 'ee-progress-label', 'Your progress'), el2('b', 'ee-progress-count', '0 of 7 listened'));
+  const track = el2('div', 'ee-track');
+  track.setAttribute('role', 'progressbar');
+  track.setAttribute('aria-label', 'Effortless English progress');
+  track.setAttribute('aria-valuemin', '0');
+  track.setAttribute('aria-valuemax', String(EE_RULES.length));
+  const fill = el2('i', 'ee-fill');
+  track.appendChild(fill);
+  prog.append(progTop, track);
+  hero.appendChild(prog);
+  wrap.appendChild(hero);
+
+  const rulesHost = el2('div', 'ee-rules');
+  const cards = [];
+
+  const paintDone = () => {
+    const done = cards.filter((c) => eeDone.has(c.n)).length;
+    fill.style.width = (done / EE_RULES.length * 100).toFixed(1) + '%';
+    const countEl = hero.querySelector('.ee-progress-count');
+    if (countEl) countEl.textContent = done + ' of ' + EE_RULES.length + ' listened';
+    track.setAttribute('aria-valuenow', String(done));
+    cards.forEach((c) => {
+      const on = eeDone.has(c.n);
+      c.card.classList.toggle('is-done', on);
+      c.check.classList.toggle('on', on);
+      c.check.textContent = on ? '✓ Listened' : 'Mark done';
+      c.check.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  };
+  const setDone = (n, on) => {
+    if (on) eeDone.add(n); else eeDone.delete(n);
+    eeRemember();
+    paintDone();
+  };
+
+  EE_RULES.forEach((rule) => {
+    const card = el2('article', 'ee-rule');
+    card.dataset.rule = String(rule.n);
+
+    const top = el2('div', 'ee-top');
+    const num = el2('span', 'ee-num', String(rule.n).padStart(2, '0'));
+    num.setAttribute('aria-hidden', 'true');
+    const heading = el2('div', 'ee-heading');
+    heading.append(
+      en2('h3', 'ee-title', rule.title),
+      fa2(rule.fa, 'ee-title-fa'),
+      en2('p', 'ee-summary', rule.summary),
+      fa2(rule.summaryFa, 'ee-summary-fa'),
+    );
+    top.append(num, heading);
+    card.appendChild(top);
+
+    const actions = el2('div', 'ee-actions');
+    const play = el2('button', 'ee-play');
+    play.type = 'button';
+    play.setAttribute('aria-label', 'Play Rule ' + rule.n + ': ' + rule.title);
+    const ico = el2('span', 'ee-play-ico', '▶');
+    const lab = el2('span', 'ee-play-label', 'Play lesson');
+    play.append(ico, lab);
+    const owner = (on) => {
+      play.classList.toggle('on', !!on);
+      play.setAttribute('aria-pressed', on ? 'true' : 'false');
+      ico.textContent = on ? '❚❚' : '▶';
+      lab.textContent = on ? 'Pause' : 'Play lesson';
+      card.classList.toggle('is-active', !!on);
+    };
+    play.onclick = () => {
+      if (typeof Player === 'undefined' || !Player.clip) {
+        toast('The audio player is not ready on this page.', 2600);
+        return;
+      }
+      if (Player.currentSrc === rule.audio && Player.playing) {
+        Player.toggle();
+        return;
+      }
+      Player.clip(rule.audio, rule.title, owner, {
+        kind: 'Effortless English',
+        onEnd: () => setDone(rule.n, true),
+      });
+    };
+
+    const guide = el2('button', 'ee-btn ee-guide', 'Show guide');
+    guide.type = 'button';
+    guide.setAttribute('aria-expanded', 'false');
+
+    const pdf = el2('a', 'ee-btn ee-pdf', 'PDF ↗');
+    pdf.href = rule.pdf;
+    pdf.target = '_blank';
+    pdf.rel = 'noopener';
+    pdf.setAttribute('aria-label', 'Open the PDF guide for Rule ' + rule.n + ' in a new tab');
+
+    const check = el2('button', 'ee-btn ee-check', 'Mark done');
+    check.type = 'button';
+    check.setAttribute('aria-pressed', 'false');
+    check.onclick = () => setDone(rule.n, !eeDone.has(rule.n));
+
+    actions.append(play, guide, pdf, check);
+    card.appendChild(actions);
+
+    const body = el2('div', 'ee-body');
+    body.hidden = true;
+    const points = el2('ul', 'ee-points');
+    rule.points.forEach((p) => {
+      const li = el2('li', 'ee-point');
+      li.append(en2('span', 'ee-point-en', p.en), fa2(p.fa, 'ee-point-fa'));
+      points.appendChild(li);
+    });
+    body.appendChild(points);
+    const practice = el2('div', 'ee-practice');
+    practice.append(
+      el2('span', 'ee-practice-k', 'Try it today'),
+      en2('p', 'ee-practice-en', rule.practice),
+      fa2(rule.practiceFa, 'ee-practice-fa'),
+    );
+    body.appendChild(practice);
+    card.appendChild(body);
+
+    guide.onclick = () => {
+      const opening = body.hidden;
+      body.hidden = !opening;
+      guide.textContent = opening ? 'Hide guide' : 'Show guide';
+      guide.setAttribute('aria-expanded', opening ? 'true' : 'false');
+      card.classList.toggle('is-open', opening);
+    };
+
+    cards.push({n: rule.n, card, check});
+    rulesHost.appendChild(card);
+  });
+
+  wrap.appendChild(rulesHost);
+  box.appendChild(wrap);
+  paintDone();
 }
 
 /* ---------- BBC 6 Minute English ----------
